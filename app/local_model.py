@@ -1,6 +1,7 @@
 """Explicit local inference configuration for AutoHunt's TUI and runtime."""
 
 import os
+from pathlib import Path
 from urllib.parse import urlsplit
 
 DEFAULT_LOCAL_BASE_URL = "http://192.168.2.251:8080/v1"
@@ -38,6 +39,23 @@ def local_model_id(model: str | None = None) -> str:
     return f"openai/{raw.removeprefix('openai/')}"
 
 
+def _configure_capability_search_path() -> None:
+    """Discover this checkout's capability bundles from any working directory."""
+    bundled = Path(__file__).resolve().parents[1] / "capabilities"
+    if not bundled.is_dir():
+        return
+    existing = [
+        value.strip()
+        for value in os.environ.get("DREADNODE_CAPABILITY_DIRS", "").split(os.pathsep)
+        if value.strip()
+    ]
+    if bundled not in {Path(value).resolve() for value in existing}:
+        # Keep explicit operator search paths ahead of the bundled fallback.
+        os.environ["DREADNODE_CAPABILITY_DIRS"] = os.pathsep.join(
+            [*existing, str(bundled)]
+        )
+
+
 def configure_local_model(model: str | None = None) -> str:
     """Select local inference without loading or modifying platform credentials."""
     local_base_url()  # Validate before starting the TUI.
@@ -48,6 +66,7 @@ def configure_local_model(model: str | None = None) -> str:
         raise ValueError("AUTOHUNT_LOCAL_CONTEXT_WINDOW must be positive")
     os.environ["DREADNODE_LOCAL"] = "1"
     os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+    _configure_capability_search_path()
 
     import litellm
 

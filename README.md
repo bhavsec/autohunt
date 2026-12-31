@@ -18,6 +18,12 @@ stored locally under `~/.dreadnode/`. A new session starts in your current
 working directory; reattaching keeps its existing directory and state. Launch
 arguments apply when creating a session.
 
+Local launches also discover the capability bundles in this checkout's
+`capabilities/` directory, including their nested pipeline agents. `/agents`,
+the Ctrl+A picker, and `@` mentions list the agents from enabled capabilities.
+Existing project, user, and custom capability directories keep their usual
+precedence. Use `/reload` after adding or editing a capability.
+
 ```sh
 autohunt --resume <session-id>
 ```

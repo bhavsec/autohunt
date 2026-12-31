@@ -1,7 +1,10 @@
 """Local inference must work without turning platform authentication on."""
 
+import asyncio
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
 from dreadnode.app.cli.args import PlatformArgs, TuiArgs
@@ -16,6 +19,10 @@ from dreadnode.app.server.model_resolution import (
 from dreadnode.app.tui.command_dispatcher import CommandDispatcher
 from dreadnode.app.tui.screens.auth import AuthModal
 from dreadnode.app.tui.widgets.composer import ComposerInput
+from dreadnode.capabilities.loader import (
+    load_capabilities_from_search_paths,
+    resolve_search_paths,
+)
 
 
 class LocalConfigurationTests(unittest.TestCase):
@@ -65,6 +72,63 @@ class LocalConfigurationTests(unittest.TestCase):
         os.environ["AUTOHUNT_LOCAL_BASE_URL"] = "invalid"
         with self.assertRaisesRegex(ValueError, "HTTP"):
             configure_local_model()
+
+    @staticmethod
+    def write_capability(directory: Path, agent_names: list[str]) -> None:
+        directory.mkdir(parents=True)
+        (directory / "capability.yaml").write_text(
+            "schema: 1\nname: fixture-cap\nversion: 1.0.0\n"
+            "description: Capability discovery fixture\nagents: [agents/]\n"
+        )
+        for name in agent_names:
+            agent = directory / "agents" / name
+            agent = agent.with_suffix(".md")
+            agent.parent.mkdir(parents=True, exist_ok=True)
+            agent.write_text(
+                f"---\nname: {agent.stem}\ndescription: Test agent\nmodel: inherit\n---\n"
+                "Answer the user's question.\n"
+            )
+
+    def test_local_launch_discovers_bundled_and_nested_agents_from_another_directory(
+        self,
+    ):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bundled = root / "checkout" / "capabilities"
+            self.write_capability(
+                bundled / "fixture-cap", ["entry-agent", "pipeline/helper-agent"]
+            )
+            source = root / "checkout" / "app" / "local_model.py"
+            with patch("dreadnode.app.local_model.__file__", str(source)):
+                configure_local_model()
+                configure_local_model()
+            paths = resolve_search_paths(cwd=root / "elsewhere", user_dir=root / "user")
+            result = asyncio.run(load_capabilities_from_search_paths(paths))
+            self.assertFalse(result.failures)
+            self.assertEqual(
+                {agent.name for cap in result.capabilities for agent in cap.agents},
+                {"entry-agent", "helper-agent"},
+            )
+            self.assertEqual(paths.count(bundled.resolve()), 1)
+
+    def test_custom_capability_directory_keeps_priority_over_bundled_copy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            custom = root / "custom"
+            self.write_capability(custom / "fixture-cap", ["custom-agent"])
+            bundled = root / "checkout" / "capabilities"
+            self.write_capability(bundled / "fixture-cap", ["bundled-agent"])
+            os.environ["DREADNODE_CAPABILITY_DIRS"] = str(custom)
+            source = root / "checkout" / "app" / "local_model.py"
+            with patch("dreadnode.app.local_model.__file__", str(source)):
+                configure_local_model()
+            paths = resolve_search_paths(cwd=root / "elsewhere", user_dir=root / "user")
+            result = asyncio.run(load_capabilities_from_search_paths(paths))
+            self.assertFalse(result.failures)
+            self.assertEqual(
+                [agent.name for cap in result.capabilities for agent in cap.agents],
+                ["custom-agent"],
+            )
 
 
 class LocalCommandTests(unittest.TestCase):
