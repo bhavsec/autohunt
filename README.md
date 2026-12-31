@@ -30,8 +30,9 @@ Local mode opens **Installed** capabilities and hides the online catalog,
 platform navigation, and login-only command suggestions. The message input
 receives focus after startup and when reattaching the terminal. Disabled
 capabilities remain installed without running their dependency checks.
-Optional MCP integrations wait for their required credentials or local backend
-configuration; `/mcp` explains what each disabled integration needs.
+MCP integrations retain their enabled settings and normal connection behavior,
+including when credentials or a backend are not configured. `/mcp` reports
+their connection and authentication status.
 See [local runtime setup](LOCAL-RUNTIME.md) for installed tools and service checks.
 
 OpenCode Go models are also available in `/models` (Ctrl+K) when Go API keys

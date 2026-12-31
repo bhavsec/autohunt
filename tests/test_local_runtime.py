@@ -1,13 +1,13 @@
-"""Local prerequisites should be explicit and disabled components should stay idle."""
+"""Local tools preserve integration settings and explicit capability selections."""
 
 import os
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
-from dreadnode.app.local_runtime import configure_local_tools, local_mcp_gate_reason
+from dreadnode.app.local_runtime import configure_local_tools
 from dreadnode.app.server.capability_manager import CapabilityRegistry, MCPLifecycleManager
 from dreadnode.app.tui.commands import visible_slash_commands
 from dreadnode.app.tui.widgets.help_panel import render_help
@@ -70,7 +70,7 @@ class LocalRuntimeTests(unittest.TestCase):
 
 
 class OptionalMCPTests(unittest.IsolatedAsyncioTestCase):
-    async def test_unconfigured_local_service_is_gated_on_start_and_reconnect(self):
+    async def test_unconfigured_local_service_still_connects_and_reconnects(self):
         server = MCPServerDef(name="jira", transport="stdio", command="uv")
         cap = SimpleNamespace(
             name="web-security",
@@ -81,24 +81,21 @@ class OptionalMCPTests(unittest.IsolatedAsyncioTestCase):
         )
         manager = MCPLifecycleManager()
         registry = CapabilityRegistry(capabilities={"web-security": cap})
-        with patch.dict(os.environ, {"DREADNODE_LOCAL": "1"}, clear=True):
+        client = Mock(tools=[], status=SimpleNamespace(value="connected"), _error=None)
+        client.connect = AsyncMock()
+        client.disconnect = AsyncMock()
+        with (
+            patch.dict(os.environ, {"DREADNODE_LOCAL": "1"}, clear=True),
+            patch("dreadnode.agents.mcp.client.MCPClient.from_config", return_value=client),
+        ):
             await manager.start(registry)
             await manager.wait_for_connects()
-            self.assertIsNone(manager._clients["web-security:jira"][1])
+            client.connect.assert_awaited_once_with(interactive=False)
+            self.assertIs(manager._clients["web-security:jira"][1], client)
             detail = await manager.reconnect_server("web-security", "jira")
-            self.assertTrue(detail["gated_off"])
-            self.assertEqual(cap.component_health[0]["status"], "gated_off")
+            self.assertEqual(detail["status"], "connected")
+            self.assertEqual(client.connect.await_count, 2)
+            self.assertEqual(client.connect.await_args.kwargs, {"interactive": True})
+            self.assertEqual(cap.component_health[0]["status"], "ok")
             self.assertIsNone(cap.component_health[0]["error"])
-            self.assertIn("JIRA_BASE_URL", cap.component_health[0]["detail"])
         await manager.stop()
-
-    async def test_credentials_enable_optional_connector_without_affecting_platform_mode(self):
-        server = Mock(name="server")
-        server.name = "github"
-        with patch.dict(os.environ, {"DREADNODE_LOCAL": "1"}, clear=True):
-            self.assertIn("GITHUB_TOKEN", local_mcp_gate_reason("web-security", server))
-            os.environ["GITHUB_TOKEN"] = "fixture-only"
-            self.assertIsNone(local_mcp_gate_reason("web-security", server))
-            os.environ.pop("GITHUB_TOKEN")
-            os.environ["DREADNODE_LOCAL"] = "0"
-            self.assertIsNone(local_mcp_gate_reason("web-security", server))

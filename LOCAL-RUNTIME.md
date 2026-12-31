@@ -51,17 +51,14 @@ JPype 1.8.0 and 1.8.1 are excluded because of the upstream
 The BBOT MCP wrapper installs only its own Python dependencies and invokes
 the separately installed `bbot` executable.
 
-Optional cloud and backend-dependent capabilities are disabled in this
-machine's `~/.dreadnode/local-capability-state.json`; their source bundles are
-preserved. This includes Atlassian, Azure DevOps, GitHub, GitLab, Linear,
-Spectra Assure, BloodHound, BloodHound Enterprise, Ghostwriter, Mythic, and
-Sliver. Network-ops remains disabled, including its password/hash-cracking
-dependencies. Saved selection was backed up before this change. Enable a
-configured integration in the Installed capability view when needed.
+Capability selections in `~/.dreadnode/local-capability-state.json` were restored
+from the backup taken before the dependency setup. Integrations keep their
+original enabled settings. Missing credentials or an unavailable backend do
+not automatically disable a capability or MCP server; its normal connection
+or authentication status remains visible in `/mcp`.
 
-Within enabled capabilities, optional MCP connectors show a prerequisite
-instead of repeatedly failing at startup. Export the settings before launching
-or restarting AutoHunt:
+The following settings configure existing integrations. They are not new
+startup requirements imposed by local mode:
 
 | Integration | Settings needed |
 | --- | --- |
@@ -74,8 +71,6 @@ or restarting AutoHunt:
 | Linear web tools | `LINEAR_API_KEY` or `LINEAR_ACCESS_TOKEN` |
 | SecurityContext | `SECURITYCONTEXT_API_KEY` |
 
-`AUTOHUNT_LOCAL_SERVICES` accepts comma-separated qualified local backend
-names, such as `web-security:burp`, to opt into an application's default URL.
 Installing an MCP client does not configure or start the backing application.
 BBOT's optional graph-query tools also require an operator-configured Neo4j
 service; the BBOT MCP connection itself does not require that service.

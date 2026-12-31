@@ -624,7 +624,6 @@ class MCPLifecycleManager:
         and the rare caller that legitimately needs every connect to
         have completed).
         """
-        from dreadnode.app.local_runtime import local_mcp_gate_reason
         from dreadnode.capabilities.flags import evaluate_when
 
         self._registry = registry
@@ -644,8 +643,7 @@ class MCPLifecycleManager:
             for server_def in cap.mcp_server_defs:
                 qualified = f"{cap.name}:{server_def.name}"
                 # CAP-FLAG-014: gate evaluation happens once, synchronously.
-                gate_reason = local_mcp_gate_reason(cap.name, server_def)
-                if not evaluate_when(server_def.when, resolved) or gate_reason:
+                if not evaluate_when(server_def.when, resolved):
                     gated_count += 1
                     logger.debug("MCP server gated off: {}", qualified)
                     self._clients[qualified] = (server_def, None)
@@ -656,7 +654,7 @@ class MCPLifecycleManager:
                         qualified=qualified,
                         capability=cap.name,
                         status="gated_off",
-                        detail=gate_reason or f"Requires flag: {when_names}",
+                        detail=f"Requires flag: {when_names}",
                         extra={"when": list(server_def.when or [])},
                     )
                     self._publish_state_changed(
@@ -664,7 +662,7 @@ class MCPLifecycleManager:
                         name=server_def.name,
                         status="gated_off",
                         error=None,
-                        detail=gate_reason or f"Requires flag: {when_names}",
+                        detail=f"Requires flag: {when_names}",
                         tool_count=0,
                     )
                     continue
@@ -1059,7 +1057,6 @@ class MCPLifecycleManager:
         """Disconnect and reconnect an MCP server."""
         from dreadnode.agents.mcp.client import MCPClient
         from dreadnode.agents.mcp.config import StdioServerConfig
-        from dreadnode.app.local_runtime import local_mcp_gate_reason
         from dreadnode.capabilities.flags import evaluate_when
 
         qualified = f"{capability}:{server_name}"
@@ -1072,18 +1069,8 @@ class MCPLifecycleManager:
         # CAP-FLAG-014: re-evaluate when: predicate before reconnecting
         if self._registry is not None:
             cap = self._registry.capabilities.get(capability)
-            gate_reason = local_mcp_gate_reason(capability, server_def)
-            if cap is not None and (
-                not evaluate_when(server_def.when, cap.resolved_flags) or gate_reason
-            ):
-                self._update_component_health(
-                    capability,
-                    server_def.name,
-                    "gated_off",
-                    None,
-                    0,
-                    detail=gate_reason or f"Requires flag: {', '.join(server_def.when or [])}",
-                )
+            if cap is not None and not evaluate_when(server_def.when, cap.resolved_flags):
+                self._update_component_health(capability, server_def.name, "gated_off", None, 0)
                 detail = self.get_server_detail(capability, server_name) or {}
                 detail["gated_off"] = True
                 detail["when"] = list(server_def.when or [])
