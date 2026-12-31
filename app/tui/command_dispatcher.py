@@ -23,6 +23,7 @@ through the port so that the app can decide whether a command body is a
 local method or something to forward to a manager.
 """
 
+import shlex
 import typing as t
 
 from loguru import logger
@@ -459,7 +460,15 @@ class CommandDispatcher:
             return
 
         if cmd == "export":
-            filename = args[0] if args else None
+            try:
+                filenames = shlex.split(raw[1:].split(maxsplit=1)[1]) if args else []
+            except ValueError as exc:
+                self._actions.flash(f"Invalid export path: {exc}", severity="warning")
+                return
+            if len(filenames) > 1:
+                self._actions.flash('Usage: /export ["filename with spaces.md"]', severity="warning")
+                return
+            filename = filenames[0] if filenames else None
             self._actions.export_session(filename)
             return
 

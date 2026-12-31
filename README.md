@@ -26,6 +26,12 @@ the Ctrl+A picker, and `@` mentions list the agents from enabled capabilities.
 Existing project, user, and custom capability directories keep their usual
 precedence. Use `/reload` after adding or editing a capability.
 
+Filesystem tools expand `~` and resolve relative paths against their working
+directory. For transcript exports, quote filenames containing spaces, for
+example `/export "~/Reports/session notes.md"`. Exports create missing parent
+directories. See the [TUI path audit](TUI-PATH-AUDIT.md) for command coverage
+and verification limits.
+
 ```sh
 autohunt --resume <session-id>
 ```

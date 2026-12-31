@@ -5,6 +5,7 @@ from pathlib import Path
 from loguru import logger
 
 from dreadnode.agents.tools import tool
+from dreadnode.app.paths import resolve_local_path
 from dreadnode.storage.storage import write_timestamped
 
 
@@ -90,9 +91,7 @@ def report(
 
     default_name_hint: str | None = None
     if source_path is not None:
-        source = Path(source_path)
-        if not source.is_absolute():
-            source = (Path.cwd() / source).resolve()
+        source = resolve_local_path(source_path)
         if not source.is_file():
             raise ValueError(
                 f"source_path does not point to a readable file: {source_path}",

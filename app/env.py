@@ -34,9 +34,9 @@ def resolve_python_executable() -> str:
     """Resolve the Python executable for dreadnode, never using sys.executable.
 
     Finds the correct Python that has dreadnode SDK installed by checking:
-    1. Dreadnode installation paths
-    2. UV tool environments
-    3. Virtual environments
+    1. Active virtual environment
+    2. Dreadnode installation paths
+    3. UV tool environments
     4. PATH with validation
 
     Returns:
@@ -45,7 +45,13 @@ def resolve_python_executable() -> str:
     Raises:
         ValueError: If no Python with dreadnode SDK is found.
     """
-    # 1. Try dreadnode installation detection
+    # The active project environment must win over another installed SDK.
+    venv_python = _get_venv_python()
+    if venv_python and _validate_python_has_dreadnode(venv_python):
+        logger.debug(f"Using virtual environment Python: {venv_python}")
+        return venv_python
+
+    # Try dreadnode installation detection
     installation_python = _get_dreadnode_installation_python()
     if installation_python and _validate_python_has_dreadnode(installation_python):
         logger.debug(f"Using dreadnode installation Python: {installation_python}")
@@ -56,12 +62,6 @@ def resolve_python_executable() -> str:
     if uv_python and _validate_python_has_dreadnode(uv_python):
         logger.debug(f"Using UV tool Python: {uv_python}")
         return uv_python
-
-    # 3. Try virtual environment
-    venv_python = _get_venv_python()
-    if venv_python and _validate_python_has_dreadnode(venv_python):
-        logger.debug(f"Using virtual environment Python: {venv_python}")
-        return venv_python
 
     # 4. Try PATH with validation
     for python_name in ["python3", "python"]:
@@ -225,7 +225,7 @@ def _get_venv_python() -> str | None:
     """Find Python from virtual environment."""
     virtual_env = os.environ.get("VIRTUAL_ENV")
     if virtual_env:
-        venv_python = Path(virtual_env) / "bin" / "python3"
+        venv_python = Path(virtual_env).expanduser() / "bin" / "python3"
         if venv_python.exists():
             return str(venv_python)
 

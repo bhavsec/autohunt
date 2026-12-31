@@ -5,6 +5,7 @@ Pure async + HTTP module with no TUI dependencies.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -78,11 +79,22 @@ async def check_for_update(
 def _running_exe_dir() -> Path | None:
     """Return the directory containing the running ``dn`` executable."""
     dn_path = shutil.which("dn")
-    if dn_path:
+    prefix_bin = Path(sys.prefix) / ("Scripts" if os.name == "nt" else "bin")
+    if dn_path and Path(dn_path).resolve().parent == prefix_bin.resolve():
         # Preserve the launcher directory (for example ~/.local/bin) instead of
         # resolving the symlink target into uv's tool environment.
         return Path(dn_path).parent.resolve()
-    return Path(sys.executable).resolve().parent
+    # Resolving the interpreter symlink would lose its virtual environment.
+    return Path(sys.executable).parent
+
+
+def _running_venv_python() -> Path | None:
+    """Return the running environment's interpreter, preserving its symlink."""
+    if sys.prefix == sys.base_prefix:
+        return None
+    relative = "Scripts/python.exe" if os.name == "nt" else "bin/python"
+    python = Path(sys.prefix) / relative
+    return python if python.is_file() else None
 
 
 def _is_managed_by_uv_tool() -> bool:
@@ -162,6 +174,15 @@ def detect_upgrade_command() -> list[str] | str:
     if shutil.which("pipx") and _is_managed_by_pipx():
         logger.debug("Installer detected: pipx (binary in pipx bin dir)")
         return ["pipx", "upgrade", _PACKAGE_NAME]
+
+    python = _running_venv_python()
+    if python is not None:
+        uv = shutil.which("uv")
+        if uv:
+            return [uv, "pip", "install", "--python", str(python), "--upgrade", _PACKAGE_NAME]
+        if importlib.util.find_spec("pip") is not None:
+            return [str(python), "-m", "pip", "install", "--upgrade", _PACKAGE_NAME]
+        raise RuntimeError("Install uv or pip to update the current Python environment")
 
     # Fallback to install script
     logger.debug("Installer detected: falling back to install script")
@@ -270,11 +291,17 @@ def verify_upgrade(expected_version: str) -> str | None:
 
 
 def _get_managed_dn_path() -> str | None:
-    """Get the path to the dn binary that is managed by uv tool or pipx.
+    """Get the dn binary for the running environment or managed installation.
 
     Returns the path to the specific dn binary that would be upgraded,
-    or None if not managed by uv tool or pipx.
+    or None if its environment or installer cannot be identified.
     """
+    python = _running_venv_python()
+    if python is not None:
+        dn_path = python.parent / ("dn.exe" if os.name == "nt" else "dn")
+        if dn_path.is_file():
+            return str(dn_path)
+
     # Check if managed by uv tool
     if shutil.which("uv") and _is_managed_by_uv_tool():
         try:

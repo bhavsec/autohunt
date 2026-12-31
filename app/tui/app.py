@@ -4349,8 +4349,12 @@ class DreadnodeTextualApp(App[None]):
 
         content = "\n".join(lines)
         try:
-            Path(filename).write_text(content, encoding="utf-8")
-            self._flash(f"Exported to {filename}", severity="success")
+            from dreadnode.app.paths import resolve_local_path
+
+            destination = resolve_local_path(filename)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(content, encoding="utf-8")
+            self._flash(f"Exported to {destination}", severity="success")
         except Exception as exc:
             self._flash(f"Export failed: {exc}", severity="error")
 

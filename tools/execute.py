@@ -2,11 +2,13 @@ import asyncio
 import contextlib
 import os
 import signal
+from pathlib import Path
 
 from loguru import logger
 
 from dreadnode.agents.tools import tool
 from dreadnode.app.env import resolve_python_executable
+from dreadnode.app.paths import resolve_local_path
 from dreadnode.core.redaction import redact_values
 
 # How long to wait after SIGTERM before escalating to SIGKILL.
@@ -91,7 +93,7 @@ async def execute(
         stderr=asyncio.subprocess.STDOUT,
         stdin=asyncio.subprocess.PIPE if input is not None else None,
         env=process_env,
-        cwd=cwd,
+        cwd=str(resolve_local_path(cwd)) if cwd is not None else None,
         start_new_session=True,
     )
 
@@ -208,8 +210,16 @@ async def python(
     Returns:
         Python process output.
     """
+    command = [resolve_python_executable()]
+    # This source tree has top-level packages such as `packaging`. Do not let
+    # that SDK directory shadow third-party imports in stdin Python snippets.
+    # Other workspaces retain Python's normal local-module import behavior.
+    sdk_root = Path(__file__).resolve().parents[1]
+    if resolve_local_path(cwd or ".").resolve() == sdk_root:
+        command.append("-P")
+    command.append("-")
     return await execute(
-        [resolve_python_executable(), "-"],
+        command,
         timeout=timeout,
         input=code,
         cwd=cwd,

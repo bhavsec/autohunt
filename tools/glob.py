@@ -9,6 +9,7 @@ import typing as t
 from pathlib import Path
 
 from dreadnode.agents.tools import tool
+from dreadnode.app.paths import resolve_local_path
 from dreadnode.tools._ripgrep import find_rg, run_rg
 
 MAX_RESULTS = 100
@@ -109,8 +110,7 @@ async def glob(
     Returns:
         Newline-joined list of file paths, sorted by modification time.
     """
-    base = Path(cwd) if cwd else Path.cwd()
-    search_dir = str(base / path) if path and not Path(path).is_absolute() else (path or str(base))
+    search_dir = str(resolve_local_path(path or ".", cwd=cwd))
 
     if not Path(search_dir).is_dir():
         raise FileNotFoundError(f"Directory not found: {search_dir}")

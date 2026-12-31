@@ -23,11 +23,11 @@ Ported from opencode's TypeScript implementation.
 import re
 import typing as t
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import aiofiles
 
 from dreadnode.agents.tools import tool
+from dreadnode.app.paths import resolve_local_path
 
 # --- Types -------------------------------------------------------------------
 
@@ -440,13 +440,12 @@ async def apply_patch(
     Returns:
         Summary of applied changes.
     """
-    base = Path(cwd) if cwd else Path.cwd()
     hunks = parse_patch(patch_text)
 
     summary: list[str] = []
 
     for hunk in hunks:
-        file_path = base / hunk.path if not Path(hunk.path).is_absolute() else Path(hunk.path)
+        file_path = resolve_local_path(hunk.path, cwd=cwd)
 
         if hunk.type == "add":
             file_path.parent.mkdir(parents=True, exist_ok=True)
@@ -472,11 +471,7 @@ async def apply_patch(
             new_content = derive_new_content(content, hunk.chunks, hunk.path)
 
             if hunk.move_to:
-                target = (
-                    base / hunk.move_to
-                    if not Path(hunk.move_to).is_absolute()
-                    else Path(hunk.move_to)
-                )
+                target = resolve_local_path(hunk.move_to, cwd=cwd)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 async with aiofiles.open(target, "w") as f:
                     await f.write(new_content)

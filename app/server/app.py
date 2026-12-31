@@ -4730,7 +4730,9 @@ async def execute_shell(
         return JSONResponse({"error": "Empty command"}, status_code=400)
 
     working_dir = get_state().ensure_working_directory()
-    work_dir = cwd or str(working_dir)
+    from dreadnode.app.paths import resolve_local_path
+
+    work_dir = str(resolve_local_path(cwd or ".", cwd=working_dir))
     try:
         proc = await _asyncio.create_subprocess_shell(
             command,

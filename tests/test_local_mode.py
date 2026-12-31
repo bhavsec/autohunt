@@ -210,6 +210,34 @@ class LocalTuiTests(unittest.IsolatedAsyncioTestCase):
             app._create_new_session_impl.assert_awaited_once()
             app._send_chat.assert_called_once_with("hello")
 
+    async def test_export_expands_home_and_creates_nested_spaced_path(self):
+        from dreadnode.generators.message import Message
+
+        app = self.local_app()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            session = Mock()
+            session.info.session_id = "export-fixture"
+            session.transcript = [
+                Message(role="assistant", content="Exported answer", metadata={})
+            ]
+            with tempfile.TemporaryDirectory() as directory:
+                with (
+                    patch.dict(os.environ, {"HOME": directory}),
+                    patch.object(app, "_active_session", return_value=session),
+                    patch.object(app, "_flash") as flash,
+                ):
+                    worker = app._export_session(
+                        "~/reports with spaces/nested/transcript.md"
+                    )
+                    await worker.wait()
+                destination = (
+                    Path(directory) / "reports with spaces/nested/transcript.md"
+                )
+                self.assertIn("Exported answer", destination.read_text())
+                self.assertIn(str(destination), flash.call_args.args[0])
+
 
 if __name__ == "__main__":
     unittest.main()

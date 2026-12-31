@@ -10,7 +10,6 @@ import asyncio
 import contextlib
 import os
 import secrets
-import shlex
 import socket
 import subprocess
 import tempfile
@@ -30,7 +29,8 @@ from dreadnode.app.client.runtime_client import (
     RuntimeClient,
 )
 from dreadnode.app.client.transports import StreamingASGITransport
-from dreadnode.app.env import read_env_with_deprecation
+from dreadnode.app.env import read_env_with_deprecation, resolve_python_executable
+from dreadnode.app.paths import resolve_local_path
 
 DEFAULT_START_TIMEOUT_S = 60.0
 """Budget for a spawned runtime to come up, covering liveness *and* readiness.
@@ -587,8 +587,9 @@ class ManagedRuntimeClient(RuntimeClient):
     def _spawn_local_server(self) -> None:
         """Spawn the agent server as a subprocess."""
         command = [
-            "uv",
-            "run",
+            resolve_python_executable(),
+            "-P",
+            "-m",
             "dreadnode",
             "serve",
             "--host",
@@ -597,15 +598,15 @@ class ManagedRuntimeClient(RuntimeClient):
             str(DEFAULT_RUNTIME_PORT),
         ]
         if self._platform_server:
-            command.extend(["--platform-server", shlex.quote(self._platform_server)])
+            command.extend(["--platform-server", self._platform_server])
         if self._platform_api_key:
-            command.extend(["--api-key", shlex.quote(self._platform_api_key)])
+            command.extend(["--api-key", self._platform_api_key])
         if self._platform_organization:
-            command.extend(["--organization", shlex.quote(self._platform_organization)])
+            command.extend(["--organization", self._platform_organization])
         if self._platform_workspace:
-            command.extend(["--workspace", shlex.quote(self._platform_workspace)])
+            command.extend(["--workspace", self._platform_workspace])
         if self._platform_project:
-            command.extend(["--project", shlex.quote(self._platform_project)])
+            command.extend(["--project", self._platform_project])
 
         self._owned_log_file = tempfile.NamedTemporaryFile(  # noqa: SIM115 - manually owned across subprocess lifecycle
             mode="w+",
@@ -614,16 +615,26 @@ class ManagedRuntimeClient(RuntimeClient):
             suffix=".log",
             delete=False,
         )
+        process_env = os.environ.copy()
+        if self._capability_dirs:
+            extra_dirs = [str(resolve_local_path(path)) for path in self._capability_dirs]
+            inherited_dirs = process_env.get("DREADNODE_CAPABILITY_DIRS", "")
+            if inherited_dirs:
+                extra_dirs.append(inherited_dirs)
+            process_env["DREADNODE_CAPABILITY_DIRS"] = os.pathsep.join(extra_dirs)
         self._owned_process = subprocess.Popen(  # noqa: S603 - command is assembled from fixed local runtime arguments
             command,
             stdout=self._owned_log_file,
             stderr=subprocess.STDOUT,
-            env=os.environ.copy(),
+            env=process_env,
         )
+        logged_command = command.copy()
+        if "--api-key" in logged_command:
+            logged_command[logged_command.index("--api-key") + 1] = "[redacted]"
         logger.info(
             "Spawned local server | pid={} | cmd={} | log={}",
             self._owned_process.pid,
-            " ".join(command),
+            " ".join(logged_command),
             self._owned_log_file.name,
         )
 

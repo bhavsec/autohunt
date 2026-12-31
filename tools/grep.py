@@ -15,6 +15,7 @@ from pathlib import Path
 import aiofiles
 
 from dreadnode.agents.tools import tool
+from dreadnode.app.paths import resolve_local_path
 from dreadnode.tools._ripgrep import find_rg, run_rg
 
 DEFAULT_LIMIT = 100
@@ -69,12 +70,7 @@ def _resolve_target(path: str | None, cwd: str | None) -> tuple[Path, Path, Path
     walking in the Python fallback). ``single_file`` is set when the user
     pointed at a specific file, so callers can scope the search to it.
     """
-    base = Path(cwd) if cwd else Path.cwd()
-    if path is None:
-        resolved = base
-    else:
-        candidate = Path(path)
-        resolved = candidate if candidate.is_absolute() else base / candidate
+    resolved = resolve_local_path(path or ".", cwd=cwd)
 
     if not resolved.exists():
         raise FileNotFoundError(f"Path not found: {resolved}")
@@ -692,7 +688,7 @@ async def grep(
     target = str(single_file) if single_file is not None else str(fallback_root)
     # Render paths relative to the agent's working directory when possible —
     # the agent passed us paths in that frame and reads them back the same way.
-    display_anchor = Path(cwd) if cwd else Path.cwd()
+    display_anchor = resolve_local_path(".", cwd=cwd)
 
     rg = await find_rg()
     if rg is not None:

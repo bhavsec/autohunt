@@ -1,11 +1,11 @@
 """File writing tool with automatic directory creation."""
 
 import typing as t
-from pathlib import Path
 
 import aiofiles
 
 from dreadnode.agents.tools import tool
+from dreadnode.app.paths import resolve_local_path
 
 
 @tool
@@ -36,8 +36,7 @@ async def write(
     Returns:
         Success message.
     """
-    base = Path(cwd) if cwd else Path.cwd()
-    path = base / file_path if not Path(file_path).is_absolute() else Path(file_path)
+    path = resolve_local_path(file_path, cwd=cwd)
 
     # Ensure parent directories exist.
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 import aiofiles
 
 from dreadnode.agents.tools import tool
+from dreadnode.app.paths import resolve_local_path
 
 # --- Constants ----------------------------------------------------------------
 
@@ -291,8 +292,7 @@ async def read(
         filepath = await _download_url_to_temp(file_path, source_name)
         remote_temp_path = filepath
     else:
-        base = Path(cwd) if cwd else Path.cwd()
-        filepath = base / file_path if not Path(file_path).is_absolute() else Path(file_path)
+        filepath = resolve_local_path(file_path, cwd=cwd)
         source_name = filepath.name
 
     # --- Not found → fuzzy suggestions ---

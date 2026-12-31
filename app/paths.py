@@ -32,6 +32,17 @@ so everything we write lands in one place.
 """
 
 
+def resolve_local_path(path: str | Path, *, cwd: str | Path | None = None) -> Path:
+    """Expand a local path relative to its working directory, retaining symlinks."""
+    candidate = Path(path).expanduser()
+    if candidate.is_absolute():
+        return candidate
+    base = Path(cwd).expanduser() if cwd is not None else Path.cwd()
+    if not base.is_absolute():
+        base = Path.cwd() / base
+    return base / candidate
+
+
 def worker_log_path(capability: str, worker_name: str) -> Path:
     """Path for a subprocess worker's combined stdout/stderr log."""
     return LOGS_DIR / f"worker-{capability}-{worker_name}.log"

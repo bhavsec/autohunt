@@ -17,11 +17,11 @@ Strategies (in order, most strict to most lenient):
 import re
 import typing as t
 from collections.abc import Iterator
-from pathlib import Path
 
 import aiofiles
 
 from dreadnode.agents.tools import tool
+from dreadnode.app.paths import resolve_local_path
 
 Replacer = t.Callable[[str, str], Iterator[str]]
 
@@ -388,8 +388,7 @@ async def edit_file(
     Returns:
         Success message with edit details.
     """
-    base = Path(cwd) if cwd else Path.cwd()
-    file_path = base / path if not Path(path).is_absolute() else Path(path)
+    file_path = resolve_local_path(path, cwd=cwd)
 
     if not file_path.exists():
         raise FileNotFoundError(f"File not found: {path}")
@@ -457,8 +456,7 @@ async def multiedit(
     Returns:
         Summary of all edits applied.
     """
-    base = Path(cwd) if cwd else Path.cwd()
-    file_path = base / path if not Path(path).is_absolute() else Path(path)
+    file_path = resolve_local_path(path, cwd=cwd)
 
     if not file_path.exists():
         raise FileNotFoundError(f"File not found: {path}")
@@ -511,8 +509,7 @@ async def insert_lines(
     Returns:
         Success message.
     """
-    base = Path(cwd) if cwd else Path.cwd()
-    file_path = base / path if not Path(path).is_absolute() else Path(path)
+    file_path = resolve_local_path(path, cwd=cwd)
 
     if not file_path.exists():
         raise FileNotFoundError(f"File not found: {path}")
@@ -556,8 +553,7 @@ async def delete_lines(
     Returns:
         Success message with deleted line count.
     """
-    base = Path(cwd) if cwd else Path.cwd()
-    file_path = base / path if not Path(path).is_absolute() else Path(path)
+    file_path = resolve_local_path(path, cwd=cwd)
 
     if not file_path.exists():
         raise FileNotFoundError(f"File not found: {path}")

@@ -22,6 +22,7 @@ from pathlib import Path
 import yaml
 from loguru import logger
 
+from dreadnode.app.paths import resolve_local_path
 from dreadnode.capabilities.types import (
     AgentDef,
     DependencySpec,
@@ -93,15 +94,15 @@ def resolve_search_paths(
     3. Explicit dirs (CLI flags)
     4. DREADNODE_CAPABILITY_DIRS env list
     """
-    cwd = cwd or Path.cwd()
+    cwd = resolve_local_path(cwd or ".")
     project_dir = (_resolve_project_root(cwd) / PROJECT_CAPABILITIES_RELATIVE_DIR).resolve()
     user_dir = (
-        Path(user_dir).resolve()
+        resolve_local_path(user_dir, cwd=cwd).resolve()
         if user_dir is not None
         else get_default_capabilities_dir().resolve()
     )
-    explicit = [Path(d).resolve() for d in (capability_dirs or [])]
-    env_dirs = _split_capability_dirs(os.environ.get(CAPABILITY_DIRS_ENV))
+    explicit = [resolve_local_path(d, cwd=cwd).resolve() for d in (capability_dirs or [])]
+    env_dirs = _split_capability_dirs(os.environ.get(CAPABILITY_DIRS_ENV), cwd=cwd)
 
     ordered = [project_dir, user_dir, *explicit, *env_dirs]
     return _dedupe_paths(ordered)
@@ -110,7 +111,7 @@ def resolve_search_paths(
 def _resolve_project_root(cwd: Path) -> Path:
     root_from_env = os.environ.get(PROJECT_ROOT_ENV, "").strip()
     if root_from_env:
-        return (cwd / root_from_env).resolve()
+        return resolve_local_path(root_from_env, cwd=cwd).resolve()
 
     git_root = _find_git_root(cwd)
     if git_root:
@@ -130,10 +131,14 @@ def _find_git_root(start: Path) -> Path | None:
         current = parent
 
 
-def _split_capability_dirs(value: str | None) -> list[Path]:
+def _split_capability_dirs(value: str | None, *, cwd: Path | None = None) -> list[Path]:
     if not value:
         return []
-    return [Path(entry.strip()).resolve() for entry in value.split(os.pathsep) if entry.strip()]
+    return [
+        resolve_local_path(entry.strip(), cwd=cwd).resolve()
+        for entry in value.split(os.pathsep)
+        if entry.strip()
+    ]
 
 
 def _dedupe_paths(paths: list[Path]) -> list[Path]:
