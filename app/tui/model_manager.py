@@ -141,6 +141,8 @@ class ModelManager:
 
     def open_model_browser_screen(self) -> None:
         """Open the full-screen model browser (toggles closed if already open)."""
+        from dreadnode.app.opencode_go import normalize_go_model_id
+
         if self._ui_host.model_browser_open():
             self._ui_host.dismiss_pushed_screens()
             return
@@ -151,7 +153,7 @@ class ModelManager:
         self._ui_host.open_model_browser(
             platform_models=list(self._state.platform_models),
             byok_models=self.browser_seed_models(),
-            current_model=self._context.current_model(),
+            current_model=normalize_go_model_id(self._context.current_model()),
             inference_credits_per_dollar=self._state.inference_credits_per_dollar,
             access_restricted=self._state.access_restricted,
             search_models=self.search_model_browser_models,
@@ -171,6 +173,9 @@ class ModelManager:
         current_model = self._context.current_model()
         if not model_id:
             return
+        from dreadnode.app.opencode_go import normalize_go_model_id
+
+        model_id = normalize_go_model_id(model_id)
         if model_id == current_model:
             self._ui_host.refresh_model_context()
             return
@@ -180,13 +185,14 @@ class ModelManager:
 
     def browser_seed_models(self) -> list[dict[str, t.Any]]:
         """Build the local seed set shown before the browser fetches featured results."""
-        from dreadnode.app.opencode_go import go_browser_models
+        from dreadnode.app.opencode_go import go_browser_models, normalize_go_model_id
 
         results = go_browser_models()
         seen = {model["id"] for model in results}
-        current_model = self._context.current_model()
+        current_model = normalize_go_model_id(self._context.current_model())
 
         for model_id in self._state.user_model_ids:
+            model_id = normalize_go_model_id(model_id)
             if model_id.startswith("dn/") or model_id in seen:
                 continue
             seen.add(model_id)
@@ -239,10 +245,12 @@ class ModelManager:
             )
         self._state.proxy_model_ids_synced = True
 
+        from dreadnode.app.opencode_go import normalize_go_model_id
+
         self._ui_host.refresh_model_browser(
             platform_models=list(self._state.platform_models),
             byok_models=self.browser_seed_models(),
-            current_model=self._context.current_model(),
+            current_model=normalize_go_model_id(self._context.current_model()),
             inference_credits_per_dollar=self._state.inference_credits_per_dollar,
             access_restricted=self._state.access_restricted,
         )

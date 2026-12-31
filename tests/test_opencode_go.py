@@ -30,7 +30,7 @@ from dreadnode.generators.message import Message
 from dreadnode.tracing.span import bind_session_id
 
 MODEL = "opencode-go/deepseek-v4.1-flash"
-FAST_MODEL = MODEL + "-fast"
+RETIRED_FAST_MODEL = MODEL + "-fast"
 ACCOUNT1_MODEL = "opencode-go/account-1/deepseek-v4.1-flash"
 ACCOUNT2_MODEL = "opencode-go/account-2/deepseek-v4.1-flash"
 
@@ -84,7 +84,7 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
 
     def test_local_mode_routes_go_to_the_go_endpoint(self):
         os.environ["DREADNODE_LOCAL"] = "1"
-        for model in (MODEL, FAST_MODEL):
+        for model in (MODEL, RETIRED_FAST_MODEL):
             with self.subTest(model=model):
                 config = resolve_turn_model_config(model, None, None)
                 self.assertTrue(config.opencode_go)
@@ -93,14 +93,14 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
                 self.assertEqual(config.api_key, "fixture-one")
                 generator = build_turn_generator(config)
                 self.assertIsInstance(generator, go.OpenCodeGoGenerator)
-                self.assertEqual(generator.model, "openai/" + model.split("/", 1)[1])
+                self.assertEqual(generator.model, "openai/deepseek-v4.1-flash")
                 self.assertIsNone(validate_model_environment(config))
 
     def test_resumed_go_session_retains_its_route(self):
         os.environ["DREADNODE_LOCAL"] = "1"
-        config = resolve_turn_model_config(None, FAST_MODEL, None)
+        config = resolve_turn_model_config(None, RETIRED_FAST_MODEL, None)
         self.assertTrue(config.opencode_go)
-        self.assertEqual(config.canonical_model, FAST_MODEL)
+        self.assertEqual(config.canonical_model, MODEL)
 
     def test_account_selection_is_preserved_by_runtime_and_resume(self):
         os.environ["DREADNODE_LOCAL"] = "1"
@@ -116,7 +116,7 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
 
     def test_account_specific_startup_does_not_drop_the_account(self):
         app = create_app(TuiArgs(local=True, model=ACCOUNT2_MODEL + "-fast"))
-        self.assertEqual(app.model, ACCOUNT2_MODEL + "-fast")
+        self.assertEqual(app.model, ACCOUNT2_MODEL)
         self.assertFalse(app.authenticated)
 
     def test_missing_selected_account_does_not_use_another_account(self):
@@ -137,7 +137,7 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
         identifier = generator.to_identifier()
         self.assertNotIn("fixture-", identifier)
         restored = get_generator(identifier)
-        self.assertEqual(restored.to_identifier(short=True), ACCOUNT2_MODEL + "-fast")
+        self.assertEqual(restored.to_identifier(short=True), ACCOUNT2_MODEL)
         self.assertEqual(restored.api_key, "fixture-two")
 
     def test_account_names_are_visible_in_status_and_preserve_model_capabilities(self):
@@ -162,10 +162,10 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
         self.assertEqual(config.api_base, "http://192.168.2.251:8080/v1")
 
     def test_explicit_go_startup_keeps_its_model_and_skips_platform_login(self):
-        app = create_app(TuiArgs(local=True, model=FAST_MODEL))
+        app = create_app(TuiArgs(local=True, model=MODEL))
         self.assertTrue(app.local_mode)
         self.assertFalse(app.authenticated)
-        self.assertEqual(app.model, FAST_MODEL)
+        self.assertEqual(app.model, MODEL)
         self.assertIsNone(app._current_profile)
 
     def test_missing_credentials_have_a_useful_error_and_hide_unconfigured_entries(self):
@@ -183,11 +183,11 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
             go.build_go_generator(MODEL + "-1215")
 
     def test_sdk_model_identifier_round_trips_without_credentials(self):
-        generator = get_generator(FAST_MODEL, params={"max_tokens": 20_000})
+        generator = get_generator(RETIRED_FAST_MODEL, params={"max_tokens": 20_000})
         identifier = generator.to_identifier()
         self.assertNotIn("fixture-", identifier)
         self.assertNotIn("fixture-", str(generator.model_dump()))
-        self.assertEqual(generator.to_identifier(short=True), FAST_MODEL)
+        self.assertEqual(generator.to_identifier(short=True), MODEL)
         restored = get_generator(identifier)
         self.assertIsInstance(restored, go.OpenCodeGoGenerator)
         self.assertEqual(restored.params.api_base, go.API_BASE)
@@ -195,13 +195,13 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
         self.assertEqual(generator.params.extra["reasoning_effort"], "low")
 
     def test_metadata_and_reasoning_levels_match_the_provider(self):
-        for model in (MODEL, FAST_MODEL):
+        for model in (MODEL, ACCOUNT1_MODEL, ACCOUNT2_MODEL):
             with self.subTest(model=model):
                 self.assertEqual(infer_provider(model), "deepseek")
                 self.assertEqual(resolve_model_info(model)["max_input_tokens"], 1_000_000)
                 self.assertEqual(list(get_variants(model)), ["low", "high", "max"])
                 self.assertEqual(default_effort(model), "low")
-        self.assertEqual(resolve_model("DeepSeek V4.1 Flash Fast"), FAST_MODEL)
+        self.assertEqual(resolve_model("DeepSeek V4.1 Flash"), MODEL)
 
     def test_model_browser_lists_and_searches_go_without_platform_authentication(self):
         context = Mock()
@@ -221,19 +221,41 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
             {entry.model_id for entry in matches},
             {
                 MODEL,
-                FAST_MODEL,
                 ACCOUNT1_MODEL,
-                ACCOUNT1_MODEL + "-fast",
                 ACCOUNT2_MODEL,
-                ACCOUNT2_MODEL + "-fast",
             },
         )
         self.assertTrue(all(entry.provider == "opencode-go" for entry in matches))
         self.assertTrue(all(entry.context_window == 1_000_000 for entry in matches))
         account2 = _filter_entries(entries, "account 2")
-        self.assertEqual(
-            {entry.model_id for entry in account2}, {ACCOUNT2_MODEL, ACCOUNT2_MODEL + "-fast"}
+        self.assertEqual({entry.model_id for entry in account2}, {ACCOUNT2_MODEL})
+
+    def test_retired_fast_preferences_and_current_model_do_not_reappear_in_picker(self):
+        context = Mock()
+        context.current_model.return_value = ACCOUNT2_MODEL + "-fast"
+        context.is_authenticated.return_value = False
+        host = Mock()
+        host.model_browser_open.return_value = False
+        manager = ModelManager(
+            state=ModelCatalogState(user_model_ids=[RETIRED_FAST_MODEL, ACCOUNT2_MODEL + "-fast"]),
+            context=context,
+            ui_host=host,
+            runner=Mock(),
+            notifier=Mock(),
+            actions=Mock(),
         )
+        manager.open_model_browser_screen()
+        arguments = host.open_model_browser.call_args.kwargs
+        self.assertEqual(arguments["current_model"], ACCOUNT2_MODEL)
+        self.assertEqual(
+            {row["id"] for row in arguments["byok_models"]},
+            {
+                MODEL,
+                ACCOUNT1_MODEL,
+                ACCOUNT2_MODEL,
+            },
+        )
+        self.assertFalse(any("-fast" in row["id"] for row in arguments["byok_models"]))
 
 
 class GoRequestError(Exception):
@@ -300,13 +322,18 @@ class GoGenerationTests(GoFixture, unittest.IsolatedAsyncioTestCase):
             await pilot.pause()
             self.assertIsInstance(app.screen, ModelBrowserScreen)
             self.assertTrue(
-                {MODEL, FAST_MODEL}.issubset({entry.model_id for entry in app.screen._visible})
+                {MODEL, ACCOUNT1_MODEL, ACCOUNT2_MODEL}.issubset(
+                    {entry.model_id for entry in app.screen._visible}
+                )
             )
-            await pilot.press(*"account 2", "down", "enter")
+            self.assertFalse(any("-fast" in row.model_id for row in app.screen._visible))
+            await pilot.press(*"account 2", "enter")
             await pilot.pause()
-            self.assertEqual(app.model, ACCOUNT2_MODEL + "-fast")
+            self.assertEqual(app.model, ACCOUNT2_MODEL)
             self.assertEqual(app.effort_label, "low")
             self.assertFalse(app.authenticated)
+            app._on_model_changed(ACCOUNT2_MODEL + "-fast")
+            self.assertEqual(app.model, ACCOUNT2_MODEL)
 
     async def test_requests_have_client_identity_and_a_stable_conversation_id(self):
         generator = go.build_go_generator(MODEL)
@@ -321,7 +348,7 @@ class GoGenerationTests(GoFixture, unittest.IsolatedAsyncioTestCase):
                 await generator._generate_message(
                     [Message(role="user", content="hello")], GenerateParams()
                 )
-                await go.build_go_generator(FAST_MODEL)._generate_message([], GenerateParams())
+                await go.build_go_generator(ACCOUNT2_MODEL)._generate_message([], GenerateParams())
         for _, params in calls:
             headers = params.extra["extra_headers"]
             self.assertEqual(headers["x-opencode-session"], "conversation-fixture")
@@ -353,13 +380,34 @@ class GoGenerationTests(GoFixture, unittest.IsolatedAsyncioTestCase):
             await go.build_go_generator(MODEL)._generate_message([], GenerateParams())
         self.assertEqual(calls, ["fixture-one", "fixture-two", "fixture-two"])
 
-    async def test_model_or_privacy_errors_do_not_switch_accounts(self):
-        with patch.object(
-            LiteLLMGenerator, "_generate_message", side_effect=GoRequestError(403)
-        ) as request:
-            with self.assertRaises(GoRequestError):
-                await go.build_go_generator(MODEL)._generate_message([], GenerateParams())
-        self.assertEqual(request.call_count, 1)
+    async def test_authentication_privacy_and_server_errors_do_not_switch_accounts(self):
+        for status in (401, 403, 500):
+            with self.subTest(status=status):
+                with patch.object(
+                    LiteLLMGenerator, "_generate_message", side_effect=GoRequestError(status)
+                ) as request:
+                    with self.assertRaises(GoRequestError):
+                        await go.build_go_generator(MODEL)._generate_message([], GenerateParams())
+                self.assertEqual(request.call_count, 1)
+
+    async def test_quota_fallback_never_requests_the_retired_fast_model(self):
+        calls = []
+
+        async def respond(attempt, messages, params):
+            calls.append((attempt.model, attempt.api_key))
+            if attempt.api_key == "fixture-one":
+                raise GoRequestError(429)
+            return Mock()
+
+        with patch.object(LiteLLMGenerator, "_generate_message", new=respond):
+            await go.build_go_generator(RETIRED_FAST_MODEL)._generate_message([], GenerateParams())
+        self.assertEqual(
+            calls,
+            [
+                ("openai/deepseek-v4.1-flash", "fixture-one"),
+                ("openai/deepseek-v4.1-flash", "fixture-two"),
+            ],
+        )
 
     async def test_exhausted_accounts_stop_after_one_attempt_per_key(self):
         with patch.object(

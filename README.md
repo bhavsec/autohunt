@@ -36,8 +36,10 @@ OPENCODE_GO_ACCOUNTS=1,2
 ```
 
 Only `OPENCODE_GO_*` settings are loaded from that file; exported environment
-values take precedence. The picker includes Flash and Fast choices labeled
+values take precedence. The picker includes standard DeepSeek choices labeled
 **Account 1** and **Account 2**, plus **Auto** choices that use account fallback.
+Fast entries are removed. Old Fast selections resume on the standard model
+while retaining their account preference.
 Account choices preserve the selected account as their starting preference,
 including after resume. When its quota or rate limit is reached, they switch
 to the other configured Go account and keep using the working account.
@@ -45,33 +47,31 @@ Select them in the picker, or use:
 
 ```text
 /model opencode-go/account-1/deepseek-v4.1-flash
-/model opencode-go/account-1/deepseek-v4.1-flash-fast
 /model opencode-go/account-2/deepseek-v4.1-flash
-/model opencode-go/account-2/deepseek-v4.1-flash-fast
 ```
 
 The original automatic routes remain available:
 
 ```text
 /model opencode-go/deepseek-v4.1-flash
-/model opencode-go/deepseek-v4.1-flash-fast
 ```
 
-The [Go catalog](https://opencode.ai/inference/go/v1/models) identifies both as
-the **DeepSeek V4.1 Flash 1214** checkpoint; the Fast route was released on
-December 15. Both support tools, images, a 1,000,000-token context window,
-and `low`, `high`, or `max` reasoning effort. Go requests use the OpenCode Go
+The [Go catalog](https://opencode.ai/inference/go/v1/models) names the standard
+model **DeepSeek V4.1 Flash 1214**. It supports tools, images, a 1,000,000-token
+context window, and `low`, `high`, or `max` reasoning effort. Go requests use the OpenCode Go
 endpoint with AutoHunt's client identity and a stable conversation header.
-On every Go route, quota, rate-limit, or invalid-key responses try the next
+On every Go route, only quota or rate-limit responses (HTTP 402/429) try the next
 configured account. If all accounts hit their limits, the TUI reports that
-Go allowance must reset. Model and privacy errors are reported directly.
+Go allowance must reset. Authentication, model, privacy, and server errors are
+reported directly. Paid Go models [share one allowance within each account](https://opencode.ai/docs/console/go/#usage-limits);
+switching models on an exhausted account does not reset that allowance.
 Your local model remains the default, and no Dreadnode platform login is
 required to select Go.
 
 To start a fresh TUI directly on a Go model:
 
 ```sh
-autohunt --model opencode-go/deepseek-v4.1-flash-fast
+autohunt --model opencode-go/deepseek-v4.1-flash
 ```
 
 The `web-security:hackerone-recon` skill and HackerOne MCP tools use the

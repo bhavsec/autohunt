@@ -111,7 +111,6 @@ def infer_provider(model: str) -> str | None:
 
 # Order: more specific patterns first so longest match wins naturally.
 _MODEL_DISPLAY_NAMES: dict[str, str] = {
-    "deepseek-v4.1-flash-fast": "DeepSeek V4.1 Flash Fast",
     "deepseek-v4.1-flash": "DeepSeek V4.1 Flash",
     # Anthropic — versioned (e.g. claude-opus-4-6) and base (e.g. claude-sonnet-4-20250514)
     "claude-opus-4-6": "Opus 4.6",
@@ -164,7 +163,6 @@ KNOWN_MODELS: list[str] = [
     "openrouter/moonshotai/kimi-k2.6",
     "openrouter/qwen/qwen3.6-plus",
     "opencode-go/deepseek-v4.1-flash",
-    "opencode-go/deepseek-v4.1-flash-fast",
 ]
 
 

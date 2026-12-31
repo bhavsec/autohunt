@@ -24,10 +24,8 @@ ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 API_BASE = "https://opencode.ai/inference/go/openai/v1"
 MODEL_PREFIX = "opencode-go/"
 # IDs and limits verified against OpenCode Go's model catalog on 2026-12-31.
-# The Fast route was released on Dec 15; both routes serve the 1214 checkpoint.
 MODELS = {
     "deepseek-v4.1-flash": "DeepSeek V4.1 Flash 1214",
-    "deepseek-v4.1-flash-fast": "DeepSeek V4.1 Flash 1214 Fast",
 }
 _account_state: dict[str, str] = {}
 
@@ -76,8 +74,15 @@ def is_go_model(model: str) -> bool:
     return model.lower().startswith(MODEL_PREFIX)
 
 
+def normalize_go_model_id(model: str) -> str:
+    """Migrate retired Fast selections to standard while retaining their account."""
+    if is_go_model(model) and model.lower().rsplit("/", 1)[-1] == "deepseek-v4.1-flash-fast":
+        return model.lower().removesuffix("-fast")
+    return model
+
+
 def go_model_route(model: str) -> tuple[str, str | None]:
-    name = model.lower().removeprefix(MODEL_PREFIX)
+    name = normalize_go_model_id(model).lower().removeprefix(MODEL_PREFIX)
     account = None
     if "/" in name:
         qualifier, name = name.split("/", 1)
@@ -158,7 +163,7 @@ def go_browser_models() -> list[dict[str, t.Any]]:
             "capabilities": ["tools", "reasoning", "vision"],
             "modalities": {"input": ["text", "image"], "output": ["text"]},
             "open_weights": True,
-            "release_date": "2026-12-15" if name.endswith("-fast") else "2026-12-14",
+            "release_date": "2026-12-14",
         }
         for account, route_label in routes
         for name, label in MODELS.items()
@@ -251,7 +256,7 @@ class OpenCodeGoGenerator(LiteLLMGenerator):
                     quota_limited.append(name)
                 if index == len(accounts) - 1 and len(quota_limited) == len(accounts):
                     raise GoQuotaExhaustedError(quota_limited) from exc
-                if status not in {401, 402, 429} or index == len(accounts) - 1:
+                if status not in {402, 429} or index == len(accounts) - 1:
                     raise
                 logger.warning(
                     "OpenCode Go account {} returned {}; trying the next account", name, status

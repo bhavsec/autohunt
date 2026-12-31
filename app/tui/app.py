@@ -4476,6 +4476,9 @@ class DreadnodeTextualApp(App[None]):
 
     def _on_model_changed(self, new_model: str) -> None:
         """Restore per-model variant state after model switch."""
+        from dreadnode.app.opencode_go import normalize_go_model_id
+
+        new_model = normalize_go_model_id(new_model)
         if new_model == self.model_name:
             self.watch_model_name(new_model)
         self.model = new_model
