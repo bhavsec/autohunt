@@ -9,9 +9,9 @@ Source: [https://docs.dreadnode.io/capabilities/publishing/](https://docs.dreadn
 Publish a capability and the rest of the platform can install it. The registry stores versioned OCI bundles scoped to your organization — push a new version, confirm it landed, and point your team at the exact ref.
 
 ```bash
-dn capability validate ./capabilities/threat-hunting
-dn capability push ./capabilities/threat-hunting --publish
-dn capability info [email protected]
+ah capability validate ./capabilities/threat-hunting
+ah capability push ./capabilities/threat-hunting --publish
+ah capability info [email protected]
 ```
 
 <a id="before-you-push"></a>
@@ -21,31 +21,31 @@ dn capability info [email protected]
 Two prerequisites:
 
 - `version` in `capability.yaml` is pinned semver (`0.1.0`, not `latest`)
-- `dn login` has authenticated the CLI against your server
+- `ah login` has authenticated the CLI against your server
 
-`dn capability validate ./path` loads every declared component before upload. It reports broken imports as `error` and components the loader skipped as `degraded`, with the cause and suggested fix. Use `--strict` to fail on component errors; degraded entries remain warnings.
+`ah capability validate ./path` loads every declared component before upload. It reports broken imports as `error` and components the loader skipped as `degraded`, with the cause and suggested fix. Use `--strict` to fail on component errors; degraded entries remain warnings.
 
 <a id="push-from-the-cli"></a>
 
 ## Push from the CLI
 
 ```bash
-dn capability push ./capabilities/threat-hunting --publish
+ah capability push ./capabilities/threat-hunting --publish
 ```
 
 Breakdown:
 
 - `push` uploads a new version
 - `--publish` makes the version visible to others in your org immediately
-- Omit `--publish` to upload privately; flip visibility later with `dn capability publish <name>`
+- Omit `--publish` to upload privately; flip visibility later with `ah capability publish <name>`
 
-For a monorepo of capabilities, `dn capability sync` discovers and pushes each directory under a root:
+For a monorepo of capabilities, `ah capability sync` discovers and pushes each directory under a root:
 
 ```bash
-dn capability sync ./capabilities --publish
+ah capability sync ./capabilities --publish
 ```
 
-The same verb pulls: `dn capability sync https://platform.dreadnode.io ./stack` writes every
+The same verb pulls: `ah capability sync https://platform.dreadnode.io ./stack` writes every
 capability in your org to a folder, the inverse of the push above. That folder copies to another
 instance — see
 [Loading Hub content](../../self-hosting/loading-hub-content/index.md) for the SaaS-to-on-prem and air-gap flows.
@@ -57,7 +57,7 @@ instance — see
 Same operation via the SDK, useful from build scripts or CI:
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 dn.configure(
@@ -78,7 +78,7 @@ print(cap.name, cap.version, cap.status)
 ## Confirm what landed
 
 ```bash
-dn capability info [email protected] --json
+ah capability info [email protected] --json
 ```
 
 `info` is the safest way to verify the exact ref before asking others to depend on it. It shows the OCI digest, the publish state, and the manifest metadata the catalog surfaces.
@@ -90,7 +90,7 @@ The orange capability name, component links, and **View full details** open the 
 If the version, description, or keywords aren’t what you expected, stop here and push a corrected version before pointing teammates at the ref.
 
 ```bash
-dn capability list --search threat --include-public
+ah capability list --search threat --include-public
 ```
 
 `list` shows every capability you can see, including the public catalog when you pass `--include-public`.
@@ -118,15 +118,15 @@ Deletion has no archive or undo. The platform blocks it while a runtime has that
 Visibility is managed per capability name, not per version. Making `threat-hunting` public affects every version of it.
 
 ```bash
-dn capability publish threat-hunting      # make public
-dn capability unpublish threat-hunting    # make org-only
+ah capability publish threat-hunting      # make public
+ah capability unpublish threat-hunting    # make org-only
 ```
 
 Public capabilities show the organization that owns them as their publisher. The manifest `author` is shown as self-declared, so it never replaces the publisher. Consumers see a third-party warning before they install a public capability from an organization that is not verified. Only platform admins can mark an organization as verified.
 
 > **Caution**
 >
-> Public capabilities appear in the Dreadnode catalog. Make sure nothing in your manifest, tools, or
+> Public capabilities appear in the AutoHunt catalog. Make sure nothing in your manifest, tools, or
 > MCP server config leaks secrets before you publish.
 
 <a id="what-gets-pushed"></a>
@@ -135,11 +135,11 @@ Public capabilities show the organization that owns them as their publisher. The
 
 Every path declared in the manifest (`agents`, `tools`, `skills`, `workers`, `workflows`,
 `dependencies.scripts`) must exist on disk — missing files fail the push. Push compiles workflow modules
-and stops before upload when their graph is invalid. Use `dn capability push . --skip-upload` for the same
+and stops before upload when their graph is invalid. Use `ah capability push . --skip-upload` for the same
 build check without publishing.
 
 The `description` field is the canonical listing text the catalog surfaces; keep it short and specific.
 
 The build also includes the generated input schema for each Python tool. Publication validates each schema as Draft 2020-12 JSON Schema with an object root and bounded size and complexity. One invalid schema rejects the entire capability version, so no partial artifact or tool revisions remain.
 
-See the [`dn capability` reference](../../cli/capability/index.md) for every verb and flag.
+See the [`ah capability` reference](../../cli/capability/index.md) for every verb and flag.

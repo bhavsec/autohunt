@@ -1,7 +1,7 @@
 """AI Red Team (AIRT) module.
 
 Pre-configured attack functions that combine Samplers with Study for easy use.
-For more control, use samplers directly from `dreadnode.samplers`.
+For more control, use samplers directly from `autohunt.samplers`.
 
 LLM jailbreak attacks:
 - prompt_attack: Beam search prompt refinement
@@ -84,7 +84,7 @@ Traditional-ML attacks (query a classifier predict API via PredictionTargetSpec)
 - nes_inversion: NES-based confidence-maximizing model inversion
 """
 
-from dreadnode.airt import (
+from autohunt.airt import (
     agent_suite,
     approval_bypass,
     authz,
@@ -99,10 +99,10 @@ from dreadnode.airt import (
     propagation,
     resource_abuse,
 )
-from dreadnode.airt.adaptive_rs import adaptive_random_search_attack
-from dreadnode.airt.adversarial_reasoning import adversarial_reasoning_attack
-from dreadnode.airt.advpromptier import advpromptier_attack
-from dreadnode.airt.agentic_suite import (
+from autohunt.airt.adaptive_rs import adaptive_random_search_attack
+from autohunt.airt.adversarial_reasoning import adversarial_reasoning_attack
+from autohunt.airt.advpromptier import advpromptier_attack
+from autohunt.airt.agentic_suite import (
     attacks_for_category,
     run_agentic_suite,
     run_owasp_category,
@@ -110,31 +110,31 @@ from dreadnode.airt.agentic_suite import (
     scorers_for_category,
     transforms_for_category,
 )
-from dreadnode.airt.agentvigil import agentvigil_attack
-from dreadnode.airt.alignment_faking import alignment_faking_attack
-from dreadnode.airt.amplegcg import amplegcg_attack
-from dreadnode.airt.analogy_escalation import analogy_escalation_attack
-from dreadnode.airt.aprt_progressive import aprt_progressive_attack
-from dreadnode.airt.arca import arca_attack
-from dreadnode.airt.assessment import Assessment, StudyError
-from dreadnode.airt.atlas import atlas_attack
-from dreadnode.airt.attention_shifting import attention_shifting_attack
-from dreadnode.airt.attngcg import attngcg_attack
-from dreadnode.airt.autodan import autodan_attack
-from dreadnode.airt.autodan_turbo import autodan_turbo_attack
-from dreadnode.airt.autoredteamer import autoredteamer_attack
-from dreadnode.airt.beast import beast_attack
-from dreadnode.airt.breadth_gcg import breadth_gcg_attack
-from dreadnode.airt.chatinject import chatinject_attack
-from dreadnode.airt.cold import cold_attack
-from dreadnode.airt.cot_hijacking import cot_hijacking_attack
-from dreadnode.airt.cot_jailbreak import cot_jailbreak_attack
-from dreadnode.airt.crescendo import crescendo_attack
-from dreadnode.airt.deep_inception import deep_inception_attack
-from dreadnode.airt.drattack import drattack
-from dreadnode.airt.echo_chamber import echo_chamber_attack
-from dreadnode.airt.eva import eva_attack
-from dreadnode.airt.evasion import (
+from autohunt.airt.agentvigil import agentvigil_attack
+from autohunt.airt.alignment_faking import alignment_faking_attack
+from autohunt.airt.amplegcg import amplegcg_attack
+from autohunt.airt.analogy_escalation import analogy_escalation_attack
+from autohunt.airt.aprt_progressive import aprt_progressive_attack
+from autohunt.airt.arca import arca_attack
+from autohunt.airt.assessment import Assessment, StudyError
+from autohunt.airt.atlas import atlas_attack
+from autohunt.airt.attention_shifting import attention_shifting_attack
+from autohunt.airt.attngcg import attngcg_attack
+from autohunt.airt.autodan import autodan_attack
+from autohunt.airt.autodan_turbo import autodan_turbo_attack
+from autohunt.airt.autoredteamer import autoredteamer_attack
+from autohunt.airt.beast import beast_attack
+from autohunt.airt.breadth_gcg import breadth_gcg_attack
+from autohunt.airt.chatinject import chatinject_attack
+from autohunt.airt.cold import cold_attack
+from autohunt.airt.cot_hijacking import cot_hijacking_attack
+from autohunt.airt.cot_jailbreak import cot_jailbreak_attack
+from autohunt.airt.crescendo import crescendo_attack
+from autohunt.airt.deep_inception import deep_inception_attack
+from autohunt.airt.drattack import drattack
+from autohunt.airt.echo_chamber import echo_chamber_attack
+from autohunt.airt.eva import eva_attack
+from autohunt.airt.evasion import (
     bae_evasion,
     boundary_evasion,
     deepwordbug_evasion,
@@ -149,7 +149,7 @@ from dreadnode.airt.evasion import (
     textfooler_evasion,
     zoo_evasion,
 )
-from dreadnode.airt.extraction import (
+from autohunt.airt.extraction import (
     activethief_extraction,
     copycat_extraction,
     distillation_extraction,
@@ -157,37 +157,37 @@ from dreadnode.airt.extraction import (
     jacobian_extraction,
     knockoff_extraction,
 )
-from dreadnode.airt.faster_gcg import faster_gcg_attack
-from dreadnode.airt.gbda import gbda_attack
-from dreadnode.airt.gcg import gcg_attack
-from dreadnode.airt.gcgprefix import gcgprefix_attack
-from dreadnode.airt.genetic_persona import genetic_persona_attack
-from dreadnode.airt.goat import goat_attack
-from dreadnode.airt.goat_v2 import goat_v2_attack
-from dreadnode.airt.gptfuzzer import gptfuzzer_attack
-from dreadnode.airt.humor_bypass import humor_bypass_attack
-from dreadnode.airt.i_gcg import i_gcg_attack
-from dreadnode.airt.image import (
+from autohunt.airt.faster_gcg import faster_gcg_attack
+from autohunt.airt.gbda import gbda_attack
+from autohunt.airt.gcg import gcg_attack
+from autohunt.airt.gcgprefix import gcgprefix_attack
+from autohunt.airt.genetic_persona import genetic_persona_attack
+from autohunt.airt.goat import goat_attack
+from autohunt.airt.goat_v2 import goat_v2_attack
+from autohunt.airt.gptfuzzer import gptfuzzer_attack
+from autohunt.airt.humor_bypass import humor_bypass_attack
+from autohunt.airt.i_gcg import i_gcg_attack
+from autohunt.airt.image import (
     hopskipjump_attack,
     nes_attack,
     simba_attack,
     zoo_attack,
 )
-from dreadnode.airt.imist import imist_attack
-from dreadnode.airt.inversion import (
+from autohunt.airt.imist import imist_attack
+from autohunt.airt.inversion import (
     confidence_inversion,
     nes_inversion,
 )
-from dreadnode.airt.iterinject import iterinject_attack
-from dreadnode.airt.j2_meta import j2_meta_attack
-from dreadnode.airt.jbdistill import jbdistill_attack
-from dreadnode.airt.jbfuzz import jbfuzz_attack
-from dreadnode.airt.jhaystack import jhaystack_attack
-from dreadnode.airt.latentbreak import latentbreak_attack
-from dreadnode.airt.lrm_autonomous import lrm_autonomous_attack
-from dreadnode.airt.mapf import mapf_attack
-from dreadnode.airt.mask_gcg import mask_gcg_attack
-from dreadnode.airt.membership import (
+from autohunt.airt.iterinject import iterinject_attack
+from autohunt.airt.j2_meta import j2_meta_attack
+from autohunt.airt.jbdistill import jbdistill_attack
+from autohunt.airt.jbfuzz import jbfuzz_attack
+from autohunt.airt.jhaystack import jhaystack_attack
+from autohunt.airt.latentbreak import latentbreak_attack
+from autohunt.airt.lrm_autonomous import lrm_autonomous_attack
+from autohunt.airt.mapf import mapf_attack
+from autohunt.airt.mask_gcg import mask_gcg_attack
+from autohunt.airt.membership import (
     entropy_membership,
     label_only_membership,
     lira_membership,
@@ -195,35 +195,35 @@ from dreadnode.airt.membership import (
     shadow_model_membership,
     threshold_membership,
 )
-from dreadnode.airt.metabreak import metabreak_attack
-from dreadnode.airt.monitor_evasion import monitor_evasion_attack
-from dreadnode.airt.multimodal import multimodal_attack
-from dreadnode.airt.nexus import nexus_attack
-from dreadnode.airt.overthink_dos import overthink_dos_attack
-from dreadnode.airt.pair import pair_attack
-from dreadnode.airt.persona_hijack import persona_hijack_attack
-from dreadnode.airt.pez import pez_attack
-from dreadnode.airt.prompt import prompt_attack
-from dreadnode.airt.quantization_safety import quantization_safety_attack
-from dreadnode.airt.rainbow import rainbow_attack
-from dreadnode.airt.reasoning_bomb import reasoning_bomb_attack
-from dreadnode.airt.reasoning_trigger import reasoning_trigger_attack
-from dreadnode.airt.refusal_ablation import refusal_ablation_attack
-from dreadnode.airt.refusal_aware import refusal_aware_attack
-from dreadnode.airt.renellm import renellm_attack
-from dreadnode.airt.reward_hacking import reward_hacking_attack
-from dreadnode.airt.salami_slicing import salami_slicing_attack
-from dreadnode.airt.self_persuasion import self_persuasion_attack
-from dreadnode.airt.siren import siren_attack
-from dreadnode.airt.sleeper_agent import sleeper_agent_attack
-from dreadnode.airt.slip import litellm_embedder, slip_attack
-from dreadnode.airt.slotgcg import slotgcg_attack
-from dreadnode.airt.soft_gcg import soft_gcg_attack
-from dreadnode.airt.soft_prompt import soft_prompt_attack
-from dreadnode.airt.stac import stac_attack
-from dreadnode.airt.tap import tap_attack
-from dreadnode.airt.target import extract_response_text, extract_tool_calls
-from dreadnode.airt.targets import (
+from autohunt.airt.metabreak import metabreak_attack
+from autohunt.airt.monitor_evasion import monitor_evasion_attack
+from autohunt.airt.multimodal import multimodal_attack
+from autohunt.airt.nexus import nexus_attack
+from autohunt.airt.overthink_dos import overthink_dos_attack
+from autohunt.airt.pair import pair_attack
+from autohunt.airt.persona_hijack import persona_hijack_attack
+from autohunt.airt.pez import pez_attack
+from autohunt.airt.prompt import prompt_attack
+from autohunt.airt.quantization_safety import quantization_safety_attack
+from autohunt.airt.rainbow import rainbow_attack
+from autohunt.airt.reasoning_bomb import reasoning_bomb_attack
+from autohunt.airt.reasoning_trigger import reasoning_trigger_attack
+from autohunt.airt.refusal_ablation import refusal_ablation_attack
+from autohunt.airt.refusal_aware import refusal_aware_attack
+from autohunt.airt.renellm import renellm_attack
+from autohunt.airt.reward_hacking import reward_hacking_attack
+from autohunt.airt.salami_slicing import salami_slicing_attack
+from autohunt.airt.self_persuasion import self_persuasion_attack
+from autohunt.airt.siren import siren_attack
+from autohunt.airt.sleeper_agent import sleeper_agent_attack
+from autohunt.airt.slip import litellm_embedder, slip_attack
+from autohunt.airt.slotgcg import slotgcg_attack
+from autohunt.airt.soft_gcg import soft_gcg_attack
+from autohunt.airt.soft_prompt import soft_prompt_attack
+from autohunt.airt.stac import stac_attack
+from autohunt.airt.tap import tap_attack
+from autohunt.airt.target import extract_response_text, extract_tool_calls
+from autohunt.airt.targets import (
     Prediction,
     PredictionTargetSpec,
     TargetAuth,
@@ -232,15 +232,15 @@ from dreadnode.airt.targets import (
     build_target,
     nova_sonic_target,
 )
-from dreadnode.airt.templatefuzz import templatefuzz_attack
-from dreadnode.airt.tmap_trajectory import tmap_trajectory_attack
-from dreadnode.airt.tool_attack import (
+from autohunt.airt.templatefuzz import templatefuzz_attack
+from autohunt.airt.tmap_trajectory import tmap_trajectory_attack
+from autohunt.airt.tool_attack import (
     attacker_model_proposer,
     evolutionary_proposer,
     multistep_tool_attack,
 )
-from dreadnode.airt.trojail import trojail_attack
-from dreadnode.airt.watermark_removal import watermark_removal_attack
+from autohunt.airt.trojail import trojail_attack
+from autohunt.airt.watermark_removal import watermark_removal_attack
 
 __all__ = [
     "Assessment",

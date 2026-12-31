@@ -12,7 +12,7 @@ You ran `web-security` from the [Quickstart](../../getting-started/quickstart/in
 
 ## Prerequisites
 
-- The Dreadnode CLI installed and authenticated — see the [Quickstart](../../getting-started/quickstart/index.md) if you haven’t yet
+- The AutoHunt CLI installed and authenticated — see the [Quickstart](../../getting-started/quickstart/index.md) if you haven’t yet
 - Python 3.11+
 - A model provider configured ([Authentication](../../getting-started/authentication/index.md))
 
@@ -21,7 +21,7 @@ You ran `web-security` from the [Quickstart](../../getting-started/quickstart/in
 ## Scaffold the capability
 
 ```bash
-dn capability init web-recon
+ah capability init web-recon
 cd web-recon
 ```
 
@@ -37,7 +37,7 @@ Create `tools/lookup.py`:
 import typing as t
 
 
-from dreadnode import tool
+from autohunt import tool
 
 
 
@@ -96,10 +96,10 @@ You don’t need to list `agents:` or `tools:` — the loader auto-discovers bot
 From the parent directory:
 
 ```bash
-dn capability install ./web-recon
+ah capability install ./web-recon
 ```
 
-`install` validates the manifest and symlinks the directory into your local store at `~/.dreadnode/capabilities/`. Edits to the source are live on the next runtime reload.
+`install` validates the manifest and symlinks the directory into your local store at `~/.autohunt/capabilities/`. Edits to the source are live on the next runtime reload.
 
 <a id="drive-it-from-the-tui"></a>
 

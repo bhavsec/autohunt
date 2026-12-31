@@ -20,7 +20,7 @@ from html import unescape
 from typing import Annotated
 
 import httpx
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 from pydantic import PrivateAttr
 
 # Free provider URL patterns: (homepage, inbox_url_template)

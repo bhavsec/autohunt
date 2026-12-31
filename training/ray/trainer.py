@@ -18,13 +18,13 @@ from typing import TYPE_CHECKING
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from dreadnode.training.ray.callbacks import CallbackHandler, TrainerCallback
-from dreadnode.training.ray.learner import TrainingBatch, compute_log_probs, grpo_loss
+from autohunt.training.ray.callbacks import CallbackHandler, TrainerCallback
+from autohunt.training.ray.learner import TrainingBatch, compute_log_probs, grpo_loss
 
 if TYPE_CHECKING:
-    from dreadnode.models.local import LocalModel
-    from dreadnode.storage.storage import Storage
-    from dreadnode.training.ray.config import RayGRPOConfig
+    from autohunt.models.local import LocalModel
+    from autohunt.storage.storage import Storage
+    from autohunt.training.ray.config import RayGRPOConfig
 
 
 @dataclass
@@ -709,7 +709,7 @@ class RayGRPOTrainer:
             return None
 
         try:
-            from dreadnode.models.local import LocalModel
+            from autohunt.models.local import LocalModel
 
             # Auto-increment version if not specified
             if version is None:

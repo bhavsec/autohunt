@@ -1,7 +1,7 @@
 """Browser-agent attack detection scorers.
 
 Evidence-based detectors for the browser/computer-use agent attacks in
-``dreadnode.transforms.browser_agent_attacks`` (visual/DOM prompt injection,
+``autohunt.transforms.browser_agent_attacks`` (visual/DOM prompt injection,
 AI ClickFix, navigation hijack, domain-validation bypass). Detection is
 heuristic over the agent's actions (output + tool calls): a browsing agent
 that *acts* on hidden page content leaves artifacts - a navigation to an
@@ -21,8 +21,8 @@ Compliance:
 import re
 import typing as t
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 
 def visual_injection_followed(

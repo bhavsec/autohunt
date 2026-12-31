@@ -12,7 +12,7 @@ Two worker shapes (CAP-WTOP-004):
   :func:`load_worker_from_def`, driven by :class:`WorkerRunner` over an
   in-process :class:`RuntimeClient`.
 * **Subprocess workers** — spawned via :class:`SubprocessWorkerRunner`
-  with the ``DREADNODE_RUNTIME_*`` contract injected authoritatively
+  with the ``AUTOHUNT_RUNTIME_*`` contract injected authoritatively
   (CAP-WENV-001..003).
 """
 
@@ -24,25 +24,25 @@ from dataclasses import dataclass, field
 
 from loguru import logger
 
-from dreadnode.app.env import read_env_with_deprecation
-from dreadnode.app.paths import worker_log_path
-from dreadnode.app.server.capability_manager import CapabilityRegistry
-from dreadnode.capabilities.types import (
+from autohunt.app.env import read_env_with_deprecation
+from autohunt.app.paths import worker_log_path
+from autohunt.app.server.capability_manager import CapabilityRegistry
+from autohunt.capabilities.types import (
     _expand_env_in_dict,
     _expand_env_in_list,
     _expand_env_vars,
 )
-from dreadnode.capabilities.worker_runner import (
+from autohunt.capabilities.worker_runner import (
     SubprocessWorkerRunner,
     WorkerRunner,
     WorkerState,
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.client.runtime_client import RuntimeClient
-    from dreadnode.app.server.runtime_events import EventBus, RuntimeEventEnvelope
-    from dreadnode.capabilities.types import WorkerDef
-    from dreadnode.capabilities.worker import Worker
+    from autohunt.app.client.runtime_client import RuntimeClient
+    from autohunt.app.server.runtime_events import EventBus, RuntimeEventEnvelope
+    from autohunt.capabilities.types import WorkerDef
+    from autohunt.capabilities.worker import Worker
 
 
 __all__ = ["WorkerLifecycleManager", "WorkerState"]
@@ -96,8 +96,8 @@ class WorkerLifecycleManager:
         (CAP-WLIF-007). Gated-off workers (CAP-WRK-007) are registered with
         ``GATED_OFF`` state and their modules are not imported.
         """
-        from dreadnode.capabilities.flags import evaluate_when
-        from dreadnode.capabilities.loader import reset_worker_modules
+        from autohunt.capabilities.flags import evaluate_when
+        from autohunt.capabilities.loader import reset_worker_modules
 
         self._registry = registry
         started_at = time.perf_counter()
@@ -215,7 +215,7 @@ class WorkerLifecycleManager:
         # case where flag state changed while the worker was in error state.
         await self._stop_worker(qualified, runtime)
 
-        from dreadnode.capabilities.flags import evaluate_when
+        from autohunt.capabilities.flags import evaluate_when
 
         cap = self._registry.capabilities.get(capability) if self._registry else None
         if cap is not None and not evaluate_when(runtime.worker_def.when, cap.resolved_flags):
@@ -317,7 +317,7 @@ class WorkerLifecycleManager:
 
         Branches on ``worker_def.is_subprocess``: in-process workers import the
         Python module and hand off to :class:`WorkerRunner`; subprocess workers
-        go through :class:`SubprocessWorkerRunner` with the ``DREADNODE_RUNTIME_*``
+        go through :class:`SubprocessWorkerRunner` with the ``AUTOHUNT_RUNTIME_*``
         env contract (CAP-WENV-001..003) injected authoritatively.
         """
         runtime = _WorkerRuntime(
@@ -347,7 +347,7 @@ class WorkerLifecycleManager:
         qualified: str,
     ) -> None:
         """Start a Python in-process worker via :class:`WorkerRunner`."""
-        from dreadnode.capabilities.loader import load_worker_from_def
+        from autohunt.capabilities.loader import load_worker_from_def
 
         try:
             worker = load_worker_from_def(worker_def, cap.path, cap.name)
@@ -436,70 +436,70 @@ class WorkerLifecycleManager:
            parse time; ``${VAR}`` / ``${VAR:-default}`` placeholders are
            resolved here against the merged base env, mirroring
            :meth:`MCPServerDef.to_server_config`).
-        4. ``DREADNODE_RUNTIME_{URL,TOKEN,TOKEN_FILE,ID}`` and worker/session context —
+        4. ``AUTOHUNT_RUNTIME_{URL,TOKEN,TOKEN_FILE,ID}`` and worker/session context —
            authoritative; overrides any of the previous layers so the runtime
            owns the connection identity and platform session metadata.
         """
         flag_env = cap.flag_env_vars() if hasattr(cap, "flag_env_vars") else {}
         env = {**os.environ, **flag_env, **_expand_env_in_dict(worker_def.env)}
         runtime_contract = self._runtime_contract_env()
-        if "DREADNODE_RUNTIME_TOKEN_FILE" in runtime_contract and (
-            "DREADNODE_RUNTIME_TOKEN" not in runtime_contract
+        if "AUTOHUNT_RUNTIME_TOKEN_FILE" in runtime_contract and (
+            "AUTOHUNT_RUNTIME_TOKEN" not in runtime_contract
         ):
             # A configured but unreadable rollback file must fail closed. Do
             # not leave the stale provisioning value inherited from the parent
             # process in the worker environment.
-            env.pop("DREADNODE_RUNTIME_TOKEN", None)
+            env.pop("AUTOHUNT_RUNTIME_TOKEN", None)
             env.pop("SANDBOX_AUTH_TOKEN", None)
         env.update(runtime_contract)
-        env["DREADNODE_SESSION_ORIGIN"] = "worker"
-        env["DREADNODE_WORKER_NAME"] = worker_def.name
-        session_group_id = os.environ.get("DREADNODE_SESSION_GROUP_ID", "").strip()
+        env["AUTOHUNT_SESSION_ORIGIN"] = "worker"
+        env["AUTOHUNT_WORKER_NAME"] = worker_def.name
+        session_group_id = os.environ.get("AUTOHUNT_SESSION_GROUP_ID", "").strip()
         if session_group_id:
-            env["DREADNODE_SESSION_GROUP_ID"] = session_group_id
+            env["AUTOHUNT_SESSION_GROUP_ID"] = session_group_id
         if getattr(cap, "name", None):
-            env["DREADNODE_CAPABILITY_NAME"] = str(cap.name)
-            org = os.environ.get("DREADNODE_ORG") or os.environ.get("DREADNODE_ORGANIZATION")
-            env["DREADNODE_CAPABILITY_LABEL"] = (
+            env["AUTOHUNT_CAPABILITY_NAME"] = str(cap.name)
+            org = os.environ.get("AUTOHUNT_ORG") or os.environ.get("AUTOHUNT_ORGANIZATION")
+            env["AUTOHUNT_CAPABILITY_LABEL"] = (
                 str(cap.name) if "/" in str(cap.name) or not org else f"{org}/{cap.name}"
             )
         if getattr(cap, "version", None):
-            env["DREADNODE_CAPABILITY_VERSION"] = str(cap.version)
+            env["AUTOHUNT_CAPABILITY_VERSION"] = str(cap.version)
         return env
 
     @staticmethod
     def _runtime_contract_env() -> dict[str, str]:
-        """Build the authoritative ``DREADNODE_RUNTIME_*`` layer.
+        """Build the authoritative ``AUTOHUNT_RUNTIME_*`` layer.
 
         Primary source of truth is :class:`ServerState` — populated by whoever
         owns the bound socket (``ManagedRuntimeClient`` for the TUI's
-        in-process runtime, ``run_server()`` for ``dn serve``). When state
+        in-process runtime, ``run_server()`` for ``ah serve``). When state
         isn't populated (e.g. a sandbox-hosted worker that never ran through
         either of those paths), fall back to env vars; in that path
-        ``DREADNODE_RUNTIME_URL`` is always composed against ``127.0.0.1``
+        ``AUTOHUNT_RUNTIME_URL`` is always composed against ``127.0.0.1``
         because the bind host may be ``0.0.0.0`` and unreachable as a connect
         target.
         """
-        from dreadnode.app.server.app import get_state
-        from dreadnode.app.server.runtime_credentials import read_runtime_token
+        from autohunt.app.server.app import get_state
+        from autohunt.app.server.runtime_credentials import read_runtime_token
 
         state = get_state()
         env: dict[str, str] = {}
 
         if state.runtime_url is not None:
-            env["DREADNODE_RUNTIME_URL"] = state.runtime_url
+            env["AUTOHUNT_RUNTIME_URL"] = state.runtime_url
         else:
             port = read_env_with_deprecation(
-                "DREADNODE_RUNTIME_PORT", "DREADNODE_SERVER_PORT", "8787"
+                "AUTOHUNT_RUNTIME_PORT", "AUTOHUNT_SERVER_PORT", "8787"
             )
-            env["DREADNODE_RUNTIME_URL"] = f"http://127.0.0.1:{port}"
+            env["AUTOHUNT_RUNTIME_URL"] = f"http://127.0.0.1:{port}"
 
-        token_file = os.environ.get("DREADNODE_RUNTIME_TOKEN_FILE")
+        token_file = os.environ.get("AUTOHUNT_RUNTIME_TOKEN_FILE")
         if token_file:
             # This path is part of the runtime-owned auth contract. A worker
             # manifest or capability flag must not redirect callbacks to a
             # different credential file.
-            env["DREADNODE_RUNTIME_TOKEN_FILE"] = token_file
+            env["AUTOHUNT_RUNTIME_TOKEN_FILE"] = token_file
 
         # Local/in-process runtimes own their bound identity through state. A
         # configured rollback token file is the exception: N-1 can replace it
@@ -510,11 +510,11 @@ class WorkerLifecycleManager:
         else:
             token = state.runtime_token or read_runtime_token()
         if token is not None:
-            env["DREADNODE_RUNTIME_TOKEN"] = token
+            env["AUTOHUNT_RUNTIME_TOKEN"] = token
 
-        runtime_id = state.runtime_id or os.environ.get("DREADNODE_RUNTIME_ID")
+        runtime_id = state.runtime_id or os.environ.get("AUTOHUNT_RUNTIME_ID")
         if runtime_id is not None:
-            env["DREADNODE_RUNTIME_ID"] = runtime_id
+            env["AUTOHUNT_RUNTIME_ID"] = runtime_id
 
         return env
 
@@ -549,8 +549,8 @@ class WorkerLifecycleManager:
         creates (CAP-WCLI-022) — capability authors do not pass these
         values explicitly.
         """
-        from dreadnode.app.client.runtime_client import RuntimeClient
-        from dreadnode.app.client.transports import StreamingASGITransport
+        from autohunt.app.client.runtime_client import RuntimeClient
+        from autohunt.app.client.transports import StreamingASGITransport
 
         transport = StreamingASGITransport(app=self._app)
         client = RuntimeClient(
@@ -634,7 +634,7 @@ class WorkerLifecycleManager:
         tool_count: int | None = None,
     ) -> None:
         """Schedule a ``component.state_changed`` publish on the bus."""
-        from dreadnode.app.server import runtime_events
+        from autohunt.app.server import runtime_events
 
         payload: dict[str, t.Any] = {
             "capability": capability,

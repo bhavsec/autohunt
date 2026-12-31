@@ -1,6 +1,6 @@
 from loguru import logger
 
-from dreadnode.agents.tools import tool
+from autohunt.agents.tools import tool
 
 
 @tool

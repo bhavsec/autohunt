@@ -6,9 +6,9 @@ from rich.text import Text
 from textual.message import Message
 from textual.widgets.option_list import Option
 
-from dreadnode.app.tui.commands import SLASH_COMMANDS, SlashCommand, visible_slash_commands
-from dreadnode.app.tui.theme import ACCENT, FG, FG_MUTED, FG_SUBTLE
-from dreadnode.app.tui.widgets.overlay_mixin import OverlayMixin
+from autohunt.app.tui.commands import SLASH_COMMANDS, SlashCommand, visible_slash_commands
+from autohunt.app.tui.theme import ACCENT, FG, FG_MUTED, FG_SUBTLE
+from autohunt.app.tui.widgets.overlay_mixin import OverlayMixin
 
 
 class SlashOverlay(OverlayMixin):

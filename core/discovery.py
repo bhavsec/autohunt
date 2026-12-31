@@ -5,7 +5,7 @@ import typing as t
 from dataclasses import dataclass
 from pathlib import Path
 
-from dreadnode.core.exceptions import warn_at_user_stacklevel
+from autohunt.core.exceptions import warn_at_user_stacklevel
 
 T = t.TypeVar("T")
 

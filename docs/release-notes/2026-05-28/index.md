@@ -30,7 +30,7 @@ New capability bundles for Android APK research and issue-tracker integrations l
 
 ## Improvements
 
-- **Assistant-led CLI guides across all surfaces.** Every in-product CLI guide (capability, task/environment, dataset, model, evaluation, optimization, world manifest, trajectory, training) is rewritten into a two-tab layout with an ‘Ask an agent’ tab, accurate `dn` alias commands, and corrected flags.
+- **Assistant-led CLI guides across all surfaces.** Every in-product CLI guide (capability, task/environment, dataset, model, evaluation, optimization, world manifest, trajectory, training) is rewritten into a two-tab layout with an ‘Ask an agent’ tab, accurate `ah` alias commands, and corrected flags.
 - **CLI guide launcher button labels clarified.** Launcher buttons across nine surfaces now use accurate action verbs (Create, Evaluate, Optimize, Train) instead of generic or incorrect labels.
 - **AIRT and Traces visual language overhaul.** The AIRT Traces view and shared TraceViewer now use consistent design-system primitives, unified span-category colors, and a redesigned trace control bar.
 
@@ -40,9 +40,9 @@ New capability bundles for Android APK research and issue-tracker integrations l
 
 - **Large-trajectory judge staging no longer fails.** Outcome-judge staging no longer errors on large eval trajectories; the sandbox now fetches the trajectory directly via session ID instead of having it serialized and shipped by the API.
 - **Session transcripts no longer truncated.** Session transcripts now load all messages via cursor pagination — previously, sessions with more than 2,000 messages were silently truncated, dropping the most recent ones.
-- **`dn task validate` accepts compound verification methods.** `dn task validate` now accepts `flag_and_judge` and `script_and_judge`, fixing validation failures across 248 tasks.
+- **`ah task validate` accepts compound verification methods.** `ah task validate` now accepts `flag_and_judge` and `script_and_judge`, fixing validation failures across 248 tasks.
 - **TUI Ctrl+C now copies to clipboard.** In the agent TUI, Ctrl+C copies selected text to clipboard (with fallback to pbcopy/xclip/xsel/wl-copy); use Ctrl+Q to quit.
-- **TUI hosted model list no longer shrinks after restart.** New platform model deployments now appear in the TUI without manually deleting `~/.dreadnode/proxy-models.json`.
+- **TUI hosted model list no longer shrinks after restart.** New platform model deployments now appear in the TUI without manually deleting `~/.autohunt/proxy-models.json`.
 - **TUI /models screen respects admin model ordering.** The TUI `/models` screen now displays models in the order configured by your admin instead of re-sorting alphabetically.
 - **TUI no longer crashes on mid-load screen navigation.** The TUI no longer throws a `NoMatches` exception when navigating away from a screen while a background worker is still loading data.
 - **Image files render correctly in the environment file viewer.** Image files in the environment file viewer now render as images instead of garbled binary content.

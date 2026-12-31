@@ -4,10 +4,10 @@ Parsing helpers for extracting rigging models from text
 
 import typing as t
 
-from dreadnode.generators.exceptions import MissingModelError
+from autohunt.generators.exceptions import MissingModelError
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.models import ModelT
+    from autohunt.generators.models import ModelT
 
 
 def parse(text: str, model_type: type["ModelT"]) -> tuple["ModelT", slice]:

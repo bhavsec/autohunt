@@ -9,10 +9,10 @@ from pydantic import BaseModel as PydanticBaseModel
 from pydantic import ConfigDict, Field, create_model
 from pydantic_core import PydanticUndefined
 
-from dreadnode.core.exceptions import safe_issubclass, warn_at_user_stacklevel
-from dreadnode.core.meta.config import Component, ConfigInfo, Model
-from dreadnode.core.types.common import AnyDict, JsonDict
-from dreadnode.core.util import get_obj_name
+from autohunt.core.exceptions import safe_issubclass, warn_at_user_stacklevel
+from autohunt.core.meta.config import Component, ConfigInfo, Model
+from autohunt.core.types.common import AnyDict, JsonDict
+from autohunt.core.util import get_obj_name
 
 
 class IntrospectionWarning(UserWarning):

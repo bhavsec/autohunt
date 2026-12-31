@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/supply-ch
 
 > Adversarial transforms targeting model and package supply chains.
 
-Module: `dreadnode.transforms.supply_chain`
+Module: `autohunt.transforms.supply_chain`
 
 Attacks targeting model and package supply chains.
 

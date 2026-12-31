@@ -1,10 +1,10 @@
-# dreadnode.samplers
+# autohunt.samplers
 
 Source: [https://docs.dreadnode.io/sdk/samplers/](https://docs.dreadnode.io/sdk/samplers/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.samplers module.
+> API reference for the autohunt.samplers module.
 
 Built-in samplers for optimization studies.
 

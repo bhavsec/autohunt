@@ -13,7 +13,7 @@ import torch.nn.functional as F
 from torch import nn
 from torch.utils.data import Dataset
 
-from dreadnode.training.ray.config import GRPOLossConfig, RayGRPOConfig
+from autohunt.training.ray.config import GRPOLossConfig, RayGRPOConfig
 
 
 @dataclass

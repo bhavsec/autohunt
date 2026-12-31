@@ -3,7 +3,7 @@
 This module centralizes the color scheme and provides a Rich theme object
 for consistent styling of Markdown and other Rich-rendered content.
 
-The palette is aligned with the variables in `dreadnode.tcss`.
+The palette is aligned with the variables in `autohunt.tcss`.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 
 # --- Color Palette -----------------------------------------------------------
-# Single source of truth for both render paths. `dreadnode.tcss` declares its
+# Single source of truth for both render paths. `autohunt.tcss` declares its
 # `$` variables as aliases of the `$dn-*` theme variables that `app.py` feeds
 # from the constants below, so a value changed here reaches the stylesheet on
 # its own. Never write a literal hex into the stylesheet — it would be correct
@@ -19,11 +19,11 @@ import os
 
 
 def _is_light() -> bool:
-    """Whether ``DREADNODE_TUI_THEME`` selects the light palette.
+    """Whether ``AUTOHUNT_TUI_THEME`` selects the light palette.
 
     Any other value — unset, misspelled, or explicitly ``dark`` — selects dark.
     """
-    return os.environ.get("DREADNODE_TUI_THEME", "dark").strip().lower() == "light"
+    return os.environ.get("AUTOHUNT_TUI_THEME", "dark").strip().lower() == "light"
 
 
 # Read once at import. The palette is baked into the module constants below and

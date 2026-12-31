@@ -4,11 +4,11 @@ import typing as t
 from dataclasses import dataclass
 from pathlib import Path
 
-from dreadnode.app.diagnostics import redact_sensitive_text
+from autohunt.app.diagnostics import redact_sensitive_text
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents import Agent
-    from dreadnode.app.server.capability_manager import CapabilityRegistry
+    from autohunt.agents import Agent
+    from autohunt.app.server.capability_manager import CapabilityRegistry
 
 
 @dataclass

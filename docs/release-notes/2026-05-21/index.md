@@ -32,16 +32,16 @@ Eval tasks now support compound verification strategies that chain mechanical ch
 - **TUI keystroke performance.** Keystroke routing is now ~400× faster in long conversations — typing in the composer no longer slows down as conversation history grows.
 - **TUI event loop and grep tool overhaul.** The TUI no longer stalls when sync tools run blocking calls; grep gains output modes, context lines, and smarter filtering; tool result summaries now reflect actual output.
 - **TUI session commands rationalized.** `/clear` and `/reset` both now start a fresh session (preserving the old one), and the destructive in-place wipe is removed.
-- **Assistant-led CLI guide modals.** The in-product CLI guides for capabilities, tasks, environments, and models are rewritten with an assistant-led flow, accurate commands, and an ‘Ask an agent’ tab that generates a copyable `dn --prompt` launcher.
+- **Assistant-led CLI guide modals.** The in-product CLI guides for capabilities, tasks, environments, and models are rewritten with an assistant-led flow, accurate commands, and an ‘Ask an agent’ tab that generates a copyable `ah --prompt` launcher.
 - **Consistent empty states across the platform.** Empty states now distinguish ‘nothing here yet’ from ‘no filter matches’, include inline docs links, and show ghost visuals that hint at what each surface will contain.
-- **Consistent browser tab titles.** All pages now show titles in the format `{Page} | Dreadnode`, replacing a mix of inconsistent formats and blank tabs.
+- **Consistent browser tab titles.** All pages now show titles in the format `{Page} | AutoHunt`, replacing a mix of inconsistent formats and blank tabs.
 
 <a id="fixes"></a>
 
 ## Fixes
 
 - **Compound eval verification false negatives resolved.** `script_and_judge` and `flag_and_judge` no longer report failed results when the agent successfully completes a task.
-- **AIRT CLI assessment creation now surfaces in the UI.** `dn airt run` and `dn airt run-suite` now correctly connect to the platform, so runs and results appear in the assessment UI instead of silently disappearing or showing `Assessment: None`.
+- **AIRT CLI assessment creation now surfaces in the UI.** `ah airt run` and `ah airt run-suite` now correctly connect to the platform, so runs and results appear in the assessment UI instead of silently disappearing or showing `Assessment: None`.
 - **Monitoring tab reports now display content.** The Reports panel now shows the actual markdown report body instead of an S3 path pointer for reports over 10 KB.
 - **Reports tab no longer stuck on ‘Loading report content…’.** The Reports tab spinner no longer gets stuck after a deep-link reload when the report body was already cached.
 - **Sandbox readiness timeout raised to 300 seconds.** Capability-heavy sandboxes (e.g. web-security + zero-day-research) no longer time out during startup.

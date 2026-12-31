@@ -340,7 +340,7 @@ class TestCvssScore:
 class TestHandleToolCall:
     @pytest.mark.asyncio
     async def test_via_handle_tool_call(self, toolset: CredenceTool) -> None:
-        from dreadnode.agents.tools import FunctionCall, ToolCall
+        from autohunt.agents.tools import FunctionCall, ToolCall
 
         tools = {t.name: t for t in toolset.get_tools()}
         tc = ToolCall(
@@ -358,7 +358,7 @@ class TestHandleToolCall:
     async def test_overconfident_via_handle_tool_call(
         self, toolset: CredenceTool
     ) -> None:
-        from dreadnode.agents.tools import FunctionCall, ToolCall
+        from autohunt.agents.tools import FunctionCall, ToolCall
 
         tools = {t.name: t for t in toolset.get_tools()}
         tc = ToolCall(

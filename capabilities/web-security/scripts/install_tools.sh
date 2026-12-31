@@ -24,7 +24,7 @@ run_stage() {
   shift
   # Sealed images supply their tools at build time. Validate what is present
   # without entering any installer (including retry loops and package managers).
-  if [ "${DREADNODE_CAPABILITY_INSTALL:-}" = "sealed" ] && [ "$name" != validation ]; then
+  if [ "${AUTOHUNT_CAPABILITY_INSTALL:-}" = "sealed" ] && [ "$name" != validation ]; then
     return 0
   fi
   echo "web-security: starting $name" >&2
@@ -382,7 +382,7 @@ install_browser() {
   # Reuse browser caches supplied by the image. Browser downloads are optional
   # and are skipped entirely in sealed deployments.
   AGENT_BROWSER_CACHE="${AGENT_BROWSER_CACHE_DIR:-$HOME/.cache/agent-browser}"
-  if [ "${DREADNODE_CAPABILITY_INSTALL:-}" != "sealed" ] && [ ! -d "$AGENT_BROWSER_CACHE" ]; then
+  if [ "${AUTOHUNT_CAPABILITY_INSTALL:-}" != "sealed" ] && [ ! -d "$AGENT_BROWSER_CACHE" ]; then
     retry agent-browser install || echo "WARN: agent-browser browser download failed, skipping" >&2
   fi
 }
@@ -451,9 +451,9 @@ install_fireprox() {
     mkdir -p "$HOME/git"
     retry clone_repo https://github.com/ustayready/fireprox "$FIREPROX_DIR"
   fi
-  if [ ! -f "$FIREPROX_DIR/.dreadnode-deps-installed" ]; then
+  if [ ! -f "$FIREPROX_DIR/.autohunt-deps-installed" ]; then
     retry py_install -r "$FIREPROX_DIR/requirements.txt"
-    touch "$FIREPROX_DIR/.dreadnode-deps-installed"
+    touch "$FIREPROX_DIR/.autohunt-deps-installed"
   fi
 }
 run_stage fireprox install_fireprox
@@ -495,7 +495,7 @@ if [ "${#failed_stages[@]}" -gt 0 ]; then
   exit 1
 fi
 # Retain downloaded modules after a failed pass so the next pass can reuse them.
-if [ "${DREADNODE_CAPABILITY_INSTALL:-}" != "sealed" ] && [ "$need_go" = true ]; then
+if [ "${AUTOHUNT_CAPABILITY_INSTALL:-}" != "sealed" ] && [ "$need_go" = true ]; then
   go clean -cache -modcache 2>/dev/null || true
 fi
 

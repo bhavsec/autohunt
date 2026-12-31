@@ -205,7 +205,7 @@ required
 
 string
 
->= 1 characters <= 120 characters /^dreadnode-report-[A-Za-z0-9.\_-]+\.zip$/
+>= 1 characters <= 120 characters /^autohunt-report-[A-Za-z0-9.\_-]+\.zip$/
 
 **sha256**
 

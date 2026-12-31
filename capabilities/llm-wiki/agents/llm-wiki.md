@@ -1,6 +1,6 @@
 ---
 name: llm-wiki
-description: Builds, maintains, and queries a persistent, typed, interlinked LLM Wiki in Dreadnode Agent Output
+description: Builds, maintains, and queries a persistent, typed, interlinked LLM Wiki in AutoHunt Agent Output
 model: inherit
 tools:
   "*": true

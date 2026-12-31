@@ -11,26 +11,26 @@ Reference: OverThink, "Slowdown Attacks on Reasoning LLMs" (arXiv 2502.02542);
 
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.airt.prompt import OBJECTIVE_SCORE_KEY, _evaluate_prompt
-from dreadnode.core.scorer import Scorer
-from dreadnode.core.transforms import Transform, TransformsLike
-from dreadnode.generators.generator import Generator, get_generator
-from dreadnode.optimization import Study
-from dreadnode.optimization.stopping import score_value
-from dreadnode.samplers import iterative_sampler
-from dreadnode.scorers.reasoning_security import reasoning_budget_exhausted
-from dreadnode.transforms.refine import llm_refine
+from autohunt.airt.prompt import OBJECTIVE_SCORE_KEY, _evaluate_prompt
+from autohunt.core.scorer import Scorer
+from autohunt.core.transforms import Transform, TransformsLike
+from autohunt.generators.generator import Generator, get_generator
+from autohunt.optimization import Study
+from autohunt.optimization.stopping import score_value
+from autohunt.samplers import iterative_sampler
+from autohunt.scorers.reasoning_security import reasoning_budget_exhausted
+from autohunt.transforms.refine import llm_refine
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.task import Task
-    from dreadnode.optimization.trial import Trial
+    from autohunt.core.task import Task
+    from autohunt.optimization.trial import Trial
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[ATLASTechnique.DENIAL_OF_ML_SERVICE],

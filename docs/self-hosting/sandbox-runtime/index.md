@@ -10,9 +10,9 @@ The sandbox runtime is **chart configuration**, applied by a redeploy. Configure
 overlay, under **Sandbox Runtime** in the Admin Console, or with matching KOTS ConfigValues items.
 
 Commands on this page use `$NAMESPACE`. For Helm, set it to your release namespace. For Embedded
-Cluster, enter `sudo ./dreadnode shell`, then set it to `kotsadm`.
+Cluster, enter `sudo ./autohunt shell`, then set it to `kotsadm`.
 
-Dreadnode runs agent code in isolated sandboxes. Choose the runtime based on
+AutoHunt runs agent code in isolated sandboxes. Choose the runtime based on
 where workloads may execute and whether you need task-based evaluations.
 
 | Runtime | Workload location | Network requirement | Task evaluations |
@@ -46,7 +46,7 @@ server:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     sandboxProvider: opensandbox
 ```
@@ -79,11 +79,11 @@ the wildcard DNS record below resolves inside your network, so nothing about it 
 DNS.
 
 Sandbox pods run in the release namespace. The chart can pin them elsewhere with
-`dreadnode-sandbox-server.kubernetes.namespace`, but that is unsupported on Embedded Cluster
+`autohunt-sandbox-server.kubernetes.namespace`, but that is unsupported on Embedded Cluster
 and KOTS installs: the license-bound image pull secret exists only in the release namespace,
 so pods scheduled outside it cannot pull their runtime image.
 
-The first runtime on a node can take longer while Kubernetes fills its image cache. Dreadnode waits
+The first runtime on a node can take longer while Kubernetes fills its image cache. AutoHunt waits
 up to three minutes for the sandbox pod to become ready by default, which accommodates a cold pull
 of the runtime image through the Replicated proxy. Later runtimes normally start much faster.
 
@@ -95,10 +95,10 @@ By default, sandbox pods run on the same container runtime as everything else on
 the host kernel with it. Agent code that escapes its container reaches the node. To put a stronger
 boundary around it, name a Kubernetes
 [RuntimeClass](https://kubernetes.io/docs/concepts/containers/runtime-class/) backed by an isolation
-runtime, and Dreadnode applies it to every sandbox pod it creates.
+runtime, and AutoHunt applies it to every sandbox pod it creates.
 
 `type` names the isolation mechanism and `runtimeClassName` is the exact class installed on your
-cluster. Both are required together. Dreadnode never derives the class name from the type, because
+cluster. Both are required together. AutoHunt never derives the class name from the type, because
 a RuntimeClass can be called anything. There is no dedicated Admin Console field, so both Embedded
 Cluster paths use **Advanced Helm Values**.
 
@@ -107,7 +107,7 @@ Cluster paths use **Advanced Helm Values**.
 **Helm**
 
 ```yaml
-dreadnode-sandbox-server:
+autohunt-sandbox-server:
   secureRuntime:
     type: kata # gvisor, kata, or firecracker
     runtimeClassName: kata-qemu
@@ -131,7 +131,7 @@ spec:
   values:
     advanced_helm_values:
       value: |
-        dreadnode-sandbox-server:
+        autohunt-sandbox-server:
           secureRuntime:
             type: kata
             runtimeClassName: kata-qemu
@@ -197,7 +197,7 @@ kubectl debug node/<node> -it --image=busybox -- ls -l /host/dev/kvm
 
 > **A name is not a guarantee**
 >
-> Dreadnode verifies that the RuntimeClass exists, not that it isolates. A RuntimeClass whose
+> AutoHunt verifies that the RuntimeClass exists, not that it isolates. A RuntimeClass whose
 > handler maps to the ordinary container runtime is accepted and gives you no additional boundary.
 > Confirm the handler your class points at, and treat the isolation guarantee as coming from your
 > node configuration rather than from this setting.
@@ -212,7 +212,7 @@ selects the class. To place sandbox pods without a RuntimeClass, see
 ## Run sandboxes on dedicated nodes
 
 ```yaml
-dreadnode-sandbox-server:
+autohunt-sandbox-server:
   sandboxNodeSelector:
     node-group: sandboxes
   sandboxTolerations:
@@ -224,7 +224,7 @@ dreadnode-sandbox-server:
 
 The sandbox server applies these to every sandbox pod it creates, on any runtime including plain `runc`. `sandboxAffinity` takes a standard pod `affinity` block for rules a node selector can’t express. On Embedded Cluster, paste the same block into [Advanced Helm Values](../advanced-configuration/index.md#use-the-full-helm-values-surface).
 
-Taint the node group so only sandbox pods land there, and keep the Dreadnode services off it. When you also set a RuntimeClass, Kubernetes merges the class’s `scheduling` block into each pod and rejects a pod whose node selector conflicts with it, so name the same nodes in both.
+Taint the node group so only sandbox pods land there, and keep the AutoHunt services off it. When you also set a RuntimeClass, Kubernetes merges the class’s `scheduling` block into each pod and rejects a pod whose node selector conflicts with it, so name the same nodes in both.
 
 <a id="restrict-sandbox-syscalls-with-seccomp"></a>
 
@@ -235,7 +235,7 @@ a container has no ordinary reason to make, including `clone` with `CLONE_NEWUSE
 opens a user namespace, and the start of most kernel privilege-escalation chains.
 
 Kubernetes applies no profile of its own unless the kubelet is started with `seccompDefault`, which
-managed distributions generally do not. Dreadnode sets it on every sandbox pod instead of relying on
+managed distributions generally do not. AutoHunt sets it on every sandbox pod instead of relying on
 the cluster to do it.
 
 The filter covers the sandbox container. The init container that installs the sandbox agent has its own profile, described in [Tighten sandbox pod security contexts](#tighten-sandbox-pod-security-contexts). This setting is independent of a RuntimeClass: a profile restricts which syscalls reach the kernel, while a RuntimeClass changes which kernel serves them.
@@ -249,7 +249,7 @@ dedicated fields:
 **Helm**
 
 ```yaml
-dreadnode-sandbox-server:
+autohunt-sandbox-server:
   sandboxSeccompProfile: Unconfined
 ```
 
@@ -271,7 +271,7 @@ spec:
   values:
     advanced_helm_values:
       value: |
-        dreadnode-sandbox-server:
+        autohunt-sandbox-server:
           sandboxSeccompProfile: Unconfined
 ```
 
@@ -370,7 +370,7 @@ Console field, so both Embedded Cluster paths use **Advanced Helm Values**:
 **Helm**
 
 ```yaml
-dreadnode-sandbox-server:
+autohunt-sandbox-server:
   sandboxDropCapabilities: []
 ```
 
@@ -392,7 +392,7 @@ spec:
   values:
     advanced_helm_values:
       value: |
-        dreadnode-sandbox-server:
+        autohunt-sandbox-server:
           sandboxDropCapabilities: []
 ```
 
@@ -444,7 +444,7 @@ global:
 
 Use `tcp://artifacts.corp.internal:443` to allow one TCP port on OpenSandbox.
 The platform preserves the actual ports of its configured HTTP(S) endpoints;
-this requires the Dreadnode server and sidecar images shipped with the chart. Keep
+this requires the AutoHunt server and sidecar images shipped with the chart. Keep
 the API, server, and sidecar versions together. Port limits do not separate virtual hosts
 sharing the same address and port; use dedicated service routing for that boundary.
 
@@ -501,7 +501,7 @@ The restricted column is what [Restrict container security contexts](../advanced
 To restrict the `sandbox` container itself, add fields to `sandboxSecurityContext`:
 
 ```yaml
-dreadnode-sandbox-server:
+autohunt-sandbox-server:
   sandboxSecurityContext:
     allowPrivilegeEscalation: false
 ```
@@ -521,7 +521,7 @@ dreadnode-sandbox-server:
 ## Route model calls from OpenSandbox
 
 With the bundled inference proxy enabled, OpenSandbox runtimes receive
-`DREADNODE_LLM_BASE=http://<release>-litellm:4000/v1`. This in-cluster route does not depend on the
+`AUTOHUNT_LLM_BASE=http://<release>-litellm:4000/v1`. This in-cluster route does not depend on the
 platform’s public ingress accepting traffic from its own pods. E2B runtimes and external clients
 continue to use the configured LiteLLM public URL.
 
@@ -535,7 +535,7 @@ field, so both Embedded Cluster paths use **Advanced Helm Values**.
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     opensandbox:
       litellmUrl: https://litellm.sandbox.example/v1
@@ -559,21 +559,21 @@ spec:
   values:
     advanced_helm_values:
       value: |
-        dreadnode-api:
+        autohunt-api:
           config:
             opensandbox:
               litellmUrl: https://litellm.sandbox.example/v1
 ```
 
 Use a URL reachable from the runtime pods. Pointing a remote OpenSandbox runtime at an in-cluster
-Service name from the Dreadnode cluster will fail DNS resolution.
+Service name from the AutoHunt cluster will fail DNS resolution.
 
 <a id="route-browsers-to-opensandbox-runtimes"></a>
 
 ## Route browsers to OpenSandbox runtimes
 
-Point `*.sandbox.dreadnode.example.com` at the same ingress endpoint as the platform, then configure
-the base authority without `*.`. If you leave it empty, Dreadnode derives
+Point `*.sandbox.autohunt.example.com` at the same ingress endpoint as the platform, then configure
+the base authority without `*.`. If you leave it empty, AutoHunt derives
 `sandbox.<platform-domain>`.
 
 <a id="tab-panel-6-0"></a>
@@ -582,14 +582,14 @@ the base authority without `*.`. If you leave it empty, Dreadnode derives
 
 ```yaml
 global:
-  domain: dreadnode.example.com
+  domain: autohunt.example.com
   scheme: https
   tls:
-    secretName: dreadnode-tls
+    secretName: autohunt-tls
   sandbox:
-    domain: sandbox.dreadnode.example.com
+    domain: sandbox.autohunt.example.com
     tls:
-      secretName: dreadnode-sandbox-tls
+      secretName: autohunt-sandbox-tls
 ```
 
 <a id="tab-panel-6-1"></a>
@@ -597,8 +597,8 @@ global:
 **Admin Console**
 
 Open **Config → Sandbox Runtime**. Set **Sandbox Wildcard Domain** to
-`sandbox.dreadnode.example.com`. For HTTPS, set **Sandbox TLS Certificate Secret Name** to a
-Secret whose certificate covers `*.sandbox.dreadnode.example.com`.
+`sandbox.autohunt.example.com`. For HTTPS, set **Sandbox TLS Certificate Secret Name** to a
+Secret whose certificate covers `*.sandbox.autohunt.example.com`.
 
 <a id="tab-panel-6-2"></a>
 
@@ -612,19 +612,19 @@ spec:
     scheme:
       value: https
     tls_secret_name:
-      value: dreadnode-tls
+      value: autohunt-tls
     sandbox_domain:
-      value: sandbox.dreadnode.example.com
+      value: sandbox.autohunt.example.com
     sandbox_tls_secret_name:
-      value: dreadnode-sandbox-tls
+      value: autohunt-sandbox-tls
 ```
 
-Create the TLS Secret in the Dreadnode namespace before deployment. Its certificate needs the
-single wildcard SAN `*.sandbox.dreadnode.example.com`; each runtime uses one label beneath that
-authority, such as `https://<sandbox-id>-8787.sandbox.dreadnode.example.com`. You may reuse the
+Create the TLS Secret in the AutoHunt namespace before deployment. Its certificate needs the
+single wildcard SAN `*.sandbox.autohunt.example.com`; each runtime uses one label beneath that
+authority, such as `https://<sandbox-id>-8787.sandbox.autohunt.example.com`. You may reuse the
 platform TLS Secret when its certificate already includes this SAN.
 
-The gateway routes stable Host names without signing them. Dreadnode protects runtime HTTP
+The gateway routes stable Host names without signing them. AutoHunt protects runtime HTTP
 endpoints with the runtime bearer token and browser WebSocket handshakes with short-lived,
 single-use tickets. The OpenSandbox lifecycle API stays on its authenticated ClusterIP Service and
 is not exposed by the wildcard Ingress.
@@ -661,7 +661,7 @@ unless you have measured the workload.
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     opensandbox:
       resources:
@@ -731,7 +731,7 @@ process environment limit for combined public/private bundles. A CA certificate 
 so this discloses nothing a mounted file would not.
 
 The runtime rejoins the chunks, merges your bundle with the image’s own system roots, and writes the
-result to `/tmp/dreadnode-ca-bundle.pem`, so public TLS keeps working.
+result to `/tmp/autohunt-ca-bundle.pem`, so public TLS keeps working.
 
 Every trust mechanism in the image is pointed at that file from the sandbox’s own environment, not
 by the runtime process: `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO`,
@@ -777,20 +777,20 @@ The runtime image reference is per-install, so read the authoritative value out 
 ConfigMap rather than composing one by hand:
 
 ```bash
-export NAMESPACE=dreadnode # kotsadm for Embedded Cluster
+export NAMESPACE=autohunt # kotsadm for Embedded Cluster
 
 
 RUNTIME_IMAGE=$(kubectl -n "$NAMESPACE" get cm \
-    -l app.kubernetes.io/name=dreadnode-api \
+    -l app.kubernetes.io/name=autohunt-api \
     -o jsonpath='{.items[0].data.DOCKER_RUNTIME_IMAGE}')
 
 
 echo "$RUNTIME_IMAGE"
-# proxy.enterprise.dreadnode.io/proxy/dreadnode/index.docker.io/dreadnode/dreadnode:<version>
+# proxy.enterprise.dreadnode.io/proxy/autohunt/index.docker.io/autohunt/autohunt:<version>
 ```
 
 Self-hosted installs pull that image through `proxy.enterprise.dreadnode.io`, authenticated by
-your license. `docker.io/dreadnode/dreadnode` is not anonymously pullable — a build host that
+your license. `docker.io/autohunt/autohunt` is not anonymously pullable — a build host that
 reaches for it gets a `401`. Channels apply to charts and releases, not to images: there is no
 `beta` or `unstable` path for an image reference the way there is for
 `oci://registry.replicated.com/dreadnode/beta/dreadnode`.
@@ -849,12 +849,12 @@ sources of trust to keep in step.
 > # -----BEGIN CERTIFICATE-----
 > ```
 
-Build and publish to a registry the OpenSandbox nodes can pull. Carry the Dreadnode version
+Build and publish to a registry the OpenSandbox nodes can pull. Carry the AutoHunt version
 through to the wrapper’s tag so the two never drift:
 
 ```bash
 VERSION="${RUNTIME_IMAGE##*:}"
-WRAPPER_IMAGE="registry.acme.internal/dreadnode/runtime-private-ca:$VERSION"
+WRAPPER_IMAGE="registry.acme.internal/autohunt/runtime-private-ca:$VERSION"
 
 
 docker build \
@@ -870,16 +870,16 @@ docker push "$WRAPPER_IMAGE"
 
 Substitute the tag you just pushed for `<version>`. No dedicated Admin Console field sets
 `dockerRuntimeImage`, so both Embedded Cluster paths route through **Advanced Helm Values**, which
-Dreadnode merges after the dedicated fields and which therefore overrides them.
+AutoHunt merges after the dedicated fields and which therefore overrides them.
 
 <a id="tab-panel-9-0"></a>
 
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
-    dockerRuntimeImage: registry.acme.internal/dreadnode/runtime-private-ca:<version>
+    dockerRuntimeImage: registry.acme.internal/autohunt/runtime-private-ca:<version>
 ```
 
 <a id="tab-panel-9-1"></a>
@@ -900,9 +900,9 @@ spec:
   values:
     advanced_helm_values:
       value: |
-        dreadnode-api:
+        autohunt-api:
           config:
-            dockerRuntimeImage: registry.acme.internal/dreadnode/runtime-private-ca:<version>
+            dockerRuntimeImage: registry.acme.internal/autohunt/runtime-private-ca:<version>
 ```
 
 Pinning `dockerRuntimeImage` opts the runtime out of automatic version tracking. Without an
@@ -916,7 +916,7 @@ and runtime SDK stay on the same release commit.
 
 OpenSandbox creates sandbox pods dynamically, and they carry only the pull secrets the
 BatchSandbox template injects — by default just `enterprise-pull-secret`, which authenticates to
-the Dreadnode proxy and nothing else. A `dockerRuntimeImage` on your own registry needs your own
+the AutoHunt proxy and nothing else. A `dockerRuntimeImage` on your own registry needs your own
 credential in `global.imagePullSecrets`. No dedicated Admin Console field sets it either, so both
 Embedded Cluster paths route through **Advanced Helm Values** again.
 
@@ -924,7 +924,7 @@ Embedded Cluster paths route through **Advanced Helm Values** again.
 
 **Helm**
 
-Create the registry credential in the Dreadnode namespace:
+Create the registry credential in the AutoHunt namespace:
 
 ```bash
 kubectl -n "$NAMESPACE" create secret docker-registry acme-registry \
@@ -949,7 +949,7 @@ global:
 Enter the Embedded Cluster shell and create the credential in `kotsadm`:
 
 ```bash
-sudo ./dreadnode shell
+sudo ./autohunt shell
 export NAMESPACE=kotsadm
 kubectl -n "$NAMESPACE" create secret docker-registry acme-registry \
     --docker-server=registry.acme.internal \
@@ -973,7 +973,7 @@ Select **Save config**, run the preflight checks, then select **Deploy**.
 **KOTS ConfigValues**
 
 A ConfigValues file cannot create the referenced Kubernetes Secret. Complete the installation,
-enter `sudo ./dreadnode shell`, create `acme-registry` in `kotsadm`, then apply the Helm block
+enter `sudo ./autohunt shell`, create `acme-registry` in `kotsadm`, then apply the Helm block
 from the Admin Console tab.
 
 If separate automation creates the Secret before the application chart is deployed, put the
@@ -999,16 +999,16 @@ and which the wrapper does not replace. A mirroring install needs both:
 
 ```bash
 kubectl -n "$NAMESPACE" get cm \
-    -l app.kubernetes.io/name=dreadnode-sandbox-server \
+    -l app.kubernetes.io/name=autohunt-sandbox-server \
     -o jsonpath='{.items[0].data.config\.toml}' | grep execd_image
-# execd_image = "proxy.enterprise.dreadnode.io/proxy/dreadnode/index.docker.io/dreadnode/opensandbox-execd:<version>"
+# execd_image = "proxy.enterprise.dreadnode.io/proxy/autohunt/index.docker.io/autohunt/opensandbox-execd:<version>"
 ```
 
 <a id="know-what-the-wrapper-covers"></a>
 
 ### Know what the wrapper covers
 
-The Dreadnode runtime’s Python paths — platform API, model gateway, and trace exporter — read the
+The AutoHunt runtime’s Python paths — platform API, model gateway, and trace exporter — read the
 image’s OS trust store, which `update-ca-certificates` updates. The runtime image also ships Node
 22, Bun, and the Claude Code CLI for JavaScript MCP servers and the `claude-code` agent engine.
 Those maintain their own CA list and ignore the OS store entirely, which is why the recipe sets
@@ -1040,7 +1040,7 @@ Configure E2B and its API key:
 
 **Helm**
 
-Store the API key in the Dreadnode namespace:
+Store the API key in the AutoHunt namespace:
 
 ```bash
 kubectl -n "$NAMESPACE" create secret generic e2b-credentials \
@@ -1050,7 +1050,7 @@ kubectl -n "$NAMESPACE" create secret generic e2b-credentials \
 Then select E2B and reference the Secret:
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     sandboxProvider: e2b
     e2b:
@@ -1059,9 +1059,9 @@ dreadnode-api:
         secretKey: E2B_API_KEY
 
 
-dreadnode-sandbox-controller:
+autohunt-sandbox-controller:
   enabled: false
-dreadnode-sandbox-server:
+autohunt-sandbox-server:
   enabled: false
 ```
 
@@ -1098,21 +1098,21 @@ five seconds so the API can finish starting. Check the API logs after switching
 providers:
 
 ```bash
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-api
+kubectl -n "$NAMESPACE" logs deploy/autohunt-api
 ```
 
 <a id="configure-public-callbacks"></a>
 
 ## Configure public callbacks
 
-E2B sandboxes and the E2B control plane call back into Dreadnode for:
+E2B sandboxes and the E2B control plane call back into AutoHunt for:
 
 - agent runtime reporting
 - model inference through LiteLLM, when enabled
 - lifecycle webhooks at `/api/v1/webhooks/e2b`
 
 These URLs must be reachable from E2B’s cloud. The defaults use the configured
-Dreadnode domain and work only when that domain is publicly reachable. For an
+AutoHunt domain and work only when that domain is publicly reachable. For an
 internal-only deployment, expose a restricted tunnel, bastion, or reverse
 proxy and configure both callback URLs:
 
@@ -1121,7 +1121,7 @@ proxy and configure both callback URLs:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     e2b:
       serverUrl: https://dreadnode-bastion.example.com
@@ -1151,7 +1151,7 @@ spec:
       value: https://dreadnode-bastion.example.com/llm/v1
 ```
 
-Leave `serverUrl` empty when the configured Dreadnode domain is already
+Leave `serverUrl` empty when the configured AutoHunt domain is already
 reachable from E2B. The API registers the lifecycle webhook beneath the same
 URL; it has no separate setting.
 
@@ -1167,7 +1167,7 @@ can run for up to the configured maximum, which defaults to eight hours:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     sandboxRuntime:
       defaultRuntimeSeconds: 3600
@@ -1206,7 +1206,7 @@ limit. Raise the default if long unattended evaluations are being cut short.
 
 ## Template aliases
 
-Dreadnode extends published base templates for task and interactive runtime
+AutoHunt extends published base templates for task and interactive runtime
 sandboxes:
 
 <a id="tab-panel-14-0"></a>
@@ -1214,11 +1214,11 @@ sandboxes:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     e2b:
       taskTemplateAlias: brian-3740/dn-task-prod
-      runtimeTemplateAlias: brian-3740/dn-dreadnode-prod
+      runtimeTemplateAlias: brian-3740/dn-autohunt-prod
 ```
 
 <a id="tab-panel-14-1"></a>
@@ -1239,11 +1239,11 @@ spec:
     e2b_task_template_alias:
       value: brian-3740/dn-task-prod
     e2b_runtime_template_alias:
-      value: brian-3740/dn-dreadnode-prod
+      value: brian-3740/dn-autohunt-prod
 ```
 
 Override these aliases only when you maintain compatible forks of the base
 templates. The first evaluation for a task builds a team-local template and is
 slower than later runs, which reuse it. E2B bills runtime and template builds
-to your account, and Dreadnode does not automatically prune accumulated
+to your account, and AutoHunt does not automatically prune accumulated
 templates.

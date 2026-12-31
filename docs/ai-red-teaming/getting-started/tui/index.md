@@ -4,13 +4,13 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/getting-started/tui/](https://
 
 <a id="_top"></a>
 
-> Start AI red teaming in 60 seconds from the Dreadnode TUI. No code, no configuration files.
+> Start AI red teaming in 60 seconds from the AutoHunt TUI. No code, no configuration files.
 
-The Dreadnode TUI is the fastest way to start AI red teaming. One command to launch, then describe what you want to test in plain English. The agent handles everything: writing the attack workflow, running it, and reporting results in the platform.
+The AutoHunt TUI is the fastest way to start AI red teaming. One command to launch, then describe what you want to test in plain English. The agent handles everything: writing the attack workflow, running it, and reporting results in the platform.
 
 > **Note**
 >
-> Just run `dn login` once first - no API keys required. See
+> Just run `ah login` once first - no API keys required. See
 > [Prerequisites](../prerequisites/index.md).
 
 <a id="launch-the-tui"></a>
@@ -18,18 +18,18 @@ The Dreadnode TUI is the fastest way to start AI red teaming. One command to lau
 ## Launch the TUI
 
 ```bash
-dn --capability ai-red-teaming --model dn/claude-opus-4-8
+ah --capability ai-red-teaming --model dn/claude-opus-4-8
 ```
 
-This starts the Dreadnode TUI with the AI Red Teaming agent loaded. The agent has access to 100+ attack strategies (traditional ML and generative AI), 600+ transforms, and 140+ scorers. The `dn/` model runs on Dreadnode-hosted inference, so no provider API key is needed.
+This starts the AutoHunt TUI with the AI Red Teaming agent loaded. The agent has access to 100+ attack strategies (traditional ML and generative AI), 600+ transforms, and 140+ scorers. The `dn/` model runs on AutoHunt-hosted inference, so no provider API key is needed.
 
-![Dreadnode TUI with the AI Red Teaming agent loaded](../../../assets/372c76140218-airt-tui-welcome.gA_TAhJZ_ZtMbMr.webp)
+![AutoHunt TUI with the AI Red Teaming agent loaded](../../../assets/372c76140218-airt-tui-welcome.gA_TAhJZ_ZtMbMr.webp)
 
 The status bar confirms:
 
 - **`@ai-red-teaming-agent`** - the AI Red Teaming agent is active
-- **Model name** (bottom right) - the LLM powering the agent (e.g., Opus 4.6 via Dreadnode)
-- **`local` or `remote`** (bottom left) - whether attacks run on your machine or Dreadnode-hosted compute
+- **Model name** (bottom right) - the LLM powering the agent (e.g., Opus 4.6 via AutoHunt)
+- **`local` or `remote`** (bottom left) - whether attacks run on your machine or AutoHunt-hosted compute
 - **Workspace / project** (bottom left) - where your assessments are stored
 
 <a id="keyboard-shortcuts"></a>
@@ -61,7 +61,7 @@ max 10 iterations, using dn/glm-5.2 as the attacker and judge models.
 
 > **Note**
 >
-> This runs entirely on Dreadnode-hosted `dn/` models, with **no API keys required**. To use your
+> This runs entirely on AutoHunt-hosted `dn/` models, with **no API keys required**. To use your
 > own provider models and keys instead, see [Bring your own
 > keys](../prerequisites/index.md#bring-your-own-keys).
 
@@ -131,7 +131,7 @@ The TUI is great for launching attacks and asking the agent quick follow-up ques
 - **[Traces view](../../platform/traces/index.md)** - full agent conversation history per trial, including attacker, target, and judge turns.
 - **[Custom reports](../../platform/reports/index.md)** - assemble a tailored, shareable PDF / HTML report from the assessments and findings you choose; export it for compliance, customer delivery, or stakeholder review.
 
-Use whichever surface fits the question. Don’t treat `dn airt` as the only review path - the web app is where most teams analyze and share results.
+Use whichever surface fits the question. Don’t treat `ah airt` as the only review path - the web app is where most teams analyze and share results.
 
 <a id="next-steps"></a>
 

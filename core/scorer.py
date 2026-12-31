@@ -6,15 +6,15 @@ from datetime import UTC, datetime
 
 import typing_extensions as te
 
-from dreadnode.core.exceptions import AssertionFailedError, warn_at_user_stacklevel
-from dreadnode.core.meta import Component, ConfigInfo, Context
-from dreadnode.core.meta.context import TaskInput, TaskOutput
-from dreadnode.core.metric import (
+from autohunt.core.exceptions import AssertionFailedError, warn_at_user_stacklevel
+from autohunt.core.meta import Component, ConfigInfo, Context
+from autohunt.core.meta.context import TaskInput, TaskOutput
+from autohunt.core.metric import (
     Metric,
     T,
 )
-from dreadnode.core.types.common import UNSET, AnyDict, JsonDict, Unset
-from dreadnode.core.util import clean_str, get_callable_name
+from autohunt.core.types.common import UNSET, AnyDict, JsonDict, Unset
+from autohunt.core.util import clean_str, get_callable_name
 
 T_contra = t.TypeVar("T_contra", contravariant=True)
 
@@ -426,7 +426,7 @@ class Scorer(Component[te.Concatenate[T, ...], t.Any], t.Generic[T]):
         Raises:
             AssertionFailedError: If any asserted scores have falsy values.
         """
-        from dreadnode.tracing.span import current_task_span
+        from autohunt.tracing.span import current_task_span
 
         _scorers = cls.fit_many(scorers)
 
@@ -586,7 +586,7 @@ class Scorer(Component[te.Concatenate[T, ...], t.Any], t.Generic[T]):
             DeprecationWarning,
             stacklevel=2,
         )
-        from dreadnode.agents.scorer_hook import ScorerHook
+        from autohunt.agents.scorer_hook import ScorerHook
 
         return ScorerHook(
             scorer=self,
@@ -617,7 +617,7 @@ class Scorer(Component[te.Concatenate[T, ...], t.Any], t.Generic[T]):
                 ...
             ```
         """
-        from dreadnode.core.conditions import ScoringCondition
+        from autohunt.core.conditions import ScoringCondition
 
         return ScoringCondition(self, gt=threshold, name=name)
 
@@ -642,7 +642,7 @@ class Scorer(Component[te.Concatenate[T, ...], t.Any], t.Generic[T]):
                 return RetryWithFeedback(f"Quality {event.metrics['quality'].value} too low")
             ```
         """
-        from dreadnode.core.conditions import ScoringCondition
+        from autohunt.core.conditions import ScoringCondition
 
         return ScoringCondition(self, lt=threshold, name=name)
 
@@ -667,7 +667,7 @@ class Scorer(Component[te.Concatenate[T, ...], t.Any], t.Generic[T]):
                 ...
             ```
         """
-        from dreadnode.core.conditions import ScoringCondition
+        from autohunt.core.conditions import ScoringCondition
 
         return ScoringCondition(self, gte=threshold, name=name)
 
@@ -692,7 +692,7 @@ class Scorer(Component[te.Concatenate[T, ...], t.Any], t.Generic[T]):
                 ...
             ```
         """
-        from dreadnode.core.conditions import ScoringCondition
+        from autohunt.core.conditions import ScoringCondition
 
         return ScoringCondition(self, lte=threshold, name=name)
 
@@ -720,15 +720,15 @@ class Scorer(Component[te.Concatenate[T, ...], t.Any], t.Generic[T]):
                 ...
             ```
         """
-        from dreadnode.core.conditions import ScoringCondition
+        from autohunt.core.conditions import ScoringCondition
 
         return ScoringCondition(self, name=name)
 
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.events import AgentEventT
-    from dreadnode.agents.scorer_hook import ScorerHook
-    from dreadnode.core.conditions import ScoringCondition
+    from autohunt.agents.events import AgentEventT
+    from autohunt.agents.scorer_hook import ScorerHook
+    from autohunt.core.conditions import ScoringCondition
 
 ScorerLike = Scorer[T] | ScorerCallable[T]
 """A Scorer instance or compatible callable."""
@@ -1356,11 +1356,11 @@ def scorer(
 
     Example:
         ```
-        @dreadnode.scorer
+        @autohunt.scorer
         async def my_scorer(x: int) -> float:
             return x * 2
 
-        @dreadnode.task(scorers=[my_scorer])
+        @autohunt.task(scorers=[my_scorer])
         async def my_task(x: int) -> int:
             return x * 2
 

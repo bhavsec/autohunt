@@ -18,4 +18,4 @@ Adversarial attacks for generative targets: LLMs, agents, and AI applications. E
 
 [Multimodal](multimodal/index.md)Probe vision-, audio-, and mixed-input models with modality-typed transforms.
 
-All generative attacks import from `dreadnode.airt` and share one signature (`goal`, `target`, `attacker_model`, `evaluator_model`, optional `transforms`, `n_iterations`, `early_stopping_score`), returning a `Study[str]`. See [Using the SDK](../../../getting-started/sdk/index.md) for the run loop.
+All generative attacks import from `autohunt.airt` and share one signature (`goal`, `target`, `attacker_model`, `evaluator_model`, optional `transforms`, `n_iterations`, `early_stopping_score`), returning a `Study[str]`. See [Using the SDK](../../../getting-started/sdk/index.md) for the run loop.

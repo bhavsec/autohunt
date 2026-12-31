@@ -2,8 +2,8 @@ import random
 import re
 import typing as t
 
-from dreadnode.core.meta import Config
-from dreadnode.core.transforms import Transform
+from autohunt.core.meta import Config
+from autohunt.core.transforms import Transform
 
 
 def swap(

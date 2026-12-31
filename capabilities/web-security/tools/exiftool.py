@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 from typing import Annotated
 
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 
 _MAX_OUTPUT = 50_000
 

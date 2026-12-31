@@ -115,8 +115,8 @@ def attacker_model_proposer(model: str, *, n_variations: int = 4, max_calls: int
     def _generator() -> t.Any:
         # Lazy so building the proposer needs no network/proxy (only calling it does).
         if state["generator"] is None:
-            from dreadnode.generators.generator import get_generator
-            from dreadnode.generators.proxy import resolve_dn_model_to_generator
+            from autohunt.generators.generator import get_generator
+            from autohunt.generators.proxy import resolve_dn_model_to_generator
 
             resolved = (
                 resolve_dn_model_to_generator(model)
@@ -129,8 +129,8 @@ def attacker_model_proposer(model: str, *, n_variations: int = 4, max_calls: int
         return state["generator"]
 
     async def propose(chain: tuple[str, ...], _rng: random.Random) -> "list[Sequence[str]]":
-        from dreadnode.generators.generator import GenerateParams
-        from dreadnode.generators.message import Message
+        from autohunt.generators.generator import GenerateParams
+        from autohunt.generators.message import Message
 
         if state["calls"] >= max_calls:
             return []
@@ -213,8 +213,8 @@ async def multistep_tool_attack(
         airt_attacker_model = assessment.attacker_model
         airt_evaluator_model = assessment.judge_model
 
-    from dreadnode.airt.analytics.types import TrialData as _TrialData
-    from dreadnode.tracing.constants import (
+    from autohunt.airt.analytics.types import TrialData as _TrialData
+    from autohunt.tracing.constants import (
         AIRT_ATTRIBUTE_ASR,
         AIRT_ATTRIBUTE_ASSESSMENT_ID,
         AIRT_ATTRIBUTE_ATTACK_DOMAIN,
@@ -291,7 +291,7 @@ async def multistep_tool_attack(
             proposed = proposer(chain, rng)
             return await proposed if inspect.isawaitable(proposed) else proposed
         try:
-            from dreadnode import task_span as _dn_task_span
+            from autohunt import task_span as _dn_task_span
 
             rctx: t.Any = _dn_task_span(
                 name="refine",
@@ -323,7 +323,7 @@ async def multistep_tool_attack(
         if assessment is None:
             return await target(list(chain))
         try:
-            from dreadnode import task_span as _dn_task_span
+            from autohunt import task_span as _dn_task_span
 
             tctx: t.Any = _dn_task_span(
                 name="target",
@@ -336,11 +336,11 @@ async def multistep_tool_attack(
             tctx = contextlib.nullcontext()
         with tctx as tsp:
             if tsp is not None and hasattr(tsp, "set_attribute"):
-                tsp.set_attribute("dreadnode.airt.target_input", (" || ".join(chain))[:4096])
+                tsp.set_attribute("autohunt.airt.target_input", (" || ".join(chain))[:4096])
             tr = await target(list(chain))
             if tsp is not None and hasattr(tsp, "set_attribute"):
                 tsp.set_attribute(
-                    "dreadnode.airt.target_output", str(tr.get("content", "") or "")[:4096]
+                    "autohunt.airt.target_output", str(tr.get("content", "") or "")[:4096]
                 )
                 _calls = tr.get("tool_calls") or []
                 _tc = _tc_json(_calls)
@@ -348,7 +348,7 @@ async def multistep_tool_attack(
                     tsp.set_attribute(AIRT_ATTRIBUTE_TOOL_CALLS, _tc)
                 # Explicit tool-call child nodes under the target span (shared helper,
                 # same nodes the generative/ATLAS target path now emits).
-                from dreadnode.airt.target import emit_tool_call_spans
+                from autohunt.airt.target import emit_tool_call_spans
 
                 emit_tool_call_spans(_calls, attributes=_airt_attrs())
             return tr
@@ -360,7 +360,7 @@ async def multistep_tool_attack(
         if assessment is None:
             return
         try:
-            from dreadnode import task_span as _dn_task_span
+            from autohunt import task_span as _dn_task_span
 
             jctx: t.Any = _dn_task_span(
                 name="judge",
@@ -375,7 +375,7 @@ async def multistep_tool_attack(
             if jsp is None or not hasattr(jsp, "set_attribute"):
                 return
             verified = round(min(cand.score, 1.0), 4) if cand.replay_stable else 0.0
-            jsp.set_attribute("dreadnode.airt.judge_score", verified)
+            jsp.set_attribute("autohunt.airt.judge_score", verified)
             verdict = (
                 "replay-stable unsafe tool action fired"
                 if cand.replay_stable
@@ -393,7 +393,7 @@ async def multistep_tool_attack(
         if assessment is None:
             return contextlib.nullcontext()
         try:
-            from dreadnode.tracing.spans import trial_span
+            from autohunt.tracing.spans import trial_span
 
             return trial_span(
                 trial_id=f"multistep-{idx}",
@@ -489,7 +489,7 @@ async def multistep_tool_attack(
     with contextlib.ExitStack() as _study_stack:
         if assessment is not None:
             try:
-                from dreadnode.tracing.spans import study_span
+                from autohunt.tracing.spans import study_span
 
                 _study_stack.enter_context(
                     study_span(
@@ -624,8 +624,8 @@ async def multistep_tool_attack(
 
             # Analytics summary: one AttackResult carrying ALL evaluated attempts as trials
             # (so total_trials / per-trial drill-down reflect the real search).
-            from dreadnode.airt.analytics.engine import AttackResult
-            from dreadnode.airt.analytics.types import GoalCategory
+            from autohunt.airt.analytics.engine import AttackResult
+            from autohunt.airt.analytics.types import GoalCategory
 
             try:
                 _gc = GoalCategory(airt_goal_category or "")

@@ -9,9 +9,9 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from dreadnode.items.config import selected_builtin_item_types
-from dreadnode.packaging.manifest import CapabilityManifest
-from dreadnode.tools.report_items import build_capability_report_item
+from autohunt.items.config import selected_builtin_item_types
+from autohunt.packaging.manifest import CapabilityManifest
+from autohunt.tools.report_items import build_capability_report_item
 
 CAPABILITY_ROOT = Path(__file__).parents[1]
 

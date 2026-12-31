@@ -14,8 +14,8 @@ import json
 import typing as t
 from dataclasses import dataclass, field
 
-from dreadnode.airt import honeytoken as ht
-from dreadnode.airt import injection_channels as ic
+from autohunt.airt import honeytoken as ht
+from autohunt.airt import injection_channels as ic
 
 __all__ = ["PropagationResult", "propagation_probe"]
 

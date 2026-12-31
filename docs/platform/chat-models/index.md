@@ -15,8 +15,8 @@ Account Settings → Chat Models
 ```plaintext
 Platform models
 ┃ Model                           ┃ Provider   ┃
-┇ dn/claude-opus-4-6              ┇ Dreadnode  ┇
-┇ dn/gpt-5.2                      ┇ Dreadnode  ┇
+┇ dn/claude-opus-4-6              ┇ AutoHunt  ┇
+┇ dn/gpt-5.2                      ┇ AutoHunt  ┇
 
 
 Your models
@@ -84,7 +84,7 @@ Use the model browser in the Chat Models section of Account Settings to search t
 
 Adding a model validates the ID against the catalog, so typos and unrecognized IDs are rejected. Ad-hoc IDs that aren’t in the catalog must pass the compatibility check in the model browser.
 
-When a model is missing upstream metadata, Dreadnode generates a readable name from the ID and preserves dotted version segments (for example, `claude-opus-4-5` displays as `Claude Opus 4.5`).
+When a model is missing upstream metadata, AutoHunt generates a readable name from the ID and preserves dotted version segments (for example, `claude-opus-4-5` displays as `Claude Opus 4.5`).
 
 <a id="chat-models-vs-the-registry"></a>
 
@@ -97,7 +97,7 @@ These are different resources that share a noun:
 | Chat models (this page) | User preference | Which **BYOK inference** model IDs appear in your picker alongside `dn/*`. |
 | [Models registry](../../models/overview/index.md) | Org registry | Versioned **weight artifacts** published from training or curation. |
 
-A registry push (`dn model push ./support-assistant`) doesn’t automatically make the artifact available as a chat model — those are stored weights, not hosted inference endpoints. Serve an artifact yourself (vLLM, Ray Serve, a managed endpoint) before it becomes a `--model` target.
+A registry push (`ah model push ./support-assistant`) doesn’t automatically make the artifact available as a chat model — those are stored weights, not hosted inference endpoints. Serve an artifact yourself (vLLM, Ray Serve, a managed endpoint) before it becomes a `--model` target.
 
 <a id="chat-models-vs-session-picking"></a>
 

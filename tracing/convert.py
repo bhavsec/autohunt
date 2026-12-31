@@ -3,7 +3,7 @@ import typing as t
 if t.TYPE_CHECKING:
     import networkx as nx
 
-    from dreadnode.tracing.span import TaskSpan
+    from autohunt.tracing.span import TaskSpan
 
 
 def task_span_to_graph(task: "TaskSpan[t.Any]") -> "nx.DiGraph":

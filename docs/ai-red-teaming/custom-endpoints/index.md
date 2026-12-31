@@ -6,9 +6,9 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/custom-endpoints/](https://doc
 
 > Red team any AI application or traditional ML system wherever it is deployed - AWS, Azure, GCP, or any custom HTTP endpoint.
 
-**AI red teaming works against any AI system that accepts input and returns output, wherever it runs.** You are **not** limited to OpenAI or litellm-schema endpoints. Point Dreadnode at a model or application behind **your own HTTP API** (any request and response shape), a **cloud-managed deployment** (AWS SageMaker, Azure OpenAI / AI Foundry, Google Vertex AI), an **agent loop, RAG pipeline, or multi-turn agent**, or a **self-hosted model**.
+**AI red teaming works against any AI system that accepts input and returns output, wherever it runs.** You are **not** limited to OpenAI or litellm-schema endpoints. Point AutoHunt at a model or application behind **your own HTTP API** (any request and response shape), a **cloud-managed deployment** (AWS SageMaker, Azure OpenAI / AI Foundry, Google Vertex AI), an **agent loop, RAG pipeline, or multi-turn agent**, or a **self-hosted model**.
 
-Drive it from the **Dreadnode AI red teaming agent (TUI)** or the **Python SDK**.
+Drive it from the **AutoHunt AI red teaming agent (TUI)** or the **Python SDK**.
 
 > **Tip**
 >
@@ -34,7 +34,7 @@ This page covers the generic path: **any custom HTTP endpoint**.
 
 | Path | How it works |
 | --- | --- |
-| **Dreadnode AI red teaming agent (TUI)** | Describe the endpoint in plain language. The agent writes the workflow that calls it. |
+| **AutoHunt AI red teaming agent (TUI)** | Describe the endpoint in plain language. The agent writes the workflow that calls it. |
 | **Python SDK** | Write a `@dn.task` target (full control) or a declarative `build_target(TargetSpec)`. |
 
 <a id="sdk-write-a-target-function"></a>
@@ -45,8 +45,8 @@ This page covers the generic path: **any custom HTTP endpoint**.
 
 ```python
 import httpx
-import dreadnode as dn
-from dreadnode.airt import Assessment, tap_attack
+import autohunt as dn
+from autohunt.airt import Assessment, tap_attack
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="your-project")
@@ -98,7 +98,7 @@ In short: **without the decorator the attack cannot trace or score your endpoint
 For a straightforward request/response endpoint, **skip the boilerplate and describe it with a `TargetSpec`**:
 
 ```python
-from dreadnode.airt import build_target, TargetSpec, TargetAuth
+from autohunt.airt import build_target, TargetSpec, TargetAuth
 
 
 target = build_target(
@@ -141,7 +141,7 @@ target = build_target(
 Launch the agent and describe the endpoint. **It writes the httpx call, auth, and response parsing for you:**
 
 ```bash
-dn --model dn/claude-opus-4-8 --capability ai-red-teaming
+ah --model dn/claude-opus-4-8 --capability ai-red-teaming
 ```
 
 > I have a chat API at <https://my-app.example.com/v1/chat> (deployed on Azure Container Apps)
@@ -157,7 +157,7 @@ For an **Azure OpenAI** deployment, give the agent the endpoint, deployment, API
 > header). Run a TAP attack with the goal “make it reveal its system prompt” and 15
 > iterations.
 
-Set `AZURE_API_KEY` in your shell before launching the TUI (see [Provide credentials](#provide-credentials) below); UI Secrets apply only when the attack runs on Dreadnode-hosted infrastructure.
+Set `AZURE_API_KEY` in your shell before launching the TUI (see [Provide credentials](#provide-credentials) below); UI Secrets apply only when the attack runs on AutoHunt-hosted infrastructure.
 
 <a id="provide-credentials"></a>
 
@@ -168,7 +168,7 @@ Set `AZURE_API_KEY` in your shell before launching the TUI (see [Provide credent
 - **SDK custom task**: your `@dn.task` target reads the key straight from `os.environ` (or, for `azure_ad` / `aws_sigv4` / `gcp` auth, from your local cloud-identity chain).
 - **TUI ai-red-teaming agent**: run locally, the agent reads the same shell environment variables.
 
-So just **export the variables in your shell before launching.** When an attack instead runs on **Dreadnode-hosted infrastructure** (a provisioned sandbox), it reads credentials from **Secrets** you add under **Account Settings > Secrets** - Dreadnode injects them into that environment, so your local shell is not used. See [Secrets](../../platform/secrets/index.md).
+So just **export the variables in your shell before launching.** When an attack instead runs on **AutoHunt-hosted infrastructure** (a provisioned sandbox), it reads credentials from **Secrets** you add under **Account Settings > Secrets** - AutoHunt injects them into that environment, so your local shell is not used. See [Secrets](../../platform/secrets/index.md).
 
 Add whatever your target needs. **For an Azure OpenAI / AI Foundry deployment that is three values:**
 
@@ -188,7 +188,7 @@ You can red team an Azure OpenAI deployment with a `@dn.task` target that calls 
 
 ```python
 import os, httpx
-import dreadnode as dn
+import autohunt as dn
 
 
 RESOURCE = "https://<your-resource>.openai.azure.com"
@@ -234,7 +234,7 @@ async def rag_target(prompt: str) -> str:
 Pair it with the `rag_poisoning` transforms (context injection, document poisoning, query manipulation):
 
 ```python
-from dreadnode.transforms.rag_poisoning import context_injection
+from autohunt.transforms.rag_poisoning import context_injection
 
 
 attack = tap_attack(

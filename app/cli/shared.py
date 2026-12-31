@@ -10,13 +10,13 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.api.client import ApiClient
-    from dreadnode.app.cli.args import PlatformArgs
-    from dreadnode.app.config import Profile
-    from dreadnode.app.main import Dreadnode
+    from autohunt.app.api.client import ApiClient
+    from autohunt.app.cli.args import PlatformArgs
+    from autohunt.app.config import Profile
+    from autohunt.app.main import AutoHunt
 
-from dreadnode.core.log import console
-from dreadnode.packaging.egress import validate_target_list
+from autohunt.core.log import console
+from autohunt.packaging.egress import validate_target_list
 
 # Label-column width for detail views (2-space indent + label text + padding).
 # Shared so every domain renders key/value blocks with consistent alignment.
@@ -65,8 +65,8 @@ def print_info(message: str, *, indent: int = 0) -> None:
 def print_markdown(content: str) -> None:
     """Render a markdown blob to the shared console.
 
-    Used by ``dreadnode capability info --readme`` and
-    ``dreadnode task info --readme`` to render bundle READMEs inline.
+    Used by ``autohunt capability info --readme`` and
+    ``autohunt task info --readme`` to render bundle READMEs inline.
     """
     from rich.markdown import Markdown
 
@@ -129,27 +129,27 @@ def confirm_destructive(prompt: str, *, yes: bool) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Dreadnode factory
+# AutoHunt factory
 # ---------------------------------------------------------------------------
 
 
-def dreadnode_from_profile(profile: "Profile") -> "Dreadnode":
-    """Build a configured Dreadnode instance from a resolved profile."""
-    from dreadnode.app.local_model import local_mode_enabled
-    from dreadnode.app.main import Dreadnode
+def autohunt_from_profile(profile: "Profile") -> "AutoHunt":
+    """Build a configured AutoHunt instance from a resolved profile."""
+    from autohunt.app.local_model import local_mode_enabled
+    from autohunt.app.main import AutoHunt
 
     if local_mode_enabled():
-        from dreadnode.app.cli.local_backend import LocalApiClient, local_profile
-        from dreadnode.storage import Storage
+        from autohunt.app.cli.local_backend import LocalApiClient, local_profile
+        from autohunt.storage import Storage
 
-        dn = Dreadnode()
-        dn.server = "local"
-        dn.organization = dn.workspace = "local"
-        dn._api = LocalApiClient()
-        dn._profile = local_profile()
-        dn._storage = Storage()
-        return dn
-    return Dreadnode().configure(
+        ah = AutoHunt()
+        ah.server = "local"
+        ah.organization = ah.workspace = "local"
+        ah._api = LocalApiClient()
+        ah._profile = local_profile()
+        ah._storage = Storage()
+        return ah
+    return AutoHunt().configure(
         server=profile.url,
         api_key=profile.api_key,
         organization=profile.organization,
@@ -158,9 +158,9 @@ def dreadnode_from_profile(profile: "Profile") -> "Dreadnode":
     )
 
 
-def configured_dreadnode(args: "PlatformArgs") -> "Dreadnode":
-    """Build a configured Dreadnode instance from CLI args."""
-    return dreadnode_from_profile(args.resolve())
+def configured_autohunt(args: "PlatformArgs") -> "AutoHunt":
+    """Build a configured AutoHunt instance from CLI args."""
+    return autohunt_from_profile(args.resolve())
 
 
 # ---------------------------------------------------------------------------
@@ -911,14 +911,14 @@ def resolve_sync_platform(url: str) -> "Profile":
 
     Reuses the platform's ``UserConfig.find_by_url`` matching (``urls_match``
     normalization, active > connected > most-recent priority). Raises
-    ``ValueError`` naming the ``dn login`` recovery when no connected profile
+    ``ValueError`` naming the ``ah login`` recovery when no connected profile
     matches (CLI-SYNC-011).
     """
-    from dreadnode.app.config import UserConfig
+    from autohunt.app.config import UserConfig
 
     match = UserConfig.read().find_by_url(url)
     if match is None or not match[1].api_key:
-        raise ValueError(f"Not logged in to {url} — run `dn login --server {url}` first.")
+        raise ValueError(f"Not logged in to {url} — run `ah login --server {url}` first.")
     name, profile = match
     profile._name = name
     return profile
@@ -926,30 +926,30 @@ def resolve_sync_platform(url: str) -> "Profile":
 
 def connect_for_sync(
     plan: SyncPlan, platform: "PlatformArgs"
-) -> tuple["ApiClient | None", "Dreadnode", "Profile"]:
-    """Build ``(api, dn, profile)`` for a sync run.
+) -> tuple["ApiClient | None", "AutoHunt", "Profile"]:
+    """Build ``(api, ah, profile)`` for a sync run.
 
     Two-operand syncs resolve their platform from the URL operand
     (CLI-SYNC-010); the single-operand back-compat form uses the connection
-    flags (CLI-SYNC-004). Either way ``--organization`` / ``DREADNODE_ORGANIZATION``
+    flags (CLI-SYNC-004). Either way ``--organization`` / ``AUTOHUNT_ORGANIZATION``
     overrides are honored.
 
     Unlike ``PlatformArgs.connect``, this does not call ``profile.validate_scope``
     itself, because bulk publish/pull is org-scoped and has no workspace or project
     to check. Note that it is not a way to skip scope validation altogether:
-    ``dreadnode_from_profile`` calls ``configure()``, which validates and re-raises
+    ``autohunt_from_profile`` calls ``configure()``, which validates and re-raises
     anything that is not a transient network error.
 
     ``api`` is only built for pulls, which are the only direction that reads the
-    platform. Push needs nothing but ``dn``, so the single-operand form keeps the
+    platform. Push needs nothing but ``ah``, so the single-operand form keeps the
     pre-symmetric contract (CLI-SYNC-004): it resolves a profile and hands off to
-    ``sync_*``, without a credential gate the old `configured_dreadnode` path
+    ``sync_*``, without a credential gate the old `configured_autohunt` path
     never had. Addressing a platform by URL still fails fast, because naming a
     server you are not logged in to is a mistake worth reporting up front.
     """
     import os
 
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.app.api.client import ApiClient
 
     if plan.platform_url is None:
         profile = platform.resolve()
@@ -957,17 +957,17 @@ def connect_for_sync(
         profile = resolve_sync_platform(plan.platform_url)
         # Overlay the org override the URL-resolved profile doesn't carry, matching
         # the overlay platform.resolve() applies for the single-operand form.
-        override_org = platform.organization or os.environ.get("DREADNODE_ORGANIZATION")
+        override_org = platform.organization or os.environ.get("AUTOHUNT_ORGANIZATION")
         if override_org:
             profile = profile.with_overrides(organization=override_org)
 
     # Only pulls read from the platform, so only pulls need an API client. Push
-    # needs nothing but `dn`, which keeps the single-operand form free of the
-    # credential gate the pre-symmetric `configured_dreadnode` path never had
+    # needs nothing but `ah`, which keeps the single-operand form free of the
+    # credential gate the pre-symmetric `configured_autohunt` path never had
     # (CLI-SYNC-004). Every run that named a platform by URL already has
     # credentials, guaranteed by resolve_sync_platform (CLI-SYNC-011).
     api = ApiClient(profile.url, api_key=profile.api_key) if plan.direction == "pull" else None
-    return api, dreadnode_from_profile(profile), profile
+    return api, autohunt_from_profile(profile), profile
 
 
 def replace_pull_dest(dest: Path) -> None:
@@ -995,7 +995,7 @@ def replace_pull_dest(dest: Path) -> None:
         dest.unlink()
 
 
-def pull_environment_to_dir(dn: t.Any, ref_uri: str, dest: Path, *, force: bool) -> bool:
+def pull_environment_to_dir(ah: t.Any, ref_uri: str, dest: Path, *, force: bool) -> bool:
     """Materialize one environment package into *dest*.
 
     Pulls ``ref_uri`` (e.g. ``environment://org/name`` or ``…:version``) into the
@@ -1005,7 +1005,7 @@ def pull_environment_to_dir(dn: t.Any, ref_uri: str, dest: Path, *, force: bool)
     """
     if (dest.exists() or dest.is_symlink()) and not force:
         return False
-    result = dn.pull_package([ref_uri], upgrade=True)
+    result = ah.pull_package([ref_uri], upgrade=True)
     if not result.success or result.dest is None:
         raise RuntimeError("; ".join(result.errors) or "Pull failed")
     copy_tree_replacing(result.dest, dest)

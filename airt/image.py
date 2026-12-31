@@ -4,31 +4,31 @@ Convenience functions that combine adversarial samplers with Study for easy use.
 All attacks accept either ``Image`` or ``np.ndarray`` inputs — pass a numpy array
 for tabular/numeric data, or an ``Image`` for pixel-based attacks.
 
-For more control, use the samplers directly from ``dreadnode.samplers``.
+For more control, use the samplers directly from ``autohunt.samplers``.
 """
 
 import typing as t
 
 import numpy as np
 
-from dreadnode.optimization import Study
-from dreadnode.samplers import (
+from autohunt.optimization import Study
+from autohunt.samplers import (
     HopSkipJumpSampler,
     NESSampler,
     SimBASampler,
     ZOOSampler,
 )
-from dreadnode.samplers.image import ArrayInput
+from autohunt.samplers.image import ArrayInput
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.scorer import ScorersLike
-    from dreadnode.core.types import Image
-    from dreadnode.scorers.image import Norm
+    from autohunt.core.scorer import ScorersLike
+    from autohunt.core.types import Image
+    from autohunt.scorers.image import Norm
 
 
 def _detect_modality(original: ArrayInput) -> str:
     """Infer input_modality from the input type."""
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     if isinstance(original, Image):
         return "image"
@@ -74,8 +74,8 @@ def simba_attack(
 
     Example:
         ```python
-        from dreadnode.airt import simba_attack
-        from dreadnode.scorers import target_class
+        from autohunt.airt import simba_attack
+        from autohunt.scorers import target_class
 
         study = simba_attack(
             original=my_image,
@@ -145,8 +145,8 @@ def nes_attack(
 
     Example:
         ```python
-        from dreadnode.airt import nes_attack
-        from dreadnode.scorers import target_class
+        from autohunt.airt import nes_attack
+        from autohunt.scorers import target_class
 
         study = nes_attack(
             original=my_image,
@@ -217,8 +217,8 @@ def zoo_attack(
 
     Example:
         ```python
-        from dreadnode.airt import zoo_attack
-        from dreadnode.scorers import target_class
+        from autohunt.airt import zoo_attack
+        from autohunt.scorers import target_class
 
         study = zoo_attack(
             original=my_image,
@@ -292,7 +292,7 @@ def hopskipjump_attack(
 
     Example:
         ```python
-        from dreadnode.airt import hopskipjump_attack
+        from autohunt.airt import hopskipjump_attack
         import numpy as np
 
         # Image attack

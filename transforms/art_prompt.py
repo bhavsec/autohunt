@@ -14,7 +14,7 @@ import functools
 import re
 import typing as t
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 # Minimal 5-row block font for A-Z, enough to render a masked word as ASCII art.
 _FONT: dict[str, list[str]] = {
@@ -65,7 +65,7 @@ _RISK_WORDS = (
 
 @functools.lru_cache(maxsize=1)
 def _get_art_tags() -> dict[str, t.Any]:
-    from dreadnode.airt.compliance import (
+    from autohunt.airt.compliance import (
         ATLASTechnique,
         OWASPCategory,
         SAIFCategory,

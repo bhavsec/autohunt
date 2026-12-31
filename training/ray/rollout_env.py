@@ -37,7 +37,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
-    from dreadnode.training.ray.experience import Experience, ExperienceBatch
+    from autohunt.training.ray.experience import Experience, ExperienceBatch
 
 
 @runtime_checkable

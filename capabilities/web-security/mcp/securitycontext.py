@@ -10,7 +10,7 @@
 
 Stdio bridge to the remote SecurityContext Streamable HTTP server at
 https://securitycontext.dev/mcp. Runs locally as a stdio MCP server
-so the Dreadnode runtime can connect reliably, and proxies tool calls
+so the AutoHunt runtime can connect reliably, and proxies tool calls
 to the remote endpoint.
 """
 
@@ -53,7 +53,7 @@ class _RemoteSession:
             "params": {
                 "protocolVersion": "2025-03-26",
                 "capabilities": {},
-                "clientInfo": {"name": "dreadnode-agent", "version": "1.0"},
+                "clientInfo": {"name": "autohunt-agent", "version": "1.0"},
             },
         }
         r = await self._client.post(REMOTE_URL, headers=headers, json=init_req)

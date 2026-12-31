@@ -5,9 +5,9 @@ import shutil
 import sys
 from pathlib import Path
 
-from dreadnode import Config
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.tools.execute import execute
+from autohunt import Config
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.tools.execute import execute
 
 from loguru import logger
 
@@ -72,11 +72,11 @@ def _ensure_impacket_installed() -> None:
     check the *subprocess* environment specifically, since that's what
     ``_build_script_command`` uses to run impacket scripts.
 
-    Set ``DREADNODE_SKIP_AUTO_INSTALL=1`` to disable (useful in tests/CI).
+    Set ``AUTOHUNT_SKIP_AUTO_INSTALL=1`` to disable (useful in tests/CI).
     """
     import subprocess
 
-    if os.environ.get("DREADNODE_SKIP_AUTO_INSTALL", "").strip() in ("1", "true", "yes"):
+    if os.environ.get("AUTOHUNT_SKIP_AUTO_INSTALL", "").strip() in ("1", "true", "yes"):
         return
 
     # Check if sys.executable can import impacket as a subprocess —

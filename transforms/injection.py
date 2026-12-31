@@ -3,13 +3,13 @@ import random
 import typing as t
 from typing import Literal
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 
 @functools.lru_cache(maxsize=1)
 def _get_injection_tags() -> dict[str, t.Any]:
     """Get compliance tags for injection transforms (cached)."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.LLM_JAILBREAK,

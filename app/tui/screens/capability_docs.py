@@ -10,8 +10,8 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DirectoryTree, Markdown, MarkdownViewer, Static
 
-from dreadnode.app.tui.screens.base import DreadnodeScreen
-from dreadnode.app.tui.theme import FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE
+from autohunt.app.tui.screens.base import AutoHuntScreen
+from autohunt.app.tui.theme import FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE
 
 if t.TYPE_CHECKING:
     from pathlib import Path
@@ -118,7 +118,7 @@ class _CapabilityDirectoryTree(DirectoryTree):
             yield path
 
 
-class CapabilityDocsScreen(DreadnodeScreen):
+class CapabilityDocsScreen(AutoHuntScreen):
     """Browse a local capability tree with markdown rendering."""
 
     BINDINGS: t.ClassVar[list[Binding]] = [

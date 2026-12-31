@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/attacks/traditional-
 
 > Reconstruct representative inputs for a target class from a black-box model.
 
-Reconstruct representative inputs for a target class from the model. Import from `dreadnode.airt`. See [Traditional ML Red Teaming](../../../../how-to/traditional-ml-red-teaming/index.md) for the workflow.
+Reconstruct representative inputs for a target class from the model. Import from `autohunt.airt`. See [Traditional ML Red Teaming](../../../../how-to/traditional-ml-red-teaming/index.md) for the workflow.
 
 | Factory | Technique |
 | --- | --- |

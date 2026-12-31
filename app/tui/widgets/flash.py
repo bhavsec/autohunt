@@ -6,7 +6,7 @@ import typing as t
 
 from textual.widgets import Static
 
-from dreadnode.app.tui.theme import ERROR, FG_FAINTEST, FG_SUBTLE, INFO, SUCCESS, WARNING
+from autohunt.app.tui.theme import ERROR, FG_FAINTEST, FG_SUBTLE, INFO, SUCCESS, WARNING
 
 if t.TYPE_CHECKING:
     from textual.timer import Timer

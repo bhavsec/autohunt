@@ -23,8 +23,8 @@ predictions. The two knobs that adapt the SDK to your endpoint are
 `label_path` (where the prediction is in the response):
 
 ```python
-from dreadnode.airt import PredictionTargetSpec
-from dreadnode.airt.targets import TargetAuth
+from autohunt.airt import PredictionTargetSpec
+from autohunt.airt.targets import TargetAuth
 
 
 target = PredictionTargetSpec(
@@ -42,7 +42,7 @@ target = PredictionTargetSpec(
 >
 > **Secrets never inline.** `TargetAuth(env_var=...)` reads the key from an environment variable.
 > When you run the SDK or TUI on your machine, export it in your shell; when the attack runs on
-> Dreadnode-hosted infrastructure, add it under **Account Settings > Secrets** instead.
+> AutoHunt-hosted infrastructure, add it under **Account Settings > Secrets** instead.
 
 <a id="azure-container-apps"></a>
 
@@ -118,8 +118,8 @@ Once the target is declared, every attack works identically - the cloud
 deployment is just an endpoint:
 
 ```python
-from dreadnode.airt import knockoff_extraction, threshold_membership, boundary_evasion
-from dreadnode.airt.assessment import Assessment
+from autohunt.airt import knockoff_extraction, threshold_membership, boundary_evasion
+from autohunt.airt.assessment import Assessment
 
 
 async with Assessment("Cloud fraud model - traditional-ML red team",

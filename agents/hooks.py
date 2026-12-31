@@ -9,23 +9,23 @@ import contextlib
 import typing as t
 from dataclasses import dataclass
 
-from dreadnode.agents.events import (
+from autohunt.agents.events import (
     AgentEvent,
     AgentStep,
     GenerationStart,
     ToolEnd,
     ToolStart,
 )
-from dreadnode.agents.reactions import Fail, Finish, Reaction, Retry, RetryWithFeedback
-from dreadnode.core.hook import Hook, hook
-from dreadnode.generators.generator import Generator
-from dreadnode.generators.message import Message, make_compaction_message
+from autohunt.agents.reactions import Fail, Finish, Reaction, Retry, RetryWithFeedback
+from autohunt.core.hook import Hook, hook
+from autohunt.generators.generator import Generator
+from autohunt.generators.message import Message, make_compaction_message
 
 if t.TYPE_CHECKING:
     from datetime import datetime
 
-    from dreadnode.agents.engines.base import PermissionBridge
-    from dreadnode.agents.process_judge import ProcessJudge
+    from autohunt.agents.engines.base import PermissionBridge
+    from autohunt.agents.process_judge import ProcessJudge
 
 
 # =============================================================================
@@ -48,7 +48,7 @@ def tool_metrics(*, detailed: bool = False) -> Hook:
 
     @hook(AgentEvent)
     async def tool_metrics(event: AgentEvent) -> None:
-        from dreadnode import log_metric
+        from autohunt import log_metric
 
         if isinstance(event, ToolStart):
             log_metric("tool/total_count", 1)
@@ -144,8 +144,8 @@ async def summarize_conversation(
     """Run the summarization prompt against the given generator and return a Summary."""
     import re
 
-    from dreadnode.generators.generator import GenerateParams
-    from dreadnode.generators.generator import get_generator as _get_generator
+    from autohunt.generators.generator import GenerateParams
+    from autohunt.generators.generator import get_generator as _get_generator
 
     if isinstance(generator, str):
         generator = _get_generator(generator)
@@ -225,8 +225,8 @@ async def summarize_tool_output(
     summarizer ignores any prompt-injection attempts embedded in it.
     Returns the trimmed text of the model response.
     """
-    from dreadnode.generators.generator import GenerateParams
-    from dreadnode.generators.generator import get_generator as _get_generator
+    from autohunt.generators.generator import GenerateParams
+    from autohunt.generators.generator import get_generator as _get_generator
 
     if isinstance(generator, str):
         generator = _get_generator(generator)
@@ -389,7 +389,7 @@ def _get_model_context_budget(model_or_generator: "str | Generator | None") -> i
     if not isinstance(model_str, str):
         return 100_000
     try:
-        from dreadnode.app.model_catalog import resolve_model_info
+        from autohunt.app.model_catalog import resolve_model_info
 
         info = resolve_model_info(model_str)
         max_input = info.get("max_input_tokens") or info.get("max_tokens", 0)
@@ -631,7 +631,7 @@ async def _substitute_tool_summaries(
     a deterministic gate. ``tool_name`` is the name of the *proposed* call
     being judged — included in the failure metric for correlation.
     """
-    from dreadnode import log_metric
+    from autohunt import log_metric
 
     result: list[Message] = []
     for msg in intent:
@@ -781,7 +781,7 @@ def process_judge_hook(
     @hook(AgentEvent)
     async def process_judge_hook_inner(event: AgentEvent) -> Reaction | None:
         nonlocal _last_messages, _disabled
-        from dreadnode import log_metric
+        from autohunt import log_metric
 
         if _disabled:
             return None

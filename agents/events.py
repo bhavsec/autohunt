@@ -11,21 +11,21 @@ from rich.rule import Rule
 from rich.table import Table
 from rich.text import Text
 
-from dreadnode.agents.format import format_message
-from dreadnode.agents.reactions import (
+from autohunt.agents.format import format_message
+from autohunt.agents.reactions import (
     Continue,
     Fail,
     Finish,
     Reaction,
     RetryWithFeedback,
 )
-from dreadnode.agents.tools import ToolCall
-from dreadnode.core.metric import MetricSeries
-from dreadnode.core.redaction import redact_arguments, redact_tool_arguments
-from dreadnode.core.util import format_dict, shorten_string
-from dreadnode.generators.generator import Generator, Usage
-from dreadnode.generators.message import Message
-from dreadnode.tracing.constants import (
+from autohunt.agents.tools import ToolCall
+from autohunt.core.metric import MetricSeries
+from autohunt.core.redaction import redact_arguments, redact_tool_arguments
+from autohunt.core.util import format_dict, shorten_string
+from autohunt.generators.generator import Generator, Usage
+from autohunt.generators.message import Message
+from autohunt.tracing.constants import (
     AGENT_ATTRIBUTE_GOAL,
     AGENT_ATTRIBUTE_ID,
     AGENT_ATTRIBUTE_MODEL,
@@ -50,8 +50,8 @@ from dreadnode.tracing.constants import (
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.types.common import AnyDict
-    from dreadnode.tracing.span import TaskSpan
+    from autohunt.core.types.common import AnyDict
+    from autohunt.tracing.span import TaskSpan
 
 AgentEventT = te.TypeVar("AgentEventT", bound="AgentEvent", default="AgentEvent")
 AgentStepT = te.TypeVar("AgentStepT", bound="AgentStep", default="AgentStep")
@@ -59,7 +59,7 @@ AgentStopReason = t.Literal["finished", "max_steps_reached", "error", "stalled"]
 
 # Reusable annotation for error fields that store raw exception objects.
 # Pydantic can't serialize exceptions to JSON, so we coerce to str on serialization.
-# Same pattern as dreadnode.generators.chat.Chat.error.
+# Same pattern as autohunt.generators.chat.Chat.error.
 _ErrorSerializer = PlainSerializer(lambda x: str(x), return_type=str, when_used="json-unless-none")
 _ErrorJsonSchema = WithJsonSchema({"type": "string", "description": "Error message"})
 SerializableError = t.Annotated[BaseException, _ErrorSerializer, _ErrorJsonSchema]
@@ -178,7 +178,7 @@ class AgentStep(AgentEvent):
         if self.usage.cost_usd is not None and not (self.usage.cost_usd == 0.0 and tokens > 0):
             return self.usage.cost_usd
 
-        from dreadnode.app.model_catalog import resolve_model_info
+        from autohunt.app.model_catalog import resolve_model_info
 
         if self.generator is None:
             return None

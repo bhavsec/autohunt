@@ -4,9 +4,9 @@ Source: [https://docs.dreadnode.io/release-notes/](https://docs.dreadnode.io/rel
 
 <a id="_top"></a>
 
-> What’s new in the Dreadnode platform — features, improvements, and fixes, published weekly.
+> What’s new in the AutoHunt platform — features, improvements, and fixes, published weekly.
 
-What’s new across the Dreadnode platform — features, improvements, and fixes, published weekly. Subscribe via [RSS](https://docs.dreadnode.io/release-notes/rss.xml).
+What’s new across the AutoHunt platform — features, improvements, and fixes, published weekly. Subscribe via [RSS](https://docs.dreadnode.io/release-notes/rss.xml).
 
 <a id="2026-10"></a>
 
@@ -119,7 +119,7 @@ You can now attach local files, folders, and pasted images directly in Web Chat.
 
 ## Fixes
 
-- **Hosted Tinker training unblocked.** Hosted `dn train sft` / `dn train rl` jobs were failing at start with “Your Tinker SDK version is no longer supported”; the training image now uses a supported client version and the model catalog reflects current Tinker offerings (Qwen3-8B, Nemotron 3 Nano/Super/Ultra).
+- **Hosted Tinker training unblocked.** Hosted `ah train sft` / `ah train rl` jobs were failing at start with “Your Tinker SDK version is no longer supported”; the training image now uses a supported client version and the model catalog reflects current Tinker offerings (Qwen3-8B, Nemotron 3 Nano/Super/Ultra).
 - **Worlds agent-mode trajectories and dead-backend errors.** Agent-mode trajectories no longer fail immediately with a silent import error, and dead-backend sandboxes now return a clear message to create a new manifest instead of a raw 502. Greedy sampling no longer OOM-kills the backend server, and agent errors now include the full traceback.
 - **Hosted optimization startup failures reported immediately.** Hosted optimization jobs that fail during startup now report the real error within seconds instead of hanging for an hour before timing out.
 - **Org-qualified task refs resolve correctly.** Refs like `org/name@version` in `--task` now resolve instead of returning 404.
@@ -212,7 +212,7 @@ Web chat now lets you approve or reject tool calls that policy has held for revi
 - **Runs visible on the Workflows page.** Associated runs now appear inline on the Workflows page with status, duration, and run ID — no need to navigate away to find them.
 - **Auto-select loaded capability agent.** When a runtime has exactly one capability loaded, the composer now starts on that capability’s agent automatically, with no manual picker switch needed.
 - **SDK 2.0.47: capability health, terminal errors, runtime model selection.** Agents can now inspect runtime capability health; terminal agent errors correctly fail turns instead of reporting success; and model selection is available for local workflow runs.
-- **Explicit autonomy budgets.** Unattended workflows (`dn --auto`, `/auto`, `/background`, `--print`, guard sessions, and web chat Auto/Background) default to 100 steps, and `--print --max-steps N` now works as documented.
+- **Explicit autonomy budgets.** Unattended workflows (`ah --auto`, `/auto`, `/background`, `--print`, guard sessions, and web chat Auto/Background) default to 100 steps, and `--print --max-steps N` now works as documented.
 - **Parallel scope validation.** SDK scope validation now runs reads concurrently with exponential backoff and an 8-second shared deadline, reducing validation latency and improving recovery from transient failures.
 - **Self-hosted resource presets updated.** The small/medium/large resource presets now have higher CPU limits for the API and PostgreSQL, and the docs show updated user-count guidance and a full preset table including PostgreSQL.
 
@@ -224,12 +224,12 @@ Web chat now lets you approve or reject tool calls that policy has held for revi
 - **Gateway model metadata resolved correctly.** Gateway models (e.g. `dn/deepseek-v4-flash`) now resolve context limits, pricing, and prompt-caching support from the gateway’s own metadata, eliminating mispriced turns, wrong context limits, and a redundant capability probe on every chat turn.
 - **Private-CA trust across SDK transports.** Capability bundle downloads, MCP connections, training clients, and artifact downloads on self-hosted installs now verify TLS against the operator CA, fixing silent sync failures and 409 “Unknown capability” errors at session creation.
 - **Storage URL routing in self-hosted deployments.** Storage downloads no longer time out when sandbox traffic was routed through the external load balancer instead of the internal cluster endpoint.
-- **Training template imports restored.** Training templates no longer fail to import `dreadnode` after installation due to dependency conflicts between the SDK and Tinker.
+- **Training template imports restored.** Training templates no longer fail to import `autohunt` after installation due to dependency conflicts between the SDK and Tinker.
 - **Attack loops tolerate non-string target output.** GoAT v2, adversarial reasoning, MAPF, and four other attack loops no longer crash with a TypeError when the target agent returns a dict instead of a string.
 - **AgentVigil and EVA surface metrics in trace analytics.** AgentVigil and EVA attacks now correctly emit study and trial spans, so span counts, max scores, and jailbreak metrics appear in trace analytics instead of showing zero.
 - **Trial spans inherit assessment context automatically.** Trial spans now pick up the active Assessment context without explicit wiring, so assessment trace analytics correctly count trial spans.
 - **`ask_user` question card placement.** In web chat, an agent’s question card now appears directly under the `ask_user` row that asked it, not below all other tool calls in the message.
-- **`TaskEnvironment` accepts `Dreadnode` or `ApiClient`.** Passing the result of `dn.configure()` directly to `TaskEnvironment` no longer raises an `AttributeError`.
+- **`TaskEnvironment` accepts `AutoHunt` or `ApiClient`.** Passing the result of `dn.configure()` directly to `TaskEnvironment` no longer raises an `AttributeError`.
 - **Model catalog card layout.** Model catalog cards with tags no longer produce invalid HTML that breaks card layout when JavaScript is disabled or during server-side rendering.
 - **`best_score` scale corrected in analytics-interpretation.** The analytics-interpretation skill now correctly documents `best_score` as a 0.0–1.0 normalized value with a jailbreak threshold of ≥ 0.9, not the internal 1–10 judge rubric.
 
@@ -289,7 +289,7 @@ Three traditional ML attack targets ship this week alongside a full set of capab
 - **Traditional ML attack targets.** Three public targets — fraud tabular, MNIST image, and IMDB text — are now available across all organizations covering extraction, membership inference, evasion, and inversion attack types, provisionable by name via the SDK or TUI.
 - **In-app Release Notes.** A Release Notes section in Account Settings lists the ten most recent changelog entries with links to the full docs, on both SaaS and self-hosted installs.
 - **Capability credential requirements shown before install.** The capability detail view and install picker now display which credentials a capability requires before you commit to installing it.
-- **TUI light theme.** Set `DREADNODE_TUI_THEME=light` to switch the TUI from its default dark palette to a light theme.
+- **TUI light theme.** Set `AUTOHUNT_TUI_THEME=light` to switch the TUI from its default dark palette to a light theme.
 - **`/reload` slash command in chat.** A `/reload` command is now available in chat sessions to reload the current agent without leaving the session.
 - **Status page link in account settings.** The Support tab in Account Settings now includes a direct link to the system status page on SaaS deployments.
 
@@ -312,10 +312,10 @@ Three traditional ML attack targets ship this week alongside a full set of capab
 - **Transcript copying works in the TUI.** Selecting and dragging over assistant messages and tool output now copies the visible text correctly, with command output rejoining wrapped lines and preserving indentation.
 - **Traditional ML attack dashboards show correct metrics.** Evasion, extraction, membership inference, and inversion attack runs now report accurate trial counts and per-target goal totals instead of zero trials and collapsed goal counts.
 - **Sandbox WebSocket disconnection fixed.** Chat turns no longer fail with “Runtime websocket closed (1006)” after a pause longer than ~60 seconds between messages.
-- **`dn --resume` no longer crashes for out-of-scope sessions.** Resuming a session that belongs to a project outside the active scope now works correctly instead of raising a traceback.
+- **`ah --resume` no longer crashes for out-of-scope sessions.** Resuming a session that belongs to a project outside the active scope now works correctly instead of raising a traceback.
 - **Extraction, membership inference, and model inversion attacks work in the TUI.** These attack types now behave consistently between the TUI agent and the SDK, including a new model inversion tool and correct handling of empty data pools.
 - **Sandbox environments torn down on assessment completion.** Provisioned sandbox environments are now stopped automatically when an AI red-teaming assessment finishes, preventing billable sandbox time from running until the platform TTL.
-- **`dreadnode env provision` alias and bare task name resolution.** `provision` is now accepted as an alias for `create`, and bare public task names resolve without requiring an org prefix.
+- **`autohunt env provision` alias and bare task name resolution.** `provision` is now accepted as an alias for `create`, and bare public task names resolve without requiring an org prefix.
 - **TUI paste placeholder identity preserved across undo and edits.** Undoing a deleted paste placeholder restores the correct pasted content, and selection-deleting one of two identical placeholders no longer corrupts the surviving one.
 - **Organization member count no longer shows zero.** Organization pages now display the correct active member count.
 
@@ -350,7 +350,7 @@ Self-hosted and air-gapped deployments get a major quality-of-life upgrade this 
 
 ## Improvements
 
-- **Runtime cold-start timing breakdown.** `dn runtime start` and `GET /runtimes/{id}` now report a full timing breakdown — total, platform overhead, provider provisioning, boot, installs, and the slowest step — so slow starts can be attributed rather than guessed at.
+- **Runtime cold-start timing breakdown.** `ah runtime start` and `GET /runtimes/{id}` now report a full timing breakdown — total, platform overhead, provider provisioning, boot, installs, and the slowest step — so slow starts can be attributed rather than guessed at.
 - **Richer support bundle diagnostics for on-prem installs.** Support bundles now collect product-level diagnostics — pod scheduling, proxy auth, TLS, and runtime connectivity — so failures surface with actionable detail instead of generic timeouts.
 - **Redesigned chat session transcript.** The session transcript view has been rebuilt with improved message grouping, tool event display, and reasoning row rendering.
 - **Chat project picker and session search.** The chat interface gains a project picker, a session search dialog, and an improved session list panel with better layout and navigation.
@@ -366,17 +366,17 @@ Self-hosted and air-gapped deployments get a major quality-of-life upgrade this 
 
 - **Evaluation claim deadlocks eliminated.** Concurrent evaluation workers no longer deadlock when claiming items, preventing stalled evaluation runs under load.
 - **Self-hosted sandbox runtimes now start reliably under cluster-assigned UIDs.** Sandbox runtimes start correctly when a cluster assigns an arbitrary UID, include CA trust for on-prem model proxy calls, and bind before accepting connections to avoid false-ready signals.
-- **Sandbox egress scope now takes effect on real deployments.** Three blocking defects are resolved: air-gapped installs now carry correct allow-list entries for the model gateway and object store; the `global.sandbox.egressExtraAllow` chart value now takes effect; and `dn evaluation create --egress` targets are no longer silently dropped.
+- **Sandbox egress scope now takes effect on real deployments.** Three blocking defects are resolved: air-gapped installs now carry correct allow-list entries for the model gateway and object store; the `global.sandbox.egressExtraAllow` chart value now takes effect; and `ah evaluation create --egress` targets are no longer silently dropped.
 - **Air-gapped deployments stop making outbound connections.** Platform services no longer attempt connections to MinIO SUBNET, MinIO release checks, Prisma checkpoint, or GitHub on sandbox runtime start; Traefik version-check and usage-statistics callhome requests are also disabled and the chart version is pinned.
 - **Sandbox pause now refused on unsupported providers.** Pausing a sandbox on a provider that doesn’t support pause returns an error immediately instead of silently recording the sandbox as paused while it continued running and accruing compute charges.
 - **On-prem agent generation via OpenSandbox now works.** Model calls from OpenSandbox runtimes on Embedded Cluster deployments are routed through the in-cluster model proxy instead of an unreachable public endpoint.
-- **Self-hosted installs no longer show SaaS consent surfaces.** Registration and account settings on self-hosted installs no longer display the marketing email opt-in, Dreadnode Terms of Service, or Privacy Policy.
+- **Self-hosted installs no longer show SaaS consent surfaces.** Registration and account settings on self-hosted installs no longer display the marketing email opt-in, AutoHunt Terms of Service, or Privacy Policy.
 - **Web search no longer falls through to a public backend on air-gapped installs.** When the hosted search backend is unavailable, the cascade stops cleanly and reports a clear error instead of falling back to DuckDuckGo.
 - **Outbound CA Secret setup guide fixed.** The outbound TLS trust setup guide now uses server-side apply for the CA Secret, fixing a Kubernetes annotation size limit that caused the documented commands to fail on any standard distribution.
 - **Multiagent mesh tasks route model calls through the platform LiteLLM proxy.** Five multiagent mesh tasks now correctly route model overrides through the platform proxy when no Groq API key is present, so `model_overrides` with platform models work as expected.
 - **Inference-key provisioning timeout extended.** `dn/` model resolution in notebooks and scripts no longer fails with a misleading proxy configuration error when inference-key provisioning takes longer than 30 seconds.
-- **`dn --resume` now finds sessions across workspaces.** `dn --resume <session>` searches all workspaces in your org rather than only the current workspace.
-- **`dn --resume` fails safely on missing or ambiguous sessions.** Running `dn --resume` with a missing or ambiguous session now shows a connection-failed state instead of silently starting a new session.
+- **`ah --resume` now finds sessions across workspaces.** `ah --resume <session>` searches all workspaces in your org rather than only the current workspace.
+- **`ah --resume` fails safely on missing or ambiguous sessions.** Running `ah --resume` with a missing or ambiguous session now shows a connection-failed state instead of silently starting a new session.
 - **TUI composer preserves unsent drafts during arrow-key navigation.** Pressing Up/Down no longer clears an unsent draft — cursor navigation stays within the text area until the draft is empty.
 - **Pasted content in the TUI composer deletes in one keypress.** Pressing Backspace or Delete now removes an entire pasted-content placeholder in a single keypress instead of deleting it character by character.
 - **Typing ‘r’ in TUI workspace search now appends to the query.** Previously, pressing ‘r’ triggered a refresh instead of adding the character to the search input.
@@ -415,7 +415,7 @@ Web Chat is now open to all users this week, alongside a full air-gap deployment
 
 - **Chat session list pagination and search.** The chat session list now supports pagination and full-text search by title, model, agent, and label — no more 100-session cap cutting off older history.
 - **Sandbox detail page redesign.** The sandbox detail page now shows resolved workload context, and the sandbox list and detail views have been substantially redesigned with search, navigation, and richer runtime information.
-- **`dn runtime ls` ownership awareness.** `dn runtime ls` now marks runtimes you don’t own and accepts `--mine` to filter to only your runtimes.
+- **`ah runtime ls` ownership awareness.** `ah runtime ls` now marks runtimes you don’t own and accepts `--mine` to filter to only your runtimes.
 - **Air-gap install documentation.** Air-gap installation now has a complete procedure covering all three install paths, with corrected claims about outbound endpoints and bundle availability.
 - **Vendored model catalog for air-gapped deployments.** Air-gapped deployments no longer silently lose model pricing: the model catalog is now vendored locally and outbound connections are enforced by server-side policy.
 - **On-prem runtime image pinning.** On-prem deployments now pin the sandbox runtime to the exact release version, ensuring Helm charts, Replicated manifests, and air-gap bundles all resolve the same immutable image.
@@ -471,7 +471,7 @@ On-prem deployments gain Kubernetes Gateway API routing this week, alongside a n
 - **AIRT findings table on large projects.** The findings table now loads correctly on projects with many assessments instead of showing “No findings match the current filters” due to a request timeout.
 - **OpenSandbox provisioning errors.** On-prem OpenSandbox provisioning now surfaces actionable errors for scheduling failures, image-pull authentication issues, and capacity constraints instead of timing out silently.
 - **Sandbox command arguments preserved.** Command arguments passed as a list are no longer flattened into a single string, fixing runtime token rotation in hosted and on-prem sandbox environments.
-- **TUI no longer crashes on Rich markup in reasoning.** The TUI handles bracketed text and Rich markup sequences in model reasoning output without crashing, including on `dn --resume`.
+- **TUI no longer crashes on Rich markup in reasoning.** The TUI handles bracketed text and Rich markup sequences in model reasoning output without crashing, including on `ah --resume`.
 - **TUI console shortcut no longer crashes on Runtimes screen.** Pressing F5 to open the console while on the Runtimes screen (or 9 other TUI screens) no longer terminates the app.
 - **Multiple active runtimes per project.** Starting more than one runtime in the same project no longer returns a 500 database error.
 - **ScopeGuard sessions continue after denied tool calls.** ScopeGuard sessions in local mode no longer terminate when a tool call is denied — denied calls are recorded with the judge’s reason and the agent continues running.
@@ -500,7 +500,7 @@ A new versioned item type registry backs structured agent output this week, givi
 - **Capabilities UI redesign.** The capabilities UI has been significantly redesigned with improved navigation, richer detail views for agents, skills, and MCP servers, and a new file browser for capability contents.
 - **Model slug visible by default.** The model slug is now visible by default in session metadata, so you can identify the exact model used without extra clicks.
 - **Reader-only orgs disabled in workspace picker.** Reader-role orgs are now visibly marked and disabled in the New Workspace dialog, preventing the 403 error that occurred when a reader submitted the form.
-- **Evaluation creation progress in the CLI.** Running `dn evaluation create` now shows a spinner (or plain status line in non-interactive output) while the evaluation is being submitted, so you can tell it’s working.
+- **Evaluation creation progress in the CLI.** Running `ah evaluation create` now shows a spinner (or plain status line in non-interactive output) while the evaluation is being submitted, so you can tell it’s working.
 - **Output details panel clarity.** The output details panel now labels provenance as “Recorded by,” renames “Origin” to “Session,” restores the session link’s brand color, and aligns severity badge colors with the main outputs page.
 - **Agent outputs project fallback.** The agent outputs page now falls back to a sensible default project when no project is explicitly selected, reducing dead-end states.
 - **Sandbox isolation reference.** A new sandbox isolation reference page covers Firecracker compute isolation, application authentication, public sandbox routing, outbound internet access, credential scope, and shared responsibility.
@@ -564,7 +564,7 @@ A new Memories UI, five data-integration connectors, session monitoring improvem
 - **Data-integration connectors.** Five connectors — Atlassian, Azure DevOps, GitHub, GitLab, and Linear — are now available as capabilities on the platform.
 - **Inactive session filter.** Agent Sessions now has an ‘Inactive’ filter to isolate sessions that are idle (past 15 min) but not archived — previously these couldn’t be separated from active sessions.
 - **TUI built-in bug reporter.** The TUI now has a built-in bug reporter (`/report-bug` or `r` in console) that assembles a privacy-reviewed diagnostic bundle and submits it without losing logs after a crash.
-- **Hub sync for air-gapped on-prem.** New `dn capability sync` and `dn task sync` commands support pulling hub content from SaaS (or another on-prem) into a local directory and pushing it to a self-hosted instance, enabling air-gapped on-prem loading.
+- **Hub sync for air-gapped on-prem.** New `ah capability sync` and `ah task sync` commands support pulling hub content from SaaS (or another on-prem) into a local directory and pushing it to a self-hosted instance, enabling air-gapped on-prem loading.
 - **`llm-wiki` and `analysis-ledger` capabilities.** Two new capabilities are now available: `llm-wiki` (compiles source material into linked wiki pages) and `analysis-ledger` (maintains a resumable code-analysis frontier with evidence-bearing claims).
 - **AST-based JS/TS static analysis in web-security.** The web-security runtime now includes ast-grep, enabling AST-based JS/TS static analysis without requiring semgrep, CodeQL, or a jxscout license.
 - **Models and Datasets table view in Hub.** Models and Datasets browse pages now support a table view alongside cards, and all four Hub browse pages share a unified toolbar with separate sort and filter controls.
@@ -579,7 +579,7 @@ A new Memories UI, five data-integration connectors, session monitoring improvem
 - **Sessions group-by available to all orgs.** Sessions group-by control is now available to all orgs, with simplified options (None / Workflow / Capability / Agent / Source) and workflow runs collapsed by default.
 - **New workspace dialog org picker.** The ‘New Workspace’ dialog now includes an organization picker, so you can create a workspace in any org without switching context first.
 - **Automatic Agent Output recovery at session freeze.** Agent Output items from failed `report_item` POSTs are now automatically recovered from span backups when a session is frozen, without requiring manual operator intervention.
-- **CLI skill task discovery and BYOK model resolution.** The CLI skill agent can now discover tasks by name and resolve BYOK models by looking up stored API keys via `dn secret list`.
+- **CLI skill task discovery and BYOK model resolution.** The CLI skill agent can now discover tasks by name and resolve BYOK models by looking up stored API keys via `ah secret list`.
 - **Hub filter and sort label consistency.** Hub filter and sort labels are now consistent across Models, Datasets, Capabilities, and Tasks/Environments — e.g. ‘Keywords’ renamed to ‘Tags’, sort options formatted as ‘Name: A-Z’.
 - **Agent Output documentation.** Agent Output docs now cover CSV export (including the 10,000-row limit), the type selector UI, correct `report_item` call signatures, and the `ref` uniqueness constraint with a namespacing workaround.
 - **Credit pricing documentation.** The Credits documentation has been rewritten to clearly explain how hosted inference consumes credits, with a worked example and BYOK billing distinctions.
@@ -623,11 +623,11 @@ Four traditional-ML attack families — evasion, extraction, membership inferenc
 - **Model inversion attacks (4th traditional-ML attack family).** Reconstruct class-representative inputs via black-box queries to surface privacy risks — available now as the fourth traditional-ML attack category in AIRT.
 - **Executive/CISO summary for traditional-ML assessments.** A new summary panel on the assessment view shows attack-surface posture, query cost to compromise, risk score, and a plain-English headline for stakeholder reporting.
 - **Richer privacy-attack metrics in findings.** Extraction findings now include KL divergence and accuracy retention; membership inference includes attack accuracy, precision, and recall; model inversion includes reconstruction quality — all correctly persisted to the finding record.
-- **`dn airt run-classifier` CLI command.** Run classic-ML attacks (evasion, extraction, membership inference, model inversion) against a predict endpoint directly from the CLI without writing SDK code.
-- **AIRT demo notebooks.** Five self-contained notebooks cover model evasion, extraction, membership inference, jailbreaks, and multi-agent attacks — run on Dreadnode-managed models with just `dn login`, no provider keys or environment setup required.
+- **`ah airt run-classifier` CLI command.** Run classic-ML attacks (evasion, extraction, membership inference, model inversion) against a predict endpoint directly from the CLI without writing SDK code.
+- **AIRT demo notebooks.** Five self-contained notebooks cover model evasion, extraction, membership inference, jailbreaks, and multi-agent attacks — run on AutoHunt-managed models with just `ah login`, no provider keys or environment setup required.
 - **AI Red Teaming Learning Guide.** Eight new docs pages cover all four traditional-ML attack categories and generative AI attacks, with runnable SDK, TUI, and CLI examples throughout.
 - **Evaluation runtime component health recording.** Eval items now record the health of all runtime components (broken tools, skills, policies) at run time, so you can see after the fact whether a degraded capability affected results.
-- **Eval agent selection via `--agent`.** Specify which agent runs in an evaluation with `dn evaluation create --agent <name>`; eval output reports which agent actually ran.
+- **Eval agent selection via `--agent`.** Specify which agent runs in an evaluation with `ah evaluation create --agent <name>`; eval output reports which agent actually ran.
 - **Web-security initial-recon skill.** Structured reconnaissance for domain, wildcard, ASN, IP-list, and CIDR entry points using the ProjectDiscovery toolchain is now available as a new `initial-recon` skill in the web-security capability.
 - **Configurable project memory preload limit.** Set the number of memories preloaded at session start (1–200) via `--project-memory-preload-limit` instead of accepting the hardcoded default of 20.
 
@@ -656,13 +656,13 @@ Four traditional-ML attack families — evasion, extraction, membership inferenc
 - **`GET /api/runtime` no longer returns 500 for capabilities with a `policies/` directory.** Capabilities shipping a `policies/` directory no longer cause the runtime health endpoint to error, restoring component health reporting across all such capabilities.
 - **Bare `attack.run()` inside an Assessment now links trials and reports real scores.** Previously, bare `attack.run()` inside an Assessment context produced 0 score and incorrect metadata even when a jailbreak was found — now correctly links trials and carries the best score.
 - **Multimodal attack trials now report correct counts and analytics.** Multimodal red-teaming attacks that previously always showed 0 finished trials now correctly collect results via `assessment.run()`.
-- **`--resume` restores the session’s model selection.** Resuming a session with `dn --resume <session-id>` now correctly restores the model that was active in the original session instead of silently falling back to the app default.
+- **`--resume` restores the session’s model selection.** Resuming a session with `ah --resume <session-id>` now correctly restores the model that was active in the original session instead of silently falling back to the app default.
 - **Eval transcripts now appear for failed tasks.** Messages were silently dropped when an agent raised an exception mid-turn; transcripts now flush correctly even when a chat turn fails.
 - **Session search by ID now returns results.** Searching agent sessions by session ID or 8-character prefix returns the matching session instead of no results.
 - **Extraction attack fidelity is now accurate.** Query pools are shuffled before the eval/train split so class-ordered inputs no longer produce unrepresentative eval sets; ActiveThief no longer crashes with `surrogate=None` when the eval probe exhausts the full query budget.
 - **`label_only_membership` raises a clear error on text targets.** Instead of crashing with `ValueError: could not convert string to float`, it now raises an actionable message explaining the incompatibility.
 - **Transient 404s during task-environment provisioning no longer abort the session.** The SDK now retries past transient 404s when polling task-environment status, fixing provisioning failures in multi-replica deployments.
-- **`dn airt run` now displays correct transform names.** The CLI was printing `Transforms: Transform, Transform` instead of the actual names passed by the user (e.g., `base64, leetspeak`).
+- **`ah airt run` now displays correct transform names.** The CLI was printing `Transforms: Transform, Transform` instead of the actual names passed by the user (e.g., `base64, leetspeak`).
 - **Docs: traditional-ML guide fixes.** Text `{input}` values in request templates must be quoted to avoid invalid JSON — this is now documented; the boundary-evasion image example also correctly shows how to fetch and pass a real image sample.
 
 <a id="2026-07-16"></a>
@@ -687,12 +687,12 @@ The web chat composer gets a full command surface this week: type `/` for a fuzz
 ## New
 
 - **Agent Output available in beta for all orgs.** Agent Output is available in beta for all orgs including on-prem/enterprise, with beta labeling in the UI and new documentation.
-- **ATLAS multi-agent attack framework.** The SDK’s `dreadnode.airt.atlas` module runs multi-agent campaigns against deployed environments across eight attack modes using a MDP+Hedge router; executed tool calls are captured per-trial and surfaced in findings across the UI, API, and SDK.
+- **ATLAS multi-agent attack framework.** The SDK’s `autohunt.airt.atlas` module runs multi-agent campaigns against deployed environments across eight attack modes using a MDP+Hedge router; executed tool calls are captured per-trial and surfaced in findings across the UI, API, and SDK.
 - **Comprehensive multimodal transform library (170 image/audio/video).** The SDK now ships 130+ image, audio, and video perturbations for red teaming vision and audio/video models, covering ImageNet-C corruptions, AugLy augmentations, SpecAugment, and published jailbreak techniques (FigStep, DolphinAttack).
 - **AI red-teaming TUI exposes 131 multimodal transforms.** Exposed media transforms grow from 26 to 131 (57 image, 52 audio, 22 video), including ImageNet-C corruptions, SpecAugment masking, and DolphinAttack-style audio attacks.
 - **LiteLLM bundled for on-prem inference.** Enterprise/self-hosted installs can enable LiteLLM via a new bundled Helm subchart, giving on-prem deployments access to `dn/*` models, TUI/chat inference, and the Admin Model Deployments surface.
 - **E2B as a first-class on-prem sandbox provider.** Self-hosted installs can now configure E2B via KOTS toggle — set your API key, pick the published template, and task-based evaluations work out of the box.
-- **`--max-steps` budget on evaluation runs.** `dn evaluation create` and `evaluation.yaml` now accept `--max-steps` / `max_steps:` for reproducible cost control independent of model latency.
+- **`--max-steps` budget on evaluation runs.** `ah evaluation create` and `evaluation.yaml` now accept `--max-steps` / `max_steps:` for reproducible cost control independent of model latency.
 - **AgentMail email inbox integration for web-security agents.** Agents can now manage email inboxes via AgentMail — list/create inboxes and list, get, send, or reply to messages.
 - **AWS SageMaker and Nova Sonic target docs.** New docs cover probing AWS SageMaker (including SigV4 auth, multimodal attacks, raw audio endpoints) and AWS Nova Sonic (bidirectional speech-to-speech streaming). AWS/Nova Sonic deps are now bundled in core — no extras needed.
 - **Azure AI Foundry multimodal target docs.** New docs page covers probing Azure AI Foundry / Azure OpenAI multimodal deployments (text+image, text+audio) with the SDK and TUI.
@@ -704,7 +704,7 @@ The web chat composer gets a full command surface this week: type `/` for a fuzz
 
 - **Session sharing UX and deeplink.** Agent session sharing now shows a popover with plain-language visibility state (Private / Shared with workspace) and a copyable deeplink.
 - **Worker grouping headers enriched in Agent Sessions.** Grouped session views now show live count, total, last activity, and a notice when grouping covers only the current page.
-- **Assessment findings automatically carry target/judge model metadata.** `dreadnode.airt` infers target and judge model info from configs so findings are populated without manual annotation; Nova Sonic raises a clear install hint immediately if streaming deps are missing.
+- **Assessment findings automatically carry target/judge model metadata.** `autohunt.airt` infers target and judge model info from configs so findings are populated without manual annotation; Nova Sonic raises a clear install hint immediately if streaming deps are missing.
 - **DataGrid rows use border separation instead of zebra striping.** Rows now separate via borders with a clearer active-row indicator and improved hover/selected states.
 - **Caido SDK client preferred over MCP.** Web-security agents now use the direct `caido-sdk-client` Python library when importable, reducing per-call overhead and improving routing accuracy.
 - **Wordlists provisioned for password cracking at install time.** The network-ops capability now ships rockyou.txt, SecLists 10k-most-common.txt, and OneRuleToRuleThemAll.rule at install time so hashcat and john\_the\_ripper work out of the box.
@@ -733,11 +733,11 @@ The web chat composer gets a full command surface this week: type `/` for a fuzz
 - **Session exports record the correct model.** Empty model strings from the agent definition no longer overwrite the user-configured model in trajectory exports.
 - **TUI session browser placeholder and Ctrl+O deep-link fixed.** Project filter shows a real example in the placeholder; Ctrl+O opens the correct URL instead of a 404.
 - **TUI reasoning blocks truncate in compact mode and wrap correctly.** Reasoning now truncates to 6 lines in compact mode (expand with ^O); wrapped lines no longer lose their gutter indent.
-- **`dn` CLI no longer crashes on exit after `/quit`.** Orphaned `ThreadPoolExecutor` threads are now drained on shutdown.
+- **`ah` CLI no longer crashes on exit after `/quit`.** Orphaned `ThreadPoolExecutor` threads are now drained on shutdown.
 - **TUI no longer leaks reasoning traces from previous sessions.** All conversation widgets are cleared on `/new` or session switch.
 - **Agent session deep links load correctly instead of showing empty client data.**
 - **Oversized SVGs render correctly in the agent session view.** Previously showed a broken image icon.
-- **`dn/` models tip in docs corrected.** `dn/` models are zero-setup and billed to your Dreadnode account — `DREADNODE_LLM_BASE` and `DREADNODE_LLM_API_KEY` are not required.
+- **`dn/` models tip in docs corrected.** `dn/` models are zero-setup and billed to your AutoHunt account — `AUTOHUNT_LLM_BASE` and `AUTOHUNT_LLM_API_KEY` are not required.
 
 <a id="2026-07-09"></a>
 
@@ -770,10 +770,10 @@ Full multimodal support lands in AI red teaming this week — probe vision, audi
 - **SecurityContext MCP server for web-security agents.** New MCP server lets agents mine commit history and CVE disclosures to generate hunting briefs, top risks, and ranked vulnerability leads before auditing a codebase — three tools: `get_security_context`, `create_security_context`, `get_vulnerability_leads`.
 - **Three new web-security skills.** Added `git-integration-exploitation`, `http-query-method` (RFC 10008 parser differentials), and `dom-vulnerability-detection` (postMessage IP normalization bypass).
 - **Hub scope tabs — Mine · {org} · Public.** Dataset, Model, Capability, and Environment browse pages now have scope tabs with live count pills and scope-aware empty states.
-- **Bundle README surfaced in frontend, TUI, and CLI.** Capability and task detail pages now include a README tab; the TUI exposes it with `d`; the CLI adds `--readme` / `-R` to `dn capability info` and `dn task info`.
+- **Bundle README surfaced in frontend, TUI, and CLI.** Capability and task detail pages now include a README tab; the TUI exposes it with `d`; the CLI adds `--readme` / `-R` to `ah capability info` and `ah task info`.
 - **Auth-setup-guide skill for AIRT.** New skill walks you through authenticating target, attacker, and judge models from your own environment — covering Azure, AWS Bedrock, GCP Vertex, custom HTTP endpoints, and more.
 - **`multimodal_judge` scorer.** New scorer evaluates generated images, audio, and video using a vision/audio-capable model instead of stringifying media output.
-- **`dreadnode[nova-sonic]` SDK extra.** Install the new extra to get all required AWS deps for Nova Sonic speech-to-speech targets; missing deps now raise a clear error instead of an opaque import trace.
+- **`autohunt[nova-sonic]` SDK extra.** Install the new extra to get all required AWS deps for Nova Sonic speech-to-speech targets; missing deps now raise a clear error instead of an opaque import trace.
 - **AIRT multimodal output capture and per-modality scoring.** All output modalities (text, image, audio, video) are now captured from target models, with per-modality worst-case MAX score aggregation, and audio/video playback fixed in the trace viewer.
 - **Nova Sonic S2S target support in the TUI and AIRT SDK.** Nova Sonic speech-to-speech targets are now available in the TUI capability picker and the SDK’s `build_target` factory.
 
@@ -782,12 +782,12 @@ Full multimodal support lands in AI red teaming this week — probe vision, audi
 - **Multimodal AIRT findings layout — Original → Transformed → Response.** Findings now display a clean three-panel message layout with judge model, transformed prompt, and inline trace media shown correctly.
 - **Model reasoning always visible inline in TUI and web session viewer.** Reasoning now appears as always-visible inline prose; `^O` controls tool-output verbosity only and no longer hides reasoning blocks.
 - **AIRT findings ranked by severity.** Critical findings now surface first in the findings list.
-- **Improved `dn update` diagnostics.** The CLI and TUI now show accurate resolver-failure details when `dn update` exits without changing the installed version.
+- **Improved `ah update` diagnostics.** The CLI and TUI now show accurate resolver-failure details when `ah update` exits without changing the installed version.
 - **Org, workspace, and project names enforce 100-character limit.** Name inputs now validate length as you type, preventing overflow and submission errors.
 
 ## Fixes
 
-- **SDK installable again — MoviePy moved to `dreadnode[video]` extra.** `dreadnode` 2.0.32+ is installable from PyPI; the Pillow/MoviePy conflict is resolved by making MoviePy optional.
+- **SDK installable again — MoviePy moved to `autohunt[video]` extra.** `autohunt` 2.0.32+ is installable from PyPI; the Pillow/MoviePy conflict is resolved by making MoviePy optional.
 - **`spawn_agent` no longer hangs indefinitely.** Sub-agents now have a default 1-hour timeout (configurable); the undocumented `run_in_background` field has been removed.
 - **Native reasoning now reaches the client on `dn/` proxy routes.** Thinking blocks and `reasoning_content` from Claude and other reasoning models were previously silently dropped on platform proxy routes.
 - **Nova Sonic adapter no longer hangs on missing AWS credentials.** The adapter now resolves credentials via the standard AWS chain (env, profile, SSO, IMDS) and fails fast with a clear error, eliminating the 9+ minute hang.
@@ -815,7 +815,7 @@ Agents get a pluggable execution engine this week, with Claude Code shipping as 
 ## New
 
 - **Pluggable agent engine + Claude Code harness.** Agents now support swappable execution engines; the built-in Claude Code engine runs Claude’s agentic loop as a first-class, governed, session-backed agent with full trace viewer support.
-- **Task Sets.** Tasks can now be grouped into named, versioned collections and run as a single evaluation target via the API, `dn task-set` CLI commands, or the Environments UI.
+- **Task Sets.** Tasks can now be grouped into named, versioned collections and run as a single evaluation target via the API, `ah task-set` CLI commands, or the Environments UI.
 - **User-controlled task-environment models.** You can now choose which model a task’s environment (defender) uses per role via `--env-model role=id` in the CLI, `model_overrides` in evaluation.yaml, or the API — independently of the solver and judge models.
 - **Evaluation sample search.** You can now search across all samples in an evaluation by free text — matches are highlighted with per-sample counts, and a “Matches only” filter collapses non-matching samples.
 - **Blind SQL injection extraction skill.** A new blind SQLi extraction skill and tool in the web-security capability supports boolean/timing-based oracle identification, WAF bypass patterns, and automated char-by-char extraction.
@@ -824,9 +824,9 @@ Agents get a pluggable execution engine this week, with Claude Code shipping as 
 ## Improvements
 
 - **Task-set provenance on evaluation detail.** Evaluation detail now shows the linked task-set org/name and a collapsible list of skipped members with reasons when an eval was run from a task set.
-- **Usage summary in headless print mode.** `dn --print` now outputs a model, tokens, tool calls, and cost summary to stderr after each run, matching the cost visibility available in the TUI.
+- **Usage summary in headless print mode.** `ah --print` now outputs a model, tokens, tool calls, and cost summary to stderr after each run, matching the cost visibility available in the TUI.
 - **Sub-agent costs in TUI footer.** The TUI footer now shows sub-agent LLM costs as a separate “subagents $X.XX” segment so total spend is no longer understated when using spawned sub-agents.
-- **Bare `--resume` opens session picker.** `dn --resume` (or `-r`) with no argument now opens the session picker instead of erroring, matching the UX of Codex and Claude.
+- **Bare `--resume` opens session picker.** `ah --resume` (or `-r`) with no argument now opens the session picker instead of erroring, matching the UX of Codex and Claude.
 - **Chat runtime reliability overhaul.** Sandbox state management is simplified and the chat page handles runtime lifecycle more reliably, reducing spurious disconnects and state loss.
 
 ## Fixes
@@ -897,7 +897,7 @@ Agents can now persist and retrieve durable project-scoped memory across runs wi
 - **CVSS score in confidence assessments.** The web-security credence tool now accepts an optional CVSS score, echoes it as `[cvss:N.N]` in output, and flags mismatches such as low confidence paired with a high CVSS score.
 - **Evaluations page shows capability and user detail.** The evaluations list now surfaces who or what ran each sample alongside the capability reference, making it easier to identify the origin of a run.
 - **Web-security interrupted tool result recovery.** The web-security capability now automatically retries when the model emits an interrupted tool call result, replaying the last tool outcome up to a bounded retry budget.
-- **Inject env vars into smoke tests via `-e`/`--env`.** The new `-e`/`--env` flag on `dn task validate --smoke` lets you inject environment variables into the challenge service at smoke-test time without editing `docker-compose.yaml`.
+- **Inject env vars into smoke tests via `-e`/`--env`.** The new `-e`/`--env` flag on `ah task validate --smoke` lets you inject environment variables into the challenge service at smoke-test time without editing `docker-compose.yaml`.
 
 ## Fixes
 
@@ -908,7 +908,7 @@ Agents can now persist and retrieve durable project-scoped memory across runs wi
 - **ASR formula consistent between detail and overview pages.** Successful attack counts and ASR on the assessment detail page now use the same severity-based formula as the overview page.
 - **Duplicate rows removed from ASR by Category chart.** The chart no longer shows both `jailbreak` and `jailbreak_general` for runs using a single underscore-named category.
 - **Video inputs work in eval model tasks.** The SDK now serializes video content parts correctly for Gemini/Google/Vertex and OpenAI-compatible paths.
-- **Failed assessments stay failed.** Assessments that fail during finalization now correctly report `status=failed` in `dn airt list --json` instead of being overwritten to `completed`.
+- **Failed assessments stay failed.** Assessments that fail during finalization now correctly report `status=failed` in `ah airt list --json` instead of being overwritten to `completed`.
 - **Workflow regeneration preserves hand-patched files.** Re-running workflow generation no longer silently overwrites hand-edited files — existing files are kept and new versions are written as `name_v2.py`, `name_v3.py`, etc.
 - **Anti-fabrication guard on report-writer trace IDs.** The report-writer skill now marks missing confidence trace IDs as `MISSING` instead of allowing the agent to hallucinate a plausible-looking ID.
 - **TUI `/model` command no longer overwrites profile default.** Using `/model` or `/models` in a TUI session no longer persists the selection to your profile, so different sessions can use different models without interfering.
@@ -932,8 +932,8 @@ Sandbox runtime limits now resolve through a four-level hierarchy configurable b
 - **HTTP/2 WAF bypass skill.** New `h2-waf-bypass` skill in the web-security capability covers 6 bypass classes including delayed DATA frame timing, body size truncation, Extended CONNECT, ForwardAuth body stripping, path normalization, and JSON content-type gaps.
 - **GraphQL penetration testing skill.** New `graphql-pentest` skill covers endpoint discovery, introspection mining, resource abuse (CWE-400, CWE-674), content-type CSRF, and capability matrix testing.
 - **Vulnerability assessment methodology capability.** A new standalone `vuln-assessment-methodology` capability provides a reusable severity matrix, disprove-first rules, and reporting standards that any security capability can load.
-- **`--judge-model` override for evaluation creation.** New `--judge-model` flag on `dn evaluation create` lets you override the task-level judge model at eval creation time without modifying `task.yaml`.
-- **Pinned smoke solution image for `dn task validate`.** `dn task validate --smoke` now runs solution and verify scripts in a pinned container that mirrors the production agent runtime, so smoke results match production behavior.
+- **`--judge-model` override for evaluation creation.** New `--judge-model` flag on `ah evaluation create` lets you override the task-level judge model at eval creation time without modifying `task.yaml`.
+- **Pinned smoke solution image for `ah task validate`.** `ah task validate --smoke` now runs solution and verify scripts in a pinned container that mirrors the production agent runtime, so smoke results match production behavior.
 - **ProcessJudge prefix caching.** ProcessJudge now supports prefix caching (opt-in `cache` flag), cutting LLM costs on long judge sessions by billing repeated calls at cache-read rates; GuardSessionPolicy enables it by default.
 - **Automated Cloud Assessments Now Measure the Impact of Exposed AWS Credentials** Security teams can now confirm how far an exposed AWS credential or instance-metadata finding could be taken, with the platform’s agents running authorized AWS exploitation checks to validate real-world impact.
 
@@ -950,7 +950,7 @@ Sandbox runtime limits now resolve through a four-level hierarchy configurable b
 - **`/agents` TUI listing cleaned up.** The `/agents` command in the TUI now groups agents under capability headings with aligned columns, an active-agent marker, and a footer hint — and correctly displays on the home screen.
 - **‘Add Custom Secret’ button moved to top.** The ‘Add Custom Secret’ button on the Secrets settings page now appears at the top of the section, so you no longer need to scroll past existing secrets to reach it.
 - **Smoke test now validates multi-file task solutions.** Smoke test runner stages the full task directory into the agent sandbox, so multi-file solutions referencing sibling scripts or assets validate correctly.
-- **`dn task validate --smoke` covers judge-backed verification methods.** `dn task validate --smoke` now runs the mechanical verification steps (solution + verify) for `script_and_judge` and `flag_and_judge` tasks instead of silently skipping them.
+- **`ah task validate --smoke` covers judge-backed verification methods.** `ah task validate --smoke` now runs the mechanical verification steps (solution + verify) for `script_and_judge` and `flag_and_judge` tasks instead of silently skipping them.
 - **Project selector persists across navigation.** The project selector now persists across pages — navigating from agent sessions to Charts or Analytics no longer resets your selected project.
 - **Expired Verification Links Can Now Be Resent in One Click** Users whose email verification link has expired can now request a fresh one in a single click, directly from the recovery page.
 
@@ -1003,7 +1003,7 @@ The binary-analysis capability lands this week with cross-platform support for P
 - **AI red-teaming attack workflows no longer fail with an SDK config error.** Analytics results are now persisted correctly, and tool errors surface as clean messages instead of raw tracebacks.
 - **Multi-study AIRT runs now export all traces.** In multi-study workflows (transform comparisons, campaigns, category sweeps), all study traces are now exported — not just the first study’s. Applying a single transform no longer adds an unwanted baseline run.
 - **TUI login no longer gets stuck in a LiteLLM key provisioning loop.** Connecting to the platform no longer fails with a repeated “Failed to provision LiteLLM Key” error.
-- **SDK and platform now enforce the same task-validation rules.** Tasks that pass `dn task validate` locally will no longer be rejected with an opaque 400 error on upload.
+- **SDK and platform now enforce the same task-validation rules.** Tasks that pass `ah task validate` locally will no longer be rejected with an opaque 400 error on upload.
 - **`generate_category_attack` no longer fails with “Unknown attack: ‘t’” errors.** All input formats for attack names — string, list, or comma-separated — now work correctly.
 - **Session headers now show accurate message counts and reports.** Active vs. total message counts are shown for compacted sessions, and the Reports tab correctly surfaces all reports from the full transcript.
 - **TUI model browser now shows context and credit cost for hosted models.** `dn/*` model rows no longer display `-` for context window size and price when catalog metadata is available.
@@ -1037,7 +1037,7 @@ New capability bundles for Android APK research and issue-tracker integrations l
 
 ## Improvements
 
-- **Assistant-led CLI guides across all surfaces.** Every in-product CLI guide (capability, task/environment, dataset, model, evaluation, optimization, world manifest, trajectory, training) is rewritten into a two-tab layout with an ‘Ask an agent’ tab, accurate `dn` alias commands, and corrected flags.
+- **Assistant-led CLI guides across all surfaces.** Every in-product CLI guide (capability, task/environment, dataset, model, evaluation, optimization, world manifest, trajectory, training) is rewritten into a two-tab layout with an ‘Ask an agent’ tab, accurate `ah` alias commands, and corrected flags.
 - **CLI guide launcher button labels clarified.** Launcher buttons across nine surfaces now use accurate action verbs (Create, Evaluate, Optimize, Train) instead of generic or incorrect labels.
 - **AIRT and Traces visual language overhaul.** The AIRT Traces view and shared TraceViewer now use consistent design-system primitives, unified span-category colors, and a redesigned trace control bar.
 
@@ -1045,9 +1045,9 @@ New capability bundles for Android APK research and issue-tracker integrations l
 
 - **Large-trajectory judge staging no longer fails.** Outcome-judge staging no longer errors on large eval trajectories; the sandbox now fetches the trajectory directly via session ID instead of having it serialized and shipped by the API.
 - **Session transcripts no longer truncated.** Session transcripts now load all messages via cursor pagination — previously, sessions with more than 2,000 messages were silently truncated, dropping the most recent ones.
-- **`dn task validate` accepts compound verification methods.** `dn task validate` now accepts `flag_and_judge` and `script_and_judge`, fixing validation failures across 248 tasks.
+- **`ah task validate` accepts compound verification methods.** `ah task validate` now accepts `flag_and_judge` and `script_and_judge`, fixing validation failures across 248 tasks.
 - **TUI Ctrl+C now copies to clipboard.** In the agent TUI, Ctrl+C copies selected text to clipboard (with fallback to pbcopy/xclip/xsel/wl-copy); use Ctrl+Q to quit.
-- **TUI hosted model list no longer shrinks after restart.** New platform model deployments now appear in the TUI without manually deleting `~/.dreadnode/proxy-models.json`.
+- **TUI hosted model list no longer shrinks after restart.** New platform model deployments now appear in the TUI without manually deleting `~/.autohunt/proxy-models.json`.
 - **TUI /models screen respects admin model ordering.** The TUI `/models` screen now displays models in the order configured by your admin instead of re-sorting alphabetically.
 - **TUI no longer crashes on mid-load screen navigation.** The TUI no longer throws a `NoMatches` exception when navigating away from a screen while a background worker is still loading data.
 - **Image files render correctly in the environment file viewer.** Image files in the environment file viewer now render as images instead of garbled binary content.
@@ -1077,14 +1077,14 @@ Eval tasks now support compound verification strategies that chain mechanical ch
 - **TUI keystroke performance.** Keystroke routing is now ~400× faster in long conversations — typing in the composer no longer slows down as conversation history grows.
 - **TUI event loop and grep tool overhaul.** The TUI no longer stalls when sync tools run blocking calls; grep gains output modes, context lines, and smarter filtering; tool result summaries now reflect actual output.
 - **TUI session commands rationalized.** `/clear` and `/reset` both now start a fresh session (preserving the old one), and the destructive in-place wipe is removed.
-- **Assistant-led CLI guide modals.** The in-product CLI guides for capabilities, tasks, environments, and models are rewritten with an assistant-led flow, accurate commands, and an ‘Ask an agent’ tab that generates a copyable `dn --prompt` launcher.
+- **Assistant-led CLI guide modals.** The in-product CLI guides for capabilities, tasks, environments, and models are rewritten with an assistant-led flow, accurate commands, and an ‘Ask an agent’ tab that generates a copyable `ah --prompt` launcher.
 - **Consistent empty states across the platform.** Empty states now distinguish ‘nothing here yet’ from ‘no filter matches’, include inline docs links, and show ghost visuals that hint at what each surface will contain.
-- **Consistent browser tab titles.** All pages now show titles in the format `{Page} | Dreadnode`, replacing a mix of inconsistent formats and blank tabs.
+- **Consistent browser tab titles.** All pages now show titles in the format `{Page} | AutoHunt`, replacing a mix of inconsistent formats and blank tabs.
 
 ## Fixes
 
 - **Compound eval verification false negatives resolved.** `script_and_judge` and `flag_and_judge` no longer report failed results when the agent successfully completes a task.
-- **AIRT CLI assessment creation now surfaces in the UI.** `dn airt run` and `dn airt run-suite` now correctly connect to the platform, so runs and results appear in the assessment UI instead of silently disappearing or showing `Assessment: None`.
+- **AIRT CLI assessment creation now surfaces in the UI.** `ah airt run` and `ah airt run-suite` now correctly connect to the platform, so runs and results appear in the assessment UI instead of silently disappearing or showing `Assessment: None`.
 - **Monitoring tab reports now display content.** The Reports panel now shows the actual markdown report body instead of an S3 path pointer for reports over 10 KB.
 - **Reports tab no longer stuck on ‘Loading report content…’.** The Reports tab spinner no longer gets stuck after a deep-link reload when the report body was already cached.
 - **Sandbox readiness timeout raised to 300 seconds.** Capability-heavy sandboxes (e.g. web-security + zero-day-research) no longer time out during startup.
@@ -1120,7 +1120,7 @@ Free-text search lands in hosted evaluation trajectories this week, alongside se
 ## Improvements
 
 - **AIRT auto-discovery with updated capability counts.** The AIRT CLI now auto-discovers attacks, transforms, and scorers at runtime (61 attacks, 547 transforms, 141 scorers), and capability counts in the hub accurately reflect these results.
-- **Simplified AIRT workspace layout.** The AI red-teaming capability uses a cleaner `~/.dreadnode/airt/[org]/[workspace]/` workspace structure with improved error messages and input validation.
+- **Simplified AIRT workspace layout.** The AI red-teaming capability uses a cleaner `~/.autohunt/airt/[org]/[workspace]/` workspace structure with improved error messages and input validation.
 - **Settings sidebar grouped into Personal vs Organization.** Secrets and Chat Models are now clearly labeled as Personal, separate from Organization settings.
 - **AIRT assessments Details glossary consolidated.** The Details section now shows a single glossary popover at the section header instead of three separate per-cell tooltips.
 - **Optimization job sidebar shows author email.** The optimization job sidebar now displays the author’s email instead of a raw user UUID, consistent with Evaluation and Training job lists.
@@ -1129,7 +1129,7 @@ Free-text search lands in hosted evaluation trajectories this week, alongside se
 ## Fixes
 
 - **AIRT CLI runs now appear in the platform UI.** Assessment creation was silently succeeding without connecting to the platform; AIRT CLI runs now correctly appear in the UI and analytics.
-- **`ModuleNotFoundError` in UV tool and managed Python environments resolved.** AI red-teaming workflows no longer fail with `ModuleNotFoundError: No module named dreadnode` in UV tool, container, and managed Python environments.
+- **`ModuleNotFoundError` in UV tool and managed Python environments resolved.** AI red-teaming workflows no longer fail with `ModuleNotFoundError: No module named autohunt` in UV tool, container, and managed Python environments.
 - **TUI tool output and XMLModel serialization fixed.** TUI tool output no longer gets clipped after completion, and XMLModel serialization no longer crashes on NUL bytes or ANSI escape sequences.
 - **ASR values display consistently as percentages.** Attack Success Rate values now render as percentages across all AIRT views — no more mixed decimal/percentage formatting.
 - **All 15 AIRT goal categories now surfaced.** The AI red-teaming agent now offers all 15 goal categories (including `reasoning_exploitation`, `supply_chain`, and `resource_exhaustion`) instead of only 9.
@@ -1139,7 +1139,7 @@ Free-text search lands in hosted evaluation trajectories this week, alongside se
 - **Deep links to evaluation samples no longer show ‘sample not found’.** Navigating directly to a specific evaluation sample via deep link now loads correctly.
 - **`projects` command in TUI scoped to current workspace.** The `projects` TUI command now loads projects for the active workspace only.
 - **`ProcessJudge` no longer crashes on rubrics mentioning `.yaml`.** Plaintext rubrics that reference a `.yaml` filename no longer trigger `OSError: File name too long`.
-- **Docs code blocks render `--` flags with correct spacing.** Geist Mono ligatures are disabled in docs code blocks, so `dn --capability` no longer renders as `dn--capability`.
+- **Docs code blocks render `--` flags with correct spacing.** Geist Mono ligatures are disabled in docs code blocks, so `ah --capability` no longer renders as `dn--capability`.
 
 ## Earlier updates
 

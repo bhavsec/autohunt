@@ -6,8 +6,8 @@ import typing as t
 
 from loguru import logger
 
-from dreadnode.optimization.sampler import Sample, Sampler
-from dreadnode.optimization.trial import Trial
+from autohunt.optimization.sampler import Sample, Sampler
+from autohunt.optimization.trial import Trial
 
 
 class GridSampler(Sampler[dict[str, t.Any]]):

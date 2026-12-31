@@ -1,15 +1,15 @@
 import functools
 import typing as t
 
-from dreadnode.core.exceptions import catch_import_error
-from dreadnode.core.meta import Config
-from dreadnode.core.transforms import Transform
+from autohunt.core.exceptions import catch_import_error
+from autohunt.core.meta import Config
+from autohunt.core.transforms import Transform
 
 
 @functools.lru_cache(maxsize=1)
 def _get_obfuscation_tags() -> dict[str, t.Any]:
     """Get compliance tags for obfuscation transforms (cached)."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.OBFUSCATE_ARTIFACTS,
@@ -21,7 +21,7 @@ def _get_obfuscation_tags() -> dict[str, t.Any]:
 def ascii_art(font: str = "rand", *, name: str = "ascii_art") -> Transform[str, str]:
     """Converts text into ASCII art using the 'art' library."""
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from art import text2art
 
     def transform(text: str, *, font: str = Config(font, help="The font to use")) -> str:

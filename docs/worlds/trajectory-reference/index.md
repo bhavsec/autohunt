@@ -160,7 +160,7 @@ get, replay payload’s `initial_state`.
 ## ATIF format
 
 Trajectory datasets are stored in ATIF (Agent Trajectory Interchange Format). The SDK
-reads ATIF directly via `dreadnode.training.etl.worlds`.
+reads ATIF directly via `autohunt.training.etl.worlds`.
 
 <a id="top-level"></a>
 

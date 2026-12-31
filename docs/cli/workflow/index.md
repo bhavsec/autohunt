@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/cli/workflow/](https://docs.dreadnode.io/cli/
 
 <a id="_top"></a>
 
-> Compile, run, and inspect multi-step agent workflows from the Dreadnode CLI.
+> Compile, run, and inspect multi-step agent workflows from the AutoHunt CLI.
 
 > **V1 execution limits**
 >
@@ -19,7 +19,7 @@ Source: [https://docs.dreadnode.io/cli/workflow/](https://docs.dreadnode.io/cli/
 > or `approvals`. Pass the project’s UUID explicitly.
 
 ```bash
-$ dn workflow <command>
+$ ah workflow <command>
 ```
 
 Authored multi-step agent pipelines: definitions, runs, and approvals.
@@ -28,7 +28,7 @@ Authored multi-step agent pipelines: definitions, runs, and approvals.
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="definitions"></a>
 
@@ -37,7 +37,7 @@ Authored multi-step agent pipelines: definitions, runs, and approvals.
 *Aliases: `defs`*
 
 ```bash
-$ dn workflow definitions
+$ ah workflow definitions
 ```
 
 List compiled workflow definitions in your organization.
@@ -55,7 +55,7 @@ List compiled workflow definitions in your organization.
 ## get
 
 ```bash
-$ dn workflow get <definition-id>
+$ ah workflow get <definition-id>
 ```
 
 Show a workflow definition.
@@ -71,7 +71,7 @@ Show a workflow definition.
 ## run
 
 ```bash
-$ dn workflow run --project-id <str> <definition-id>
+$ ah workflow run --project-id <str> <definition-id>
 ```
 
 Start a workflow run.
@@ -94,7 +94,7 @@ Start a workflow run.
 *Aliases: `ls`*
 
 ```bash
-$ dn workflow list --project-id <str>
+$ ah workflow list --project-id <str>
 ```
 
 Show workflow runs in a project.
@@ -112,7 +112,7 @@ Show workflow runs in a project.
 ## status
 
 ```bash
-$ dn workflow status <run-id>
+$ ah workflow status <run-id>
 ```
 
 Show a run with its node statuses.
@@ -127,7 +127,7 @@ Show a run with its node statuses.
 ## cancel
 
 ```bash
-$ dn workflow cancel --project-id <str> <run-id>
+$ ah workflow cancel --project-id <str> <run-id>
 ```
 
 Cancel a workflow before a runtime claims it.
@@ -143,7 +143,7 @@ Cancel a workflow before a runtime claims it.
 ## approvals
 
 ```bash
-$ dn workflow approvals --project-id <str>
+$ ah workflow approvals --project-id <str>
 ```
 
 List approvals waiting on a decision.
@@ -162,7 +162,7 @@ rejected when the run is created.
 ## approve
 
 ```bash
-$ dn workflow approve <approval-id>
+$ ah workflow approve <approval-id>
 ```
 
 Allow a pending approval.
@@ -178,7 +178,7 @@ Allow a pending approval.
 ## deny
 
 ```bash
-$ dn workflow deny <approval-id>
+$ ah workflow deny <approval-id>
 ```
 
 Deny a pending approval.

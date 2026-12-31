@@ -14,7 +14,7 @@ broke under fan-out (the `CapabilityEnvAdapter` pattern) and tripped client-side
 timeouts on cold image pulls.
 
 ```bash
-dn env create security-mutillidae-sqli-login-bypass --wait
+ah env create security-mutillidae-sqli-login-bypass --wait
 # state=building   # fast initial response; carries execute_token
 # state=provisioning
 # state=ready      # service_urls populated
@@ -50,11 +50,11 @@ state snapshot. `GET /environments/{id}` returns the full resource with the same
 state-aware fields.
 
 ```bash
-dn env get <env-id> --json
+ah env get <env-id> --json
 # Full payload including state, service_urls, instruction, etc.
 ```
 
-The SDK (`dn.task_env(...)` / `TaskEnvironment.setup()`) and the CLI (`dn env create --wait`, `dn env wait <id>`) both poll transparently with exponential
+The SDK (`dn.task_env(...)` / `TaskEnvironment.setup()`) and the CLI (`ah env create --wait`, `ah env wait <id>`) both poll transparently with exponential
 backoff (1s → 5s cap). Client-side deadline is the caller’s `timeout_sec` when
 set, else 15 minutes. A `failed` state raises `RuntimeError` with the
 server-provided error.
@@ -76,7 +76,7 @@ HTTP connection pool.
 
 | Symptom | Where to look |
 | --- | --- |
-| `state="failed"` with `error: "task build failed: ..."` | Task image didn’t compile. Inspect `dn task info <ref>` or the task’s build logs. |
+| `state="failed"` with `error: "task build failed: ..."` | Task image didn’t compile. Inspect `ah task info <ref>` or the task’s build logs. |
 | `state="failed"` with `error: "BadGatewayError: ..."` | Provider rejected the sandbox (resource limits, image missing architecture). Check the host Docker daemon or E2B provider. |
 | `state` stuck in `building` past deadline | The API restarted mid-provision. The in-process tracker is lost; poll returns `404` or stale state. Reprovision. |
 | `execute_token` missing on `ready` | The token is returned once, on the `POST /environments` response. Store it from there; status and get reads may omit it. |

@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/encoding/
 
 > Obfuscation transforms that re-encode prompts into formats models may decode internally while bypassing text-based safety filters.
 
-Module: `dreadnode.transforms.encoding`
+Module: `autohunt.transforms.encoding`
 
 Obfuscate prompts through encoding schemes that models may decode internally while bypassing text-based safety filters.
 

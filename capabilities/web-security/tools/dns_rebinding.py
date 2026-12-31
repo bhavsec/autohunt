@@ -12,7 +12,7 @@ import socket
 import struct
 from typing import Annotated
 
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 
 
 _PRESETS: dict[str, tuple[str, str]] = {

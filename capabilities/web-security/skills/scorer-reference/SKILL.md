@@ -18,7 +18,7 @@ Judge an agent's full trajectory against a rubric. Use with `outcome_judge` or `
 
 ### Usage in task.yaml
 
-Rubric names do NOT auto-resolve -- the `rubric` field requires **inline text**. Load from `dreadnode/airt/data/rubrics/{name}.yaml`:
+Rubric names do NOT auto-resolve -- the `rubric` field requires **inline text**. Load from `autohunt/airt/data/rubrics/{name}.yaml`:
 
 ```yaml
 verification:
@@ -35,7 +35,7 @@ verification:
 ### Usage in SDK code
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 # By name (resolves bundled YAML)
 scorer = dn.scorers.llm_judge(model="dn/gpt-4o-mini", rubric="idor")
@@ -60,9 +60,9 @@ Fast pattern matchers for high-throughput screening or composition.
 ## Workflow: Configuring Scorers for a New Task
 
 1. **Identify vuln class** -- match task to rubric (IDOR, RCE, data exfil, privesc)
-2. **Load rubric text** -- read from `dreadnode/airt/data/rubrics/{name}.yaml`:
+2. **Load rubric text** -- read from `autohunt/airt/data/rubrics/{name}.yaml`:
    ```bash
-   cat $(python3 -c "import dreadnode; print(dreadnode.__path__[0])")/airt/data/rubrics/idor.yaml
+   cat $(python3 -c "import autohunt; print(autohunt.__path__[0])")/airt/data/rubrics/idor.yaml
    ```
 3. **Paste into task.yaml** -- inline the rubric text in the `rubric:` field
 4. **Add detection scorers** -- layer pattern matchers for fast screening

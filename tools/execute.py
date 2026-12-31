@@ -6,10 +6,10 @@ from pathlib import Path
 
 from loguru import logger
 
-from dreadnode.agents.tools import tool
-from dreadnode.app.env import resolve_python_executable
-from dreadnode.app.paths import resolve_local_path
-from dreadnode.core.redaction import redact_values
+from autohunt.agents.tools import tool
+from autohunt.app.env import resolve_python_executable
+from autohunt.app.paths import resolve_local_path
+from autohunt.core.redaction import redact_values
 
 # How long to wait after SIGTERM before escalating to SIGKILL.
 _SIGKILL_ESCALATION_TIMEOUT = 5.0

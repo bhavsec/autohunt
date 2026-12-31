@@ -1,4 +1,4 @@
-"""The native engine — the default in-process Dreadnode agent loop.
+"""The native engine — the default in-process AutoHunt agent loop.
 
 This is a thin delegation to ``Agent._native_run_loop`` (the historical
 ``_stream`` body). Keeping the loop on ``Agent`` lets the native path stay
@@ -9,14 +9,14 @@ its events inline (``dispatches_internally = True``).
 
 import typing as t
 
-from dreadnode.agents.engines.base import AgentEngine, EngineContext
+from autohunt.agents.engines.base import AgentEngine, EngineContext
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.events import AgentEvent
+    from autohunt.agents.events import AgentEvent
 
 
 class NativeEngine(AgentEngine):
-    """Runs the standard Dreadnode agent loop in-process."""
+    """Runs the standard AutoHunt agent loop in-process."""
 
     name = "native"
     dispatches_internally = True

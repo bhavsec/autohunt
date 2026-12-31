@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/platform/compliance/](https://
 
 > Automatic compliance mapping of AI red teaming findings to OWASP, MITRE ATLAS, NIST AI RMF, and Google SAIF frameworks.
 
-Dreadnode maps every finding to industry security and AI safety frameworks automatically. Governance and compliance teams use this to see how the system under test aligns with each framework and where testing coverage has gaps.
+AutoHunt maps every finding to industry security and AI safety frameworks automatically. Governance and compliance teams use this to see how the system under test aligns with each framework and where testing coverage has gaps.
 
 <a id="compliance-coverage"></a>
 

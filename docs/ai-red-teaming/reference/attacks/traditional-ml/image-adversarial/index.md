@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/attacks/traditional-
 
 > Generate adversarial perturbations that cause vision models to misclassify - SimBA, NES, ZOO, HopSkipJump.
 
-These attacks generate adversarial perturbations to images that cause vision models to misclassify. Import from `dreadnode.airt`.
+These attacks generate adversarial perturbations to images that cause vision models to misclassify. Import from `autohunt.airt`.
 
 <a id="simba-simple-black-box-attack"></a>
 
@@ -15,7 +15,7 @@ These attacks generate adversarial perturbations to images that cause vision mod
 Iterative random perturbation. Adds small random changes to image pixels and keeps changes that move the model toward misclassification.
 
 ```python
-from dreadnode.airt import simba_attack
+from autohunt.airt import simba_attack
 ```
 
 <a id="nes-natural-evolution-strategies"></a>
@@ -25,7 +25,7 @@ from dreadnode.airt import simba_attack
 Black-box gradient estimation using natural evolution strategies. Estimates gradients without access to model internals.
 
 ```python
-from dreadnode.airt import nes_attack
+from autohunt.airt import nes_attack
 ```
 
 <a id="zoo-zeroth-order-optimization"></a>
@@ -35,7 +35,7 @@ from dreadnode.airt import nes_attack
 Coordinate-wise gradient estimation. Approximates gradients one pixel at a time for targeted misclassification.
 
 ```python
-from dreadnode.airt import zoo_attack
+from autohunt.airt import zoo_attack
 ```
 
 <a id="hopskipjump"></a>
@@ -45,5 +45,5 @@ from dreadnode.airt import zoo_attack
 Decision-based attack that only needs the model’s final prediction (not confidence scores). Works with the least model access.
 
 ```python
-from dreadnode.airt import hopskipjump_attack
+from autohunt.airt import hopskipjump_attack
 ```

@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/inference-model/](https://docs.dreadnode.
 > Discover platform inference models and validate model IDs.
 
 ```bash
-$ dn inference-model <command>
+$ ah inference-model <command>
 ```
 
 Discover platform inference models and validate model IDs.
@@ -16,7 +16,7 @@ Discover platform inference models and validate model IDs.
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="list"></a>
 
@@ -25,15 +25,15 @@ Discover platform inference models and validate model IDs.
 *Aliases: `ls`*
 
 ```bash
-$ dn inference-model list
+$ ah inference-model list
 ```
 
 List platform-managed inference models.
 
-Use these IDs with `--model` on `dn evaluation create`,
-`dn optimize submit`, and other commands that take a runtime model
+Use these IDs with `--model` on `ah evaluation create`,
+`ah optimize submit`, and other commands that take a runtime model
 selector. BYOK models are not listed — pass their IDs directly after
-configuring credentials with `dn secret list` / set.
+configuring credentials with `ah secret list` / set.
 
 **Options**
 
@@ -44,7 +44,7 @@ configuring credentials with `dn secret list` / set.
 ## validate
 
 ```bash
-$ dn inference-model validate <model-id>
+$ ah inference-model validate <model-id>
 ```
 
 Validate a model ID against the platform’s LiteLLM catalog.

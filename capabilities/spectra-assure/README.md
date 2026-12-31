@@ -1,6 +1,6 @@
 # spectra-assure
 
-Software supply chain security capability for Dreadnode, powered by
+Software supply chain security capability for AutoHunt, powered by
 [ReversingLabs Spectra Assure](https://www.reversinglabs.com/products/spectra-assure)
 via the [rl-mcp-community](https://github.com/reversinglabs/rl-mcp-community)
 MCP server.
@@ -19,7 +19,7 @@ MCP server.
 2. Spectra Assure token in env — `RL_TOKEN` with `rlcmm-` prefix (Community) or `rls3c-` prefix (Enterprise).
 3. Enterprise only: also set `RL_PORTAL_SERVER` and `RL_PORTAL_ORG` (optional `RL_PORTAL_GROUP`).
 
-Copy this capability into `~/.dreadnode/capabilities/spectra-assure/` and run `just dn tui` to try it.
+Copy this capability into `~/.autohunt/capabilities/spectra-assure/` and run `just dn tui` to try it.
 
 ## Demo
 

@@ -1,10 +1,10 @@
-# dreadnode.training
+# autohunt.training
 
 Source: [https://docs.dreadnode.io/sdk/training/](https://docs.dreadnode.io/sdk/training/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.training module.
+> API reference for the autohunt.training module.
 
 Training module with lazy imports for heavy dependencies.
 
@@ -2240,7 +2240,7 @@ Number of samples to generate after training.
 project: str | None = None
 ```
 
-Dreadnode project name for logging.
+AutoHunt project name for logging.
 
 <a id="run_name"></a>
 
@@ -2250,7 +2250,7 @@ Dreadnode project name for logging.
 run_name: str | None = None
 ```
 
-Dreadnode run name.
+AutoHunt run name.
 
 <a id="sample_prompt"></a>
 
@@ -2307,7 +2307,7 @@ tags: list[str] = field(
 )
 ```
 
-Tags for the Dreadnode run.
+Tags for the AutoHunt run.
 
 <a id="temperature-2"></a>
 
@@ -2359,7 +2359,7 @@ This trainer provides:
 - LoRA-based fine-tuning via Tinker service
 - Checkpoint saving and artifact logging
 - Optional sampling after training
-- Integration with Dreadnode for experiment tracking
+- Integration with AutoHunt for experiment tracking
 
 Example
 
@@ -2467,7 +2467,7 @@ Add a training callback.
 evaluate(
     eval_data: list[Datum],
     step: int = 0,
-    log_to_dreadnode: bool = True,
+    log_to_autohunt: bool = True,
 ) -> float
 ```
 
@@ -2483,11 +2483,11 @@ Run evaluation on the provided data.
   `0`
   )
   –Current training step (for logging).
-- **`log_to_dreadnode`**
+- **`log_to_autohunt`**
   (`bool`, default:
   `True`
   )
-  –Whether to log metrics to Dreadnode.
+  –Whether to log metrics to AutoHunt.
 
 **Returns:**
 
@@ -2540,7 +2540,7 @@ Save the current model weights as a checkpoint.
 train(
     train_data: list[Datum],
     eval_data: list[Datum] | None = None,
-    log_to_dreadnode: bool = True,
+    log_to_autohunt: bool = True,
 ) -> TrainingState
 ```
 
@@ -2556,11 +2556,11 @@ Run supervised fine-tuning.
   `None`
   )
   –Optional evaluation data.
-- **`log_to_dreadnode`**
+- **`log_to_autohunt`**
   (`bool`, default:
   `True`
   )
-  –Whether to log metrics to Dreadnode.
+  –Whether to log metrics to AutoHunt.
 
 **Returns:**
 
@@ -2897,7 +2897,7 @@ train_tinker_sft(
     project: str | None = None,
     run_name: str | None = None,
     tags: list[str] | None = None,
-    log_to_dreadnode: bool = True,
+    log_to_autohunt: bool = True,
 ) -> TrainingState
 ```
 
@@ -2937,22 +2937,22 @@ using the Tinker framework. Data can be provided in multiple formats:
   (`str | None`, default:
   `None`
   )
-  –Dreadnode project name.
+  –AutoHunt project name.
 - **`run_name`**
   (`str | None`, default:
   `None`
   )
-  –Dreadnode run name.
+  –AutoHunt run name.
 - **`tags`**
   (`list[str] | None`, default:
   `None`
   )
-  –Tags for the Dreadnode run.
-- **`log_to_dreadnode`**
+  –Tags for the AutoHunt run.
+- **`log_to_autohunt`**
   (`bool`, default:
   `True`
   )
-  –Whether to log to Dreadnode (default: True).
+  –Whether to log to AutoHunt (default: True).
 
 **Returns:**
 
@@ -2986,7 +2986,7 @@ Supports three dispatch keys on the `verification` dict:
   sha256 hash (`hash`) or plaintext `expected` value.
 - `env_script` — execute a script inside the env; pass iff the exit
   code matches `expected_exit_code` (default 0).
-- `llm_judge` — score `trajectory` with :class:`~dreadnode.agents.AgentJudge`
+- `llm_judge` — score `trajectory` with :class:`~autohunt.agents.AgentJudge`
   against a rubric; pass iff score clears `passing_threshold`.
 
 **Parameters:**

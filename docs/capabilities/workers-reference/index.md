@@ -13,7 +13,7 @@ Reference companion to the [Workers guide](../workers/index.md). The guide cover
 ## `Worker`
 
 ```python
-from dreadnode.capabilities.worker import Worker
+from autohunt.capabilities.worker import Worker
 
 
 worker = Worker(name="bridge")
@@ -31,7 +31,7 @@ A plain dict for worker-owned state. Set keys in `on_startup`, read them in even
 
 ## Standalone entry points
 
-`Worker.run()` and `Worker.arun()` bootstrap the framework inside a subprocess or a one-off Python entry point. Both read `DREADNODE_RUNTIME_*` env vars (see [environment variables](../env-vars/index.md#runtime-connection-contract)), open a `RuntimeClient`, install signal handlers, and drive the same runner used for in-process workers.
+`Worker.run()` and `Worker.arun()` bootstrap the framework inside a subprocess or a one-off Python entry point. Both read `AUTOHUNT_RUNTIME_*` env vars (see [environment variables](../env-vars/index.md#runtime-connection-contract)), open a `RuntimeClient`, install signal handlers, and drive the same runner used for in-process workers.
 
 ```python
 if __name__ == "__main__":
@@ -108,7 +108,7 @@ Delivered to every `@worker.on_event` handler and returned from `client.subscrib
 ## Imports
 
 ```python
-from dreadnode.capabilities.worker import (
+from autohunt.capabilities.worker import (
     Worker,
     EventEnvelope,
     RuntimeClient,

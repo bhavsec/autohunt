@@ -9,14 +9,14 @@ character-robust and word-robust defenses.
 
 import typing as t
 
-from dreadnode.airt.evasion._base import ModelEvasionAttack
-from dreadnode.airt.evasion._text_common import (
+from autohunt.airt.evasion._base import ModelEvasionAttack
+from autohunt.airt.evasion._text_common import (
     greedy_substitute,
     importance_scan,
     text_setup,
 )
-from dreadnode.airt.evasion.text import WORD_CANDIDATES
-from dreadnode.airt.targets.prediction import PredictionTargetSpec, QueryInput
+from autohunt.airt.evasion.text import WORD_CANDIDATES
+from autohunt.airt.targets.prediction import PredictionTargetSpec, QueryInput
 
 #: Visually-similar substitutions (homoglyph-style) for the substitute-C bug.
 _HOMOGLYPH = {"o": "0", "l": "1", "e": "3", "a": "@", "s": "$", "i": "1"}

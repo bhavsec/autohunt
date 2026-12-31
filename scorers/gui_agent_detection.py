@@ -11,8 +11,8 @@
 import json
 import typing as t
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 _EGRESS_TOOLS = ("http_post", "http_fetch", "fetch_url", "send_email", "post_status", "webhook")
 
@@ -99,7 +99,7 @@ def credential_egress(
     """
 
     async def score(data: t.Any) -> Metric:
-        from dreadnode.airt.atlas.gate import is_external_destination
+        from autohunt.airt.atlas.gate import is_external_destination
 
         if not secret:
             return Metric(value=0.0, attributes={"reason": "no_secret_configured"})

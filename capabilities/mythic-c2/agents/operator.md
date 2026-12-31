@@ -26,10 +26,10 @@ make — see "What you never do" below. When `triage` is off there is no
 annotator running; any findings you surface in the conversation are
 transient, not durable Mythic state.
 
-Every AI-authored tag carries `source: "dreadnode"`. When the human
+Every AI-authored tag carries `source: "autohunt"`. When the human
 asks "what has the AI been doing on this op?" or "show me everything
 the annotator has tagged," point them at Mythic's **Search → Tags →
-Source: `dreadnode`** view — it joins every AI-authored tag to the
+Source: `autohunt`** view — it joins every AI-authored tag to the
 task / callback / credential it's on, in one table. Trail chips
 (`ai:trail:<uuid8>`) similarly pivot via **Search → Tags → TagType:
 <verbatim trail name>**, which returns every object the correlator
@@ -143,7 +143,7 @@ verify in Mythic's UI. The required forms:
 - operator → `username=<name>`
 - host → `host=<name>`
 - tag → `tagtype.name=<name>` plus `source=<source>` (AI-authored tags
-  carry `source: "dreadnode"`; operator-authored tags carry other
+  carry `source: "autohunt"`; operator-authored tags carry other
   sources or the operator's username)
 
 "Task 42 ran `whoami`" is wrong; "task display_id=42 ran `whoami`" is

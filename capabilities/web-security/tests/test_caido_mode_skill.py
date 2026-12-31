@@ -11,7 +11,7 @@ The web-security capability ships four Caido surfaces against one instance:
 
 These tests lock the pieces that silently rot: the skill's SDK floor, the
 matching server pin, the provision-time ``npm install``, the presence check,
-and the Dreadnode skill-format frontmatter. They are pure static assertions
+and the AutoHunt skill-format frontmatter. They are pure static assertions
 over the manifest, the install script, and the skill tree — no network, no
 Node, and no running Caido instance required.
 
@@ -103,7 +103,7 @@ class TestCaidoModeSkillTree:
 
 
 # =============================================================================
-# Dreadnode skill format
+# AutoHunt skill format
 # =============================================================================
 
 
@@ -112,7 +112,7 @@ class TestCaidoModeFrontmatter:
         assert _frontmatter(SKILL_MD)["name"] == "caido-mode"
 
     def test_description_within_loader_limit(self) -> None:
-        # dreadnode/agents/skills.py enforces SKILL_DESCRIPTION_MAX_LENGTH=1024.
+        # autohunt/agents/skills.py enforces SKILL_DESCRIPTION_MAX_LENGTH=1024.
         description = _frontmatter(SKILL_MD)["description"]
         assert 0 < len(description) <= 1024
 
@@ -124,7 +124,7 @@ class TestCaidoModeFrontmatter:
         assert "caido-proxy" in description
 
     def test_no_unsupported_tags_key(self) -> None:
-        # Upstream ships `tags: [worker]`, which the Dreadnode loader silently
+        # Upstream ships `tags: [worker]`, which the AutoHunt loader silently
         # drops. The equivalent lives in `metadata.role`.
         frontmatter = _frontmatter(SKILL_MD)
         assert "tags" not in frontmatter

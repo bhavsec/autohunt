@@ -1216,7 +1216,7 @@ ComponentKind = t.Literal[
     "policy",
 ]
 """Kinds emitted in loader health dicts. Keep in sync with the discovery sites
-in ``dreadnode/capabilities/loader.py`` — a kind missing here used to take down
+in ``autohunt/capabilities/loader.py`` — a kind missing here used to take down
 health reporting for the whole runtime (ENG-7606)."""
 
 
@@ -1395,7 +1395,7 @@ class ToolInfo(BaseModel):
     parameters_schema: dict[str, t.Any] | None = None
     """JSON Schema for the tool's parameters, if available.
 
-    Populated for first-class :class:`dreadnode.agents.tools.Tool`
+    Populated for first-class :class:`autohunt.agents.tools.Tool`
     instances and MCP tools; ``None`` for synthetic session-scoped
     entries (``load_skill``, ``spawn_agent``) where no schema applies.
     The TUI uses this to register per-tool display hints — without it,

@@ -27,7 +27,7 @@ import sys
 import time
 import typing as t
 
-from dreadnode.agents.tools import tool
+from autohunt.agents.tools import tool
 
 __all__ = ["safe_tool", "fmt_asr"]
 

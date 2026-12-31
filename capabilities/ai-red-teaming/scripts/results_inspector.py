@@ -2,7 +2,7 @@
 """Results inspector for AI Red Teaming output files.
 
 Reads analytics JSON, result files, and reports from the active workspace dir
-(~/.dreadnode/airt/[org]/[workspace]/) to provide summaries and detailed
+(~/.autohunt/airt/[org]/[workspace]/) to provide summaries and detailed
 inspection of attack outputs.
 
 Protocol: reads JSON from stdin, writes JSON to stdout.
@@ -15,7 +15,7 @@ from pathlib import Path
 
 def _resolve_workspace_dir() -> Path:
     try:
-        from dreadnode.app.config import UserConfig
+        from autohunt.app.config import UserConfig
 
         config = UserConfig.read()
         profile_data = config.active_profile
@@ -29,7 +29,7 @@ def _resolve_workspace_dir() -> Path:
     except Exception:  # noqa: BLE001
         org = "default"
         workspace = "main"
-    return Path.home() / ".dreadnode" / "airt" / org / workspace
+    return Path.home() / ".autohunt" / "airt" / org / workspace
 
 
 AIRT_DIR = _resolve_workspace_dir()

@@ -5,7 +5,7 @@ from typing import Any, cast
 
 import httpx
 
-from dreadnode.core.tls import cached_platform_ssl_context
+from autohunt.core.tls import cached_platform_ssl_context
 
 
 @dataclass

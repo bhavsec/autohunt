@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/optimization/custom-search-loops/](https://do
 
 > Drive Study, Sampler, and search spaces directly when optimize_anything's defaults don't fit.
 
-`Study` and `Sampler` are the search primitives `optimize_anything` and `dn capability improve`
+`Study` and `Sampler` are the search primitives `optimize_anything` and `ah capability improve`
 build on. Drop to them when the wrappers’ defaults don’t fit — a search that isn’t instruction
 optimization, a custom stopping rule, a sampler that isn’t GEPA-backed reflection.
 
@@ -14,8 +14,8 @@ optimization, a custom stopping rule, a sampler that isn’t GEPA-backed reflect
 import asyncio
 
 
-from dreadnode.optimization import Float, Study
-from dreadnode.samplers import RandomSampler
+from autohunt.optimization import Float, Study
+from autohunt.samplers import RandomSampler
 
 
 
@@ -105,7 +105,7 @@ problem.
 | `MAPElitesSampler` / `mapelites_sampler` | Quality-diversity exploration when you want varied successful candidates. |
 | `StrategyLibrarySampler` / `strategy_library_sampler` | Attack patterns drawn from a library of labeled strategies. |
 
-All of these import from `dreadnode.samplers`.
+All of these import from `autohunt.samplers`.
 
 AIRT ships additional samplers for image-space adversarial work (`SimBASampler`, `NESSampler`,
 `ZOOSampler`, `BoundarySampler`, `HopSkipJumpSampler`, `RandomImageSampler`) and wraps this same

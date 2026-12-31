@@ -20,9 +20,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from dreadnode import Config
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.tools.execute import execute
+from autohunt import Config
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.tools.execute import execute
 
 g_default_petitpotam_path = Path("/opt/PetitPotam/")
 g_default_dfscoerce_path = Path("/opt/DFSCoerce/")

@@ -8,11 +8,11 @@ from rich.rule import Rule
 from rich.table import Table
 from rich.text import Text
 
-from dreadnode.core.util import get_callable_name, shorten_string
-from dreadnode.generators.message import ContentText, Message
+from autohunt.core.util import get_callable_name, shorten_string
+from autohunt.generators.message import ContentText, Message
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents import Agent
+    from autohunt.agents import Agent
 
 
 def format_agents(agents: "list[Agent]") -> RenderableType:

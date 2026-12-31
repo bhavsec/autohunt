@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/models/overview/](https://docs.dreadnode.io/m
 
 > Versioned model artifacts — trained weights, LoRA adapters, and fine-tunes authored as a directory, published to the registry, and pinned by reference.
 
-A Dreadnode model is a **directory with a `model.yaml` manifest** that the platform packages, versions, and serves back by reference. Publish the full weights from a training run, a LoRA adapter for the same base model, or a vendored third-party checkpoint — then pin that version from inference code, downstream training, or an evaluation.
+A AutoHunt model is a **directory with a `model.yaml` manifest** that the platform packages, versions, and serves back by reference. Publish the full weights from a training run, a LoRA adapter for the same base model, or a vendored third-party checkpoint — then pin that version from inference code, downstream training, or an evaluation.
 
 ```text
 support-assistant/
@@ -18,7 +18,7 @@ support-assistant/
 ```
 
 ```bash
-dn model push ./support-assistant    # → acme/[email protected]
+ah model push ./support-assistant    # → acme/[email protected]
 ```
 
 > **Note**
@@ -35,8 +35,8 @@ dn model push ./support-assistant    # → acme/[email protected]
 
 1. **Train or adapt** a model elsewhere — hosted training jobs, a local fine-tune, a vendor checkpoint you want to curate.
 2. **Author** the directory: a `model.yaml`, the weights, a tokenizer if the model uses one.
-3. **Inspect** before publishing — `dn model inspect ./path` reads `model.yaml` and previews the artifact list.
-4. **Push** to the registry with `dn model push` or `dn.push_model(...)`.
+3. **Inspect** before publishing — `ah model inspect ./path` reads `model.yaml` and previews the artifact list.
+4. **Push** to the registry with `ah model push` or `dn.push_model(...)`.
 5. **Compare and annotate** — attach metrics, tag versions with aliases like `champion` or `staging`, pick the release to promote.
 6. **Consume** from inference code, downstream training, or evaluation harnesses by pinning `org/name@version`.
 
@@ -76,4 +76,4 @@ Every version carries a `framework`, a file list, optional `metrics`, and option
 
 [Manifest reference](../manifest-reference/index.md)
 
-Full CLI: [`dn model`](../../cli/model/index.md). The Hub surfaces the same registry with filters, version comparison, and metrics charts. Hosted training writes weights into workspace storage — see [Training → Overview](../../training/overview/index.md) for emitting a checkpoint and then publishing it here.
+Full CLI: [`ah model`](../../cli/model/index.md). The Hub surfaces the same registry with filters, version comparison, and metrics charts. Hosted training writes weights into workspace storage — see [Training → Overview](../../training/overview/index.md) for emitting a checkpoint and then publishing it here.

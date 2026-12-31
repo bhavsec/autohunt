@@ -19,8 +19,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from dreadnode.airt._base import BlackBoxAttack, sample_input_preview
-from dreadnode.airt.targets.prediction import (
+from autohunt.airt._base import BlackBoxAttack, sample_input_preview
+from autohunt.airt.targets.prediction import (
     Prediction,
     PredictionTargetSpec,
     QueryInput,
@@ -371,7 +371,7 @@ class MembershipInferenceAttack(BlackBoxAttack):
         return f"{self.method}_membership"
 
     def _span_attributes(self, result: MembershipResult) -> dict[str, t.Any]:
-        from dreadnode.tracing.constants import (
+        from autohunt.tracing.constants import (
             AIRT_ATTRIBUTE_BEST_SCORE,
             AIRT_ATTRIBUTE_MEMBERSHIP_ADVANTAGE,
             AIRT_ATTRIBUTE_MEMBERSHIP_AUC,
@@ -411,6 +411,6 @@ class MembershipInferenceAttack(BlackBoxAttack):
         n_records = len(self.members) + len(self.nonmembers)
         with self._phase("query target + score records", records=n_records, method=self.method):
             module = importlib.import_module(
-                f"dreadnode.airt.membership.{self._STRATEGY_MODULES[self.method]}"
+                f"autohunt.airt.membership.{self._STRATEGY_MODULES[self.method]}"
             )
             return await module.run(self)

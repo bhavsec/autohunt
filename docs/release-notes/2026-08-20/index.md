@@ -39,7 +39,7 @@ On-prem deployments gain Kubernetes Gateway API routing this week, alongside a n
 - **AIRT findings table on large projects.** The findings table now loads correctly on projects with many assessments instead of showing “No findings match the current filters” due to a request timeout.
 - **OpenSandbox provisioning errors.** On-prem OpenSandbox provisioning now surfaces actionable errors for scheduling failures, image-pull authentication issues, and capacity constraints instead of timing out silently.
 - **Sandbox command arguments preserved.** Command arguments passed as a list are no longer flattened into a single string, fixing runtime token rotation in hosted and on-prem sandbox environments.
-- **TUI no longer crashes on Rich markup in reasoning.** The TUI handles bracketed text and Rich markup sequences in model reasoning output without crashing, including on `dn --resume`.
+- **TUI no longer crashes on Rich markup in reasoning.** The TUI handles bracketed text and Rich markup sequences in model reasoning output without crashing, including on `ah --resume`.
 - **TUI console shortcut no longer crashes on Runtimes screen.** Pressing F5 to open the console while on the Runtimes screen (or 9 other TUI screens) no longer terminates the app.
 - **Multiple active runtimes per project.** Starting more than one runtime in the same project no longer returns a 500 database error.
 - **ScopeGuard sessions continue after denied tool calls.** ScopeGuard sessions in local mode no longer terminate when a tool call is denied — denied calls are recorded with the judge’s reason and the agent continues running.

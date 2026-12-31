@@ -13,13 +13,13 @@ import sys
 import time
 from pathlib import Path
 
-from dreadnode.app.env import resolve_python_executable
+from autohunt.app.env import resolve_python_executable
 
 
 # Get org/workspace from active profile, with fallbacks
 def _get_workspace_path() -> Path:
     try:
-        from dreadnode.app.config import UserConfig
+        from autohunt.app.config import UserConfig
 
         config = UserConfig.read()
         profile_data = config.active_profile
@@ -35,7 +35,7 @@ def _get_workspace_path() -> Path:
         org_key = "default"
         workspace_key = "main"
 
-    return Path.home() / ".dreadnode" / "airt" / org_key / workspace_key / "workflows"
+    return Path.home() / ".autohunt" / "airt" / org_key / workspace_key / "workflows"
 
 
 WORKFLOWS_DIR = (

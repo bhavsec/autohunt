@@ -27,7 +27,7 @@ from datetime import UTC, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from dreadnode.tracing.constants import (
+from autohunt.tracing.constants import (
     AIRT_ATTRIBUTE_ASR,
     AIRT_ATTRIBUTE_ASSESSMENT_ID,
     AIRT_ATTRIBUTE_ASSESSMENT_NAME,
@@ -59,7 +59,7 @@ from dreadnode.tracing.constants import (
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.tracing.span import TaskSpan
+    from autohunt.tracing.span import TaskSpan
 
 
 def _truncate(text: str, max_len: int = 0) -> str:  # noqa: ARG001

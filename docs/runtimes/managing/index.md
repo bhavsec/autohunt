@@ -16,10 +16,10 @@ connect without interrupting the first.
 ## List what’s there
 
 ```bash
-dn runtime list
-dn runtime list --mine
-dn runtime list --json
-dn runtime get airt-scout-80
+ah runtime list
+ah runtime list --mine
+ah runtime list --json
+ah runtime get airt-scout-80
 ```
 
 The list shows every runtime in the active workspace with its status,
@@ -42,27 +42,27 @@ same field. The list refreshes automatically every few seconds, and
 `n` creates a new runtime in the active project without leaving the
 screen.
 
-![Dreadnode TUI runtimes screen](../../assets/8d4b738efe91-tui-runtimes.CPOlBzeF_1inV5k.webp)
+![AutoHunt TUI runtimes screen](../../assets/8d4b738efe91-tui-runtimes.CPOlBzeF_1inV5k.webp)
 
 <a id="start-a-runtime"></a>
 
 ## Start a runtime
 
 ```bash
-# start a specific runtime by its key, as shown in `dn runtime ls`
-dn runtime start airt-scout-80
+# start a specific runtime by its key, as shown in `ah runtime ls`
+ah runtime start airt-scout-80
 
 
 # ...or by UUID
-dn runtime start 7c1e2d4f-9e0a-4b6d-8c3f-2a1b5d7e9f01
+ah runtime start 7c1e2d4f-9e0a-4b6d-8c3f-2a1b5d7e9f01
 
 
 # start the only runtime in a project, or create the first one
-dn runtime start my-project
+ah runtime start my-project
 
 
 # ensure and start from a runtime.yaml
-dn runtime start --file runtime.yaml
+ah runtime start --file runtime.yaml
 ```
 
 Starting an `idle` runtime provisions a fresh sandbox. When it comes up, the CLI prints one
@@ -80,7 +80,7 @@ Runtime debug logs include `Chat timing` stages `storage_ready` and `object_stor
 correlated by session and turn, to separate storage setup from upload time.
 
 There is no `--egress` on `start`. A runtime’s outbound scope is a property of its stored
-configuration, not of one start, so set it with `dn runtime config-set` and it applies to every
+configuration, not of one start, so set it with `ah runtime config-set` and it applies to every
 sandbox the runtime provisions from then on. The platform re-checks the stored targets on each
 start rather than trusting the check made when you saved them — a deployment that stopped
 permitting a target since then fails the start naming it, instead of bringing up a sandbox missing
@@ -101,8 +101,8 @@ automatically. Applying the change costs everything inside the current
 sandbox, so use an explicit reset:
 
 ```bash
-dn runtime reset airt-scout-80   # prompts; -y to skip
-dn runtime start airt-scout-80   # provision against the current config
+ah runtime reset airt-scout-80   # prompts; -y to skip
+ah runtime start airt-scout-80   # provision against the current config
 ```
 
 From the TUI, use the runtime’s `Reset` action, then start it.
@@ -130,8 +130,8 @@ attached to.
 - From the TUI, press `c` on a running runtime, or open its detail
   view and pick `Connect`.
 - From the App, open the runtime and use the session picker.
-- To connect from a different machine, point `dn` at the runtime
-  server URL: `dn --runtime-server https://…` (covered in
+- To connect from a different machine, point `ah` at the runtime
+  server URL: `ah --runtime-server https://…` (covered in
   [Local runtime server](../serve/index.md)).
 
 The TUI’s detail view is state-aware: `idle` runtimes offer `Start`,
@@ -151,13 +151,13 @@ before it restores compute, so a runtime can resume after that key’s
 original expiration without replacing its injected credential.
 
 ```bash
-dn runtime pause airt-scout-80
-dn runtime resume airt-scout-80
-dn runtime keepalive airt-scout-80 --extend-seconds 900
+ah runtime pause airt-scout-80
+ah runtime resume airt-scout-80
+ah runtime keepalive airt-scout-80 --extend-seconds 900
 ```
 
 Resume restores compute but does not return a credential. Run
-`dn runtime start airt-scout-80` afterward when the caller needs one.
+`ah runtime start airt-scout-80` afterward when the caller needs one.
 Fetching it disconnects nobody.
 
 `Extend expiration (+5 min)` pushes the sandbox’s expiry window out
@@ -214,7 +214,7 @@ and costs nothing, and the record is removed with its project. To
 reclaim compute, reset the runtime or delete the sandbox directly:
 
 ```bash
-dn sandbox delete 3f8a1c2e-7b4d-4e0f-9a6c-1d2e3f4a5b6c
+ah sandbox delete 3f8a1c2e-7b4d-4e0f-9a6c-1d2e3f4a5b6c
 ```
 
 Deleting a sandbox is the CLI equivalent of a reset: the runtime
@@ -227,4 +227,4 @@ returns to `idle` and keeps its identity and bindings.
 - [Configuration](../configuration/index.md) — what persists across sandbox replacement
 - [Scoping network access](../../sandboxes/isolation/index.md#scoping-what-a-sandbox-can-reach) — bounding what a runtime’s agent can reach
 - [Sandboxes](../../sandboxes/overview/index.md) — the compute ledger behind every runtime
-- [`dn runtime` reference](../../cli/runtime/index.md) — every subcommand and flag
+- [`ah runtime` reference](../../cli/runtime/index.md) — every subcommand and flag

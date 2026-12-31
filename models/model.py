@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from dreadnode.models.local import LocalModel
-from dreadnode.storage.storage import Storage
+from autohunt.models.local import LocalModel
+from autohunt.storage.storage import Storage
 
 
 def _default_storage() -> Storage:
-    from dreadnode import DEFAULT_INSTANCE
+    from autohunt import DEFAULT_INSTANCE
 
     if DEFAULT_INSTANCE._storage is not None:
         return DEFAULT_INSTANCE.storage

@@ -3,40 +3,40 @@
 import importlib
 import typing as t
 
-from dreadnode.samplers.boundary import BoundarySampler
-from dreadnode.samplers.fuzzing import (
+from autohunt.samplers.boundary import BoundarySampler
+from autohunt.samplers.fuzzing import (
     FuzzingSampler,
     SeedEntry,
     fuzzing_sampler,
 )
-from dreadnode.samplers.graph import (
+from autohunt.samplers.graph import (
     GraphSampler,
     beam_search_sampler,
     graph_neighborhood_sampler,
     iterative_sampler,
 )
-from dreadnode.samplers.grid import GridSampler
-from dreadnode.samplers.image import (
+from autohunt.samplers.grid import GridSampler
+from autohunt.samplers.image import (
     HopSkipJumpSampler,
     ImageSampler,
     NESSampler,
     SimBASampler,
     ZOOSampler,
 )
-from dreadnode.samplers.mapelites import (
+from autohunt.samplers.mapelites import (
     ArchiveCell,
     MAPElitesSampler,
     MutationTarget,
     mapelites_sampler,
 )
-from dreadnode.samplers.random import RandomImageSampler, RandomSampler
-from dreadnode.samplers.registry import (
+from autohunt.samplers.random import RandomImageSampler, RandomSampler
+from autohunt.samplers.registry import (
     SAMPLER_REGISTRY,
     create_sampler,
     list_samplers,
     register_sampler,
 )
-from dreadnode.samplers.strategy import (
+from autohunt.samplers.strategy import (
     Strategy,
     StrategyLibrarySampler,
     StrategyStore,
@@ -44,7 +44,7 @@ from dreadnode.samplers.strategy import (
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.samplers.optuna import OptunaSampler
+    from autohunt.samplers.optuna import OptunaSampler
 
 __all__ = [
     "SAMPLER_REGISTRY",
@@ -81,7 +81,7 @@ __all__ = [
 
 def __getattr__(name: str) -> t.Any:
     if name == "OptunaSampler":
-        component = importlib.import_module("dreadnode.samplers.optuna").OptunaSampler
+        component = importlib.import_module("autohunt.samplers.optuna").OptunaSampler
         globals()[name] = component
         return component
     raise AttributeError(f"module '{__name__}' has no attribute '{name}'")

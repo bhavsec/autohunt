@@ -23,7 +23,7 @@ run produces replayable steps and, for training workloads, conversation datasets
 | Surface | What it’s for |
 | --- | --- |
 | **Web UI** | Browse manifests, inspect the graph, replay trajectories, watch jobs. Read-only — creation happens from the CLI or SDK. |
-| **CLI** | `dn worlds ...` submits manifest and trajectory jobs, waits on them, and pulls inspection data. Scriptable. |
+| **CLI** | `ah worlds ...` submits manifest and trajectory jobs, waits on them, and pulls inspection data. Scriptable. |
 | **SDK** | Python helpers for loading Worlds trajectories as [training data](../training/index.md) and running live [rollouts](../training/index.md#rollouts) with reward shapers. |
 
 <a id="start-here"></a>
@@ -48,7 +48,7 @@ run produces replayable steps and, for training workloads, conversation datasets
 
 [Jobs & lifecycle](../jobs/index.md)
 
-Full CLI reference: [`dn worlds`](../../cli/worlds/index.md).
+Full CLI reference: [`ah worlds`](../../cli/worlds/index.md).
 
 <a id="scoping"></a>
 

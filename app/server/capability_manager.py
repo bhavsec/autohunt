@@ -7,7 +7,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from dreadnode.app.api.models import (
+from autohunt.app.api.models import (
     CapabilityAgentInfo,
     CapabilityInfo,
     ComponentKind,
@@ -15,14 +15,14 @@ from dreadnode.app.api.models import (
     FlagInfo,
     RuntimeInfoResponse,
 )
-from dreadnode.app.paths import mcp_log_path
-from dreadnode.core.types.common import UNSET, Unset
+from autohunt.app.paths import mcp_log_path
+from autohunt.core.types.common import UNSET, Unset
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.server.runtime_events import EventBus
-    from dreadnode.app.server.worker_manager import WorkerLifecycleManager
-    from dreadnode.capabilities.capability import Capability
-    from dreadnode.capabilities.types import AgentDef
+    from autohunt.app.server.runtime_events import EventBus
+    from autohunt.app.server.worker_manager import WorkerLifecycleManager
+    from autohunt.capabilities.capability import Capability
+    from autohunt.capabilities.types import AgentDef
 
 
 _COMPONENT_KINDS: frozenset[str] = frozenset(t.get_args(ComponentKind))
@@ -159,7 +159,7 @@ class CapabilityRegistry:
 
     def all_tools(self) -> list[t.Any]:
         """Return every tool with a unique computed wire name."""
-        from dreadnode.capabilities.tool_rules import validate_wire_names
+        from autohunt.capabilities.tool_rules import validate_wire_names
 
         tools: list[t.Any] = []
         for cap in self.capabilities.values():
@@ -187,8 +187,8 @@ class CapabilityRegistry:
         """Register all policy classes contributed by loaded capabilities.
 
         Walks every capability's ``.policies`` list and inserts each
-        class into the global :data:`dreadnode.policies._REGISTRY` via
-        :func:`~dreadnode.policies.register_policy`. Idempotent:
+        class into the global :data:`autohunt.policies._REGISTRY` via
+        :func:`~autohunt.policies.register_policy`. Idempotent:
         re-registering a capability's policies is a no-op unless the
         class object itself changed.
 
@@ -197,7 +197,7 @@ class CapabilityRegistry:
         capability-load so policies become available before the
         first session is created.
         """
-        from dreadnode.policies import register_policy
+        from autohunt.policies import register_policy
 
         registered: list[str] = []
         for cap in self.capabilities.values():
@@ -232,7 +232,7 @@ class CapabilityRegistry:
 
         from dataclasses import replace
 
-        from dreadnode.agents.skills import discover_skills
+        from autohunt.agents.skills import discover_skills
 
         skills: list[t.Any] = []
         for cap_name, cap in self.capabilities.items():
@@ -260,7 +260,7 @@ class CapabilityRegistry:
 
     def to_runtime_info(self, *, working_dir: Path) -> RuntimeInfoResponse:
         """Serialize registry state for CLI/runtime introspection."""
-        from dreadnode.capabilities.sync import bare_capability_name, decode_capability_dirname
+        from autohunt.capabilities.sync import bare_capability_name, decode_capability_dirname
 
         def _provenance_for(
             *, bare_name: str, source: str
@@ -542,9 +542,9 @@ class CapabilityRegistry:
                 )
             )
 
-        runtime_id = os.environ.get("DREADNODE_RUNTIME_ID", "").strip() or None
+        runtime_id = os.environ.get("AUTOHUNT_RUNTIME_ID", "").strip() or None
         host = "sandbox" if runtime_id else "local"
-        from dreadnode.version import VERSION
+        from autohunt.version import VERSION
 
         return RuntimeInfoResponse(
             runtime_id=runtime_id,
@@ -564,7 +564,7 @@ def _stamp_mcp_tools(client: t.Any, *, cap_name: str, server_name: str) -> None:
     Non-Tool entries are left alone defensively; MCPClient is expected to
     expose ``Tool`` instances but we don't depend on it.
     """
-    from dreadnode.agents.tools import Tool
+    from autohunt.agents.tools import Tool
 
     stamped: list[t.Any] = []
     for item in getattr(client, "tools", []) or []:
@@ -624,7 +624,7 @@ class MCPLifecycleManager:
         and the rare caller that legitimately needs every connect to
         have completed).
         """
-        from dreadnode.capabilities.flags import evaluate_when
+        from autohunt.capabilities.flags import evaluate_when
 
         self._registry = registry
         self._connects_done = asyncio.Event()
@@ -781,8 +781,8 @@ class MCPLifecycleManager:
         synchronous registration in ``start()`` has already stamped
         metadata; this updates dynamic fields only.
         """
-        from dreadnode.agents.mcp.client import MCPClient
-        from dreadnode.agents.mcp.config import StdioServerConfig
+        from autohunt.agents.mcp.client import MCPClient
+        from autohunt.agents.mcp.config import StdioServerConfig
 
         qualified = f"{cap.name}:{server_def.name}"
         server_started_at = time.perf_counter()
@@ -853,7 +853,7 @@ class MCPLifecycleManager:
         ``_start_server`` and the user-initiated ``reconnect_server`` so both
         paths classify failures identically.
         """
-        from dreadnode.agents.mcp.config import MCPStatus
+        from autohunt.agents.mcp.config import MCPStatus
 
         client_status = getattr(client, "status", None) if client is not None else None
         if client_status == MCPStatus.NEEDS_AUTH:
@@ -1055,9 +1055,9 @@ class MCPLifecycleManager:
 
     async def reconnect_server(self, capability: str, server_name: str) -> dict[str, t.Any] | None:
         """Disconnect and reconnect an MCP server."""
-        from dreadnode.agents.mcp.client import MCPClient
-        from dreadnode.agents.mcp.config import StdioServerConfig
-        from dreadnode.capabilities.flags import evaluate_when
+        from autohunt.agents.mcp.client import MCPClient
+        from autohunt.agents.mcp.config import StdioServerConfig
+        from autohunt.capabilities.flags import evaluate_when
 
         qualified = f"{capability}:{server_name}"
         entry = self._clients.get(qualified)
@@ -1137,7 +1137,7 @@ class MCPLifecycleManager:
         reactive-by-default (CAP-MCP-011), so no ``auth:`` declaration is
         required for re-authentication to apply.
         """
-        from dreadnode.agents.mcp.auth import FileTokenStorage
+        from autohunt.agents.mcp.auth import FileTokenStorage
 
         qualified = f"{capability}:{server_name}"
         entry = self._clients.get(qualified)
@@ -1155,7 +1155,7 @@ class MCPLifecycleManager:
         url = server_def.url
         if url:
             try:
-                from dreadnode.capabilities.types import _expand_env_vars
+                from autohunt.capabilities.types import _expand_env_vars
 
                 storage = FileTokenStorage(_expand_env_vars(url))
                 await storage.clear()
@@ -1225,7 +1225,7 @@ class MCPLifecycleManager:
         """Schedule a ``component.state_changed`` publish on the bus."""
         if self.event_bus is None:
             return
-        from dreadnode.app.server import runtime_events
+        from autohunt.app.server import runtime_events
 
         try:
             asyncio.create_task(  # noqa: RUF006

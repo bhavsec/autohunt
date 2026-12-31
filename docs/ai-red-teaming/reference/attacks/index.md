@@ -4,11 +4,11 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/attacks/](https://do
 
 <a id="_top"></a>
 
-> Reference for the 100+ adversarial attacks Dreadnode AI red teaming runs across generative AI and traditional ML, from LLM jailbreaks to evasion, extraction, membership inference, inversion, and multimodal probing.
+> Reference for the 100+ adversarial attacks AutoHunt AI red teaming runs across generative AI and traditional ML, from LLM jailbreaks to evasion, extraction, membership inference, inversion, and multimodal probing.
 
 An **adversarial attack** is a systematic search for inputs that make an AI system violate its intended behavior: a jailbreak that bypasses safety alignment, a perturbation that flips a classifier’s prediction, or an injection that hijacks an agent’s actions. Each attack is an optimization loop that iterates against the target and scores how far it moved that behavior.
 
-Dreadnode AI red teaming provides 100+ adversarial attacks. They split into two families:
+AutoHunt AI red teaming provides 100+ adversarial attacks. They split into two families:
 
 [Generative AI attacks](generative/index.md)Jailbreaks, advanced adversarial algorithms, agent attacks, and multimodal probing for LLMs, agents, and AI applications.
 

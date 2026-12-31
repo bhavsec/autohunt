@@ -4,10 +4,10 @@ Source: [https://docs.dreadnode.io/self-hosting/air-gap/](https://docs.dreadnode
 
 <a id="_top"></a>
 
-> Install, update, and support Dreadnode on a disconnected cluster — prerequisites, the procedure for each install path, and support-bundle transfer.
+> Install, update, and support AutoHunt on a disconnected cluster — prerequisites, the procedure for each install path, and support-bundle transfer.
 
 ```bash
-sudo ./dreadnode install --license license.yaml --airgap-bundle dreadnode.airgap
+sudo ./autohunt install --license license.yaml --airgap-bundle autohunt.airgap
 ```
 
 On Embedded Cluster that flag is the whole difference. Everything else on this page is
@@ -83,7 +83,7 @@ infrastructure images and Helm charts onto each node.
 
 ```bash
 curl -f 'https://replicated.app/embedded/dreadnode/stable?airgap=true' \
-    -H 'Authorization: <license-id>' -o dreadnode.tgz
+    -H 'Authorization: <license-id>' -o autohunt.tgz
 ```
 
 Your license ID is the `licenseID:` field inside your license file. For Beta releases,
@@ -92,13 +92,13 @@ replace `stable` with `beta`.
 **2. Extract it and confirm the bundle is there.**
 
 ```bash
-tar -xvzf dreadnode.tgz
-ls dreadnode.airgap
+tar -xvzf autohunt.tgz
+ls autohunt.airgap
 ```
 
 > **Check for the .airgap file before you transfer**
 >
-> Extraction produces three files: the installer, the license, and `dreadnode.airgap`. If the third
+> Extraction produces three files: the installer, the license, and `autohunt.airgap`. If the third
 > is missing, the download returned the online installer — which fails partway through an air-gapped
 > install with image pull errors rather than a clear message. Check before you carry it across, not
 > after. A missing bundle means the release you asked for doesn’t have one; come back to us for the
@@ -107,7 +107,7 @@ ls dreadnode.airgap
 **3. Transfer all three files to the target machine, then install.**
 
 ```bash
-sudo ./dreadnode install --license license.yaml --airgap-bundle dreadnode.airgap
+sudo ./autohunt install --license license.yaml --airgap-bundle autohunt.airgap
 ```
 
 The installer prompts for an Admin Console password, runs its host preflight checks, and
@@ -170,7 +170,7 @@ kubectl kots admin-console push-images ./kotsadm.tar.gz <registry-host> \
     --registry-password <rw-password>
 
 
-kubectl kots install dreadnode \
+kubectl kots install autohunt \
     --kotsadm-registry <registry-host> \
     --registry-username <ro-username> \
     --registry-password <ro-password>
@@ -198,7 +198,7 @@ Once your images are mirrored, point the chart at your registry:
 
 ```yaml
 global:
-  domain: dreadnode.example.com
+  domain: autohunt.example.com
   imageRegistry: registry.internal.example.com
   imagePullSecrets:
     - name: mirror-pull-secret
@@ -272,7 +272,7 @@ install, extract it, and check for the `.airgap` file as before. Then either upl
 the command line:
 
 ```bash
-./dreadnode update --airgap-bundle dreadnode.airgap
+./autohunt update --airgap-bundle autohunt.airgap
 ```
 
 Or use **Version history → Upload new version** in the Admin Console and choose the
@@ -305,8 +305,8 @@ Create anything it names, then upload the bundle through the Admin Console the s
 did at install, or push it from the command line:
 
 ```bash
-kubectl kots upstream upgrade dreadnode -n dreadnode \
-    --airgap-bundle dreadnode.airgap \
+kubectl kots upstream upgrade autohunt -n autohunt \
+    --airgap-bundle autohunt.airgap \
     --kotsadm-registry <registry-host> \
     --registry-username <rw-username> \
     --registry-password <rw-password> \
@@ -316,7 +316,7 @@ kubectl kots upstream upgrade dreadnode -n dreadnode \
 Then confirm the version moved, because the exit code won’t tell you:
 
 ```bash
-kubectl kots get versions dreadnode -n dreadnode
+kubectl kots get versions autohunt -n autohunt
 # VERSION    SEQUENCE  STATUS    SOURCE
 # 1.2.0      3         deployed  Airgap Update
 ```
@@ -427,7 +427,7 @@ provider you have pointed at your own host is not restricted — only the one th
 credentials and answers from a public engine is. Set the provider’s credentials and
 internal URL through
 [`config.sandboxExtraEnv`](#pointing-sandboxes-at-services-inside-your-network), along with
-`DREADNODE_WEB_SEARCH_MODE: auto` to let the tool use it.
+`AUTOHUNT_WEB_SEARCH_MODE: auto` to let the tool use it.
 
 An agent can still reach a URL a task hands it. The `fetch` and `web_extract` tools connect
 to whatever the task or model asks for, which is what makes them useful against services
@@ -463,7 +463,7 @@ and left the interface in a fallback typeface.
 
 ## Documentation
 
-This documentation ships inside the release. The `dreadnode-docs` workload serves the pages
+This documentation ships inside the release. The `autohunt-docs` workload serves the pages
 for the version you installed at `/docs` on the platform’s own hostname, and every help
 link in the application points there, so a reader on an isolated network gets the same
 docs as a connected one — including the API and CLI reference and full-text search, which
@@ -481,7 +481,7 @@ another documentation site, and the routing it needs under your own ingress, are
 
 ## Installing the CLI and SDK
 
-The published install command downloads `uv` from one public host and the Dreadnode packages
+The published install command downloads `uv` from one public host and the AutoHunt packages
 from another, so it cannot work on a disconnected machine. The same workload that serves the
 documentation also serves a complete offline install, and the command to run it is the one the
 application shows on its home page and in its documentation drawer:
@@ -539,7 +539,7 @@ curl -fsSLO https://platform.example.com/docs/clients/install.sh
 keeping them in the same directory so the checksum is verified, then:
 
 ```bash
-bash install.sh --bundle ./dreadnode-client-<version>-linux-x86_64.tar.gz
+bash install.sh --bundle ./autohunt-client-<version>-linux-x86_64.tar.gz
 ```
 
 <a id="installing-the-sdk-into-your-own-environment"></a>
@@ -547,8 +547,8 @@ bash install.sh --bundle ./dreadnode-client-<version>-linux-x86_64.tar.gz
 ### Installing the SDK into your own environment
 
 `install.sh` installs the CLI as a standalone tool: an isolated environment with its own
-interpreter, exposing `dn` and `dreadnode` on your PATH. That is what you want for the TUI
-and the command line, but it does not make `import dreadnode` work inside a project of your
+interpreter, exposing `ah` and `autohunt` on your PATH. That is what you want for the TUI
+and the command line, but it does not make `import autohunt` work inside a project of your
 own — a `uv` project, a Poetry project, or a plain virtualenv resolves against its own
 environment, not the CLI’s.
 
@@ -557,12 +557,12 @@ directory holding the SDK and its entire transitive closure, so it installs into
 project with no package index at all:
 
 ```bash
-tar xzf dreadnode-client-<version>-linux-x86_64.tar.gz
+tar xzf autohunt-client-<version>-linux-x86_64.tar.gz
 
 
 uv pip install --no-index \
-  --find-links dreadnode-client-<version>-linux-x86_64/wheels \
-  dreadnode
+  --find-links autohunt-client-<version>-linux-x86_64/wheels \
+  autohunt
 ```
 
 Use `pip install --no-index --find-links ...` identically where `uv` is not in play. A
@@ -574,7 +574,7 @@ closure the release was built against.
 ### Optional extras
 
 The bundle carries the base CLI and SDK. It does not carry the optional extras —
-`dreadnode[airt-ml]`, `[training]`, and `[scoring]` — and it will not: `airt-ml` and `training`
+`autohunt[airt-ml]`, `[training]`, and `[scoring]` — and it will not: `airt-ml` and `training`
 both pull `torch`, whose Linux x86-64 wheel is 527 MB before its CUDA dependencies, and `scoring`
 pulls `sentence-transformers`, which pulls `torch` as well. Carrying them would multiply the size
 of the release several times over for a minority of users.
@@ -585,7 +585,7 @@ the heavier scorers.
 
 Getting a Python dependency onto a disconnected machine is a problem your organization almost
 certainly already solves, and the right answer depends on your mirror and your platform rather than
-on anything specific to Dreadnode. Two that work:
+on anything specific to AutoHunt. Two that work:
 
 **An internal index.** If you run one — Artifactory, Nexus, devpi, a `pip` proxy — point the client
 at it and install normally:
@@ -593,7 +593,7 @@ at it and install normally:
 ```bash
 export UV_INDEX_URL=https://pypi.internal.example.com/simple
 export PIP_INDEX_URL=https://pypi.internal.example.com/simple
-pip install 'dreadnode[airt-ml]'
+pip install 'autohunt[airt-ml]'
 ```
 
 **A wheelhouse.** Otherwise, download the wheels on a connected machine, transfer the directory, and
@@ -601,7 +601,7 @@ install from it with no index at all:
 
 ```bash
 # On a connected machine, for the target platform:
-pip download 'dreadnode[airt-ml]' --dest ./wheelhouse \
+pip download 'autohunt[airt-ml]' --dest ./wheelhouse \
   --only-binary=:all: --python-version 3.12 \
   --platform manylinux_2_28_x86_64 \
   --platform manylinux_2_17_x86_64 \
@@ -609,7 +609,7 @@ pip download 'dreadnode[airt-ml]' --dest ./wheelhouse \
 
 
 # On the disconnected machine, after transferring ./wheelhouse:
-pip install --no-index --find-links ./wheelhouse 'dreadnode[airt-ml]'
+pip install --no-index --find-links ./wheelhouse 'autohunt[airt-ml]'
 ```
 
 > **`--platform` does not imply compatibility**
@@ -678,7 +678,7 @@ disconnected. The rest of the capability is unaffected.
 endpoints above, and for internal package mirrors if you run them:
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     sandboxExtraEnv:
       CAIDO_URL: http://caido.internal.svc.cluster.local:8080

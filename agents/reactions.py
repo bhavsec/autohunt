@@ -1,8 +1,8 @@
 from pydantic import ConfigDict, Field
 from pydantic.dataclasses import dataclass
 
-import dreadnode
-from dreadnode.generators.message import Message
+import autohunt
+from autohunt.generators.message import Message
 
 
 @dataclass
@@ -18,8 +18,8 @@ class Continue(Reaction):
 
     def log_metrics(self, *, step: int) -> None:
         """Record continuation metrics for tracing and analytics."""
-        dreadnode.log_metric("continues", 1, step=step, mode="count")
-        dreadnode.log_metric("messages", len(self.messages), step=step)
+        autohunt.log_metric("continues", 1, step=step, mode="count")
+        autohunt.log_metric("messages", len(self.messages), step=step)
 
 
 @dataclass
@@ -28,9 +28,9 @@ class Retry(Reaction):
 
     def log_metrics(self, *, step: int) -> None:
         """Record retry metrics for tracing and analytics."""
-        dreadnode.log_metric("retries", 1, step=step, mode="count")
+        autohunt.log_metric("retries", 1, step=step, mode="count")
         if self.messages is not None:
-            dreadnode.log_metric("messages", len(self.messages), step=step)
+            autohunt.log_metric("messages", len(self.messages), step=step)
 
 
 @dataclass

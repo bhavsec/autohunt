@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import typing as t
 
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 
 from runtime.client import (
     BHEAPIError,

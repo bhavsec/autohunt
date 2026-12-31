@@ -1,10 +1,10 @@
-# dreadnode.models
+# autohunt.models
 
 Source: [https://docs.dreadnode.io/sdk/models/](https://docs.dreadnode.io/sdk/models/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.models module.
+> API reference for the autohunt.models module.
 
 Model loading and storage.
 
@@ -26,8 +26,8 @@ as Python packages with entry points.
 
 Example
 
-> > > from dreadnode.models import LocalModel
-> > > from dreadnode.storage import Storage
+> > > from autohunt.models import LocalModel
+> > > from autohunt.storage import Storage
 > > >
 > > > storage = Storage()
 > > >
@@ -385,7 +385,7 @@ Load a model from HuggingFace Hub or a local source directory.
 
 Example
 
-> > > from dreadnode.models import load\_model
+> > > from autohunt.models import load\_model
 > > >
 > > > <a id="load-and-store-a-huggingface-model"></a>
 > > >

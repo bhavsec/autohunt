@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/train/](https://docs.dreadnode.io/cli/tra
 > Fine-tune models with hosted SFT and RL jobs.
 
 ```bash
-$ dn train <command>
+$ ah train <command>
 ```
 
 Fine-tune models with hosted SFT and RL jobs.
@@ -16,21 +16,21 @@ Fine-tune models with hosted SFT and RL jobs.
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="sft"></a>
 
 ## sft
 
 ```bash
-$ dn train sft --model <str> --capability <str>
+$ ah train sft --model <str> --capability <str>
 ```
 
 Submit a hosted SFT training job.
 
 **Options**
 
-- `--model` *(**Required**)* — Base model tinker\_id. Run `dreadnode train catalog` to list supported values.
+- `--model` *(**Required**)* — Base model tinker\_id. Run `autohunt train catalog` to list supported values.
 - `--capability` *(**Required**)* — Capability ref in NAME@VERSION form
 - `--dataset` — Training dataset ref in NAME@VERSION form
 - `--trajectory-dataset` — Trajectory dataset ref in NAME@VERSION form (repeatable)
@@ -58,14 +58,14 @@ Submit a hosted SFT training job.
 ## rl
 
 ```bash
-$ dn train rl --model <str> --capability <str> --algorithm <literal[importance_sampling,> <ppo]>
+$ ah train rl --model <str> --capability <str> --algorithm <literal[importance_sampling,> <ppo]>
 ```
 
 Submit a hosted RL training job.
 
 **Options**
 
-- `--model` *(**Required**)* — Base model tinker\_id. Run `dreadnode train catalog` to list supported values.
+- `--model` *(**Required**)* — Base model tinker\_id. Run `autohunt train catalog` to list supported values.
 - `--capability` *(**Required**)* — Capability ref in NAME@VERSION form
 - `--algorithm` — **[required]** *[choices: importance\_sampling, ppo]*
 - `--prompt-dataset` — Prompt dataset ref in NAME@VERSION form
@@ -111,7 +111,7 @@ Submit a hosted RL training job.
 ## list
 
 ```bash
-$ dn train list
+$ ah train list
 ```
 
 List hosted training jobs.
@@ -131,7 +131,7 @@ List hosted training jobs.
 ## get
 
 ```bash
-$ dn train get <job-id>
+$ ah train get <job-id>
 ```
 
 Get a hosted training job.
@@ -146,7 +146,7 @@ Get a hosted training job.
 ## wait
 
 ```bash
-$ dn train wait <job-id>
+$ ah train wait <job-id>
 ```
 
 Wait for a hosted training job to reach a terminal state.
@@ -163,7 +163,7 @@ Wait for a hosted training job to reach a terminal state.
 ## logs
 
 ```bash
-$ dn train logs <job-id>
+$ ah train logs <job-id>
 ```
 
 Show hosted training logs.
@@ -178,7 +178,7 @@ Show hosted training logs.
 ## artifacts
 
 ```bash
-$ dn train artifacts <job-id>
+$ ah train artifacts <job-id>
 ```
 
 Show hosted training artifacts.
@@ -193,7 +193,7 @@ Show hosted training artifacts.
 ## cancel
 
 ```bash
-$ dn train cancel <job-id>
+$ ah train cancel <job-id>
 ```
 
 Cancel a hosted training job.
@@ -209,13 +209,13 @@ Cancel a hosted training job.
 ## catalog
 
 ```bash
-$ dn train catalog
+$ ah train catalog
 ```
 
 List supported training base models.
 
 The values printed in the `tinker_id` column are what you pass as
-`--model` on `dreadnode train sft` / `dreadnode train rl`.
+`--model` on `autohunt train sft` / `autohunt train rl`.
 
 **Options**
 

@@ -13,8 +13,8 @@ from pathlib import Path
 
 import cyclopts
 
-from dreadnode.app.cli.args import PlatformArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformArgs
+from autohunt.app.cli.shared import (
     _FLAG_SEARCH,
     ArtifactRef,
     VersionedRef,
@@ -25,7 +25,7 @@ from dreadnode.app.cli.shared import (
     _sync_progress,
     _visibility_markup,
     classify_sync_operands,
-    configured_dreadnode,
+    configured_autohunt,
     confirm_destructive,
     connect_for_sync,
     console,
@@ -40,8 +40,8 @@ from dreadnode.app.cli.shared import (
     pull_environment_to_dir,
     resolve_publish_flag,
 )
-from dreadnode.core.util import valid_version
-from dreadnode.packaging.task_validation import NAME_PATTERN, ValidationIssue
+from autohunt.core.util import valid_version
+from autohunt.packaging.task_validation import NAME_PATTERN, ValidationIssue
 
 cli = cyclopts.App(
     name="task",
@@ -134,13 +134,13 @@ def _prepare_target_dir(task_dir: Path, *, force: bool) -> None:
 # Starter templates for `init`
 # ---------------------------------------------------------------------------
 #
-# Templates live in dreadnode/app/cli/templates/init/ and are loaded at runtime
+# Templates live in autohunt/app/cli/templates/init/ and are loaded at runtime
 # via importlib.resources. The two .yaml.tmpl files contain sentinel-marked
 # blocks that the renderer activates/deactivates based on CLI flags. The
 # supplemental scripts (verify.sh, provision.sh, teardown.sh, solution.sh) are
 # static and copied verbatim.
 
-_TEMPLATE_PKG = "dreadnode.app.cli.templates.init"
+_TEMPLATE_PKG = "autohunt.app.cli.templates.init"
 
 _FLAG_PATH_DEFAULT = "/tmp/result.txt"  # noqa: S108 — documented default path for security-task flag output
 _FLAG_VALUE_DEFAULT = "FLAG{replace_me}"
@@ -424,22 +424,22 @@ def init(
     flag (``--description``, ``--difficulty``, ``--tag``, etc.) to pre-fill
     that field.
 
-    The result passes structural validation immediately. ``dn task validate``
+    The result passes structural validation immediately. ``ah task validate``
     may still emit best-practice warnings until you fill in catalog metadata
     and add a reference solution.
 
     Examples:
 
         # Default scaffold (compose + flag verification)
-        dn task init my-task
+        ah task init my-task
 
         # Remote task with script-based verification
-        dn task init my-task --remote --with-verify --with-solution
+        ah task init my-task --remote --with-verify --with-solution
 
         # Fully-stamped one-shot for an automation pipeline
-        dn task init my-task \
+        ah task init my-task \
           --description "SQLi against a vintage forum" --difficulty medium \
-          --tag web --tag sqli --source apex --author "Alice <alice@dn>" \
+          --tag web --tag sqli --source apex --author "Alice <alice@ah>" \
           --license MIT --initial-version 0.2.0 \
           --flag-value "FLAG{tiger_alt_pwn3d}" --with-solution
     """
@@ -552,10 +552,10 @@ def init(
     # --- Next steps -------------------------------------------------------
     next_steps = [
         f"Edit {name}/task.yaml — set the instruction and verification details.",
-        f"Run `dn task validate {name}` to check your work.",
+        f"Run `ah task validate {name}` to check your work.",
     ]
     if with_verify and with_solution:
-        next_steps.append(f"Run `dn task validate --smoke {name}` once verify.sh is implemented.")
+        next_steps.append(f"Run `ah task validate --smoke {name}` once verify.sh is implemented.")
 
     console.print()
     console.print("[bold]Next steps[/bold]")
@@ -599,8 +599,8 @@ def push(
             reject it at ingest). Not recommended.
     """
     publish = resolve_publish_flag(publish, public_compat)
-    dn = configured_dreadnode(platform)
-    result = dn.push_environment(
+    ah = configured_autohunt(platform)
+    result = ah.push_environment(
         path,
         name=name,
         skip_upload=skip_upload,
@@ -615,7 +615,7 @@ def push(
         raise RuntimeError("Task push returned incomplete metadata")
 
     ref = f"[cyan]{result.package_name}[/cyan]@[dim]{result.package_version or '1.0.0'}[/dim]"
-    if skip_upload or not dn.can_sync:
+    if skip_upload or not ah.can_sync:
         console.print(f"Built {ref}")
         return
     if result.blobs_uploaded == 0 and result.blobs_skipped > 0:
@@ -632,10 +632,10 @@ def publish(
     platform: PlatformArgs = PlatformArgs(),
 ) -> None:
     """Make one or more task families visible to other organizations."""
-    dn = configured_dreadnode(platform)
-    parsed_refs = ensure_name_only_refs(refs, dn.profile.org_key)
+    ah = configured_autohunt(platform)
+    parsed_refs = ensure_name_only_refs(refs, ah.profile.org_key)
     for ref in parsed_refs:
-        dn.set_task_visibility(ref.org, ref.name, is_public=True)
+        ah.set_task_visibility(ref.org, ref.name, is_public=True)
         print_success(f"Published {ref.qualified_name}")
 
 
@@ -646,10 +646,10 @@ def unpublish(
     platform: PlatformArgs = PlatformArgs(),
 ) -> None:
     """Make one or more task families private."""
-    dn = configured_dreadnode(platform)
-    parsed_refs = ensure_name_only_refs(refs, dn.profile.org_key)
+    ah = configured_autohunt(platform)
+    parsed_refs = ensure_name_only_refs(refs, ah.profile.org_key)
     for ref in parsed_refs:
-        dn.set_task_visibility(ref.org, ref.name, is_public=False)
+        ah.set_task_visibility(ref.org, ref.name, is_public=False)
         print_success(f"Unpublished {ref.qualified_name}")
 
 
@@ -697,7 +697,7 @@ def list_(
     )
     if not as_json and items:
         example = items[0].get("name", "<name>")
-        _hint(f"dn task info {example}")
+        _hint(f"ah task info {example}")
 
 
 # ---------------------------------------------------------------------------
@@ -728,7 +728,7 @@ def info(
     vref = ensure_version(api, "task", ArtifactRef.parse(ref, profile.org_key))
 
     if readme:
-        from dreadnode.app.api.client import NotFoundError
+        from autohunt.app.api.client import NotFoundError
 
         try:
             payload = api.get_task_readme(vref.org, vref.name)
@@ -773,8 +773,8 @@ def info(
         console.print("[bold]Instruction[/bold]")
         console.print(f"[dim]{'─' * 40}[/dim]")
         console.print(instruction.strip())
-    _hint(f"dn task pull {vref.qualified_name}")
-    _hint(f"dn task info {vref.qualified_name} --readme")
+    _hint(f"ah task pull {vref.qualified_name}")
+    _hint(f"ah task info {vref.qualified_name} --readme")
 
 
 # ---------------------------------------------------------------------------
@@ -808,7 +808,7 @@ def pull(
         force: Overwrite the output directory if it already exists.
         upgrade: Re-download even if already cached locally.
     """
-    dn = configured_dreadnode(platform)
+    ah = configured_autohunt(platform)
     _api, profile = platform.connect()
     parsed = ArtifactRef.parse(ref, profile.org_key)
 
@@ -823,7 +823,7 @@ def pull(
     # When materializing to a chosen directory we need a fresh extraction: the
     # cache-skip path doesn't report a dest, and a carried-out copy should be
     # complete regardless of what's already cached.
-    result = dn.pull_package([package_ref], upgrade=upgrade or output is not None)
+    result = ah.pull_package([package_ref], upgrade=upgrade or output is not None)
 
     if not result.success:
         raise RuntimeError("; ".join(result.errors) or "Pull failed")
@@ -881,7 +881,7 @@ def delete(
 
 
 def _pull_environments_to_dir(
-    dn: t.Any,
+    ah: t.Any,
     api: t.Any,
     org: str,
     directory: Path,
@@ -929,7 +929,7 @@ def _pull_environments_to_dir(
             # Address the resolved version, not the registry `latest` tag, so the
             # bytes on disk match the version we report (CLI-SYNC-034).
             pull_environment_to_dir(
-                dn, f"environment://{vref.qualified_name}:{vref.version}", dest, force=force
+                ah, f"environment://{vref.qualified_name}:{vref.version}", dest, force=force
             )
             pulled.append(name)
             on_progress(name, "pulled", vref.version)
@@ -971,7 +971,7 @@ def sync(
       instance.
 
     The platform URL resolves to a profile you have logged in to; if none
-    matches, the command tells you to ``dn login --server <url>`` first.
+    matches, the command tells you to ``ah login --server <url>`` first.
 
     Args:
         src: A platform URL to pull from, or a directory to push from.
@@ -985,7 +985,7 @@ def sync(
     """
     publish = resolve_publish_flag(publish, public_compat)
     plan = classify_sync_operands(src, dst)
-    api, dn, profile = connect_for_sync(plan, platform)
+    api, ah, profile = connect_for_sync(plan, platform)
 
     if plan.direction == "pull":
         if publish:
@@ -993,7 +993,7 @@ def sync(
         if skip_validate or workers != _DEFAULT_SYNC_WORKERS:
             print_warning("--workers and --skip-validate only apply to push; ignoring")
         pulled, skipped, failed = _pull_environments_to_dir(
-            dn,
+            ah,
             api,
             profile.org_key,
             plan.directory,
@@ -1011,7 +1011,7 @@ def sync(
             raise SystemExit(1)
         return
 
-    result = dn.sync_environments(
+    result = ah.sync_environments(
         plan.directory,
         force=force,
         publish=publish,
@@ -1145,7 +1145,7 @@ def _validate_local_task_path(
     service_env: list[str] | None = None,
 ) -> None:
     """Run validation against a local task directory or task tree."""
-    from dreadnode.packaging.task_validation import (
+    from autohunt.packaging.task_validation import (
         ValidationIssue,
         discover_task_directories,
         validate_task_directory,
@@ -1283,16 +1283,16 @@ def _validate_remote_task_ref(
     timeout: int | None = None,
     service_env: list[str] | None = None,
 ) -> None:
-    dn = configured_dreadnode(platform)
+    ah = configured_autohunt(platform)
     print_info(f"Pulling {ref.qualified_name}@{ref.version} for local validation")
 
     package_ref = f"environment://{ref.qualified_name}:{ref.version}"
-    pull_result = dn.pull_package([package_ref], upgrade=False)
+    pull_result = ah.pull_package([package_ref], upgrade=False)
     if not pull_result.success or pull_result.dest is None:
         joined = "; ".join(pull_result.errors) or "pull failed"
         raise RuntimeError(f"{ref.qualified_name}@{ref.version}: {joined}")
 
-    with tempfile.TemporaryDirectory(prefix=f"dreadnode-task-validate-{ref.name}-") as tmp:
+    with tempfile.TemporaryDirectory(prefix=f"autohunt-task-validate-{ref.name}-") as tmp:
         validation_dir = Path(tmp) / ref.name
         shutil.copytree(pull_result.dest, validation_dir)
         _validate_local_task_path(
@@ -2078,7 +2078,7 @@ def _write_ephemeral_compose_file(
     When ``inject_env`` is given, those entries are merged into every service's
     ``environment`` block (normalized to map form first), overriding any
     same-named key the compose declares. This is the smoke-time challenge-env
-    injection (``dn task validate --smoke -e KEY=VALUE``): non-destructive, the
+    injection (``ah task validate --smoke -e KEY=VALUE``): non-destructive, the
     on-disk compose is never touched -- the same seam where ports are mutated.
     """
     import yaml
@@ -2341,7 +2341,7 @@ def _check_flag_content(
     """
     import hashlib
 
-    from dreadnode.packaging.task_validation import parse_flag_hash
+    from autohunt.packaging.task_validation import parse_flag_hash
 
     stripped = content.strip()
     if value is not None:

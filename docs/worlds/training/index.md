@@ -27,7 +27,7 @@ directly. `load_sft_conversations_from_worlds_dataset` strips tool calls and pro
 OpenAI-style messages ready for SFT:
 
 ```python
-from dreadnode.training.etl.worlds import load_sft_conversations_from_worlds_dataset
+from autohunt.training.etl.worlds import load_sft_conversations_from_worlds_dataset
 
 
 conversations = load_sft_conversations_from_worlds_dataset(
@@ -50,7 +50,7 @@ For offline RL, each assistant step becomes one prompt row with a derived reward
 reward defaults to the trajectory-level success flag but you can remap it:
 
 ```python
-from dreadnode.training.etl.worlds import load_rl_prompt_rows_from_worlds_dataset
+from autohunt.training.etl.worlds import load_rl_prompt_rows_from_worlds_dataset
 
 
 rows = load_rl_prompt_rows_from_worlds_dataset(
@@ -87,7 +87,7 @@ trajectory job and waiting for a durable record, you run an SDK agent against a 
 inside your training loop and receive shaped rewards as steps happen:
 
 ```python
-from dreadnode.training.rollouts.worlds import (
+from autohunt.training.rollouts.worlds import (
     run_worlds_agent_rollout,
     HeuristicWorldsRewardShaper,
 )

@@ -6,29 +6,29 @@ from uuid import UUID, uuid4
 
 from pydantic import ConfigDict, Field, PrivateAttr, SkipValidation, model_validator
 
-from dreadnode.core.execution import Executor
-from dreadnode.core.meta import Config
-from dreadnode.optimization.backends.base import (
+from autohunt.core.execution import Executor
+from autohunt.core.meta import Config
+from autohunt.optimization.backends.base import (
     CandidateT,
     OptimizationAdapter,
     OptimizationBackend,
     OptimizationBackendError,
     OptimizationEvaluator,
 )
-from dreadnode.optimization.backends.gepa import GEPABackend
-from dreadnode.optimization.config import OptimizationConfig
-from dreadnode.optimization.events import (
+from autohunt.optimization.backends.gepa import GEPABackend
+from autohunt.optimization.config import OptimizationConfig
+from autohunt.optimization.events import (
     OptimizationEnd,
     OptimizationEvent,
 )
-from dreadnode.optimization.result import OptimizationResult
+from autohunt.optimization.result import OptimizationResult
 
 
 class Optimization(
     Executor[OptimizationEvent[CandidateT], OptimizationResult[CandidateT]],
     t.Generic[CandidateT],
 ):
-    """Dreadnode-native optimize_anything executor."""
+    """AutoHunt-native optimize_anything executor."""
 
     model_config = ConfigDict(arbitrary_types_allowed=True, use_attribute_docstrings=True)
 
@@ -85,7 +85,7 @@ class Optimization(
 
     def _create_span(self) -> t.ContextManager[t.Any]:
         try:
-            from dreadnode.tracing.spans import study_span
+            from autohunt.tracing.spans import study_span
 
             return study_span(
                 name=self.name,
@@ -132,7 +132,7 @@ class Optimization(
 
     async def console(self) -> OptimizationResult[CandidateT]:
         """Run the optimization with a live console adapter."""
-        from dreadnode.optimization.console import OptimizationConsoleAdapter
+        from autohunt.optimization.console import OptimizationConsoleAdapter
 
         adapter = OptimizationConsoleAdapter(self)
         return await adapter.run()
@@ -156,7 +156,7 @@ def optimize_anything(
     label: str | None = None,
     concurrency: int = 1,
 ) -> Optimization[CandidateT]:
-    """Construct a Dreadnode-native optimize_anything executor."""
+    """Construct a AutoHunt-native optimize_anything executor."""
     return Optimization(
         name=name or "",
         description=description,

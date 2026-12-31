@@ -10,14 +10,14 @@ Hosted optimization jobs use a **reward recipe** to turn each trial’s completi
 Pick one by name when you submit a job:
 
 ```bash
-dn optimize submit ... --reward-recipe exact_match_v1
+ah optimize submit ... --reward-recipe exact_match_v1
 ```
 
 Pass params as a JSON object when the recipe needs configuration:
 
 ```bash
-dn optimize submit ... --reward-recipe contains_v1 \
-  --reward-params '{"needle": "Dreadnode", "reward_if_true": 1.0, "reward_if_false": 0.0}'
+ah optimize submit ... --reward-recipe contains_v1 \
+  --reward-params '{"needle": "AutoHunt", "reward_if_true": 1.0, "reward_if_false": 0.0}'
 ```
 
 Every recipe receives the completion text plus the dataset row for the current trial. A recipe
@@ -118,5 +118,5 @@ to produce. It does not read dataset columns; it reads the task the trial was in
 
 For anything more complex — LLM-as-judge, multi-metric composition, graders — use
 [local search](../local-search/index.md) with a custom evaluator or
-[`DreadnodeAgentAdapter`](../local-search/index.md#agent-instruction-optimization) wired to your
+[`AutoHuntAgentAdapter`](../local-search/index.md#agent-instruction-optimization) wired to your
 own scorers.

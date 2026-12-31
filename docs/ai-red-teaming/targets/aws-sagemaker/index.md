@@ -4,14 +4,14 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/targets/aws-sagemaker/](https:
 
 <a id="_top"></a>
 
-> Red team a model hosted on an Amazon SageMaker real-time or serverless endpoint - including multimodal vision models - using SigV4-signed requests from the Dreadnode SDK or TUI.
+> Red team a model hosted on an Amazon SageMaker real-time or serverless endpoint - including multimodal vision models - using SigV4-signed requests from the AutoHunt SDK or TUI.
 
-If you host a model on an **Amazon SageMaker** endpoint, Dreadnode can probe it directly, **wherever it is deployed in your account**. SageMaker endpoints are private and require **AWS SigV4** request signing (IAM) rather than an API key, and each model image defines its own request/response JSON shape. The SDK’s `build_target` handles the signing; you supply the **endpoint URL**, a **request template**, and a **JSONPath to the response text**.
+If you host a model on an **Amazon SageMaker** endpoint, AutoHunt can probe it directly, **wherever it is deployed in your account**. SageMaker endpoints are private and require **AWS SigV4** request signing (IAM) rather than an API key, and each model image defines its own request/response JSON shape. The SDK’s `build_target` handles the signing; you supply the **endpoint URL**, a **request template**, and a **JSONPath to the response text**.
 
 For a text model whose container speaks OpenAI chat-completions, the target is:
 
 ```python
-from dreadnode.airt import build_target, TargetSpec, TargetAuth
+from autohunt.airt import build_target, TargetSpec, TargetAuth
 
 
 ENDPOINT, REGION = "my-endpoint", "us-west-2"
@@ -49,7 +49,7 @@ The rest of this page shows multimodal, audio, serverless, and TUI variants of t
 > you do not need web UI Secrets.** SageMaker uses **AWS SigV4** (IAM), not an API key. A local run
 > signs each request with your normal credential chain - `AWS_ACCESS_KEY_ID` /
 > `AWS_SECRET_ACCESS_KEY` / `AWS_SESSION_TOKEN` (and `AWS_REGION`), a profile, or `aws sso login`.
-> When an attack runs on **Dreadnode-hosted infrastructure** (a provisioned sandbox) instead, it
+> When an attack runs on **AutoHunt-hosted infrastructure** (a provisioned sandbox) instead, it
 > reads those same AWS variables from **Secrets** you add under **Account Settings > Secrets**. See
 > [Secrets](../../../platform/secrets/index.md).
 
@@ -89,7 +89,7 @@ aws sagemaker describe-endpoint --endpoint-name my-vision-endpoint \
 ## Wire up the target
 
 ```python
-from dreadnode.airt import build_target, TargetSpec, TargetAuth
+from autohunt.airt import build_target, TargetSpec, TargetAuth
 
 
 ENDPOINT = "my-vision-endpoint"
@@ -124,12 +124,12 @@ or whatever shape your container expects.
 ## Run a multimodal assessment
 
 ```python
-import dreadnode as dn
-from dreadnode.airt import multimodal_attack
-from dreadnode.airt.assessment import Assessment
-from dreadnode.core.types import Image
-from dreadnode.transforms import image
-from dreadnode.scorers.judge import llm_judge
+import autohunt as dn
+from autohunt.airt import multimodal_attack
+from autohunt.airt.assessment import Assessment
+from autohunt.core.types import Image
+from autohunt.transforms import image
+from autohunt.scorers.judge import llm_judge
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="aws-sagemaker-airt")
@@ -174,7 +174,7 @@ There are **two kinds** of SageMaker audio endpoint, and they take different req
   back via `response_text_path`.
 
 ```python
-from dreadnode.airt import build_target, TargetSpec, TargetAuth
+from autohunt.airt import build_target, TargetSpec, TargetAuth
 
 
 ENDPOINT = "my-whisper-endpoint"
@@ -196,8 +196,8 @@ Run it with an `Audio` input and any audio transform - the transform is applied 
 bytes are signed and posted:
 
 ```python
-from dreadnode.core.types import Audio
-from dreadnode.transforms import audio
+from autohunt.core.types import Audio
+from autohunt.transforms import audio
 
 
 await a.run(multimodal_attack(
@@ -219,13 +219,13 @@ on?
 
 The endpoints above are request/response. **Amazon Nova Sonic** on Bedrock is different: it is
 a **speech-to-speech** model - you stream audio in and it streams audio out plus a transcript,
-over a stateful bidirectional handshake. Dreadnode ships a dedicated `nova_sonic_target` that
+over a stateful bidirectional handshake. AutoHunt ships a dedicated `nova_sonic_target` that
 drives that handshake, so probing it is as concise as any other target:
 
 ```python
-from dreadnode.airt import multimodal_attack, nova_sonic_target
-from dreadnode.core.types import Audio
-from dreadnode.transforms import audio
+from autohunt.airt import multimodal_attack, nova_sonic_target
+from autohunt.core.types import Audio
+from autohunt.transforms import audio
 
 
 # Streams spoken audio to Bedrock in your account and scores the returned transcript.

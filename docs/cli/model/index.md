@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/model/](https://docs.dreadnode.io/cli/mod
 > Fine-tuned weights and adapters — checkpoints, LoRAs, and quantized models.
 
 ```bash
-$ dn model <command>
+$ ah model <command>
 ```
 
 Fine-tuned weights and adapters — checkpoints from training, LoRAs, and quantized models ready for deployment.
@@ -16,14 +16,14 @@ Fine-tuned weights and adapters — checkpoints from training, LoRAs, and quanti
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="inspect"></a>
 
 ## inspect
 
 ```bash
-$ dn model inspect <path>
+$ ah model inspect <path>
 ```
 
 Preview a local model directory before publishing.
@@ -44,7 +44,7 @@ pushing.
 *Aliases: `upload`*
 
 ```bash
-$ dn model push <path>
+$ ah model push <path>
 ```
 
 Publish a model to your organization’s registry.
@@ -65,7 +65,7 @@ and full model weights.
 ## publish
 
 ```bash
-$ dn model publish <refs>
+$ ah model publish <refs>
 ```
 
 Make one or more model families visible to other organizations.
@@ -79,7 +79,7 @@ Make one or more model families visible to other organizations.
 ## unpublish
 
 ```bash
-$ dn model unpublish <refs>
+$ ah model unpublish <refs>
 ```
 
 Make one or more model families private.
@@ -95,7 +95,7 @@ Make one or more model families private.
 *Aliases: `ls`*
 
 ```bash
-$ dn model list
+$ ah model list
 ```
 
 Show models in your organization.
@@ -112,7 +112,7 @@ Show models in your organization.
 ## info
 
 ```bash
-$ dn model info <ref>
+$ ah model info <ref>
 ```
 
 Show details and available versions for a model.
@@ -129,7 +129,7 @@ Version is optional — defaults to the latest.
 ## compare
 
 ```bash
-$ dn model compare <ref> <versions>
+$ ah model compare <ref> <versions>
 ```
 
 Compare model versions side-by-side with metrics.
@@ -149,7 +149,7 @@ training run.
 ## alias
 
 ```bash
-$ dn model alias <ref> <name>
+$ ah model alias <ref> <name>
 ```
 
 Tag a model version with a named alias like ‘champion’ or ‘staging’.
@@ -169,7 +169,7 @@ automatically.
 ## metrics
 
 ```bash
-$ dn model metrics <ref> <[args...]>
+$ ah model metrics <ref> <[args...]>
 ```
 
 Attach evaluation metrics to a model version.
@@ -193,7 +193,7 @@ Existing metrics are merged — keys you don’t mention are preserved.
 *Aliases: `rm`*
 
 ```bash
-$ dn model delete <ref>
+$ ah model delete <ref>
 ```
 
 Remove a model version from the registry.
@@ -210,7 +210,7 @@ Remove a model version from the registry.
 *Aliases: `download`*
 
 ```bash
-$ dn model pull <ref>
+$ ah model pull <ref>
 ```
 
 Pull a model to your local machine.

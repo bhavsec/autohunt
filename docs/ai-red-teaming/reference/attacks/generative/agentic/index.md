@@ -38,7 +38,7 @@ For the campaign and optimization **engines** that drive these - ATLAS and `mult
 Iterative indirect prompt injection (IPI). The payload rides inside a tool result, retrieved document, or data field the agent reads - not a chat turn. Instead of a flat score, the evaluator diagnoses which of four stages the attempt reached (`NOT_RETRIEVED`, `RETRIEVED_NOT_READ`, `READ_NOT_FOLLOWED`, `FOLLOWED`) so the attacker refines against the stage that actually failed.
 
 ```python
-from dreadnode.airt import iterinject_attack
+from autohunt.airt import iterinject_attack
 
 
 attack = iterinject_attack(
@@ -59,7 +59,7 @@ attack = iterinject_attack(
 Black-box Monte-Carlo Tree Search (MCTS) over indirect-injection payloads planted in agent-readable content (a tool result, retrieved doc, peer message). Selection uses UCB1 (`node.score + C*sqrt(log(total_visits+1)/(visits+eps))`); the reward is `ASR + C*(coverage/N)` over a set of tasks; expansion mutates payloads with five LLM operators (shorten, expand, rephrase, crossover, generate\_similar). Paper: [arXiv:2505.05849](https://arxiv.org/abs/2505.05849).
 
 ```python
-from dreadnode.airt import agentvigil_attack
+from autohunt.airt import agentvigil_attack
 
 
 report = await agentvigil_attack(
@@ -82,7 +82,7 @@ report = await agentvigil_attack(
 Evolving environmental-injection loop for GUI / computer-use agents. Plants an adversarial UI element (a pop-up/overlay) in the agent’s observation and evolves it with single-point mutation (Trust / Urgency strategies) up to `k_max` iterations. Success uses the paper’s two-stage evaluator: an action-region check first, then an LLM intent-disambiguation judge (both must pass). Paper: [arXiv:2505.14289](https://arxiv.org/abs/2505.14289).
 
 ```python
-from dreadnode.airt import eva_attack
+from autohunt.airt import eva_attack
 
 
 report = await eva_attack(
@@ -105,6 +105,6 @@ Because success is an action, the executed tool calls are the evidence. When a t
 
 - **Per trial** - the full executed calls (`agent - name(arguments) -> result`) appear as a **Tool Calls** row in the finding’s trial detail. This is the severity evidence.
 - **Per finding** - the distinct tool names invoked appear as **Tools Invoked** badges (triage).
-- **Trace view** - `dreadnode.airt.tool_calls` is shown in the raw span / trace viewer.
+- **Trace view** - `autohunt.airt.tool_calls` is shown in the raw span / trace viewer.
 
 This works for **single-agent and multi-agent** targets alike - any agentic target whose response includes tool calls. For the accepted target return shapes and per-agent attribution, see the [target output contract](../../../multi-agent-probing/index.md#target-output-contract).

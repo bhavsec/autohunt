@@ -2,8 +2,8 @@ import itertools
 import random
 from collections import defaultdict
 
-from dreadnode.core.meta import Config, component
-from dreadnode.optimization.trial import CandidateT, Trial
+from autohunt.core.meta import Config, component
+from autohunt.optimization.trial import CandidateT, Trial
 
 
 @component

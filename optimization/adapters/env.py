@@ -18,20 +18,20 @@ import typing as t
 
 from pydantic import Field, PrivateAttr
 
-from dreadnode.core.scorer import Scorer
-from dreadnode.optimization.adapters._env_eval import score_row_with_task_env
-from dreadnode.optimization.adapters.stack import StackAwareCapabilityAdapter
-from dreadnode.optimization.backends.base import OptimizationEvaluationBatch
-from dreadnode.optimization.result import OptimizationEvaluation
+from autohunt.core.scorer import Scorer
+from autohunt.optimization.adapters._env_eval import score_row_with_task_env
+from autohunt.optimization.adapters.stack import StackAwareCapabilityAdapter
+from autohunt.optimization.backends.base import OptimizationEvaluationBatch
+from autohunt.optimization.result import OptimizationEvaluation
 
 
 class CapabilityEnvAdapter(StackAwareCapabilityAdapter):
     """Capability adapter that scores candidates against a provisioned task environment.
 
     Each dataset row is evaluated by provisioning a ``TaskEnvironment`` via
-    :func:`dreadnode.task_env`, rendering the task instruction, running the
+    :func:`autohunt.task_env`, rendering the task instruction, running the
     rebuilt agent, and invoking the configured scorers against the agent's
-    output. Scorers can read ``dreadnode.core.current_task_environment`` to
+    output. Scorers can read ``autohunt.core.current_task_environment`` to
     reach the live sandbox (e.g. to shell-probe for a flag) while it is still
     provisioned.
 
@@ -50,7 +50,7 @@ class CapabilityEnvAdapter(StackAwareCapabilityAdapter):
     concept, and that adapter should be used instead.
 
     Attributes:
-        task_ref: Default task reference passed to :func:`dreadnode.task_env`
+        task_ref: Default task reference passed to :func:`autohunt.task_env`
             when a row does not override it.
         timeout_sec: Optional per-env provisioning timeout.
     """
@@ -63,7 +63,7 @@ class CapabilityEnvAdapter(StackAwareCapabilityAdapter):
     provision that many ``TaskEnvironment`` sandboxes in parallel, so watch
     platform concurrency limits."""
 
-    _dreadnode_factory: t.Callable[[], t.Any] | None = PrivateAttr(default=None)
+    _autohunt_factory: t.Callable[[], t.Any] | None = PrivateAttr(default=None)
 
     async def evaluate(
         self,
@@ -73,7 +73,7 @@ class CapabilityEnvAdapter(StackAwareCapabilityAdapter):
         capture_traces: bool = False,
     ) -> OptimizationEvaluationBatch:
         """Evaluate a candidate by running the rebuilt agent against per-row task envs."""
-        dn = self._resolve_dreadnode()
+        ah = self._resolve_autohunt()
         fitted_scorers = Scorer.fit_many(self.scorers)
         materialized = await asyncio.to_thread(self.materialize_candidate, candidate)
 
@@ -88,7 +88,7 @@ class CapabilityEnvAdapter(StackAwareCapabilityAdapter):
                         return await self._score_row(
                             row=row,
                             agent=agent,
-                            dn=dn,
+                            ah=ah,
                             fitted_scorers=fitted_scorers,
                             capture_traces=capture_traces,
                         )
@@ -99,7 +99,7 @@ class CapabilityEnvAdapter(StackAwareCapabilityAdapter):
                     await self._score_row(
                         row=row,
                         agent=agent,
-                        dn=dn,
+                        ah=ah,
                         fitted_scorers=fitted_scorers,
                         capture_traces=capture_traces,
                     )
@@ -125,7 +125,7 @@ class CapabilityEnvAdapter(StackAwareCapabilityAdapter):
         *,
         row: dict[str, t.Any],
         agent: t.Any,
-        dn: t.Any,
+        ah: t.Any,
         fitted_scorers: list[t.Any],
         capture_traces: bool,
     ) -> dict[str, t.Any]:
@@ -137,7 +137,7 @@ class CapabilityEnvAdapter(StackAwareCapabilityAdapter):
         return await score_row_with_task_env(
             row=row,
             agent=agent,
-            dn=dn,
+            ah=ah,
             fitted_scorers=fitted_scorers,
             default_task_ref=self.task_ref,
             timeout_sec=self.timeout_sec,
@@ -164,10 +164,10 @@ class CapabilityEnvAdapter(StackAwareCapabilityAdapter):
             side_info["trajectories"] = evaluation_batch.trajectories
         return OptimizationEvaluation(score=score, side_info=side_info)
 
-    def _resolve_dreadnode(self) -> t.Any:
-        """Resolve the ``Dreadnode`` instance used to provision task environments."""
-        if self._dreadnode_factory is not None:
-            return self._dreadnode_factory()
-        from dreadnode import _get_default_instance
+    def _resolve_autohunt(self) -> t.Any:
+        """Resolve the ``AutoHunt`` instance used to provision task environments."""
+        if self._autohunt_factory is not None:
+            return self._autohunt_factory()
+        from autohunt import _get_default_instance
 
         return _get_default_instance()

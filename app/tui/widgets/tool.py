@@ -18,7 +18,7 @@ from rich.text import Text
 from rich.theme import Theme as RichTheme
 from textual.reactive import reactive
 
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.theme import (
     ACCENT,
     BORDER,
     BORDER_LIGHT,
@@ -33,7 +33,7 @@ from dreadnode.app.tui.theme import (
     SYNTAX_THEME,
     WARNING,
 )
-from dreadnode.app.tui.widgets.selection import COPY_CHROME, CopyableText, SelectableWidget
+from autohunt.app.tui.widgets.selection import COPY_CHROME, CopyableText, SelectableWidget
 
 if TYPE_CHECKING:
     from rich.console import (
@@ -69,7 +69,7 @@ class _ThemedHeading(Heading):
     Textual ``Markdown`` widgets. The proper fix is to refactor
     ``ToolCall`` to a ``compose()`` widget so the expanded body can use
     the same Textual ``Markdown`` (and inherit ``MarkdownH1`` / ``MarkdownH2``
-    rules from ``dreadnode.tcss``). Until that lands, we override
+    rules from ``autohunt.tcss``). Until that lands, we override
     ``Heading`` in our Rich Markdown subclass below to apply the same
     accent-bold-no-underline styling Rich's renderer produces.
     """
@@ -126,7 +126,7 @@ class _ThemedCodeBlock(CodeBlock):
     Rich's ``CodeBlock`` lets the Pygments ``code_theme`` paint the block
     background, which clashes with the surrounding chat. The Textual
     ``MarkdownFence`` widget (used while streaming) instead sits on
-    ``$bg-lighter`` via ``dreadnode.tcss``; we force the same background here so
+    ``$bg-lighter`` via ``autohunt.tcss``; we force the same background here so
     a committed fence doesn't change colour the instant the turn commits.
     """
 
@@ -153,11 +153,11 @@ class _ThemedCodeBlock(CodeBlock):
 
 # Style names Rich resolves via ``console.get_style`` while rendering Markdown.
 # Rich's defaults (magenta quotes, ``bold cyan on black`` code, bold bullets)
-# don't match ``dreadnode.tcss``'s Markdown rules, and those TCSS rules only
+# don't match ``autohunt.tcss``'s Markdown rules, and those TCSS rules only
 # reach the Textual ``Markdown`` widget — never this Rich renderable. We push
 # this theme while rendering so committed assistant messages match the
 # streaming draft. Keep in sync with the ``/* -- Markdown -- */`` block in
-# ``dreadnode.tcss``.
+# ``autohunt.tcss``.
 _MARKDOWN_THEME = RichTheme(
     {
         "markdown.em": Style(italic=True),
@@ -186,7 +186,7 @@ class ThemedMarkdown(Markdown):
     """Rich ``Markdown`` restyled to match the TCSS conversation theme.
 
     Committed assistant messages render through this Rich path, but the
-    ``dreadnode.tcss`` Markdown rules only style the Textual ``Markdown`` widget
+    ``autohunt.tcss`` Markdown rules only style the Textual ``Markdown`` widget
     used while streaming. To keep the stream->commit swap from visibly
     restyling, this subclass mirrors those rules three ways: heading and table
     *elements* are overridden (see ``_ThemedHeading`` / ``_BorderedTable``),

@@ -1,4 +1,4 @@
-# dreadnode/web-security-runtime
+# autohunt/web-security-runtime
 #
 # LOCAL DEV / CI ONLY. For hosted sandboxes, the canonical path is
 # capability.yaml dependencies + scripts/install_tools.sh which the

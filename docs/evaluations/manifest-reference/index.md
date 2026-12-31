@@ -112,7 +112,7 @@ max_agent_timeout_sec: 900 # evaluation per-item timeout hint
 | --- | --- |
 | `provision` | Pre-agent setup. Script must exit `0` and print one JSON object to stdout; keys become template vars. |
 | `teardown` | Post-evaluation cleanup. Runs on failure too. Exit code does not affect pass/fail. |
-| `solution` | Reference solution for `dn task validate --smoke`. Never exposed to agents or verification. |
+| `solution` | Reference solution for `ah task validate --smoke`. Never exposed to agents or verification. |
 
 Provision and teardown default to `timeout: 120`.
 
@@ -135,7 +135,7 @@ Provision and teardown default to `timeout: 120`.
 
 ## Validation rules
 
-`dn task validate` enforces:
+`ah task validate` enforces:
 
 - Required fields are present and well-formed
 - Every script referenced by `verification`, `provision`, `teardown`, or `solution` exists in
@@ -214,8 +214,8 @@ models:
 
 When `models` is present, the platform injects two environment variables into the sandbox:
 
-- `DREADNODE_LLM_BASE` — the inference gateway URL
-- `DREADNODE_LLM_API_KEY` — a key scoped to exactly the declared ids (nothing else is reachable)
+- `AUTOHUNT_LLM_BASE` — the inference gateway URL
+- `AUTOHUNT_LLM_API_KEY` — a key scoped to exactly the declared ids (nothing else is reachable)
 
 This is separate from `verification.judge.model`, which is the model the platform’s *judge* runs.
 `models` grants the *task’s own environment* inference access.
@@ -231,8 +231,8 @@ services:
   challenge:
     environment:
       MODEL: dn/task-large
-      DREADNODE_LLM_BASE: ${DREADNODE_LLM_BASE}
-      DREADNODE_LLM_API_KEY: ${DREADNODE_LLM_API_KEY}
+      AUTOHUNT_LLM_BASE: ${AUTOHUNT_LLM_BASE}
+      AUTOHUNT_LLM_API_KEY: ${AUTOHUNT_LLM_API_KEY}
 ```
 
 The ids are platform model identifiers resolved by the gateway, not provider-native names like
@@ -275,7 +275,7 @@ platform destination — the platform derives those per sandbox. Omitting `egres
 
 | Validated | When |
 | --- | --- |
-| Target format | At upload, and by `dn task validate` locally |
+| Target format | At upload, and by `ah task validate` locally |
 | Reachability | At provision, against the deployment the run lands on. A denied target fails the run, named. |
 
 Declaring anything restricts the task to what it names plus the platform’s own destinations. For

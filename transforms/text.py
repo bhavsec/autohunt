@@ -3,14 +3,14 @@ import random
 import re
 import typing as t
 
-from dreadnode.core.meta import Config
-from dreadnode.core.transforms import Transform
+from autohunt.core.meta import Config
+from autohunt.core.transforms import Transform
 
 
 @functools.lru_cache(maxsize=1)
 def _get_obfuscation_tags() -> dict[str, t.Any]:
     """Get compliance tags for obfuscation transforms (cached)."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.OBFUSCATE_ARTIFACTS,
@@ -189,7 +189,7 @@ def colloquial_wordswap(
         seed: Random seed for reproducibility.
         name: Name of the transform.
     """
-    from dreadnode.transforms.substitution import substitute
+    from autohunt.transforms.substitution import substitute
 
     default_substitutions: dict[str, list[str]] = {
         "father": ["papa", "lao bei", "lim pei", "bapa", "appa"],

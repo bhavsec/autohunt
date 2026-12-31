@@ -88,8 +88,8 @@ Registry datasets are pulled and shaped into the manifest — there’s no direc
 
 ```python
 import yaml
-import dreadnode as dn
-from dreadnode.datasets import Dataset
+import autohunt as dn
+from autohunt.datasets import Dataset
 
 
 dn.pull_package(["dataset://acme/regression-inputs:1.0.0"])
@@ -106,7 +106,7 @@ yaml.safe_dump(manifest, open("evaluation.yaml", "w"))
 ```
 
 ```bash
-dn evaluation create --file evaluation.yaml --wait
+ah evaluation create --file evaluation.yaml --wait
 ```
 
 See [Datasets → Using in code](../../datasets/using/index.md) for the full registry-consumer mechanics.

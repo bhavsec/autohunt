@@ -10,7 +10,7 @@ Key components:
 - wait_for_vllm_ready: Wait for vLLM server to start
 
 Usage:
-    from dreadnode.training import VllmClient, create_openai_client
+    from autohunt.training import VllmClient, create_openai_client
 
     # Create client for vLLM server
     async with VllmClient(base_url="http://localhost:8000") as client:
@@ -20,7 +20,7 @@ Usage:
     openai_client = create_openai_client("http://localhost:8000")
 """
 
-from dreadnode.training.serving.vllm_client import (
+from autohunt.training.serving.vllm_client import (
     VllmClient,
     VllmTrainingContext,
     create_openai_client,

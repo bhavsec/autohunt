@@ -24,12 +24,12 @@ from pydantic import (
     model_serializer,
 )
 
-from dreadnode.agents.tools import ToolCall
-from dreadnode.generators.exceptions import MessageWarning, MissingModelError
-from dreadnode.generators.models import ErrorModel, ModelT
-from dreadnode.generators.models import XMLModel as Model
-from dreadnode.generators.parsing import try_parse_many
-from dreadnode.generators.utils import (
+from autohunt.agents.tools import ToolCall
+from autohunt.generators.exceptions import MessageWarning, MissingModelError
+from autohunt.generators.models import ErrorModel, ModelT
+from autohunt.generators.models import XMLModel as Model
+from autohunt.generators.parsing import try_parse_many
+from autohunt.generators.utils import (
     AudioFormat,
     identify_audio_format,
     shorten_string,

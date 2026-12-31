@@ -8,7 +8,7 @@ Resolution precedence for the ``engine`` selector itself lives in
 
 import importlib
 
-from dreadnode.agents.engines.base import (
+from autohunt.agents.engines.base import (
     AgentEngine,
     CapabilityComponent,
     EnforcementSurface,
@@ -16,8 +16,8 @@ from dreadnode.agents.engines.base import (
     PermissionBridge,
     PolicyFacet,
 )
-from dreadnode.agents.engines.claude_code import ClaudeCodeEngine, ClaudeCodeTranslationState
-from dreadnode.agents.engines.native import NativeEngine
+from autohunt.agents.engines.claude_code import ClaudeCodeEngine, ClaudeCodeTranslationState
+from autohunt.agents.engines.native import NativeEngine
 
 __all__ = [
     "AgentEngine",

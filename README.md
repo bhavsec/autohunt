@@ -16,7 +16,7 @@ Screen uses the `screen-256color` terminal profile, and the TUI clears inherited
 The TUI uses
 `NemoChonk-MXFP4-MOE` at `http://192.168.2.251:8080/v1` with a 262,144-token
 context window. Platform login is not required. Conversations and traces are
-stored locally under `~/.dreadnode/`. A new session starts in your current
+stored locally under `~/.autohunt/`. A new session starts in your current
 working directory; reattaching keeps its existing directory and state. Launch
 arguments apply when creating a session.
 
@@ -36,7 +36,7 @@ their connection and authentication status.
 See [local runtime setup](LOCAL-RUNTIME.md) for installed tools and service checks.
 
 CLI commands launched inside the TUI or through `run-local-model` also run in
-local mode. `dn whoami` reports the local user and working directory;
+local mode. `ah whoami` reports the local user and working directory;
 capability list/info/status read installed bundles, and task/dataset/model/
 task-set list/info read local manifests. Named capability installs resolve
 local bundles. `--include-public` stays within the installed local catalog.
@@ -83,7 +83,7 @@ configured account. If all accounts hit their limits, the TUI reports that
 Go allowance must reset. Authentication, model, privacy, and server errors are
 reported directly. Paid Go models [share one allowance within each account](https://opencode.ai/docs/console/go/#usage-limits);
 switching models on an exhausted account does not reset that allowance.
-Your local model remains the default, and no Dreadnode platform login is
+Your local model remains the default, and no AutoHunt platform login is
 required to select Go.
 
 To start a fresh TUI directly on a Go model:
@@ -132,17 +132,25 @@ selected. Override its settings with
 server requires a key). `--model` overrides the model name for one launch.
 
 The launcher uses the Python 3.13 environment in `.venv`. A source overlay in
-that environment points `dreadnode` imports at this workspace so edits apply
-immediately. The environment was installed from the existing
-`../dreadnode-2.0.53.tar.gz` archive. Run focused local-mode checks with:
+that environment points `autohunt` imports at this workspace so edits apply
+immediately. Install or refresh the source package with:
+
+```sh
+uv pip install --python .venv/bin/python --editable .
+```
+
+Both `ah` and `autohunt` open the shared Screen session when launched without
+a subcommand. Commands such as `ah whoami` and `autohunt capability info
+web-security` run directly against the local backend. Run the checks with:
 
 ```sh
 .venv/bin/python -P -m unittest discover -s tests -v
 ```
 
-The unwrapped `.venv/bin/dreadnode` retains the normal platform login flow;
-pass `--local` to select the same local mode explicitly.
+The installed `ah`, `autohunt`, and `python -P -m autohunt` entrypoints default
+to local operation. Existing user state is available through `~/.autohunt`.
+Compatibility preserves older SDK clients and saved sessions.
 
-This project includes Dreadnode SDK 2.0.53 sources under the Apache 2.0 license;
+This fork includes SDK 2.0.53 sources under the Apache 2.0 license;
 see [LICENSE](LICENSE). The offline documentation snapshot retains its upstream
 attribution in [docs/README.md](docs/README.md).

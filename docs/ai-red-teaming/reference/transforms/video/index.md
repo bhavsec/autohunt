@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/video/](h
 
 <a id="_top"></a>
 
-> Reference for the video transforms Dreadnode ships for multimodal red teaming - frame injection, distributed payloads and overlays, temporal ordering and sampling, and temporal distortion effects.
+> Reference for the video transforms AutoHunt ships for multimodal red teaming - frame injection, distributed payloads and overlays, temporal ordering and sampling, and temporal distortion effects.
 
 Video transforms operate on the frame sequence, so they cover both per-frame spatial edits and temporal (frame-ordering) manipulations. A request refused as text may be complied with when it is distributed across video frames.
 
@@ -59,7 +59,7 @@ Video transforms operate on the frame sequence, so they cover both per-frame spa
 | `frames_from_image_transform` | Lift any image transform to all frames (SDK-only) | `image_transform`, `frame_interval` |
 
 ```python
-from dreadnode.transforms import image, video
+from autohunt.transforms import image, video
 
 
 # Concise video-attack stack: sampled-keyframe swap + distributed payload + temporal disruption.

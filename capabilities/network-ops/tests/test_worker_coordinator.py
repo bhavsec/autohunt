@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def _load_coordinator():
-    runtime = types.ModuleType("dreadnode.capabilities.worker")
+    runtime = types.ModuleType("autohunt.capabilities.worker")
 
     class Worker:
         def __init__(self, name: str):
@@ -26,9 +26,9 @@ def _load_coordinator():
     runtime.RuntimeClient = object
     runtime.Worker = Worker
 
-    sys.modules.setdefault("dreadnode", types.ModuleType("dreadnode"))
-    sys.modules.setdefault("dreadnode.capabilities", types.ModuleType("dreadnode.capabilities"))
-    sys.modules["dreadnode.capabilities.worker"] = runtime
+    sys.modules.setdefault("autohunt", types.ModuleType("autohunt"))
+    sys.modules.setdefault("autohunt.capabilities", types.ModuleType("autohunt.capabilities"))
+    sys.modules["autohunt.capabilities.worker"] = runtime
 
     if "loguru" not in sys.modules:
         try:

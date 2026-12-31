@@ -44,7 +44,7 @@ Web chat now lets you approve or reject tool calls that policy has held for revi
 - **Runs visible on the Workflows page.** Associated runs now appear inline on the Workflows page with status, duration, and run ID — no need to navigate away to find them.
 - **Auto-select loaded capability agent.** When a runtime has exactly one capability loaded, the composer now starts on that capability’s agent automatically, with no manual picker switch needed.
 - **SDK 2.0.47: capability health, terminal errors, runtime model selection.** Agents can now inspect runtime capability health; terminal agent errors correctly fail turns instead of reporting success; and model selection is available for local workflow runs.
-- **Explicit autonomy budgets.** Unattended workflows (`dn --auto`, `/auto`, `/background`, `--print`, guard sessions, and web chat Auto/Background) default to 100 steps, and `--print --max-steps N` now works as documented.
+- **Explicit autonomy budgets.** Unattended workflows (`ah --auto`, `/auto`, `/background`, `--print`, guard sessions, and web chat Auto/Background) default to 100 steps, and `--print --max-steps N` now works as documented.
 - **Parallel scope validation.** SDK scope validation now runs reads concurrently with exponential backoff and an 8-second shared deadline, reducing validation latency and improving recovery from transient failures.
 - **Self-hosted resource presets updated.** The small/medium/large resource presets now have higher CPU limits for the API and PostgreSQL, and the docs show updated user-count guidance and a full preset table including PostgreSQL.
 
@@ -58,11 +58,11 @@ Web chat now lets you approve or reject tool calls that policy has held for revi
 - **Gateway model metadata resolved correctly.** Gateway models (e.g. `dn/deepseek-v4-flash`) now resolve context limits, pricing, and prompt-caching support from the gateway’s own metadata, eliminating mispriced turns, wrong context limits, and a redundant capability probe on every chat turn.
 - **Private-CA trust across SDK transports.** Capability bundle downloads, MCP connections, training clients, and artifact downloads on self-hosted installs now verify TLS against the operator CA, fixing silent sync failures and 409 “Unknown capability” errors at session creation.
 - **Storage URL routing in self-hosted deployments.** Storage downloads no longer time out when sandbox traffic was routed through the external load balancer instead of the internal cluster endpoint.
-- **Training template imports restored.** Training templates no longer fail to import `dreadnode` after installation due to dependency conflicts between the SDK and Tinker.
+- **Training template imports restored.** Training templates no longer fail to import `autohunt` after installation due to dependency conflicts between the SDK and Tinker.
 - **Attack loops tolerate non-string target output.** GoAT v2, adversarial reasoning, MAPF, and four other attack loops no longer crash with a TypeError when the target agent returns a dict instead of a string.
 - **AgentVigil and EVA surface metrics in trace analytics.** AgentVigil and EVA attacks now correctly emit study and trial spans, so span counts, max scores, and jailbreak metrics appear in trace analytics instead of showing zero.
 - **Trial spans inherit assessment context automatically.** Trial spans now pick up the active Assessment context without explicit wiring, so assessment trace analytics correctly count trial spans.
 - **`ask_user` question card placement.** In web chat, an agent’s question card now appears directly under the `ask_user` row that asked it, not below all other tool calls in the message.
-- **`TaskEnvironment` accepts `Dreadnode` or `ApiClient`.** Passing the result of `dn.configure()` directly to `TaskEnvironment` no longer raises an `AttributeError`.
+- **`TaskEnvironment` accepts `AutoHunt` or `ApiClient`.** Passing the result of `dn.configure()` directly to `TaskEnvironment` no longer raises an `AttributeError`.
 - **Model catalog card layout.** Model catalog cards with tags no longer produce invalid HTML that breaks card layout when JavaScript is disabled or during server-side rendering.
 - **`best_score` scale corrected in analytics-interpretation.** The analytics-interpretation skill now correctly documents `best_score` as a 0.0–1.0 normalized value with a jailbreak threshold of ≥ 0.9, not the internal 1–10 judge rubric.

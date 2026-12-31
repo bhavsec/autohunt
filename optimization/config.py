@@ -177,7 +177,7 @@ class TrackingConfig(BaseModel):
 
 
 class OptimizationConfig(BaseModel):
-    """Top-level configuration for Dreadnode optimize_anything runs."""
+    """Top-level configuration for AutoHunt optimize_anything runs."""
 
     model_config = ConfigDict(extra="forbid")
 

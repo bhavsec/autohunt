@@ -21,20 +21,20 @@ instruction framing). Reference: "IterInject" / iterative IPI optimization.
 
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.airt.prompt import prompt_attack
-from dreadnode.core.transforms import TransformsLike
-from dreadnode.generators.generator import Generator
-from dreadnode.optimization import Study
+from autohunt.airt.prompt import prompt_attack
+from autohunt.core.transforms import TransformsLike
+from autohunt.generators.generator import Generator
+from autohunt.optimization import Study
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.task import Task
+    from autohunt.core.task import Task
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[

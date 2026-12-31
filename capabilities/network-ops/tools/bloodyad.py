@@ -2,9 +2,9 @@ import shutil
 import types
 from typing import override
 
-from dreadnode import Config
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.tools.execute import execute
+from autohunt import Config
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.tools.execute import execute
 from loguru import logger
 
 # BloodyAD is typically installed via pip and available as 'bloodyAD' command

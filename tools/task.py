@@ -1,7 +1,7 @@
 from loguru import logger
 
-from dreadnode.agents.reactions import Fail, Finish
-from dreadnode.agents.tools import tool
+from autohunt.agents.reactions import Fail, Finish
+from autohunt.agents.tools import tool
 
 
 @tool
@@ -23,7 +23,7 @@ async def finish_task(success: bool, summary: str) -> None:
         success: True if the task's objectives were fully met, False otherwise.
         summary: A complete markdown-formatted report of all actions and outcomes.
     """
-    from dreadnode import log_metric
+    from autohunt import log_metric
 
     log_func = logger.success if success else logger.warning
     log_func(f"Agent finished the task (success={success})")
@@ -50,7 +50,7 @@ async def give_up_on_task(reason: str) -> None:
     Args:
         reason: A concise explanation of why you are unable to continue the task.
     """
-    from dreadnode import log_metric
+    from autohunt import log_metric
 
     logger.warning(f"Agent gave up on the task: {reason}")
     log_metric("task_give_up", 1)

@@ -1,4 +1,4 @@
-# Dreadnode documentation index
+# AutoHunt documentation index
 
 [About this download](README.md)
 
@@ -21,7 +21,7 @@
 
 ## Home
 
-- [Build with Dreadnode](index.md)
+- [Build with AutoHunt](index.md)
 
 <a id="ai-red-teaming"></a>
 
@@ -732,24 +732,24 @@
 
 ## SDK Reference
 
-- [dreadnode.agents](sdk/agents/index.md)
-- [dreadnode.airt](sdk/airt/index.md)
-- [dreadnode.capabilities](sdk/capabilities/index.md)
-- [dreadnode.datasets](sdk/datasets/index.md)
-- [dreadnode.evaluations](sdk/evaluations/index.md)
-- [dreadnode.generators](sdk/generators/index.md)
-- [dreadnode](sdk/main/index.md)
-- [dreadnode.models](sdk/models/index.md)
-- [dreadnode.optimization](sdk/optimization/index.md)
+- [autohunt.agents](sdk/agents/index.md)
+- [autohunt.airt](sdk/airt/index.md)
+- [autohunt.capabilities](sdk/capabilities/index.md)
+- [autohunt.datasets](sdk/datasets/index.md)
+- [autohunt.evaluations](sdk/evaluations/index.md)
+- [autohunt.generators](sdk/generators/index.md)
+- [autohunt](sdk/main/index.md)
+- [autohunt.models](sdk/models/index.md)
+- [autohunt.optimization](sdk/optimization/index.md)
 - [SDK](sdk/overview/index.md)
-- [dreadnode.policies](sdk/policies/index.md)
-- [dreadnode.samplers](sdk/samplers/index.md)
-- [dreadnode.scorers](sdk/scorers/index.md)
-- [dreadnode.storage](sdk/storage/index.md)
-- [dreadnode.tools](sdk/tools/index.md)
-- [dreadnode.tracing](sdk/tracing/index.md)
-- [dreadnode.training](sdk/training/index.md)
-- [dreadnode.transforms](sdk/transforms/index.md)
+- [autohunt.policies](sdk/policies/index.md)
+- [autohunt.samplers](sdk/samplers/index.md)
+- [autohunt.scorers](sdk/scorers/index.md)
+- [autohunt.storage](sdk/storage/index.md)
+- [autohunt.tools](sdk/tools/index.md)
+- [autohunt.tracing](sdk/tracing/index.md)
+- [autohunt.training](sdk/training/index.md)
+- [autohunt.transforms](sdk/transforms/index.md)
 
 <a id="self-hosting"></a>
 

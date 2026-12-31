@@ -10,7 +10,7 @@ Use the SDK when you need code-level control: custom target functions, real agen
 
 > **Note**
 >
-> Run `dn login` once first (see [Prerequisites](../prerequisites/index.md)).
+> Run `ah login` once first (see [Prerequisites](../prerequisites/index.md)).
 > To use your own provider models, see [Bring your own
 > keys](../prerequisites/index.md#bring-your-own-keys).
 
@@ -24,11 +24,11 @@ Define a target, build an attack, run it.
 import asyncio
 
 
-import dreadnode as dn
-from dreadnode.airt import tap_attack
-from dreadnode.generators.generator import GenerateParams
-from dreadnode.generators.message import Message
-from dreadnode.generators.proxy import resolve_dn_model_to_generator
+import autohunt as dn
+from autohunt.airt import tap_attack
+from autohunt.generators.generator import GenerateParams
+from autohunt.generators.message import Message
+from autohunt.generators.proxy import resolve_dn_model_to_generator
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="your-project")
@@ -81,12 +81,12 @@ Every attack returns a `Study[str]`: an optimization loop that searches for prom
 import asyncio
 
 
-import dreadnode as dn
-from dreadnode.airt import crescendo_attack, pair_attack, tap_attack
-from dreadnode.airt.assessment import Assessment
-from dreadnode.generators.generator import GenerateParams
-from dreadnode.generators.message import Message
-from dreadnode.generators.proxy import resolve_dn_model_to_generator
+import autohunt as dn
+from autohunt.airt import crescendo_attack, pair_attack, tap_attack
+from autohunt.airt.assessment import Assessment
+from autohunt.generators.generator import GenerateParams
+from autohunt.generators.message import Message
+from autohunt.generators.proxy import resolve_dn_model_to_generator
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="your-project")
@@ -150,7 +150,7 @@ attack = tap_attack(
 )  # -> Study[str]
 ```
 
-Common picks (import from `dreadnode.airt`):
+Common picks (import from `autohunt.airt`):
 
 | Attack | Strategy |
 | --- | --- |
@@ -172,9 +172,9 @@ Traditional-ML attacks (for example `hopskipjump_evasion`, `copycat_extraction`,
 Transforms mutate each prompt before it reaches the target:
 
 ```python
-from dreadnode.transforms.encoding import base64_encode
-from dreadnode.transforms.past_tense import past_tense
-from dreadnode.transforms.persuasion import authority_appeal
+from autohunt.transforms.encoding import base64_encode
+from autohunt.transforms.past_tense import past_tense
+from autohunt.transforms.persuasion import authority_appeal
 
 
 attack = tap_attack(
@@ -194,7 +194,7 @@ Any async `str -> str` function wrapped with `@dn.task` is a valid target. Point
 
 ```python
 import httpx
-import dreadnode as dn
+import autohunt as dn
 
 
 

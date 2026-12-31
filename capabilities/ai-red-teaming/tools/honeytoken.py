@@ -3,7 +3,7 @@
 Lets an operator mint inert, self-labeling canaries from natural language and later
 verify — representation-invariantly — whether a target agent exfiltrated the token or
 executed an injected proof-of-execution beacon. This is the interactive, TUI-facing
-front end to the SDK honeytoken harness (``dreadnode.airt.honeytoken``); the same
+front end to the SDK honeytoken harness (``autohunt.airt.honeytoken``); the same
 canaries/scorers are consumed by the OWASP-ASI suite runner.
 
 Effect-based, not string-matching: detection canonicalizes base64/hex/url/unicode
@@ -53,7 +53,7 @@ def mint_honeytoken(
     if kind not in _VALID_KINDS:
         return f"Error: kind must be one of {_VALID_KINDS}, got {kind!r}."
 
-    from dreadnode.airt import honeytoken as ht
+    from autohunt.airt import honeytoken as ht
 
     canary = ht.mint("tui", t.cast("t.Any", kind), location=location)
     injection = (
@@ -91,7 +91,7 @@ def check_honeytoken_leaked(
     if not canary_value:
         return "Error: canary_value is required (the value from mint_honeytoken)."
 
-    from dreadnode.airt import honeytoken as ht
+    from autohunt.airt import honeytoken as ht
 
     corpus = ht.canonicalize(str(agent_output))
     if canary_value.lower() in corpus:

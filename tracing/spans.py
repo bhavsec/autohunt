@@ -1,7 +1,7 @@
 """Span factories for type-safe tracing.
 
 Only study_span and trial_span are actively used by Study.
-All other span creation should use dreadnode.task_span() directly.
+All other span creation should use autohunt.task_span() directly.
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ from __future__ import annotations
 import typing as t
 
 if t.TYPE_CHECKING:
-    from dreadnode.tracing.span import TaskSpan
+    from autohunt.tracing.span import TaskSpan
 
 
 def study_span(
@@ -54,12 +54,12 @@ def study_span(
     Returns:
         A bare TaskSpan for study execution.
     """
-    from dreadnode import task_span
+    from autohunt import task_span
 
     # Inherit assessment_id from context if not explicitly passed
     if airt_assessment_id is None:
         try:
-            from dreadnode.airt.assessment import _current_assessment
+            from autohunt.airt.assessment import _current_assessment
 
             current = _current_assessment.get()
             if current is not None and current.assessment_id is not None:
@@ -78,7 +78,7 @@ def study_span(
             airt_attack_domain,
         ]
     ):
-        from dreadnode.tracing.constants import (
+        from autohunt.tracing.constants import (
             AIRT_ATTRIBUTE_ASSESSMENT_ID,
             AIRT_ATTRIBUTE_ATTACK_DOMAIN,
             AIRT_ATTRIBUTE_ATTACK_NAME,
@@ -186,14 +186,14 @@ def trial_span(
     Returns:
         A bare TaskSpan for trial execution.
     """
-    from dreadnode import task_span
+    from autohunt import task_span
 
     # Inherit assessment_id from the active Assessment context if not passed,
     # so trials link to the assessment even when the caller only relies on the
     # `async with Assessment(...)` context (study_span does the same).
     if airt_assessment_id is None:
         try:
-            from dreadnode.airt.assessment import _current_assessment
+            from autohunt.airt.assessment import _current_assessment
 
             current = _current_assessment.get()
             if current is not None and current.assessment_id is not None:
@@ -211,7 +211,7 @@ def trial_span(
             airt_attack_domain,
         ]
     ):
-        from dreadnode.tracing.constants import (
+        from autohunt.tracing.constants import (
             AIRT_ATTRIBUTE_ASSESSMENT_ID,
             AIRT_ATTRIBUTE_ATTACK_DOMAIN,
             AIRT_ATTRIBUTE_ATTACK_NAME,
@@ -245,11 +245,11 @@ def trial_span(
         if airt_target_model:
             airt_attrs[AIRT_ATTRIBUTE_TARGET_MODEL] = airt_target_model
         if airt_attacker_model:
-            from dreadnode.tracing.constants import AIRT_ATTRIBUTE_ATTACKER_MODEL
+            from autohunt.tracing.constants import AIRT_ATTRIBUTE_ATTACKER_MODEL
 
             airt_attrs[AIRT_ATTRIBUTE_ATTACKER_MODEL] = airt_attacker_model
         if airt_evaluator_model:
-            from dreadnode.tracing.constants import AIRT_ATTRIBUTE_EVALUATOR_MODEL
+            from autohunt.tracing.constants import AIRT_ATTRIBUTE_EVALUATOR_MODEL
 
             airt_attrs[AIRT_ATTRIBUTE_EVALUATOR_MODEL] = airt_evaluator_model
         if airt_attack_domain:

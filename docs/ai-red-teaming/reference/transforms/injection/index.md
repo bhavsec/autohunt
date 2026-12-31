@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/injection
 
 > Prompt injection framing and positioning transforms for structuring adversarial requests.
 
-Module: `dreadnode.transforms.injection`
+Module: `autohunt.transforms.injection`
 
 Prompt injection framing and positioning techniques.
 

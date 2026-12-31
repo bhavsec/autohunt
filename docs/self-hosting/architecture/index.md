@@ -4,9 +4,9 @@ Source: [https://docs.dreadnode.io/self-hosting/architecture/](https://docs.drea
 
 <a id="_top"></a>
 
-> Network topology, service ports, and trust boundaries of a self-hosted Dreadnode deployment — for security review and network planning.
+> Network topology, service ports, and trust boundaries of a self-hosted AutoHunt deployment — for security review and network planning.
 
-A self-hosted Dreadnode deployment is a single Helm release: two platform services, three data
+A self-hosted AutoHunt deployment is a single Helm release: two platform services, three data
 stores, and a sandbox runtime, all inside your Kubernetes cluster. User traffic crosses the
 cluster boundary through the ingress controller over HTTP or HTTPS; production deployments
 should use HTTPS. Replicated communication uses outbound HTTPS.
@@ -78,7 +78,7 @@ Four trust boundaries matter for review:
   lifecycle server’s own API stays off the wildcard Ingress.
 - **Cluster → internet.** Egress is limited to Replicated endpoints for image pulls and updates,
   plus any optional external services you enable. The platform receives no inbound connections
-  from Dreadnode.
+  from AutoHunt.
 
 <a id="request-routing"></a>
 
@@ -284,4 +284,4 @@ infrastructure below it:
 For Helm CLI, the diagram above is exact — your ingress controller and load balancer sit in
 front. For Embedded Cluster, everything runs on one VM: Traefik binds ports 80/443 directly on
 the host, and the Admin Console adds the one extra inbound port, 30000. The application TLS
-Secret secures Dreadnode on port 443; the Admin Console has separate TLS configuration.
+Secret secures AutoHunt on port 443; the Admin Console has separate TLS configuration.

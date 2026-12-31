@@ -5,12 +5,12 @@ from uuid import UUID  # noqa: TC003
 
 from loguru import logger
 
-from dreadnode.core.transforms import Transform, TransformLike
-from dreadnode.core.util import concurrent_gen
-from dreadnode.optimization.collectors import lineage, local_neighborhood
-from dreadnode.optimization.sampler import Sample, Sampler
-from dreadnode.optimization.sampling import interleave_by_parent, top_k
-from dreadnode.optimization.trial import Trial, TrialCollector, TrialSampler
+from autohunt.core.transforms import Transform, TransformLike
+from autohunt.core.util import concurrent_gen
+from autohunt.optimization.collectors import lineage, local_neighborhood
+from autohunt.optimization.sampler import Sample, Sampler
+from autohunt.optimization.sampling import interleave_by_parent, top_k
+from autohunt.optimization.trial import Trial, TrialCollector, TrialSampler
 
 CandidateT = t.TypeVar("CandidateT")
 

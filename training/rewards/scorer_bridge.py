@@ -8,9 +8,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from dreadnode.training.rewards.functions import BaseRewardFunction
-from dreadnode.training.rewards.types import RewardComponent
-from dreadnode.training.rollouts.types import RolloutResult
+from autohunt.training.rewards.functions import BaseRewardFunction
+from autohunt.training.rewards.types import RewardComponent
+from autohunt.training.rollouts.types import RolloutResult
 
 # Type for extracting content from rollout for scoring
 RolloutAdapter = Callable[[RolloutResult], Any]
@@ -47,7 +47,7 @@ class ScorerReward(BaseRewardFunction):
     as a reward signal.
 
     Example:
-        from dreadnode import scorer
+        from autohunt import scorer
 
         @scorer
         async def quality_check(text: str) -> float:
@@ -68,7 +68,7 @@ class ScorerReward(BaseRewardFunction):
         ])
     """
 
-    scorer: Any  # dreadnode.Scorer
+    scorer: Any  # autohunt.Scorer
     weight: float = 1.0
     adapter: RolloutAdapter = field(default=default_rollout_adapter)
 

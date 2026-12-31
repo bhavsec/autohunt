@@ -1,4 +1,4 @@
-# Dreadnode documentation
+# AutoHunt documentation
 
 Offline Markdown mirror of [docs.dreadnode.io](https://docs.dreadnode.io/), downloaded 2026-12-30T07:37:00Z.
 
@@ -46,4 +46,4 @@ Article text, code examples, tables, callouts, and content from all tabs are inc
 
 The API overview links to `https://docs.dreadnode.io/api/v1/auth/login`, which returned HTTP 404 during the crawl. That link is preserved as an online URL. All 718 sitemap pages downloaded successfully.
 
-This is a snapshot of Dreadnode’s documentation; attribution and ownership remain with the original publisher.
+This is a snapshot of AutoHunt’s documentation; attribution and ownership remain with the original publisher.

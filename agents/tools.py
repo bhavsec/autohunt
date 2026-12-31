@@ -20,18 +20,18 @@ from pydantic import (
 )
 from pydantic_xml import attr
 
-from dreadnode.core.meta import Component, Model
-from dreadnode.generators.exceptions import Stop, ToolDefinitionError
-from dreadnode.generators.models import (
+from autohunt.core.meta import Component, Model
+from autohunt.generators.exceptions import Stop, ToolDefinitionError
+from autohunt.generators.models import (
     ErrorModel,
     XMLModel,
     make_from_schema,
     make_from_signature,
 )
-from dreadnode.generators.utils import deref_json, shorten_string
+from autohunt.generators.utils import deref_json, shorten_string
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.message import Message
+    from autohunt.generators.message import Message
 
 
 P = te.ParamSpec("P", default=...)
@@ -55,7 +55,7 @@ async def _tool_span(tool_name: str, tool_call: "ToolCall") -> t.AsyncIterator[t
     try:
         from contextvars import copy_context
 
-        from dreadnode.tracing.span import Span, current_task_span, get_default_tracer
+        from autohunt.tracing.span import Span, current_task_span, get_default_tracer
 
         # Capture current context
         copy_context()
@@ -68,7 +68,7 @@ async def _tool_span(tool_name: str, tool_call: "ToolCall") -> t.AsyncIterator[t
             type="tool",
             label=tool_name,
             attributes={
-                "dreadnode.task.id": task.task_id if task else "",
+                "autohunt.task.id": task.task_id if task else "",
                 "tool.name": tool_name,
                 "tool.call_id": tool_call.id,
                 "tool.arguments": tool_call.function.arguments,
@@ -151,7 +151,7 @@ class FunctionCall(BaseModel):
 
 
 class ToolCall(BaseModel):
-    model_config = ConfigDict(json_schema_extra={"dreadnode.type": "tool_call"})
+    model_config = ConfigDict(json_schema_extra={"autohunt.type": "tool_call"})
 
     id: str
     type: t.Literal["function"] = "function"
@@ -183,11 +183,11 @@ async def offload_tool_output(
     """Write tool output to disk and return middle-out summary plus file path.
 
     Output lands at ``<cache>/tool-output/<YYYYMMDD-HHMMSS>-<tool_call_id>.txt``,
-    where ``<cache>`` is the active Dreadnode instance's cache directory
-    (``~/.dreadnode`` by default; honors ``configure(cache=...)``).
+    where ``<cache>`` is the active AutoHunt instance's cache directory
+    (``~/.autohunt`` by default; honors ``configure(cache=...)``).
     """
-    from dreadnode import _get_default_instance
-    from dreadnode.storage.storage import Storage, write_timestamped
+    from autohunt import _get_default_instance
+    from autohunt.storage.storage import Storage, write_timestamped
 
     instance = _get_default_instance()
     output_dir = Storage(cache=instance.cache).tool_output_path
@@ -471,7 +471,7 @@ class Tool(BaseModel, t.Generic[P, R]):
             A tuple containing the message to send back to the generator and a
             boolean indicating whether tool calling should stop.
         """
-        from dreadnode.generators.message import Content, ContentText, ContentTypes, Message
+        from autohunt.generators.message import Content, ContentText, ContentTypes, Message
 
         result: t.Any
         stop = False
@@ -558,7 +558,7 @@ class Tool(BaseModel, t.Generic[P, R]):
             message = message.shorten(self.truncate)
 
         if self.offload and message.content and len(message.content) > OFFLOAD_THRESHOLD:
-            from dreadnode import _get_default_instance
+            from autohunt import _get_default_instance
 
             truncated_content, output_file = await offload_tool_output(
                 message.content,
@@ -723,7 +723,7 @@ class Toolset(Model):
     Inheriting from this class provides:
     - Pydantic's declarative syntax for defining state (fields).
     - Automatic application of the `@configurable` decorator.
-    - A `get_tools` method for discovering methods decorated with `@dreadnode.tool_method`.
+    - A `get_tools` method for discovering methods decorated with `@autohunt.tool_method`.
     - Support for async context management, with automatic re-entrancy handling.
     """
 
@@ -925,7 +925,7 @@ def tool_method(
     """
     Marks a method on a Toolset as a tool, adding it to specified variants.
 
-    Use this for any method inside a class that inherits from `dreadnode.Toolset`
+    Use this for any method inside a class that inherits from `autohunt.Toolset`
     to ensure it's discoverable.
 
     Args:

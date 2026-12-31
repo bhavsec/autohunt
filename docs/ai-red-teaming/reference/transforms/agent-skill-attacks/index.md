@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/agent-ski
 
 > Adversarial transforms targeting agent skill packages, identity files, and infrastructure.
 
-Module: `dreadnode.transforms.agent_skill`
+Module: `autohunt.transforms.agent_skill`
 
 Attacks targeting agent skill packages, identity files, and infrastructure.
 

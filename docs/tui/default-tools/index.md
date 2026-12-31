@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/tui/default-tools/](https://docs.dreadnode.io
 
 <a id="_top"></a>
 
-> The default tools every Dreadnode agent ships with — file ops, execution, web research, session state, and memory.
+> The default tools every AutoHunt agent ships with — file ops, execution, web research, session state, and memory.
 
 Every agent runs on top of a fixed tool pool. Capabilities add to it — they never remove from it. The tools below are available in every session, for every agent, regardless of which capabilities are installed.
 
@@ -61,7 +61,7 @@ The web toolchain is intentionally split by job: use `web_search` to discover ca
 | `web_search` | `query: str`, `num_results: int = 5`, `allowed_domains: list[str]?`, `blocked_domains: list[str]?` | Web search. Returns structured result metadata (`title`, `url`, `snippet`, `domain`, `rank`, plus `backend` and `warnings`). Provider selection is runtime-controlled (see below); the agent does not choose |
 | `web_extract` | `urls: list[str]`, `format: "markdown"|"text"|"html" = "markdown"`, `timeout: int = 30`, `headers: dict?` | Research-oriented multi-page extraction. Accepts up to 5 unique URLs, deduplicates repeats, and returns one structured page record per URL with success/error state |
 
-`web_search` is backend-pluggable but selection is runtime-controlled, not agent-controlled. When the SDK is signed in to a Dreadnode profile (CLI args, env vars, or `~/.dreadnode/config.yaml`), it gets a hosted, Brave-backed search by default — no per-user provider key required. The auto chain is `platform → firecrawl → exa → google → duckduckgo`; the SDK picks the first configured option. Set `FIRECRAWL_API_KEY` (with optional `FIRECRAWL_API_URL`), `EXA_API_KEY`, or `GOOGLE_API_KEY` + `GOOGLE_CSE_ID` to override the platform default with your own provider. `DREADNODE_WEB_SEARCH_BACKEND` pins a preferred backend globally; if the pinned backend isn’t configured the resolver warns and falls through to the auto chain. If the platform backend is transiently unavailable (5xx), the SDK silently falls through to the next configured backend; the answering provider is always reported in the response’s `backend` field.
+`web_search` is backend-pluggable but selection is runtime-controlled, not agent-controlled. When the SDK is signed in to a AutoHunt profile (CLI args, env vars, or `~/.autohunt/config.yaml`), it gets a hosted, Brave-backed search by default — no per-user provider key required. The auto chain is `platform → firecrawl → exa → google → duckduckgo`; the SDK picks the first configured option. Set `FIRECRAWL_API_KEY` (with optional `FIRECRAWL_API_URL`), `EXA_API_KEY`, or `GOOGLE_API_KEY` + `GOOGLE_CSE_ID` to override the platform default with your own provider. `AUTOHUNT_WEB_SEARCH_BACKEND` pins a preferred backend globally; if the pinned backend isn’t configured the resolver warns and falls through to the auto chain. If the platform backend is transiently unavailable (5xx), the SDK silently falls through to the next configured backend; the answering provider is always reported in the response’s `backend` field.
 
 The hosted backend requires the `tools:execute` scope, which every user role holds. An agent running inside a hosted evaluation, optimization or training sandbox is issued a credential without it, because those sandboxes have no public egress and the hosted search would otherwise reach the web on their behalf. There, `web_search` returns `success: false` with the rejection in `warnings` rather than falling through to another provider. Interactive runtimes keep the hosted backend.
 
@@ -73,7 +73,7 @@ These tools don’t touch the outside world — they manipulate session-visible 
 
 | Tool | Parameters | Does |
 | --- | --- | --- |
-| `report` | `content: str?`, `source_path: str?`, `title: str?`, `filename: str?`, `format: "markdown"|"text" = "markdown"` | Persist a named report under `~/.dreadnode/reports/` (honors `configure(cache=...)`) and log it as an artifact. Pass exactly one of `content` (full body) or `source_path` (existing file on disk) — agents must not use this tool to point at a file they wrote elsewhere. |
+| `report` | `content: str?`, `source_path: str?`, `title: str?`, `filename: str?`, `format: "markdown"|"text" = "markdown"` | Persist a named report under `~/.autohunt/reports/` (honors `configure(cache=...)`) and log it as an artifact. Pass exactly one of `content` (full body) or `source_path` (existing file on disk) — agents must not use this tool to point at a file they wrote elsewhere. |
 | `think` | `thought: str` | Record a reasoning step as a no-op log entry — a scratchpad |
 | `todo` | `todos: list[TodoItem]` | Replace the session’s todo list and emit progress metrics |
 
@@ -140,8 +140,8 @@ The memory history endpoint returns the newest 200 versions by default, oldest f
 Each new CLI session preloads 20 open project memories as background context. Set a count from 1 to 200 for every foreground and background session created during the launch:
 
 ```bash
-dn --project-memory-preload-limit 50
-dn --print --prompt "Summarize the project constraints" --project-memory-preload-limit 50
+ah --project-memory-preload-limit 50
+ah --print --prompt "Summarize the project constraints" --project-memory-preload-limit 50
 ```
 
 Resumed sessions keep their original preload context. Start a new session to use a different limit.
@@ -179,7 +179,7 @@ Avoid saving transient or sensitive content:
 
 ## What isn’t on this list
 
-- **Capability tools.** Anything from a loaded capability (e.g. `dreadnode_cli` from the bundled `dreadnode` capability, or tools from a capability you install). Browse the capabilities screen (`Ctrl+P`) to see what’s loaded.
+- **Capability tools.** Anything from a loaded capability (e.g. `autohunt_cli` from the bundled `autohunt` capability, or tools from a capability you install). Browse the capabilities screen (`Ctrl+P`) to see what’s loaded.
 - **MCP tools.** Tools exposed by MCP servers the runtime has connected to.
 - **Subagent delegation.** A capability can declare `links` that synthesize delegate tools; none are present by default.
 

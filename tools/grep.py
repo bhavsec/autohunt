@@ -14,9 +14,9 @@ from pathlib import Path
 
 import aiofiles
 
-from dreadnode.agents.tools import tool
-from dreadnode.app.paths import resolve_local_path
-from dreadnode.tools._ripgrep import find_rg, run_rg
+from autohunt.agents.tools import tool
+from autohunt.app.paths import resolve_local_path
+from autohunt.tools._ripgrep import find_rg, run_rg
 
 DEFAULT_LIMIT = 100
 """Default cap on total matches/files returned."""

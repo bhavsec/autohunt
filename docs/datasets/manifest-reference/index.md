@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/datasets/manifest-reference/](https://docs.dr
 
 > Every field of the dataset manifest, accepted values, and defaults.
 
-Every dataset published to Dreadnode is a directory with a `dataset.yaml` manifest at the root. This page enumerates every field accepted by that manifest.
+Every dataset published to AutoHunt is a directory with a `dataset.yaml` manifest at the root. This page enumerates every field accepted by that manifest.
 
 For authoring guidance, see [Authoring a dataset](../authoring/index.md).
 
@@ -16,7 +16,7 @@ For authoring guidance, see [Authoring a dataset](../authoring/index.md).
 
 | Field | Type | Required | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `name` | string | No | directory name | Registry name. Override with `--name` on `dn dataset push`. |
+| `name` | string | No | directory name | Registry name. Override with `--name` on `ah dataset push`. |
 | `version` | string | No | `0.1.0` | Fixed semver (`X.Y.Z`). Pre-release and build suffixes are rejected. |
 | `summary` | string | No | none | One-line description shown in list output and the Hub. |
 | `description` | string | No | none | Alias for `summary`. `summary` wins if both are set. |
@@ -61,7 +61,7 @@ When `data_schema` is omitted, the first artifact is loaded and `{field.name: st
 
 ## Formats
 
-`format` determines how each artifact is read by `dn.load_dataset` and `dn dataset inspect`.
+`format` determines how each artifact is read by `dn.load_dataset` and `ah dataset inspect`.
 
 | Value | Reader | Notes |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ All artifacts in one dataset must share a format. Mixed-format datasets are not 
 
 ## Version rules
 
-Versions use fixed semver: three integers joined by dots. `1.0.0` is valid; `1.0`, `1.0.0-rc1`, and `1.0.0+build` are not. `dn dataset push` rejects invalid versions before uploading.
+Versions use fixed semver: three integers joined by dots. `1.0.0` is valid; `1.0`, `1.0.0-rc1`, and `1.0.0+build` are not. `ah dataset push` rejects invalid versions before uploading.
 
 <a id="example"></a>
 

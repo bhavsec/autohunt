@@ -4,17 +4,17 @@ A workflow is a module-level object, one per file, living in a capability's
 ``workflows/`` directory — symmetric with ``workers/`` and ``agents/``.
 
 Nothing here executes a step. This module only records what the author declared;
-:mod:`dreadnode.workflows.compile` reads those declarations plus the type
+:mod:`autohunt.workflows.compile` reads those declarations plus the type
 annotations to derive the graph.
 """
 
 import inspect
 import typing as t
 
-from dreadnode_workflow_core.events import WorkflowEvent
+from autohunt.workflow_core.events import WorkflowEvent
 
 if t.TYPE_CHECKING:
-    from dreadnode.workflows.context import Ctx
+    from autohunt.workflows.context import Ctx
 
 __all__ = ["StepDef", "Workflow"]
 

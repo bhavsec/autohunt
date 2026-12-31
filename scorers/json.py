@@ -1,8 +1,8 @@
 import typing as t
 
-from dreadnode.core.exceptions import catch_import_error
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.exceptions import catch_import_error
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 
 def json_path(
@@ -18,7 +18,7 @@ def json_path(
         default: The default value to return if the expression is not found or not numeric.
                   If None, the scorer will raise an error when the expression is not found.
     """
-    with catch_import_error("dreadnode[scoring]"):
+    with catch_import_error("autohunt[scoring]"):
         import jsonpath
 
     def evaluate(data: t.Any, *, path: str = expression, default: float | None = default) -> Metric:

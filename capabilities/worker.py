@@ -6,7 +6,7 @@ the worker's lifetime.
 
 Example::
 
-    from dreadnode.capabilities.worker import Worker, EventEnvelope, RuntimeClient
+    from autohunt.capabilities.worker import Worker, EventEnvelope, RuntimeClient
 
     worker = Worker(name="bridge")
 
@@ -28,11 +28,11 @@ import re
 import typing as t
 from dataclasses import dataclass
 
-from dreadnode.app.client.interactive import TurnCancelledError, TurnFailedError
+from autohunt.app.client.interactive import TurnCancelledError, TurnFailedError
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.client.runtime_client import RuntimeClient
-    from dreadnode.app.server.runtime_events import RuntimeEventEnvelope
+    from autohunt.app.client.runtime_client import RuntimeClient
+    from autohunt.app.server.runtime_events import RuntimeEventEnvelope
 
     # Re-export for capability authors — usable as type annotations.
     EventEnvelope = RuntimeEventEnvelope
@@ -183,7 +183,7 @@ class Worker:
     def run(self) -> None:
         """Launch this worker as a standalone process (CAP-WTOP-002).
 
-        Reads ``DREADNODE_RUNTIME_*`` env vars (CAP-WENV-001..003) via
+        Reads ``AUTOHUNT_RUNTIME_*`` env vars (CAP-WENV-001..003) via
         :class:`RuntimeClient`, runs the worker until SIGTERM/SIGINT.
         Intended use::
 
@@ -192,15 +192,15 @@ class Worker:
 
         Use :meth:`arun` if you already have a running event loop.
         """
-        # Standalone workers ARE the dreadnode framework running in the user's
+        # Standalone workers ARE the autohunt framework running in the user's
         # process — framework warnings (startup failures, runner errors) are
         # the operator's only diagnostic. The package-level ``logger.disable``
-        # in ``dreadnode/__init__.py`` is for embedded/library use; flip it
+        # in ``autohunt/__init__.py`` is for embedded/library use; flip it
         # back on for the standalone entry point so subprocess parents tee
         # something useful into the worker log.
         from loguru import logger as _loguru_logger
 
-        _loguru_logger.enable("dreadnode")
+        _loguru_logger.enable("autohunt")
         asyncio.run(self.arun())
 
     async def arun(self) -> None:
@@ -222,8 +222,8 @@ class Worker:
         crashed, CAP-WLIF-009), the stop event is set so the process exits
         rather than ghosting.
         """
-        from dreadnode.app.client.runtime_client import RuntimeClient as _RuntimeClient
-        from dreadnode.capabilities.worker_runner import WorkerRunner, WorkerState
+        from autohunt.app.client.runtime_client import RuntimeClient as _RuntimeClient
+        from autohunt.capabilities.worker_runner import WorkerRunner, WorkerState
 
         if self.name is None:
             raise ValueError("Worker(name=...) is required when running standalone (CAP-WAPI-001)")

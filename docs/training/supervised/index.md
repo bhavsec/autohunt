@@ -11,7 +11,7 @@ The trainer converts each example into a chat-formatted conversation, scaffolds 
 capability’s system prompt, and runs cross-entropy training over the resulting tokens.
 
 ```bash
-dn train sft \
+ah train sft \
   --model Qwen/Qwen3-8B \
   --capability [email protected] \
   --dataset [email protected] \
@@ -63,7 +63,7 @@ are the ones SFT tuning usually touches:
 | `--lora-rank <n>`, `--lora-alpha <n>` | LoRA adapter shape. Smaller rank = faster, less capacity. |
 | `--checkpoint-interval <n>` | Save a checkpoint every N optimizer steps. |
 
-Full CLI surface: [`dn train`](../../cli/train/index.md).
+Full CLI surface: [`ah train`](../../cli/train/index.md).
 
 <a id="from-the-sdk"></a>
 
@@ -73,8 +73,8 @@ Submit the same job programmatically when the CLI isn’t the right place — a 
 pipeline, or a larger Python workflow.
 
 ```python
-from dreadnode.app.api.client import ApiClient
-from dreadnode.app.api.models import (
+from autohunt.app.api.client import ApiClient
+from autohunt.app.api.models import (
     CapabilityRef,
     CreateTinkerSFTJobRequest,
     DatasetRef,
@@ -116,8 +116,8 @@ For trajectory-backed SFT, swap the dataset ref for a list of trajectories:
 ```python
 config=TinkerSFTJobConfig(
     trajectory_dataset_refs=[
-        DatasetRef(name="dreadnode/worlds-trajectories-a", version="0.1.0"),
-        DatasetRef(name="dreadnode/worlds-trajectories-b", version="0.1.0"),
+        DatasetRef(name="autohunt/worlds-trajectories-a", version="0.1.0"),
+        DatasetRef(name="autohunt/worlds-trajectories-b", version="0.1.0"),
     ],
     steps=50,
     lora_rank=16,

@@ -8,10 +8,10 @@ from types import TracebackType
 
 from loguru import logger
 
-from dreadnode.core.util import is_user_code
+from autohunt.core.util import is_user_code
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.metric import Metric
+    from autohunt.core.metric import Metric
 
 
 T = t.TypeVar("T")
@@ -21,30 +21,30 @@ SysExcInfo = (
 )
 
 
-class DreadnodeUserError(Exception):
+class AutoHuntUserError(Exception):
     """Raised when the SDK is used incorrectly."""
 
 
-class InsufficientCreditsError(DreadnodeUserError):
+class InsufficientCreditsError(AutoHuntUserError):
     """Raised when an action is blocked because the account lacks credits."""
 
 
-class ContextRequiredError(DreadnodeUserError):
+class ContextRequiredError(AutoHuntUserError):
     """Raised when a method requires an active run/task context."""
 
     def __init__(self, method: str):
         super().__init__(
             f"{method}() must be called within a run or task context. "
-            f"Wrap your code with 'with dreadnode.run(...):'."
+            f"Wrap your code with 'with autohunt.run(...):'."
         )
 
 
-class DreadnodeConfigWarning(UserWarning):
-    """Warnings related to Dreadnode configuration."""
+class AutoHuntConfigWarning(UserWarning):
+    """Warnings related to AutoHunt configuration."""
 
 
-class DreadnodeUsageWarning(UserWarning):
-    """Warnings related to Dreadnode usage."""
+class AutoHuntUsageWarning(UserWarning):
+    """Warnings related to AutoHunt usage."""
 
 
 class AssertionFailedError(Exception):
@@ -116,7 +116,7 @@ def log_internal_error() -> None:
 
     with suppress_instrumentation():  # prevent infinite recursion from the logging integration
         logger.exception(
-            "Caught an error in Dreadnode. This will not prevent code from running, but you may lose data.",
+            "Caught an error in AutoHunt. This will not prevent code from running, but you may lose data.",
             exc_info=_internal_error_exc_info(),
         )
 
@@ -219,7 +219,7 @@ def warn_at_user_stacklevel(msg: str, category: type[Warning]) -> None:
 def handle_internal_errors() -> t.Iterator[None]:
     try:
         yield
-    except DreadnodeUserError:
+    except AutoHuntUserError:
         raise  # Let user errors propagate
     except Exception:
         log_internal_error()

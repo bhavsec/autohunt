@@ -4,9 +4,9 @@ Source: [https://docs.dreadnode.io/self-hosting/](https://docs.dreadnode.io/self
 
 <a id="_top"></a>
 
-> Deploy Dreadnode on your own infrastructure with a Replicated enterprise license.
+> Deploy AutoHunt on your own infrastructure with a Replicated enterprise license.
 
-Dreadnode ships as a Helm chart distributed through the [Replicated](https://www.replicated.com/)
+AutoHunt ships as a Helm chart distributed through the [Replicated](https://www.replicated.com/)
 vendor platform. You install it on your own Kubernetes cluster or on a fresh VM — the platform,
 data stores, and sandbox runtime all run inside your infrastructure.
 
@@ -14,19 +14,19 @@ data stores, and sandbox runtime all run inside your infrastructure.
 
 > **Note**
 >
-> Self-hosted deployment requires an enterprise license from Dreadnode, Inc. If you don’t have one,
+> Self-hosted deployment requires an enterprise license from AutoHunt, Inc. If you don’t have one,
 > [reach out to us](https://dreadnode.io).
 
 <a id="licensing"></a>
 
 ## Licensing
 
-Dreadnode, Inc. licenses the platform images (`api`, `frontend`, `docs`) and the Helm charts under
+AutoHunt, Inc. licenses the platform images (`api`, `frontend`, `docs`) and the Helm charts under
 your enterprise license agreement. Some components are open source and keep their own license:
 
 | Component | License |
 | --- | --- |
-| Dreadnode SDK (`dreadnode` on PyPI) and the agent runtime image | Apache-2.0 |
+| AutoHunt SDK (`autohunt` on PyPI) and the agent runtime image | Apache-2.0 |
 | OpenSandbox server and egress images | Apache-2.0 |
 | LiteLLM image (upstream LiteLLM, enterprise package removed) | MIT |
 

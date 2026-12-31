@@ -13,10 +13,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
-from dreadnode.app import paths
-from dreadnode.app.diagnostics import redact_sensitive_text
-from dreadnode.core.log import LogEntry
-from dreadnode.version import VERSION
+from autohunt.app import paths
+from autohunt.app.diagnostics import redact_sensitive_text
+from autohunt.core.log import LogEntry
+from autohunt.version import VERSION
 
 MAX_BUNDLE_BYTES = 2 * 1024 * 1024
 MAX_CATEGORY_BYTES = 384 * 1024
@@ -104,7 +104,7 @@ class BugReportContext:
 
         now = datetime.now(tz=UTC).astimezone()
         return {
-            "dreadnode_version": VERSION,
+            "autohunt_version": VERSION,
             "runtime_version": self.runtime_version,
             "os": platform.system(),
             "os_release": platform.release(),
@@ -407,7 +407,7 @@ def build_diagnostic_bundle(
     timestamp = datetime.now(tz=UTC).strftime("%Y%m%d-%H%M%S")
     digest = hashlib.sha256(bundle_content).hexdigest()
     return DiagnosticBundle(
-        filename=f"dreadnode-report-{timestamp}-{digest[:8]}.zip",
+        filename=f"autohunt-report-{timestamp}-{digest[:8]}.zip",
         content=bundle_content,
         sha256=digest,
         categories=tuple(item["id"] for item in manifest_categories),

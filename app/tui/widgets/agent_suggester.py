@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from textual.suggester import Suggester
 
 if TYPE_CHECKING:
-    from dreadnode.app.client.models import RuntimeInfo
+    from autohunt.app.client.models import RuntimeInfo
 
 
 class AgentSuggester(Suggester):

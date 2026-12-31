@@ -20,7 +20,7 @@ from loguru import logger
 from mcp.shared.exceptions import McpError
 from mcp.types import CONNECTION_CLOSED
 
-from dreadnode.agents.mcp.config import (
+from autohunt.agents.mcp.config import (
     DEFAULT_HTTP_TIMEOUT,
     DEFAULT_INIT_TIMEOUT,
     DEFAULT_SSE_READ_TIMEOUT,
@@ -31,16 +31,16 @@ from dreadnode.agents.mcp.config import (
     StdioServerConfig,
     Transport,
 )
-from dreadnode.agents.tools import Tool
-from dreadnode.app.paths import rotate_log
-from dreadnode.core.tls import cached_platform_ssl_context
-from dreadnode.generators.models import ErrorModel
+from autohunt.agents.tools import Tool
+from autohunt.app.paths import rotate_log
+from autohunt.core.tls import cached_platform_ssl_context
+from autohunt.generators.models import ErrorModel
 
 if t.TYPE_CHECKING:
     from mcp import ClientSession
     from mcp.types import CallToolResult
 
-    from dreadnode.generators.message import Content
+    from autohunt.generators.message import Content
 
 
 def _create_mcp_http_client(
@@ -80,7 +80,7 @@ class _StderrCapture:
 
     When a ``log_path`` is provided, each captured line is also tee'd to
     disk so operators can ``tail -f`` the server's stderr — matching the
-    subprocess-worker convention under ``~/.dreadnode/logs/``.
+    subprocess-worker convention under ``~/.autohunt/logs/``.
     """
 
     _MAX_LINES = 50
@@ -166,7 +166,7 @@ class _StderrCapture:
 def _convert_mcp_result_to_message_parts(result: "CallToolResult") -> list[t.Any]:
     from mcp.types import TextResourceContents
 
-    from dreadnode.generators.message import ContentImageUrl, ContentText
+    from autohunt.generators.message import ContentImageUrl, ContentText
 
     parts: list[Content] = []
     for content in result.content:
@@ -273,8 +273,8 @@ class MCPClient:
         """Create a client from a typed server config.
 
         The SDK's MCP lifecycle manager passes ``log_path`` to tee stderr
-        under ``~/.dreadnode/logs/``. User-code callers of
-        :func:`dreadnode.agents.mcp` don't need to supply it.
+        under ``~/.autohunt/logs/``. User-code callers of
+        :func:`autohunt.agents.mcp` don't need to supply it.
         """
         if isinstance(config, StdioServerConfig):
             connection: StdioConnection = StdioConnection(
@@ -435,7 +435,7 @@ class MCPClient:
         return cause
 
     def _set_error_status(self, exc: BaseException) -> BaseException:
-        from dreadnode.agents.mcp.auth import MCPOAuthRequiredError
+        from autohunt.agents.mcp.auth import MCPOAuthRequiredError
 
         cause = self._unwrap_exception(exc)
         error_msg = str(cause)
@@ -780,8 +780,8 @@ class MCPClient:
         no discovery traffic and no browser. The user then authenticates via
         an interactive reconnect.
         """
-        from dreadnode.agents.mcp.auth import FileTokenStorage, create_oauth_provider
-        from dreadnode.agents.mcp.config import OAuthConfig
+        from autohunt.agents.mcp.auth import FileTokenStorage, create_oauth_provider
+        from autohunt.agents.mcp.config import OAuthConfig
 
         if not self._auth_interactive and not FileTokenStorage(url).has_tokens():
             return None
@@ -918,7 +918,7 @@ def mcp(transport: "Transport | t.Literal['sse']", **kwargs: t.Any) -> MCPClient
             agent = Agent(tools=list(client.tools))
 
         # streamable-http with OAuth
-        from dreadnode.agents.mcp import OAuthConfig
+        from autohunt.agents.mcp import OAuthConfig
         async with mcp("streamable-http", url="https://...", oauth=OAuthConfig()) as client:
             agent = Agent(tools=list(client.tools))
         ```

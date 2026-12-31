@@ -98,7 +98,7 @@ class BHEConfig:
     password: str | None = None
     verify_ssl: bool = True
     timeout: float = 30.0
-    user_agent: str = "dreadnode-bloodhound-enterprise/0.1"
+    user_agent: str = "autohunt-bloodhound-enterprise/0.1"
 
     @classmethod
     def from_env(cls) -> "BHEConfig":

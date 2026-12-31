@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/models/publishing/](https://docs.dreadnode.io
 
 <a id="_top"></a>
 
-> Package a trained model as a Dreadnode artifact, write model.yaml, and push a version to the registry.
+> Package a trained model as a AutoHunt artifact, write model.yaml, and push a version to the registry.
 
 Publishing a model is two decisions: what goes into the directory, and which framework the registry should record. Everything downstream — version comparison, metric attachment, pulling — operates on what you push here.
 
@@ -105,7 +105,7 @@ ONNX models are usually single-file. Let the discovery rules pick it up, or decl
 ## Inspect before pushing
 
 ```bash
-dn model inspect ./support-assistant
+ah model inspect ./support-assistant
 ```
 
 ```plaintext
@@ -128,7 +128,7 @@ Files
 
 > **Note**
 >
-> `dn model inspect` is fully local — no API call, no authentication needed. It’s safe to run in CI
+> `ah model inspect` is fully local — no API call, no authentication needed. It’s safe to run in CI
 > to validate a `model.yaml` change before the push step.
 
 <a id="push-to-the-registry"></a>
@@ -136,7 +136,7 @@ Files
 ## Push to the registry
 
 ```bash
-dn model push ./support-assistant
+ah model push ./support-assistant
 ```
 
 ```plaintext
@@ -150,7 +150,7 @@ A published version is immutable. Pushing changed content under an existing `ver
 Override the registry name with `--name`, or cross-publish into another organization you have write access to:
 
 ```bash
-dn model push ./support-assistant --name acme-research/support-assistant
+ah model push ./support-assistant --name acme-research/support-assistant
 ```
 
 <a id="dry-run"></a>
@@ -158,7 +158,7 @@ dn model push ./support-assistant --name acme-research/support-assistant
 ### Dry-run
 
 ```bash
-dn model push ./support-assistant --skip-upload
+ah model push ./support-assistant --skip-upload
 ```
 
 Runs every local step and stops before the HTTP upload. Useful for CI validation before paying the bytes.
@@ -168,7 +168,7 @@ Runs every local step and stops before the HTTP upload. Useful for CI validation
 ### Publish from Python
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 dn.configure(server="https://app.dreadnode.io", api_key="dn_...", organization="acme")
@@ -189,15 +189,15 @@ Models are **private to your organization by default**. Visibility is name-level
 
 | Action | Command |
 | --- | --- |
-| Make the model public | `dn model publish support-assistant` |
-| Restrict it again | `dn model unpublish support-assistant` |
-| Publish at push time | `dn model push ./... --publish` |
+| Make the model public | `ah model publish support-assistant` |
+| Restrict it again | `ah model unpublish support-assistant` |
+| Publish at push time | `ah model push ./... --publish` |
 
 `publish` and `unpublish` accept multiple names and reject version-qualified refs — the switch flips the whole family.
 
 > **Caution**
 >
-> Public models are visible to every Dreadnode organization. Double-check that training data
+> Public models are visible to every AutoHunt organization. Double-check that training data
 > provenance, license terms, and any embedded credentials permit public release before publishing.
 
 <a id="what-to-reach-for-next"></a>
@@ -209,4 +209,4 @@ Models are **private to your organization by default**. Visibility is name-level
 - Browse what’s in the registry and pull a version → [Catalog](../catalog/index.md)
 - Download and load a published model → [Using in code](../using/index.md)
 - Every `model.yaml` field → [Manifest reference](../manifest-reference/index.md)
-- Every CLI verb → [`dn model`](../../cli/model/index.md)
+- Every CLI verb → [`ah model`](../../cli/model/index.md)

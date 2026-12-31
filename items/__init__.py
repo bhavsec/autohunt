@@ -10,6 +10,6 @@ These models mirror the platform-side validators in
 ``packages/api/app/items/schemas.py`` — keep them in sync.
 """
 
-from dreadnode.items.models import Asset, Finding, ItemSeverity
+from autohunt.items.models import Asset, Finding, ItemSeverity
 
 __all__ = ["Asset", "Finding", "ItemSeverity"]

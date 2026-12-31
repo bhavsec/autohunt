@@ -6,13 +6,13 @@ Source: [https://docs.dreadnode.io/datasets/quickstart/](https://docs.dreadnode.
 
 > Author a dataset directory, publish a version to your organization, and reference it from an evaluation.
 
-Package a parquet file as a Dreadnode dataset, push it, and pin the result in an evaluation — all from the CLI.
+Package a parquet file as a AutoHunt dataset, push it, and pin the result in an evaluation — all from the CLI.
 
 <a id="prerequisites"></a>
 
 ## Prerequisites
 
-- The Dreadnode CLI authenticated (`dn login`) — see [Authentication](../../getting-started/authentication/index.md)
+- The AutoHunt CLI authenticated (`ah login`) — see [Authentication](../../getting-started/authentication/index.md)
 - Python with `pyarrow` and `pandas` installed
 - One dataset in tabular shape (parquet, csv, json, or jsonl)
 
@@ -44,7 +44,7 @@ format: parquet
 ## 2. Inspect locally
 
 ```bash
-dn dataset inspect ./support-prompts
+ah dataset inspect ./support-prompts
 ```
 
 ```plaintext
@@ -70,7 +70,7 @@ dn dataset inspect ./support-prompts
 ## 3. Push to the registry
 
 ```bash
-dn dataset push ./support-prompts
+ah dataset push ./support-prompts
 ```
 
 ```plaintext
@@ -84,8 +84,8 @@ The version goes to your organization (`acme` here) and is visible only to that 
 ## 4. Load it from code
 
 ```python
-import dreadnode as dn
-from dreadnode.datasets import Dataset
+import autohunt as dn
+from autohunt.datasets import Dataset
 
 
 dn.pull_package(["dataset://acme/support-prompts:0.1.0"])
@@ -110,7 +110,7 @@ version: 0.2.0
 ```
 
 ```bash
-dn dataset push ./support-prompts
+ah dataset push ./support-prompts
 # → acme/[email protected]
 ```
 
@@ -124,4 +124,4 @@ Older versions stay in the registry. Point downstream configs at `@0.2.0` when y
 - Make the dataset public, retire a version, or restrict visibility → [Publishing](../publishing/index.md)
 - Feed the dataset into evaluations, training, or AIRT → [Using in code](../using/index.md)
 - Browse what’s already in the registry → [Catalog](../catalog/index.md)
-- Every CLI verb → [`dn dataset`](../../cli/dataset/index.md)
+- Every CLI verb → [`ah dataset`](../../cli/dataset/index.md)

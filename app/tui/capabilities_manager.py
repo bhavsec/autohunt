@@ -1,23 +1,23 @@
 """Runtime capability snapshot for the TUI.
 
-Mirrors the server-side :class:`dreadnode.app.server.capability_manager.CapabilityRegistry`
+Mirrors the server-side :class:`autohunt.app.server.capability_manager.CapabilityRegistry`
 from the TUI's perspective: owns the last ``RuntimeInfo`` snapshot the
 runtime server sent us, plus the derived queries the rest of the TUI uses
 (default capability/agent resolution, visible agent list, MCP server
 list, component health, capability updates). All of this used to live
-directly on :class:`DreadnodeTextualApp` as ~12 scattered helper methods
+directly on :class:`AutoHuntTextualApp` as ~12 scattered helper methods
 hanging off a bare ``runtime_info`` attribute.
 
 The :class:`CapabilitiesContextPort` protocol is the narrow surface the
 manager uses to push state back into the app (mention overlay agents,
 runtime_health groups, working_dir reactive, conversation re-sync). The
 app implements it via an ``_AppCapabilitiesContext`` adapter in
-``app.py``; nothing in the manager imports ``DreadnodeTextualApp``
+``app.py``; nothing in the manager imports ``AutoHuntTextualApp``
 directly.
 
 Part A of the capabilities/tools/skills refactor. Parts B and C extend
 this module with a typed ``tool_catalog`` dict and a registration API
-for :mod:`dreadnode.app.tui.tool_format`.
+for :mod:`autohunt.app.tui.tool_format`.
 """
 
 import typing as t
@@ -26,25 +26,25 @@ from dataclasses import dataclass, field
 from loguru import logger
 from textual.message import Message
 
-from dreadnode.app.client.models import RuntimeInfo, SessionInfo, ToolInfo
-from dreadnode.app.tui import tool_format
+from autohunt.app.client.models import RuntimeInfo, SessionInfo, ToolInfo
+from autohunt.app.tui import tool_format
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.client.managed_client import ManagedRuntimeClient
+    from autohunt.app.client.managed_client import ManagedRuntimeClient
 
 
-# Mirrors ``packages/sdk/dreadnode/app/server/app.py:_BUNDLED_DEFAULT_CAPABILITY``.
+# Mirrors ``packages/sdk/autohunt/app/server/app.py:_BUNDLED_DEFAULT_CAPABILITY``.
 # Hardcoded here rather than imported because the TUI shouldn't take a hard
 # dependency on the server module's import graph for a single string constant.
 # Kept narrow so a wandering rename is easy to spot in review.
-_BUNDLED_CAPABILITY_NAME = "dreadnode"
+_BUNDLED_CAPABILITY_NAME = "autohunt"
 
 
 @dataclass(frozen=True, slots=True)
 class CapabilitiesSummary:
     """Snapshot of *user-installed* capabilities for the welcome widget.
 
-    Excludes the bundled ``dreadnode`` capability — that ships in the
+    Excludes the bundled ``autohunt`` capability — that ships in the
     SDK wheel and is always loaded, so counting it would inflate the
     "you have N capabilities" signal in a way the user can't act on.
 
@@ -127,7 +127,7 @@ class CapabilitiesManager:
         self.runtime_info: RuntimeInfo | None = None
         # Flat tool catalog populated from ``/api/tools`` alongside each
         # runtime refresh. Keyed by tool name. Used by
-        # :mod:`dreadnode.app.tui.tool_format` (Part C) to drive label
+        # :mod:`autohunt.app.tui.tool_format` (Part C) to drive label
         # formatting and summarization without hardcoding built-in names.
         self.tool_catalog: dict[str, ToolInfo] = {}
         # Flag the capabilities screen sets before dismiss to request a
@@ -366,7 +366,7 @@ class CapabilitiesManager:
         """Compute the user-installed capability snapshot for the welcome widget.
 
         Returns ``None`` until ``runtime_info`` arrives (pre-hydration).
-        Once hydrated, the bundled ``dreadnode`` capability is filtered out
+        Once hydrated, the bundled ``autohunt`` capability is filtered out
         and the remaining capabilities are split by ``cap.enabled``.
         Slugs are sorted alphabetically so renders are deterministic and
         we don't accidentally suggest a curated order.
@@ -466,7 +466,7 @@ class CapabilitiesManager:
     def set_tool_catalog(self, tools: list[ToolInfo]) -> None:
         """Replace the tool catalog with a fresh list, keyed by name.
 
-        Re-seeds :mod:`dreadnode.app.tui.tool_format` with the built-in
+        Re-seeds :mod:`autohunt.app.tui.tool_format` with the built-in
         defaults and then registers key-arg hints for every catalog
         entry that carries a JSON Schema — capability-provided tools
         get the same compact labelling as built-ins instead of falling

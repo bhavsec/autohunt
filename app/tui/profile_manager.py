@@ -46,15 +46,15 @@ from dataclasses import dataclass
 import httpx
 from loguru import logger
 
-from dreadnode.app.api.client import ApiClient, AuthenticationError
-from dreadnode.app.config import Profile, UserConfig
-from dreadnode.app.tui.auth_flow import (
+from autohunt.app.api.client import ApiClient, AuthenticationError
+from autohunt.app.config import Profile, UserConfig
+from autohunt.app.tui.auth_flow import (
     _login_with_api_key,
     _parse_login_args,
 )
-from dreadnode.app.tui.screens.auth import AuthModal
-from dreadnode.app.tui.screens.connection_error import ConnectionErrorScreen
-from dreadnode.app.tui.status_messages import (
+from autohunt.app.tui.screens.auth import AuthModal
+from autohunt.app.tui.screens.connection_error import ConnectionErrorScreen
+from autohunt.app.tui.status_messages import (
     STATUS_AUTH_REQUIRED,
     STATUS_AUTHENTICATING,
     STATUS_CONNECTION_FAILED,
@@ -65,10 +65,10 @@ from dreadnode.app.tui.status_messages import (
     STATUS_STARTING,
     STATUS_SYNCING,
 )
-from dreadnode.core.tls import format_tls_error
+from autohunt.core.tls import format_tls_error
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.tui.update_check import UpdateInfo
+    from autohunt.app.tui.update_check import UpdateInfo
 
 
 def _log_background_boot_failure(task: "asyncio.Task[t.Any]") -> None:
@@ -347,7 +347,7 @@ class AuthModalController:
         Always dismisses any connection-error modal first so the user never
         sees both at once.
         """
-        from dreadnode.version import VERSION
+        from autohunt.version import VERSION
 
         self.dismiss_connection_error_screen()
 
@@ -408,7 +408,7 @@ class AuthModalController:
     def try_update_auth_modal_banner(self, info: "UpdateInfo") -> None:
         """Push update-banner text into the mounted auth modal, if any."""
         try:
-            from dreadnode.version import VERSION
+            from autohunt.version import VERSION
 
             banner = (
                 "Update available: "

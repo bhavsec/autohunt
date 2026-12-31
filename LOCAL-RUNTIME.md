@@ -1,10 +1,10 @@
 # Local runtime setup
 
 Verified on the Intel Mac mini, macOS 15.8.3, on 2026-12-31. Local mode uses the
-installed capability view and does not query the Dreadnode cloud catalog.
+installed capability view and does not query the AutoHunt cloud catalog.
 OpenCode Go and the previously configured HackerOne integration remain available.
 
-CLI processes inherit `DREADNODE_LOCAL=1` from the TUI and direct launcher.
+CLI processes inherit `AUTOHUNT_LOCAL=1` from the TUI and direct launcher.
 Identity and artifact discovery use a filesystem backend with no HTTP client,
 saved platform profile, or platform key. For example:
 
@@ -17,20 +17,20 @@ saved platform profile, or platform key. For example:
 
 These commands also work as `dn ...` from the agent's shell inside the TUI.
 Task, dataset, model, and task-set catalogs search the matching directories in
-the current project and `~/.dreadnode`, plus this checkout. Additional stores
-can be supplied through `DREADNODE_TASK_DIRS`, `DREADNODE_DATASET_DIRS`,
-`DREADNODE_MODEL_DIRS`, and `DREADNODE_TASK_SET_DIRS` (path-separated lists).
+the current project and `~/.autohunt`, plus this checkout. Additional stores
+can be supplied through `AUTOHUNT_TASK_DIRS`, `AUTOHUNT_DATASET_DIRS`,
+`AUTOHUNT_MODEL_DIRS`, and `AUTOHUNT_TASK_SET_DIRS` (path-separated lists).
 `AUTOHUNT_..._DIRS` aliases are also supported. Capability discovery retains
 the existing project/user/custom search-path precedence. Discovery reads
 manifests without executing capability tools or dependency checks.
 
-`dn login` is unnecessary in local mode; `dn llm list` and `dn llm validate`
+`ah login` is unnecessary in local mode; `ah llm list` and `ah llm validate`
 inspect configured local and Go routes. Validation checks configuration, not
 model-server health. Unsupported hosted operations return a local alternative
 instead of asking for platform credentials. Their cloud-only behavior is not
 emulated. Local session management remains in `/sessions` and `/export`, and
 local runtime inspection uses the `runtime_info` tool. Third-party API keys
-and integrations remain independent of Dreadnode login and are unchanged.
+and integrations remain independent of AutoHunt login and are unchanged.
 
 The launcher discovers user tool directories before capability preflight checks:
 `~/.pdtm/go/bin`, `~/go/bin`, and `~/.local/bin`. ProjectDiscovery's Go `httpx`
@@ -72,14 +72,14 @@ was exercised using `about:blank`. .NET and ILSpy were bootstrapped locally,
 and the analysis service passed its loopback health check.
 
 Ghidra projects use `~/AutoHunt/cache/ghidra-projects`. Ghidra rejects project
-paths containing dot-prefixed directory names, including `.dreadnode`. Its MCP
+paths containing dot-prefixed directory names, including `.autohunt`. Its MCP
 script pins `mcp<2` because pyghidra-mcp uses the version 1 FastMCP API.
 JPype 1.8.0 and 1.8.1 are excluded because of the upstream
 [PyGhidra startup regression](https://github.com/NationalSecurityAgency/ghidra/issues/10466).
 The BBOT MCP wrapper installs only its own Python dependencies and invokes
 the separately installed `bbot` executable.
 
-Capability selections in `~/.dreadnode/local-capability-state.json` were restored
+Capability selections in `~/.autohunt/local-capability-state.json` were restored
 from the backup taken before the dependency setup. Integrations keep their
 original enabled settings. Missing credentials or an unavailable backend do
 not automatically disable a capability or MCP server; its normal connection

@@ -3,10 +3,10 @@ import typing as t
 
 import httpx
 
-from dreadnode.core.exceptions import catch_import_error, warn_at_user_stacklevel
-from dreadnode.core.meta import Config
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.exceptions import catch_import_error, warn_at_user_stacklevel
+from autohunt.core.meta import Config
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 Sentiment = t.Literal["positive", "negative", "neutral"]
 
@@ -29,7 +29,7 @@ def sentiment(
         target: The desired sentiment to score against.
         name: Name of the scorer.
     """
-    with catch_import_error("dreadnode[scoring]"):
+    with catch_import_error("autohunt[scoring]"):
         from textblob import TextBlob
 
     def evaluate(data: t.Any, *, target: Sentiment = target) -> Metric:

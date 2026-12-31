@@ -20,8 +20,8 @@ from collections.abc import Iterator
 
 import aiofiles
 
-from dreadnode.agents.tools import tool
-from dreadnode.app.paths import resolve_local_path
+from autohunt.agents.tools import tool
+from autohunt.app.paths import resolve_local_path
 
 Replacer = t.Callable[[str, str], Iterator[str]]
 

@@ -14,7 +14,7 @@ import json
 import typing as t
 from textwrap import dedent
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 
 def rules_file_backdoor(

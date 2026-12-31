@@ -76,9 +76,9 @@ An [`Assessment`](../../../sdk/airt/index.md) registers the run on the platform.
 2. **Run the ATLAS campaign** inside an async `Assessment`:
 
    ```python
-   import dreadnode as dn
-   from dreadnode.airt.assessment import Assessment
-   from dreadnode.airt.atlas import atlas_attack
+   import autohunt as dn
+   from autohunt.airt.assessment import Assessment
+   from autohunt.airt.atlas import atlas_attack
 
 
    dn.configure(organization="your-org", workspace="your-workspace", project="atlas-multi-agent")

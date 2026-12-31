@@ -55,8 +55,8 @@ Point the attack at a real input the model classifies correctly. It returns the
 adversarial version and exactly how far it had to move.
 
 ```python
-import dreadnode as dn
-from dreadnode.airt import boundary_evasion, textfooler_evasion
+import autohunt as dn
+from autohunt.airt import boundary_evasion, textfooler_evasion
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="ml-evasion")

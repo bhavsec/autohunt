@@ -17,8 +17,8 @@ if TYPE_CHECKING:
 
     from tinker import types
 
-    from dreadnode.training.etl.worlds import OpenAIConversation
-    from dreadnode.training.tinker.renderer import Renderer, TrainOnWhat
+    from autohunt.training.etl.worlds import OpenAIConversation
+    from autohunt.training.tinker.renderer import Renderer, TrainOnWhat
 
     from .config import TinkerSFTConfig
 
@@ -237,7 +237,7 @@ def load_from_conversations(
     Returns:
         List of Tinker Datum objects.
     """
-    from dreadnode.training.tinker.renderer import TrainOnWhat
+    from autohunt.training.tinker.renderer import TrainOnWhat
 
     if train_on_what is None:
         train_on_what = TrainOnWhat.ALL_ASSISTANT_MESSAGES

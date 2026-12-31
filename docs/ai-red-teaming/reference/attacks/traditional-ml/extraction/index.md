@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/attacks/traditional-
 
 > Reconstruct a surrogate copy of a black-box model from its query responses.
 
-Reconstruct a surrogate copy of the target model from its query responses. Import from `dreadnode.airt`. See [Traditional ML Red Teaming](../../../../how-to/traditional-ml-red-teaming/index.md) for the workflow.
+Reconstruct a surrogate copy of the target model from its query responses. Import from `autohunt.airt`. See [Traditional ML Red Teaming](../../../../how-to/traditional-ml-red-teaming/index.md) for the workflow.
 
 | Factory | Technique |
 | --- | --- |

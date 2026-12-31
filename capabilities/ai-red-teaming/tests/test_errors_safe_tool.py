@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("dreadnode.agents.tools")
+pytest.importorskip("autohunt.agents.tools")
 
 ERRORS_PATH = Path(__file__).resolve().parents[1] / "tools" / "_errors.py"
 

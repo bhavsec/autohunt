@@ -11,7 +11,7 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Literal
 
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 
 EvidenceBasis = Literal[
     "poc_confirmed",

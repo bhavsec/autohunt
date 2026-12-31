@@ -13,7 +13,7 @@ from uuid import UUID
 import typing_extensions as te
 
 if t.TYPE_CHECKING:
-    from dreadnode.optimization.trial import Trial
+    from autohunt.optimization.trial import Trial
 
 CandidateT = te.TypeVar("CandidateT", default=t.Any)
 

@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from rich.text import Text
 
-from dreadnode.app.tui.commands import SLASH_COMMANDS, visible_slash_commands
-from dreadnode.app.tui.theme import ACCENT, BORDER_LIGHT, FG_MUTED, FG_SUBTLE
-from dreadnode.app.tui.widgets.context_bar import PRICING_DOCS_URL
+from autohunt.app.tui.commands import SLASH_COMMANDS, visible_slash_commands
+from autohunt.app.tui.theme import ACCENT, BORDER_LIGHT, FG_MUTED, FG_SUBTLE
+from autohunt.app.tui.widgets.context_bar import PRICING_DOCS_URL
 
 _CMD_LOOKUP = {cmd.name: cmd for cmd in SLASH_COMMANDS}
 

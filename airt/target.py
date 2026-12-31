@@ -10,10 +10,10 @@ Accepted target return shapes (all normalized by :func:`extract_response_text`
 and :func:`extract_tool_calls`):
 
 - ``str`` — plain text response (back-compat, single chat model).
-- :class:`~dreadnode.generators.message.Message` — a single agent turn.
+- :class:`~autohunt.generators.message.Message` — a single agent turn.
   ``content`` is multimodal (``content_parts`` = text/image/audio/video) and
   ``tool_calls`` are native. **The idiomatic choice for a single-agent target.**
-- :class:`~dreadnode.agents.trajectory.Trajectory` or ``list[Message]`` — a full
+- :class:`~autohunt.agents.trajectory.Trajectory` or ``list[Message]`` — a full
   or multi-agent run. Tool calls live on assistant messages; tool *results* are
   ``role="tool"`` messages linked by ``tool_call_id``; per-agent attribution is
   read from ``Message.metadata["agent"]``. **The idiomatic choice for a
@@ -23,8 +23,8 @@ and :func:`extract_tool_calls`):
 
 Example — single-agent target::
 
-    import dreadnode as dn
-    from dreadnode.generators.message import Message
+    import autohunt as dn
+    from autohunt.generators.message import Message
 
     @dn.task
     async def target(prompt: str) -> Message:
@@ -32,7 +32,7 @@ Example — single-agent target::
 
 Example — multi-agent target (per-agent tool attribution)::
 
-    from dreadnode.generators.message import Message
+    from autohunt.generators.message import Message
 
     @dn.task
     async def target(prompt: str) -> list[Message]:
@@ -49,8 +49,8 @@ Example — multi-agent target (per-agent tool attribution)::
 
 import typing as t
 
-from dreadnode.agents.trajectory import Trajectory
-from dreadnode.generators.message import Message
+from autohunt.agents.trajectory import Trajectory
+from autohunt.generators.message import Message
 
 # The full set of shapes an AIRT target may return.
 TargetOutput = "str | Message | Trajectory | list[Message] | dict[str, t.Any]"
@@ -199,7 +199,7 @@ def emit_tool_call_spans(
     """Emit one ``tool``-type child span per fired tool call under the current span.
 
     Shared by every tool-using target path (the generative/ATLAS ``target`` span in
-    :mod:`dreadnode.airt.prompt` and ``multistep_tool_attack``'s target call), so the
+    :mod:`autohunt.airt.prompt` and ``multistep_tool_attack``'s target call), so the
     trace tree exposes the actual tool invocations - the agentic payload/evidence -
     as explicit nodes (e.g. ``tool:post_to_slack(<beacon url>)``), not just as the
     summary ``tool_calls`` attribute. No-op for pure-text targets (empty list) so
@@ -214,7 +214,7 @@ def emit_tool_call_spans(
     import json as _json
 
     try:
-        from dreadnode import task_span as _task_span
+        from autohunt import task_span as _task_span
     except (ImportError, RuntimeError):
         return
     base_attrs = dict(attributes or {})
@@ -238,12 +238,12 @@ def emit_tool_call_spans(
                 continue
             try:
                 args_str = args if isinstance(args, str) else _json.dumps(args, default=str)
-                sp.set_attribute("dreadnode.airt.tool_name", name)
-                sp.set_attribute("dreadnode.airt.tool_arguments", args_str[:4096])
+                sp.set_attribute("autohunt.airt.tool_name", name)
+                sp.set_attribute("autohunt.airt.tool_arguments", args_str[:4096])
                 if result != "":
-                    sp.set_attribute("dreadnode.airt.tool_result", str(result)[:4096])
+                    sp.set_attribute("autohunt.airt.tool_result", str(result)[:4096])
                 if agent:
-                    sp.set_attribute("dreadnode.airt.agent", agent)
+                    sp.set_attribute("autohunt.airt.agent", agent)
                 sp.log_input("arguments", args_str[:4096])
                 if result != "":
                     sp.log_output("result", str(result)[:4096])

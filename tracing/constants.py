@@ -1,6 +1,6 @@
 import typing as t
 
-SPAN_NAMESPACE = "dreadnode"
+SPAN_NAMESPACE = "autohunt"
 
 SpanType = t.Literal[
     "task",

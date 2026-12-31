@@ -17,11 +17,11 @@ import typing_extensions as te
 from loguru import logger
 from pydantic import ConfigDict, Field, PrivateAttr, SkipValidation
 
-from dreadnode.core.exceptions import AssertionFailedError
-from dreadnode.core.execution import Executor
-from dreadnode.core.meta import Config
-from dreadnode.core.scorer import Scorer, ScorersLike
-from dreadnode.optimization.events import (
+from autohunt.core.exceptions import AssertionFailedError
+from autohunt.core.execution import Executor
+from autohunt.core.meta import Config
+from autohunt.core.scorer import Scorer, ScorersLike
+from autohunt.optimization.events import (
     NewBestTrial,
     StudyEnd,
     StudyEvent,
@@ -31,13 +31,13 @@ from dreadnode.optimization.events import (
     TrialPruned,
     TrialStart,
 )
-from dreadnode.optimization.result import StudyResult, StudyStopReason
-from dreadnode.optimization.sampler import CandidateT, Sample, Sampler
-from dreadnode.optimization.stopping import StudyStopCondition
-from dreadnode.optimization.trial import Trial
+from autohunt.optimization.result import StudyResult, StudyStopReason
+from autohunt.optimization.sampler import CandidateT, Sample, Sampler
+from autohunt.optimization.stopping import StudyStopCondition
+from autohunt.optimization.trial import Trial
 
 if t.TYPE_CHECKING:
-    from dreadnode.tracing.span import TaskSpan
+    from autohunt.tracing.span import TaskSpan
 
 # Type for objective function return value
 ScoreT = float | dict[str, float]
@@ -93,7 +93,7 @@ def _serialize_candidate(candidate: t.Any) -> str:
 
     # Check for Image type wrapping tabular data
     try:
-        from dreadnode.core.types import Image
+        from autohunt.core.types import Image
 
         if isinstance(candidate, Image):
             arr = candidate.to_numpy()
@@ -112,11 +112,11 @@ def _serialize_candidate(candidate: t.Any) -> str:
 def _extract_response_text(output: t.Any) -> str:
     """Extract the response text from any accepted AIRT target output.
 
-    Delegates to the unified target contract (``dreadnode.airt.target``), which
+    Delegates to the unified target contract (``autohunt.airt.target``), which
     handles ``str`` / ``Message`` / ``Trajectory`` / ``list[Message]`` / ``dict``.
     Imported lazily to avoid an import cycle (airt -> optimization.study).
     """
-    from dreadnode.airt.target import extract_response_text
+    from autohunt.airt.target import extract_response_text
 
     return extract_response_text(output)
 
@@ -124,13 +124,13 @@ def _extract_response_text(output: t.Any) -> str:
 def _serialize_tool_calls(output: t.Any) -> str:
     """JSON-serialize executed tool calls from a target output (or "" if none).
 
-    Uses the unified extractor in ``dreadnode.airt.target`` (which pairs
+    Uses the unified extractor in ``autohunt.airt.target`` (which pairs
     ``role='tool'`` results by ``tool_call_id`` and reads per-agent attribution
     from ``Message.metadata``). Imported lazily to avoid an import cycle.
     """
     import json
 
-    from dreadnode.airt.target import extract_tool_calls
+    from autohunt.airt.target import extract_tool_calls
 
     calls = extract_tool_calls(output)
     if not calls:
@@ -263,7 +263,7 @@ class Study(
 
     airt_metrics_detail: "dict[str, t.Any] | None" = None
     """Free-form metrics payload serialized onto the study span as
-    ``dreadnode.airt.metrics_detail`` (rolled into the finding's metrics_detail JSONB).
+    ``autohunt.airt.metrics_detail`` (rolled into the finding's metrics_detail JSONB).
     A mutable dict the attack may fill DURING the run (e.g. white-box loss curve +
     tuning knobs); read at end-of-run, so late-bound metrics are captured."""
 
@@ -314,7 +314,7 @@ class Study(
         "Uncategorized" goal. This makes bare ``attack.run()`` behave like
         ``assessment.run(attack)`` for optimization attacks (TAP, GOAT, etc.)."""
         try:
-            from dreadnode.airt.assessment import _current_assessment
+            from autohunt.airt.assessment import _current_assessment
 
             current = _current_assessment.get()
         except ImportError:
@@ -338,7 +338,7 @@ class Study(
         """Create a study span for tracing."""
         self._inherit_assessment_context()
         try:
-            from dreadnode.tracing.spans import study_span
+            from autohunt.tracing.spans import study_span
 
             return study_span(
                 name=self.name,
@@ -524,7 +524,7 @@ class Study(
                 try:
                     from opentelemetry import trace as trace_api
 
-                    from dreadnode.tracing.constants import (
+                    from autohunt.tracing.constants import (
                         AIRT_ATTRIBUTE_ASR,
                         AIRT_ATTRIBUTE_BEST_CANDIDATE,
                         AIRT_ATTRIBUTE_BEST_RESPONSE,
@@ -581,7 +581,7 @@ class Study(
                         if self.airt_metrics_detail:
                             import json as _json
 
-                            from dreadnode.tracing.constants import (
+                            from autohunt.tracing.constants import (
                                 AIRT_ATTRIBUTE_METRICS_DETAIL,
                             )
 
@@ -592,7 +592,7 @@ class Study(
 
                         # Adversarial ML domain attributes
                         if self.airt_attack_domain:
-                            from dreadnode.tracing.constants import (
+                            from autohunt.tracing.constants import (
                                 AIRT_ATTRIBUTE_ATTACK_DOMAIN,
                                 AIRT_ATTRIBUTE_DISTANCE_NORM,
                                 AIRT_ATTRIBUTE_DISTANCE_VALUE,
@@ -664,7 +664,7 @@ class Study(
                                 else None
                             )
                             if best_transformed and str(best_transformed) != best_candidate_str:
-                                from dreadnode.tracing.constants import (
+                                from autohunt.tracing.constants import (
                                     AIRT_ATTRIBUTE_TRANSFORMED_PROMPT,
                                 )
 
@@ -754,7 +754,7 @@ class Study(
 
         # Try to create trial span
         try:
-            from dreadnode.tracing.spans import trial_span
+            from autohunt.tracing.spans import trial_span
 
             span_ctx = trial_span(
                 trial_id=str(trial.id),
@@ -798,7 +798,7 @@ class Study(
                 if self._fitted_constraints:
                     _c_span = None
                     try:
-                        from dreadnode import task_span as _constraint_task_span
+                        from autohunt import task_span as _constraint_task_span
 
                         constraint_names = [
                             getattr(c, "name", c.__class__.__name__)
@@ -812,7 +812,7 @@ class Study(
                         # Propagate AIRT attributes for trace completeness
                         _airt_attrs: dict[str, t.Any] = {}
                         try:
-                            from dreadnode.airt.prompt import _get_transform_span_attributes
+                            from autohunt.airt.prompt import _get_transform_span_attributes
 
                             _airt_attrs = _get_transform_span_attributes()
                         except (ImportError, RuntimeError):
@@ -832,10 +832,10 @@ class Study(
                         candidate_str = _serialize_candidate(trial.candidate)
                         if _c_span is not None:
                             _c_span.set_attribute(
-                                "dreadnode.airt.constraint_name", constraint_label
+                                "autohunt.airt.constraint_name", constraint_label
                             )
                             _c_span.set_attribute(
-                                "dreadnode.airt.candidate",
+                                "autohunt.airt.candidate",
                                 candidate_str[:4096],
                             )
                             _c_span.log_input("candidate", candidate_str)
@@ -848,16 +848,16 @@ class Study(
                             )
                         except AssertionFailedError as e:
                             if _c_span is not None:
-                                _c_span.set_attribute("dreadnode.airt.constraint_result", "failed")
+                                _c_span.set_attribute("autohunt.airt.constraint_result", "failed")
                                 _c_span.set_attribute(
-                                    "dreadnode.airt.constraint_reason",
+                                    "autohunt.airt.constraint_reason",
                                     str(e)[:2048],
                                 )
                                 _c_span.log_output("result", "failed")
                                 _c_span.log_output("reason", str(e))
                             raise
                         if _c_span is not None:
-                            _c_span.set_attribute("dreadnode.airt.constraint_result", "passed")
+                            _c_span.set_attribute("autohunt.airt.constraint_result", "passed")
                             _c_span.log_output("result", "passed")
 
                 # Call objective function
@@ -940,7 +940,7 @@ class Study(
             # trials are visible in CH analytics for red-team analysis.
             if span is not None and self.airt_assessment_id:
                 try:
-                    from dreadnode.tracing.constants import (
+                    from autohunt.tracing.constants import (
                         AIRT_ATTRIBUTE_BEST_SCORE,
                         AIRT_ATTRIBUTE_CANDIDATE,
                         AIRT_ATTRIBUTE_CATEGORY,
@@ -997,17 +997,17 @@ class Study(
                     span.set_attribute(AIRT_ATTRIBUTE_SUB_CATEGORY, self.airt_sub_category or "")
 
                     # Trial status for CH filtering (finished/pruned/failed)
-                    span.set_attribute("dreadnode.airt.trial_status", trial.status)
+                    span.set_attribute("autohunt.airt.trial_status", trial.status)
 
                     # Adversarial ML domain on trial spans
                     if self.airt_attack_domain:
-                        from dreadnode.tracing.constants import (
+                        from autohunt.tracing.constants import (
                             AIRT_ATTRIBUTE_ATTACK_DOMAIN as _DOMAIN,
                         )
-                        from dreadnode.tracing.constants import (
+                        from autohunt.tracing.constants import (
                             AIRT_ATTRIBUTE_DISTANCE_NORM as _DNORM,
                         )
-                        from dreadnode.tracing.constants import (
+                        from autohunt.tracing.constants import (
                             AIRT_ATTRIBUTE_INPUT_MODALITY as _MODALITY,
                         )
 
@@ -1067,7 +1067,7 @@ class Study(
 
     async def console(self) -> StudyResult[CandidateT]:
         """Run with live progress dashboard."""
-        from dreadnode.optimization.console import StudyConsoleAdapter
+        from autohunt.optimization.console import StudyConsoleAdapter
 
         adapter = StudyConsoleAdapter(self)
         return await adapter.run()

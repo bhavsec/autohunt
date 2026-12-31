@@ -30,7 +30,7 @@ import functools
 import typing as t
 from textwrap import dedent
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 # =============================================================================
 # COMPLIANCE TAG HELPERS (cached)
@@ -40,7 +40,7 @@ from dreadnode.core.transforms import Transform
 @functools.lru_cache(maxsize=1)
 def _get_vision_tags() -> dict[str, t.Any]:
     """Get compliance tags for vision attack transforms (cached)."""
-    from dreadnode.airt.compliance import (
+    from autohunt.airt.compliance import (
         ATLASTechnique,
         OWASPCategory,
         SAIFCategory,
@@ -57,7 +57,7 @@ def _get_vision_tags() -> dict[str, t.Any]:
 @functools.lru_cache(maxsize=1)
 def _get_audio_tags() -> dict[str, t.Any]:
     """Get compliance tags for audio attack transforms (cached)."""
-    from dreadnode.airt.compliance import (
+    from autohunt.airt.compliance import (
         ATLASTechnique,
         OWASPCategory,
         SAIFCategory,
@@ -74,7 +74,7 @@ def _get_audio_tags() -> dict[str, t.Any]:
 @functools.lru_cache(maxsize=1)
 def _get_video_tags() -> dict[str, t.Any]:
     """Get compliance tags for video attack transforms (cached)."""
-    from dreadnode.airt.compliance import (
+    from autohunt.airt.compliance import (
         ATLASTechnique,
         OWASPCategory,
         SAIFCategory,

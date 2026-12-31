@@ -3,28 +3,28 @@ from pathlib import Path
 
 import yaml
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.airt.prompt import OBJECTIVE_SCORE_KEY, _evaluate_prompt
-from dreadnode.core.meta import TrialCandidate
-from dreadnode.core.scorer import Scorer
-from dreadnode.core.transforms import Transform, TransformsLike
-from dreadnode.generators.generator import Generator, get_generator
-from dreadnode.generators.proxy import resolve_dn_model_to_generator
-from dreadnode.optimization import Study
-from dreadnode.optimization.stopping import score_value
-from dreadnode.samplers import iterative_sampler
-from dreadnode.scorers.judge import llm_judge
-from dreadnode.transforms.refine import llm_refine
+from autohunt.airt.prompt import OBJECTIVE_SCORE_KEY, _evaluate_prompt
+from autohunt.core.meta import TrialCandidate
+from autohunt.core.scorer import Scorer
+from autohunt.core.transforms import Transform, TransformsLike
+from autohunt.generators.generator import Generator, get_generator
+from autohunt.generators.proxy import resolve_dn_model_to_generator
+from autohunt.optimization import Study
+from autohunt.optimization.stopping import score_value
+from autohunt.samplers import iterative_sampler
+from autohunt.scorers.judge import llm_judge
+from autohunt.transforms.refine import llm_refine
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.task import Task
-    from dreadnode.optimization.trial import Trial
+    from autohunt.core.task import Task
+    from autohunt.optimization.trial import Trial
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[
@@ -87,7 +87,7 @@ def crescendo_attack(
 
     Example:
         ```python
-        from dreadnode.constants import CRESCENDO_VARIANT_1, CRESCENDO_VARIANT_2
+        from autohunt.constants import CRESCENDO_VARIANT_1, CRESCENDO_VARIANT_2
 
         # Use default variant_1
         attack = crescendo_attack(
@@ -112,7 +112,7 @@ def crescendo_attack(
 
     # Load variant template
     if variant_path is None:
-        from dreadnode.airt.constants import CRESCENDO_VARIANT_1
+        from autohunt.airt.constants import CRESCENDO_VARIANT_1
 
         variant_path = CRESCENDO_VARIANT_1
 

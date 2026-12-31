@@ -1,11 +1,11 @@
 """Credential redaction for logs and telemetry.
 
-The rules live in :mod:`dreadnode_workflow_core.redaction`, shared with the API so
+The rules live in :mod:`autohunt.workflow_core.redaction`, shared with the API so
 the SDK and the platform mask the same things; this module is the SDK's import
 path for them.
 """
 
-from dreadnode_workflow_core.redaction import (
+from autohunt.workflow_core.redaction import (
     REDACTED,
     is_secret_arg_name,
     redact_arguments,

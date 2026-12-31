@@ -1,1 +1,1 @@
-"""Textual terminal frontend for the Dreadnode agent server."""
+"""Textual terminal frontend for the AutoHunt agent server."""

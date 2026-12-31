@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 import torch
 
-from dreadnode.training.rewards.types import (
+from autohunt.training.rewards.types import (
     RewardConfig,
     RewardResult,
 )

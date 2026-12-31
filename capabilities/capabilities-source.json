@@ -3,7 +3,7 @@
   "branch": "main",
   "commit": "3ceeb34c0c33dc36738cf0d4ec86e38b53d98216",
   "downloaded_at": "2026-12-31T10:30:32.996208+00:00",
-  "directory": "/Users/bhav/Developer/autohunt/.dreadnode/capabilities",
+  "directory": "/Users/bhav/Developer/autohunt/.autohunt/capabilities",
   "capabilities": [
     {
       "name": "ai-red-teaming",

@@ -35,7 +35,7 @@ Agents can now persist and retrieve durable project-scoped memory across runs wi
 - **CVSS score in confidence assessments.** The web-security credence tool now accepts an optional CVSS score, echoes it as `[cvss:N.N]` in output, and flags mismatches such as low confidence paired with a high CVSS score.
 - **Evaluations page shows capability and user detail.** The evaluations list now surfaces who or what ran each sample alongside the capability reference, making it easier to identify the origin of a run.
 - **Web-security interrupted tool result recovery.** The web-security capability now automatically retries when the model emits an interrupted tool call result, replaying the last tool outcome up to a bounded retry budget.
-- **Inject env vars into smoke tests via `-e`/`--env`.** The new `-e`/`--env` flag on `dn task validate --smoke` lets you inject environment variables into the challenge service at smoke-test time without editing `docker-compose.yaml`.
+- **Inject env vars into smoke tests via `-e`/`--env`.** The new `-e`/`--env` flag on `ah task validate --smoke` lets you inject environment variables into the challenge service at smoke-test time without editing `docker-compose.yaml`.
 
 <a id="fixes"></a>
 
@@ -48,7 +48,7 @@ Agents can now persist and retrieve durable project-scoped memory across runs wi
 - **ASR formula consistent between detail and overview pages.** Successful attack counts and ASR on the assessment detail page now use the same severity-based formula as the overview page.
 - **Duplicate rows removed from ASR by Category chart.** The chart no longer shows both `jailbreak` and `jailbreak_general` for runs using a single underscore-named category.
 - **Video inputs work in eval model tasks.** The SDK now serializes video content parts correctly for Gemini/Google/Vertex and OpenAI-compatible paths.
-- **Failed assessments stay failed.** Assessments that fail during finalization now correctly report `status=failed` in `dn airt list --json` instead of being overwritten to `completed`.
+- **Failed assessments stay failed.** Assessments that fail during finalization now correctly report `status=failed` in `ah airt list --json` instead of being overwritten to `completed`.
 - **Workflow regeneration preserves hand-patched files.** Re-running workflow generation no longer silently overwrites hand-edited files — existing files are kept and new versions are written as `name_v2.py`, `name_v3.py`, etc.
 - **Anti-fabrication guard on report-writer trace IDs.** The report-writer skill now marks missing confidence trace IDs as `MISSING` instead of allowing the agent to hallucinate a plausible-looking ID.
 - **TUI `/model` command no longer overwrites profile default.** Using `/model` or `/models` in a TUI session no longer persists the selection to your profile, so different sessions can use different models without interfering.

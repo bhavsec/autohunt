@@ -10,7 +10,7 @@ Key components:
 - RolloutResult: Result from completed rollout with metrics
 
 Usage:
-    from dreadnode.training.rollouts import RolloutOrchestrator, RolloutConfig
+    from autohunt.training.rollouts import RolloutOrchestrator, RolloutConfig
 
     orchestrator = RolloutOrchestrator(config)
 
@@ -21,17 +21,17 @@ Usage:
     results = await orchestrator.run_batch(agents, goals, environment)
 """
 
-from dreadnode.training.rollouts.adapters import (
+from autohunt.training.rollouts.adapters import (
     DNAgentAdapter,
     VllmAdapter,
 )
-from dreadnode.training.rollouts.orchestrator import (
+from autohunt.training.rollouts.orchestrator import (
     EnvironmentInterface,
     EnvironmentReturn,
     GenerationInterface,
     RolloutOrchestrator,
 )
-from dreadnode.training.rollouts.types import (
+from autohunt.training.rollouts.types import (
     Message,
     MessageLog,
     MessageRole,
@@ -40,7 +40,7 @@ from dreadnode.training.rollouts.types import (
     RolloutResult,
     TurnResult,
 )
-from dreadnode.training.rollouts.worlds import (
+from autohunt.training.rollouts.worlds import (
     BaseWorldsRewardShaper,
     CompositeWorldsRewardShaper,
     CredentialDiscoveryRewardShaper,

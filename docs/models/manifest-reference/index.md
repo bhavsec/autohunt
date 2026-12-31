@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/models/manifest-reference/](https://docs.drea
 
 > Every field of the model manifest, accepted values, and defaults.
 
-Every model published to Dreadnode is a directory with a `model.yaml` manifest at the root. This page enumerates every field accepted by that manifest.
+Every model published to AutoHunt is a directory with a `model.yaml` manifest at the root. This page enumerates every field accepted by that manifest.
 
 For authoring guidance, see [Publishing a model](../publishing/index.md).
 
@@ -16,14 +16,14 @@ For authoring guidance, see [Publishing a model](../publishing/index.md).
 
 | Field | Type | Required | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `name` | string | No | directory name | Registry name. Override with `--name` on `dn model push`. |
+| `name` | string | No | directory name | Registry name. Override with `--name` on `ah model push`. |
 | `version` | string | No | `0.1.0` | Fixed semver (`X.Y.Z`). Pre-release and build suffixes are rejected. |
 | `summary` | string | No | none | One-line description shown in list output and the Hub. |
 | `description` | string | No | none | Longer description. Alias for `summary` when `summary` is missing. |
 | `framework` | string | No | inferred from artifacts | One of `safetensors`, `pytorch`, `onnx`, or a custom string. |
 | `task` | string | No | none | Free-form ML task label (e.g. `text-generation`, `sequence-classification`). |
 | `architecture` | string | No | none | Model architecture name (e.g. `LlamaForCausalLM`). |
-| `base_model` | string | No | none | Reference to the parent model. Use `org/name@version` for LoRAs and fine-tunes published on Dreadnode. |
+| `base_model` | string | No | none | Reference to the parent model. Use `org/name@version` for LoRAs and fine-tunes published on AutoHunt. |
 | `dataset_refs` | list of strings | No | none | Training datasets used, as pinned references (`org/name@version`). |
 | `pretty_name` | string | No | none | Display name for the Hub. Defaults to `name`. |
 | `license` | string | No | none | SPDX identifier (e.g. `apache-2.0`, `mit`) or free-form label. |
@@ -33,7 +33,7 @@ For authoring guidance, see [Publishing a model](../publishing/index.md).
 | `size_category` | string | No | none | Size bucket shown in the Hub (e.g. `<1B`, `1-7B`, `>70B`). |
 | `files` | list of strings | No | every file except `model.yaml` | Explicit artifact paths relative to the directory root. |
 
-Fields not accepted from `model.yaml` — `metrics` and `aliases` — are set after publishing via [`dn model metrics`](../versions/index.md#attaching-metrics) and [`dn model alias`](../versions/index.md#aliases).
+Fields not accepted from `model.yaml` — `metrics` and `aliases` — are set after publishing via [`ah model metrics`](../versions/index.md#attaching-metrics) and [`ah model alias`](../versions/index.md#aliases).
 
 <a id="framework-inference"></a>
 
@@ -67,7 +67,7 @@ Tokenizer files (`tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.
 
 ## Version rules
 
-Versions use fixed semver: three integers joined by dots. `1.0.0` is valid; `1.0`, `1.0.0-rc1`, and `1.0.0+build` are not. `dn model push` rejects invalid versions before uploading.
+Versions use fixed semver: three integers joined by dots. `1.0.0` is valid; `1.0`, `1.0.0-rc1`, and `1.0.0+build` are not. `ah model push` rejects invalid versions before uploading.
 
 <a id="example--full-model"></a>
 

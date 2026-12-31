@@ -4,7 +4,7 @@ Provides a convenient function for training language models using
 the Tinker framework with LoRA adapters.
 
 Example:
-    import dreadnode as dn
+    import autohunt as ah
 
     # Train with conversation data
     messages = [
@@ -12,7 +12,7 @@ Example:
         [{"role": "user", "content": "Bye"}, {"role": "assistant", "content": "Goodbye!"}],
     ]
 
-    state = dn.training.train_tinker_sft(
+    state = ah.training.train_tinker_sft(
         config={
             "base_model": "Qwen/Qwen3-8B",
             "steps": 100,
@@ -29,7 +29,7 @@ import typing as t
 if t.TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from dreadnode.training.tinker.trainer import TrainingState
+    from autohunt.training.tinker.trainer import TrainingState
 
 
 def train_tinker_sft(
@@ -40,7 +40,7 @@ def train_tinker_sft(
     project: str | None = None,
     run_name: str | None = None,
     tags: list[str] | None = None,
-    log_to_dreadnode: bool = True,
+    log_to_autohunt: bool = True,
 ) -> TrainingState:
     """Train a model using Tinker SFT.
 
@@ -62,10 +62,10 @@ def train_tinker_sft(
             with 'role' and 'content' keys.
         examples: List of (input, output) tuples for simple supervised learning.
         data_dir: Directory containing parquet files with training data.
-        project: Dreadnode project name.
-        run_name: Dreadnode run name.
-        tags: Tags for the Dreadnode run.
-        log_to_dreadnode: Whether to log to Dreadnode (default: True).
+        project: AutoHunt project name.
+        run_name: AutoHunt run name.
+        tags: Tags for the AutoHunt run.
+        log_to_autohunt: Whether to log to AutoHunt (default: True).
 
     Returns:
         TrainingState with training metrics and checkpoint paths.
@@ -104,8 +104,8 @@ def train_tinker_sft(
             data_dir="./data",
         )
     """
-    import dreadnode as dn
-    from dreadnode.training.tinker import (
+    import autohunt as ah
+    from autohunt.training.tinker import (
         TinkerSFTConfig,
         TinkerSFTTrainer,
         load_dataset,
@@ -150,24 +150,24 @@ def train_tinker_sft(
     if not train_data:
         raise ValueError("No training data. Provide messages, examples, or data_dir.")
 
-    # Set up Dreadnode run
-    dn.configure()
+    # Set up AutoHunt run
+    ah.configure()
     run_name_final = sft_config.run_name or "tinker-sft"
     project_final = sft_config.project or "tinker-sft"
     tags_final = sft_config.tags
 
-    if log_to_dreadnode:
-        with dn.run(name=run_name_final, project=project_final, tags=tags_final):
+    if log_to_autohunt:
+        with ah.run(name=run_name_final, project=project_final, tags=tags_final):
             return trainer.train(
                 train_data,
                 eval_data or None,
-                log_to_dreadnode=True,
+                log_to_autohunt=True,
             )
     else:
         return trainer.train(
             train_data,
             eval_data or None,
-            log_to_dreadnode=False,
+            log_to_autohunt=False,
         )
 
 

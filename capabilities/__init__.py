@@ -1,12 +1,12 @@
 """
-Dreadnode capabilities.
+AutoHunt capabilities.
 
 Load capability directories that extend agent functionality with agents, tools,
 skills, and MCP servers.
 """
 
-from dreadnode.capabilities.capability import Capability, DiscoverResult
-from dreadnode.capabilities.loader import (
+from autohunt.capabilities.capability import Capability, DiscoverResult
+from autohunt.capabilities.loader import (
     get_default_capabilities_dir,
     list_capabilities,
     load_capabilities,
@@ -15,8 +15,8 @@ from dreadnode.capabilities.loader import (
     merge_capabilities,
     resolve_search_paths,
 )
-from dreadnode.capabilities.sync import CapabilitySyncClient, SyncError, SyncResult
-from dreadnode.capabilities.types import (
+from autohunt.capabilities.sync import CapabilitySyncClient, SyncError, SyncResult
+from autohunt.capabilities.types import (
     AgentDef,
     AgentLinkDef,
     LoadFailure,
@@ -24,8 +24,8 @@ from dreadnode.capabilities.types import (
     LoadResult,
     MCPServerDef,
 )
-from dreadnode.capabilities.worker import Worker
-from dreadnode.packaging.manifest import CapabilityManifest
+from autohunt.capabilities.worker import Worker
+from autohunt.packaging.manifest import CapabilityManifest
 
 __all__ = [
     "AgentDef",

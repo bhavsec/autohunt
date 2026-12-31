@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/self-hosting/network-trust-boundaries/](https
 
 <a id="_top"></a>
 
-> What Dreadnode assumes about your cluster network, which credentials cross it in the clear, and how to segment it with NetworkPolicies you control.
+> What AutoHunt assumes about your cluster network, which credentials cross it in the clear, and how to segment it with NetworkPolicies you control.
 
 The chart creates no NetworkPolicy resources. On a fresh install:
 
@@ -13,7 +13,7 @@ kubectl get networkpolicy -n <namespace>
 # No resources found in <namespace> namespace.
 ```
 
-Dreadnode expects your ingress controller to terminate TLS, and treats the pod network behind it as
+AutoHunt expects your ingress controller to terminate TLS, and treats the pod network behind it as
 a trusted transport domain. Every hop between platform services is plain HTTP. A default install is
 plain HTTP at the edge too — `global.scheme` is `http` until you set it to `https` alongside
 `global.tls.secretName`, which [TLS certificates](../tls/index.md) covers.
@@ -28,7 +28,7 @@ cluster, which CNI enforces policy, and which internal hosts your agents are sup
 **Platform services are one trusted zone.** The API, frontend, docs site, sandbox server, sandbox
 gateway, sandbox controller, the three data stores, and the LiteLLM proxy when you enable it all
 share the pod network and talk over plain HTTP. The control is that only first-party workloads run
-there. Dreadnode ships no service mesh and no in-cluster mTLS, and adding one is not required for a
+there. AutoHunt ships no service mesh and no in-cluster mTLS, and adding one is not required for a
 supported install.
 
 **Sandbox pods are outside that zone.** Sandboxes run agent code that is untrusted by design. The
@@ -194,7 +194,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: dreadnode-api
+              app.kubernetes.io/name: autohunt-api
               app.kubernetes.io/instance: <release>
       ports:
         - { port: 8123, protocol: TCP }
@@ -219,7 +219,7 @@ spec:
             matchExpressions:
               - key: app.kubernetes.io/name
                 operator: In
-                values: [dreadnode-api, dreadnode-litellm]
+                values: [autohunt-api, autohunt-litellm]
       ports:
         - { port: 5432, protocol: TCP }
 ---
@@ -239,7 +239,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: dreadnode-api
+              app.kubernetes.io/name: autohunt-api
               app.kubernetes.io/instance: <release>
         # The bucket bootstrap Job also carries name=minio, so match its component
         - podSelector:
@@ -346,7 +346,7 @@ Keeping sandboxes off the data stores is better done from the other side, with t
 above. PostgreSQL and ClickHouse do not need direct sandbox connections; MinIO does.
 Keep the sandbox peer in the MinIO policy so internal storage downloads continue to work.
 
-Sandboxes land in the release namespace by default. `dreadnode-sandbox-server.kubernetes.namespace`
+Sandboxes land in the release namespace by default. `autohunt-sandbox-server.kubernetes.namespace`
 pins them elsewhere, which makes the boundary easier to name — but a `from: podSelector` peer only
 matches pods in the policy’s own namespace, so pinning means adding a `namespaceSelector` to the
 MinIO policy above or object storage access stops working.

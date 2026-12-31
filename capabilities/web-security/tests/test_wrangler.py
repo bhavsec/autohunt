@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-# The shared conftest.py stub (dreadnode.agents.tools) is installed before
+# The shared conftest.py stub (autohunt.agents.tools) is installed before
 # this module loads, so the toolset imports cleanly without the real SDK.
 
 MODULE_PATH = Path(__file__).resolve().parent.parent / "tools" / "wrangler.py"

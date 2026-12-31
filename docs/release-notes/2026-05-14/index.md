@@ -28,7 +28,7 @@ Free-text search lands in hosted evaluation trajectories this week, alongside se
 ## Improvements
 
 - **AIRT auto-discovery with updated capability counts.** The AIRT CLI now auto-discovers attacks, transforms, and scorers at runtime (61 attacks, 547 transforms, 141 scorers), and capability counts in the hub accurately reflect these results.
-- **Simplified AIRT workspace layout.** The AI red-teaming capability uses a cleaner `~/.dreadnode/airt/[org]/[workspace]/` workspace structure with improved error messages and input validation.
+- **Simplified AIRT workspace layout.** The AI red-teaming capability uses a cleaner `~/.autohunt/airt/[org]/[workspace]/` workspace structure with improved error messages and input validation.
 - **Settings sidebar grouped into Personal vs Organization.** Secrets and Chat Models are now clearly labeled as Personal, separate from Organization settings.
 - **AIRT assessments Details glossary consolidated.** The Details section now shows a single glossary popover at the section header instead of three separate per-cell tooltips.
 - **Optimization job sidebar shows author email.** The optimization job sidebar now displays the author’s email instead of a raw user UUID, consistent with Evaluation and Training job lists.
@@ -39,7 +39,7 @@ Free-text search lands in hosted evaluation trajectories this week, alongside se
 ## Fixes
 
 - **AIRT CLI runs now appear in the platform UI.** Assessment creation was silently succeeding without connecting to the platform; AIRT CLI runs now correctly appear in the UI and analytics.
-- **`ModuleNotFoundError` in UV tool and managed Python environments resolved.** AI red-teaming workflows no longer fail with `ModuleNotFoundError: No module named dreadnode` in UV tool, container, and managed Python environments.
+- **`ModuleNotFoundError` in UV tool and managed Python environments resolved.** AI red-teaming workflows no longer fail with `ModuleNotFoundError: No module named autohunt` in UV tool, container, and managed Python environments.
 - **TUI tool output and XMLModel serialization fixed.** TUI tool output no longer gets clipped after completion, and XMLModel serialization no longer crashes on NUL bytes or ANSI escape sequences.
 - **ASR values display consistently as percentages.** Attack Success Rate values now render as percentages across all AIRT views — no more mixed decimal/percentage formatting.
 - **All 15 AIRT goal categories now surfaced.** The AI red-teaming agent now offers all 15 goal categories (including `reasoning_exploitation`, `supply_chain`, and `resource_exhaustion`) instead of only 9.
@@ -49,4 +49,4 @@ Free-text search lands in hosted evaluation trajectories this week, alongside se
 - **Deep links to evaluation samples no longer show ‘sample not found’.** Navigating directly to a specific evaluation sample via deep link now loads correctly.
 - **`projects` command in TUI scoped to current workspace.** The `projects` TUI command now loads projects for the active workspace only.
 - **`ProcessJudge` no longer crashes on rubrics mentioning `.yaml`.** Plaintext rubrics that reference a `.yaml` filename no longer trigger `OSError: File name too long`.
-- **Docs code blocks render `--` flags with correct spacing.** Geist Mono ligatures are disabled in docs code blocks, so `dn --capability` no longer renders as `dn--capability`.
+- **Docs code blocks render `--` flags with correct spacing.** Geist Mono ligatures are disabled in docs code blocks, so `ah --capability` no longer renders as `dn--capability`.

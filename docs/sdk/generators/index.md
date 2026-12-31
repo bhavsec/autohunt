@@ -1,10 +1,10 @@
-# dreadnode.generators
+# autohunt.generators
 
 Source: [https://docs.dreadnode.io/sdk/generators/](https://docs.dreadnode.io/sdk/generators/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.generators module.
+> API reference for the autohunt.generators module.
 
 Chats are used pre and post generation to hold messages.
 
@@ -3135,7 +3135,7 @@ or a base64 encoded JSON/YAML string.
 Example
 
 ```python
-from dreadnode.generators import HTTPGenerator
+from autohunt.generators import HTTPGenerator
 
 
 spec = r"""
@@ -3238,7 +3238,7 @@ autocompletion when creating configuration dictionaries in your IDE.
 Example
 
 ```python
-from dreadnode.generators import HTTPGenerator
+from autohunt.generators import HTTPGenerator
 
 
 openai_api = HTTPGenerator.for_json_endpoint(
@@ -3362,7 +3362,7 @@ from a Jinja2 template and the response is parsed with a Regex or another templa
 Example
 
 ```python
-from dreadnode.generators import HTTPGenerator
+from autohunt.generators import HTTPGenerator
 
 
 text_api = HTTPGenerator.for_text_endpoint(

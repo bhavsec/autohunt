@@ -11,8 +11,8 @@ A hook is an `async` function that fires on a specific agent event. Hooks are mi
 **hooks/observer.py**
 
 ```python
-from dreadnode.agents.events import ToolError
-from dreadnode.core.hook import hook
+from autohunt.agents.events import ToolError
+from autohunt.core.hook import hook
 
 
 
@@ -114,8 +114,8 @@ async def log_tool_error(event: ToolError) -> None:
 | `scorers` | List of `Scorer`s run after `when` passes. Each scorer attaches a metric series to `event.metrics`. |
 
 ```python
-from dreadnode.agents.events import GenerationStep
-from dreadnode.core.hook import hook
+from autohunt.agents.events import GenerationStep
+from autohunt.core.hook import hook
 
 
 
@@ -172,7 +172,7 @@ Every hook subscribes to one event type. The runtime emits a fixed catalog; the 
 
 Subscribing to `AgentStep` covers all step subclasses **except** `ReactStep` — reactions trigger their own steps, and the runtime suppresses the cascade so a hook listening to `AgentStep` doesn’t fire on its own reaction. Use `@hook(ReactStep)` explicitly when you need that.
 
-The full event surface lives at [`dreadnode.agents.events`](../../sdk/agents/index.md).
+The full event surface lives at [`autohunt.agents.events`](../../sdk/agents/index.md).
 
 <a id="reactions"></a>
 
@@ -189,9 +189,9 @@ A hook can return a `Reaction` to influence the runtime. Returning `None` (or ha
 | `Fail(error=...)` | End the turn with an error. The error propagates to the caller. |
 
 ```python
-from dreadnode.agents.events import GenerationStep
-from dreadnode.agents.reactions import Fail, Finish
-from dreadnode.core.hook import hook
+from autohunt.agents.events import GenerationStep
+from autohunt.agents.reactions import Fail, Finish
+from autohunt.core.hook import hook
 
 
 
@@ -222,8 +222,8 @@ from collections import defaultdict
 from uuid import UUID
 
 
-from dreadnode.agents.events import AgentEnd, ToolError
-from dreadnode.core.hook import hook
+from autohunt.agents.events import AgentEnd, ToolError
+from autohunt.core.hook import hook
 
 
 
@@ -262,8 +262,8 @@ When a hook spawns work that itself produces events (an internal subagent run, a
 from contextvars import ContextVar
 
 
-from dreadnode.agents.events import AgentEnd
-from dreadnode.core.hook import hook
+from autohunt.agents.events import AgentEnd
+from autohunt.core.hook import hook
 
 
 
@@ -292,4 +292,4 @@ The bundled `self-improvement` capability uses this pattern to avoid recursing o
 
 ## Reference
 
-The full hook API — `Hook`, `Condition`, `Scorer`, the event types, and the reaction classes — lives at [`dreadnode.agents.events`](../../sdk/agents/index.md) and [`dreadnode.core.hook`](../../sdk/capabilities/index.md).
+The full hook API — `Hook`, `Condition`, `Scorer`, the event types, and the reaction classes — lives at [`autohunt.agents.events`](../../sdk/agents/index.md) and [`autohunt.core.hook`](../../sdk/capabilities/index.md).

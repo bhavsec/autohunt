@@ -4,9 +4,9 @@ Source: [https://docs.dreadnode.io/self-hosting/connect-clients/](https://docs.d
 
 <a id="_top"></a>
 
-> Point the Dreadnode TUI, CLI, and SDK at a self-hosted deployment — profiles, environment variables, flags, and which one wins.
+> Point the AutoHunt TUI, CLI, and SDK at a self-hosted deployment — profiles, environment variables, flags, and which one wins.
 
-Every Dreadnode client defaults to the hosted platform at `https://app.dreadnode.io`. Pointing one
+Every AutoHunt client defaults to the hosted platform at `https://app.dreadnode.io`. Pointing one
 at your own deployment means supplying two things: a **server URL** and an **API key**. This page
 is the canonical explanation of how they are supplied and which source wins — the TUI, CLI, and
 SDK all resolve them identically.
@@ -25,9 +25,9 @@ Each user does this once, on their own machine.
 
 | Way | Persists | Use it for |
 | --- | --- | --- |
-| **Saved profile** | Yes, in `~/.dreadnode/` | Anyone working against the deployment day to day |
+| **Saved profile** | Yes, in `~/.autohunt/` | Anyone working against the deployment day to day |
 | **Environment variables** | No, only the shell | CI, containers, disposable shells |
-| **Per-invocation flags** | No | One-off commands, and automation that must not touch `~/.dreadnode/` |
+| **Per-invocation flags** | No | One-off commands, and automation that must not touch `~/.autohunt/` |
 
 <a id="a-saved-profile"></a>
 
@@ -37,7 +37,7 @@ The normal path. Log in once, naming the profile so it does not collide with a h
 login:
 
 ```bash
-dn login --server https://dreadnode.acme.internal --profile acme-prod
+ah login --server https://dreadnode.acme.internal --profile acme-prod
 ```
 
 That opens the browser device-code flow and saves the resulting key. To skip the browser — for a
@@ -45,7 +45,7 @@ machine account, or when the browser cannot reach the deployment — pass an exi
 instead:
 
 ```bash
-dn login --server https://dreadnode.acme.internal --profile acme-prod dn_key_abc123
+ah login --server https://dreadnode.acme.internal --profile acme-prod dn_key_abc123
 ```
 
 The TUI, CLI, and SDK all read the same saved profiles, so one login covers all three.
@@ -54,22 +54,22 @@ The TUI, CLI, and SDK all read the same saved profiles, so one login covers all 
 
 ### Environment variables
 
-A shell that exports these behaves like a disposable profile, and never writes to `~/.dreadnode/`:
+A shell that exports these behaves like a disposable profile, and never writes to `~/.autohunt/`:
 
 | Variable | Meaning |
 | --- | --- |
-| `DREADNODE_SERVER` | Platform API URL |
-| `DREADNODE_API_KEY` | Platform API key |
-| `DREADNODE_ORGANIZATION` | Default organization |
-| `DREADNODE_WORKSPACE` | Default workspace |
-| `DREADNODE_PROJECT` | Default project |
+| `AUTOHUNT_SERVER` | Platform API URL |
+| `AUTOHUNT_API_KEY` | Platform API key |
+| `AUTOHUNT_ORGANIZATION` | Default organization |
+| `AUTOHUNT_WORKSPACE` | Default workspace |
+| `AUTOHUNT_PROJECT` | Default project |
 
 ```bash
-export DREADNODE_SERVER=https://dreadnode.acme.internal
-export DREADNODE_API_KEY=dn_key_...
-export DREADNODE_ORGANIZATION=acme
-export DREADNODE_WORKSPACE=main
-dn evaluation list
+export AUTOHUNT_SERVER=https://dreadnode.acme.internal
+export AUTOHUNT_API_KEY=dn_key_...
+export AUTOHUNT_ORGANIZATION=acme
+export AUTOHUNT_WORKSPACE=main
+ah evaluation list
 ```
 
 <a id="per-invocation-flags"></a>
@@ -80,9 +80,9 @@ dn evaluation list
 where parallel jobs would otherwise race on profile writes:
 
 ```bash
-dn task sync ./tasks \
+ah task sync ./tasks \
   --server https://dreadnode.acme.internal \
-  --api-key "$DREADNODE_API_KEY" \
+  --api-key "$AUTOHUNT_API_KEY" \
   --organization acme
 ```
 
@@ -99,13 +99,13 @@ credentials; it does not change permissions or the API server URL.
   resolve and reach that endpoint.
 
 ```bash
-export DREADNODE_NETWORK=cluster
+export AUTOHUNT_NETWORK=cluster
 ```
 
 In Python, an explicit connection setting overrides the environment:
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 dn.configure(network="cluster")
@@ -148,7 +148,7 @@ silently resolving them:
 | `--api-key` without `--server` | `--api-key requires --server` |
 
 The reasoning is the same in all three: a profile already carries a URL and a key, so pairing it
-with either would leave which value applies ambiguous. `dn login` is the
+with either would leave which value applies ambiguous. `ah login` is the
 exception: combining `--server` with `--profile` names the profile where that
 server login will be saved.
 
@@ -176,11 +176,11 @@ errors rather than a clear message.
 Profiles are how you keep a hosted account and an on-prem deployment side by side:
 
 ```bash
-dn login --profile saas                                              # hosted
-dn login --server https://dreadnode.acme.internal --profile acme     # on-prem
+ah login --profile saas                                              # hosted
+ah login --server https://dreadnode.acme.internal --profile acme     # on-prem
 
 
-dn evaluation list --profile acme
+ah evaluation list --profile acme
 ```
 
 Inside the TUI, `/profile` opens the saved-profile picker and `/login` switches deployments.
@@ -188,7 +188,7 @@ Inside the TUI, `/profile` opens the saved-profile picker and `/login` switches 
 Before anything consequential, confirm which one you are pointed at:
 
 ```bash
-dn whoami
+ah whoami
 ```
 
 It prints the active profile, user, org, workspace, project, and server URL. Add `--json` for
@@ -202,8 +202,8 @@ Two different things, and the names invite confusion:
 
 | Flag | Points at |
 | --- | --- |
-| `--server` | The **platform** API — your Dreadnode deployment |
-| `--runtime-server` | An already-running local **agent runtime** started by `dn serve` |
+| `--server` | The **platform** API — your AutoHunt deployment |
+| `--runtime-server` | An already-running local **agent runtime** started by `ah serve` |
 
 Self-hosting changes `--server`. It has no bearing on `--runtime-server`, which stays local to the
 operator’s machine unless you deliberately share a runtime.
@@ -220,7 +220,7 @@ The device-code login flow completes in a browser, and that browser must reach t
 URL the CLI is using. On a laptop with VPN or split-horizon DNS this is usually fine.
 
 When it is not — a jump host, a headless CI runner, or a network where the browser and the shell
-resolve different things — skip the flow and pass a machine API key to `dn login`, or use
+resolve different things — skip the flow and pass a machine API key to `ah login`, or use
 `--server` with `--api-key` per invocation. Create scoped machine keys rather than sharing an
 interactive user’s key.
 
@@ -234,7 +234,7 @@ interactive user’s key.
 | Connection refused or timeout | DNS resolves elsewhere, or the host is not reachable from this network |
 | Redirect loops, or cookies not sticking | Scheme mismatch — a client using HTTP against an HTTPS deployment, or the reverse |
 | `401 Unauthorized` | The key is wrong, revoked, or belongs to a different deployment |
-| Commands reach the wrong platform | A `DREADNODE_SERVER` in the shell is overriding the profile — check `dn whoami` |
+| Commands reach the wrong platform | A `AUTOHUNT_SERVER` in the shell is overriding the profile — check `ah whoami` |
 | `--profile and --server are mutually exclusive` | Pass one or the other; the profile already carries a URL |
 
 <a id="related"></a>

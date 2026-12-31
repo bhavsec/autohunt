@@ -1,15 +1,15 @@
-# dreadnode.policies
+# autohunt.policies
 
 Source: [https://docs.dreadnode.io/sdk/policies/](https://docs.dreadnode.io/sdk/policies/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.policies module.
+> API reference for the autohunt.policies module.
 
 Per-session behavioral policies — agent-control hooks bound to a session.
 
 A :class:`SessionPolicy` is a Pydantic-modelled class with hook methods,
-mirroring the :class:`~dreadnode.agents.tools.Toolset` pattern: subclass,
+mirroring the :class:`~autohunt.agents.tools.Toolset` pattern: subclass,
 declare config as fields, decorate methods with `@hook(EventType)`,
 and the runtime collects them via :meth:`SessionPolicy.get_hooks` at
 turn start.
@@ -45,7 +45,7 @@ Headless mode + LLM-judged tool-call gating.
 
 The runtime auto-denies `ask_user()` (inherited
 `is_autonomous=True`), applies a per-turn step budget that defaults to
-:data:`~dreadnode.app.config.DEFAULT_AUTONOMOUS_MAX_STEPS`, and runs every
+:data:`~autohunt.app.config.DEFAULT_AUTONOMOUS_MAX_STEPS`, and runs every
 tool call past a :class:`ProcessJudge` for allow/deny.
 
 Scope can be configured two ways:
@@ -141,7 +141,7 @@ chat with multiple turns each gets the full budget.
 
 Product surfaces that run unattended (`--auto`, `--print`, `/auto`,
 background sessions, runtime optimization trials) pass an explicit budget
-of :data:`~dreadnode.app.config.DEFAULT_AUTONOMOUS_MAX_STEPS`; the policy
+of :data:`~autohunt.app.config.DEFAULT_AUTONOMOUS_MAX_STEPS`; the policy
 type itself stays budget-neutral so library callers opt in deliberately.
 
 <a id="interactivesessionpolicy"></a>
@@ -178,7 +178,7 @@ Per-policy configuration goes in normal Pydantic fields (e.g.
 typos in `resolve_policy` payloads fail loudly. `Hook` is in
 `ignored_types` so the metaclass leaves `@hook`-decorated
 methods alone instead of trying to interpret them as fields —
-same trick :class:`~dreadnode.agents.tools.Toolset` uses for
+same trick :class:`~autohunt.agents.tools.Toolset` uses for
 `ToolMethod` (which sidesteps it by inheriting from
 `property`).
 
@@ -196,7 +196,7 @@ Walks the MRO and returns every attribute that is a `Hook`
 descriptor, bound via :meth:`Hook.__get__`. Inherited hooks
 are included; subclass attributes of the same name shadow
 superclass ones (first occurrence in MRO order wins,
-mirroring :meth:`~dreadnode.agents.tools.Toolset.get_tools`).
+mirroring :meth:`~autohunt.agents.tools.Toolset.get_tools`).
 
 <a id="needs_permission_bridge-1"></a>
 
@@ -223,7 +223,7 @@ required_facets() -> set[PolicyFacet]
 Policy facets this policy needs the engine to honor.
 
 Mirrors an engine’s :meth:`describe_enforcement`; the runtime reconciles
-the two (see `dreadnode.policies.reconciliation` and CAP-EGOV-\*). The
+the two (see `autohunt.policies.reconciliation` and CAP-EGOV-\*). The
 base requires autonomy handling and — when a human is in the loop —
 tool-approval HITL. Subclasses extend.
 

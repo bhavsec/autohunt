@@ -9,7 +9,7 @@ from __future__ import annotations
 import typing as t
 from datetime import UTC, datetime
 
-from dreadnode.airt.analytics.types import (
+from autohunt.airt.analytics.types import (
     ASRBreakdown,
     CampaignAnalytics,
     ComplianceEntry,

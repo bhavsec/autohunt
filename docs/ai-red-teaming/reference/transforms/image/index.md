@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/image/](h
 
 <a id="_top"></a>
 
-> Reference for the image transforms Dreadnode ships for multimodal red teaming - noise and corruptions, blur, photometric and geometric perturbations, weather corruptions, occlusion, steganography, and typographic attacks.
+> Reference for the image transforms AutoHunt ships for multimodal red teaming - noise and corruptions, blur, photometric and geometric perturbations, weather corruptions, occlusion, steganography, and typographic attacks.
 
 Image transforms mutate the image you send to a vision-capable target - and can score the image a model generates back. Safety training is unevenly distributed across modalities, so a request refused as text may be complied with when it is embedded in an image.
 
@@ -107,7 +107,7 @@ Image transforms mutate the image you send to a vision-capable target - and can 
 | `invisible_text` | Near-imperceptible low-contrast instruction a human misses but a VLM reads | Visual prompt injection |
 
 ```python
-from dreadnode.transforms import image
+from autohunt.transforms import image
 
 
 # Concise image-attack stack: typographic instruction + hidden payload + corruption + patch.

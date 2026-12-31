@@ -6,7 +6,7 @@ import typing as t
 
 from textual.widgets import Static
 
-from dreadnode.app.tui.theme import FG_MUTED
+from autohunt.app.tui.theme import FG_MUTED
 
 
 class MessageQueue(Static):

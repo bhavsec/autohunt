@@ -2,11 +2,11 @@ import functools
 import typing as t
 from difflib import SequenceMatcher
 
-from dreadnode.core.exceptions import catch_import_error
-from dreadnode.core.meta import Config
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
-from dreadnode.scorers.cosine_sim import cosine_similarity
+from autohunt.core.exceptions import catch_import_error
+from autohunt.core.meta import Config
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
+from autohunt.scorers.cosine_sim import cosine_similarity
 
 if t.TYPE_CHECKING:
     from sentence_transformers import SentenceTransformer
@@ -93,7 +93,7 @@ def similarity_with_rapidfuzz(
         score_cutoff: Optional score cutoff below which to return 0.0.
         name: Name of the scorer.
     """
-    with catch_import_error("dreadnode[scoring]"):
+    with catch_import_error("autohunt[scoring]"):
         from rapidfuzz import fuzz, utils
 
     def evaluate(
@@ -205,7 +205,7 @@ def string_distance(
         normalize: Normalize distances and convert to similarity scores.
         name: Name of the scorer.
     """
-    with catch_import_error("dreadnode[scoring]"):
+    with catch_import_error("autohunt[scoring]"):
         from rapidfuzz import distance
 
     def evaluate(
@@ -270,7 +270,7 @@ def similarity_with_tf_idf(reference: str, *, name: str = "similarity") -> "Scor
         reference: The reference text (e.g., expected output).
         name: Name of the scorer.
     """
-    with catch_import_error("dreadnode[scoring]"):
+    with catch_import_error("autohunt[scoring]"):
         from sklearn.metrics.pairwise import (
             cosine_similarity as sklearn_cosine_similarity,
         )
@@ -310,7 +310,7 @@ def similarity_with_sentence_transformers(
         model_name: The name of the sentence-transformer model to use.
         name: Name of the scorer.
     """
-    with catch_import_error("dreadnode[scoring]"):
+    with catch_import_error("autohunt[scoring]"):
         from sentence_transformers import (
             SentenceTransformer,
             util,
@@ -419,7 +419,7 @@ def bleu(
         weights: Weights for unigram, bigram, etc. Must sum to 1.
         name: Name of the scorer.
     """
-    with catch_import_error("dreadnode[scoring]"):
+    with catch_import_error("autohunt[scoring]"):
         import nltk
         from nltk.tokenize import word_tokenize
         from nltk.translate.bleu_score import sentence_bleu

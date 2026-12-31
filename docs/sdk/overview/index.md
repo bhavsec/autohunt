@@ -4,12 +4,12 @@ Source: [https://docs.dreadnode.io/sdk/overview/](https://docs.dreadnode.io/sdk/
 
 <a id="_top"></a>
 
-> The Dreadnode Python SDK — install, configure, and the module layout every reference page assumes.
+> The AutoHunt Python SDK — install, configure, and the module layout every reference page assumes.
 
-The `dreadnode` package is the Python surface for everything the platform does: agents, datasets, evaluations, scorers, optimization, training, tracing, and capability authoring. Every reference page in this section is auto-generated from the SDK source, so signatures and docstrings track the code.
+The `autohunt` package is the Python surface for everything the platform does: agents, datasets, evaluations, scorers, optimization, training, tracing, and capability authoring. Every reference page in this section is auto-generated from the SDK source, so signatures and docstrings track the code.
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 dn.configure(
@@ -30,24 +30,24 @@ The SDK splits into one module per concern. Each row points at the reference pag
 
 | Module | What it gives you |
 | --- | --- |
-| [`dreadnode`](../main/index.md) | Top-level API: `configure`, `task`, `run`, `log_*`, types, meta annotations |
-| [`dreadnode.agents`](../agents/index.md) | `Agent`, `Tool`, `Toolset`, reactions, hooks, stopping conditions, MCP |
-| [`dreadnode.airt`](../airt/index.md) | Prebuilt attack studies for AI red teaming |
-| [`dreadnode.capabilities`](../capabilities/index.md) | `Capability`, `Worker`, loader, sync client, manifest types |
-| [`dreadnode.datasets`](../datasets/index.md) | `Dataset`, `LocalDataset`, `load_dataset` |
-| [`dreadnode.evaluations`](../evaluations/index.md) | `Evaluation`, sample events, the `@evaluation` decorator |
-| [`dreadnode.generators`](../generators/index.md) | `Chat`, `Message`, `Generator` (LiteLLM, HTTP, vLLM, Transformers) |
-| [`dreadnode.models`](../models/index.md) | `Model`, `LocalModel`, `load_model` |
-| [`dreadnode.optimization`](../optimization/index.md) | `Optimization`, backends, agent adapter, events |
-| [`dreadnode.samplers`](../samplers/index.md) | Sampling strategies for studies (Random, Grid, MAP-Elites, ZOO, Optuna…) |
-| [`dreadnode.scorers`](../scorers/index.md) | 100+ reusable scoring functions (safety, bias, format, security) |
-| [`dreadnode.storage`](../storage/index.md) | S3 / GCS / Azure / MinIO credentials, session store |
-| [`dreadnode.tools`](../tools/index.md) | Standard agent tools: `bash`, `python`, `read`, `write`, `fetch`, `grep`… |
-| [`dreadnode.tracing`](../tracing/index.md) | `Span`, `TaskSpan`, `study_span`, `trial_span`, OTLP exporters |
-| [`dreadnode.training`](../training/index.md) | Trainers (SFT, DPO, PPO) for Ray, Anyscale, Azure ML, Prime Intellect |
-| [`dreadnode.transforms`](../transforms/index.md) | 35+ transform families for prompt rewriting and attack construction |
+| [`autohunt`](../main/index.md) | Top-level API: `configure`, `task`, `run`, `log_*`, types, meta annotations |
+| [`autohunt.agents`](../agents/index.md) | `Agent`, `Tool`, `Toolset`, reactions, hooks, stopping conditions, MCP |
+| [`autohunt.airt`](../airt/index.md) | Prebuilt attack studies for AI red teaming |
+| [`autohunt.capabilities`](../capabilities/index.md) | `Capability`, `Worker`, loader, sync client, manifest types |
+| [`autohunt.datasets`](../datasets/index.md) | `Dataset`, `LocalDataset`, `load_dataset` |
+| [`autohunt.evaluations`](../evaluations/index.md) | `Evaluation`, sample events, the `@evaluation` decorator |
+| [`autohunt.generators`](../generators/index.md) | `Chat`, `Message`, `Generator` (LiteLLM, HTTP, vLLM, Transformers) |
+| [`autohunt.models`](../models/index.md) | `Model`, `LocalModel`, `load_model` |
+| [`autohunt.optimization`](../optimization/index.md) | `Optimization`, backends, agent adapter, events |
+| [`autohunt.samplers`](../samplers/index.md) | Sampling strategies for studies (Random, Grid, MAP-Elites, ZOO, Optuna…) |
+| [`autohunt.scorers`](../scorers/index.md) | 100+ reusable scoring functions (safety, bias, format, security) |
+| [`autohunt.storage`](../storage/index.md) | S3 / GCS / Azure / MinIO credentials, session store |
+| [`autohunt.tools`](../tools/index.md) | Standard agent tools: `bash`, `python`, `read`, `write`, `fetch`, `grep`… |
+| [`autohunt.tracing`](../tracing/index.md) | `Span`, `TaskSpan`, `study_span`, `trial_span`, OTLP exporters |
+| [`autohunt.training`](../training/index.md) | Trainers (SFT, DPO, PPO) for Ray, Anyscale, Azure ML, Prime Intellect |
+| [`autohunt.transforms`](../transforms/index.md) | 35+ transform families for prompt rewriting and attack construction |
 
-Most real code starts on `dreadnode.*` directly — `dn.task`, `dn.log_metric`, `dn.Agent` — and only reaches into submodules when you need something specific like `dn.scorers.exact_match` or `dn.transforms.cipher`.
+Most real code starts on `autohunt.*` directly — `dn.task`, `dn.log_metric`, `dn.Agent` — and only reaches into submodules when you need something specific like `dn.scorers.exact_match` or `dn.transforms.cipher`.
 
 <a id="idioms"></a>
 
@@ -57,7 +57,7 @@ Most real code starts on `dreadnode.*` directly — `dn.task`, `dn.log_metric`, 
 
 ### `dn.*` is the default instance
 
-Every top-level function on `dreadnode` is bound to a lazily-created `Dreadnode` instance. `dn.configure(...)`, `dn.run(...)`, and `dn.log_metric(...)` all operate on the same default. Construct your own `Dreadnode(...)` only when you need multiple isolated configurations in the same process.
+Every top-level function on `autohunt` is bound to a lazily-created `AutoHunt` instance. `dn.configure(...)`, `dn.run(...)`, and `dn.log_metric(...)` all operate on the same default. Construct your own `AutoHunt(...)` only when you need multiple isolated configurations in the same process.
 
 <a id="decorate-functions-to-track-them"></a>
 
@@ -66,7 +66,7 @@ Every top-level function on `dreadnode` is bound to a lazily-created `Dreadnode`
 Tasks, evaluations, and scorers are created by decorating a plain async function. The decorated object remembers the function and can be composed, executed, or logged without further setup.
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 @dn.task
@@ -143,8 +143,8 @@ Good entry points: `agent_with_tools.py`, `evaluation_with_scorers.py`, `optimiz
 
 ## Common confusion points
 
-- **Top-level re-exports duplicate domain pages.** `dn.Task`, `dn.Scorer`, `dn.Agent`, etc. render on [`dreadnode`](../main/index.md) *and* on the domain page. They’re the same class, just reached through different paths.
+- **Top-level re-exports duplicate domain pages.** `dn.Task`, `dn.Scorer`, `dn.Agent`, etc. render on [`autohunt`](../main/index.md) *and* on the domain page. They’re the same class, just reached through different paths.
 - **Capabilities are loaded, not `load_package`’d.** Use `dn.load_capability("./path")` for local directories and `dn pull` + `dn install` from the CLI for published bundles.
 - **“Environments” in the SDK are “tasks” everywhere else.** `dn.push_environment(...)` publishes what the app and CLI call a task; the registry URI is `environment://org/name:version`.
-- **`ApiClient` is the escape hatch.** When an endpoint doesn’t have a first-class SDK wrapper — billing, device-code login, hosted job submission, raw world control — drop to `from dreadnode.app.api.client import ApiClient`.
+- **`ApiClient` is the escape hatch.** When an endpoint doesn’t have a first-class SDK wrapper — billing, device-code login, hosted job submission, raw world control — drop to `from autohunt.app.api.client import ApiClient`.
 - **Tracing needs a run or span.** Calling `dn.log_metric(...)` outside of `dn.run(...)`, a `@dn.task`, or `dn.span(...)` warns and no-ops.

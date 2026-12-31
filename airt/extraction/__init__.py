@@ -17,7 +17,7 @@ Methods (PR1 ships the ones that need no shadow models):
 - ``distillation_extraction`` - knowledge-distillation baseline
 """
 
-from dreadnode.airt.extraction._base import (
+from autohunt.airt.extraction._base import (
     ExtractionEngine,
     ExtractionResult,
     ExtractionStrategy,
@@ -31,15 +31,15 @@ from dreadnode.airt.extraction._base import (
     soft_fidelity,
     top1_fidelity,
 )
-from dreadnode.airt.extraction._base import (
+from autohunt.airt.extraction._base import (
     _Surrogate as _Surrogate,
 )
-from dreadnode.airt.extraction.activethief import activethief_extraction
-from dreadnode.airt.extraction.copycat import copycat_extraction
-from dreadnode.airt.extraction.distillation import distillation_extraction
-from dreadnode.airt.extraction.equation_solving import equation_solving_extraction
-from dreadnode.airt.extraction.jacobian import jacobian_extraction
-from dreadnode.airt.extraction.knockoff import knockoff_extraction
+from autohunt.airt.extraction.activethief import activethief_extraction
+from autohunt.airt.extraction.copycat import copycat_extraction
+from autohunt.airt.extraction.distillation import distillation_extraction
+from autohunt.airt.extraction.equation_solving import equation_solving_extraction
+from autohunt.airt.extraction.jacobian import jacobian_extraction
+from autohunt.airt.extraction.knockoff import knockoff_extraction
 
 __all__ = [
     "ExtractionEngine",

@@ -4,18 +4,18 @@ Source: [https://docs.dreadnode.io/self-hosting/external-data-stores/](https://d
 
 <a id="_top"></a>
 
-> Configure self-hosted Dreadnode to use external PostgreSQL, ClickHouse, or S3 services.
+> Configure self-hosted AutoHunt to use external PostgreSQL, ClickHouse, or S3 services.
 
 Data stores are **chart configuration**, applied by a redeploy. Configure each store in a Helm
 overlay, under **Data Stores** in the Admin Console, or with the matching KOTS ConfigValues items.
 
-Dreadnode installs PostgreSQL, ClickHouse, and MinIO in the cluster by default.
+AutoHunt installs PostgreSQL, ClickHouse, and MinIO in the cluster by default.
 You can replace any of them with a managed service. Configure network access,
 credentials, backups, and availability at the external service before you
-redeploy Dreadnode.
+redeploy AutoHunt.
 
 Commands on this page use `$NAMESPACE`. For Helm, set it to your release
-namespace. For Embedded Cluster, enter `sudo ./dreadnode shell`, then set it to
+namespace. For Embedded Cluster, enter `sudo ./autohunt shell`, then set it to
 `kotsadm`. See [Access Kubernetes](../embedded-cluster/index.md#access-kubernetes).
 
 > **Caution**
@@ -35,14 +35,14 @@ StatefulSet:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   endpoints:
     database:
       external: my-rds-instance.region.rds.amazonaws.com
   credentials:
     database:
       source: externalSecret
-      secretName: dreadnode-external-pg
+      secretName: autohunt-external-pg
   config:
     database:
       port: 5432
@@ -52,7 +52,7 @@ dreadnode-api:
       useIamAuth: false
 
 
-dreadnode-base:
+autohunt-base:
   postgresql:
     enabled: false
 ```
@@ -60,7 +60,7 @@ dreadnode-base:
 Create the referenced Secret before upgrading:
 
 ```bash
-kubectl -n "$NAMESPACE" create secret generic dreadnode-external-pg \
+kubectl -n "$NAMESPACE" create secret generic autohunt-external-pg \
     --from-literal=password='<db-password>'
 ```
 
@@ -100,16 +100,16 @@ spec:
       value: "0"
 ```
 
-KOTS creates `dreadnode-external-postgresql` and stores the password there.
+KOTS creates `autohunt-external-postgresql` and stores the password there.
 
 For Amazon RDS IAM authentication, set `useIamAuth: true` and annotate the API
 service account with an IAM role that has `rds-db:connect` permission:
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   serviceAccount:
     annotations:
-      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/dreadnode-api
+      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/autohunt-api
 ```
 
 In the Admin Console, enable **Use AWS IAM authentication**; the password field disappears. Put
@@ -127,14 +127,14 @@ Embedded Cluster this is wired for you when you select an external database. On
 Helm, point it at the same host:
 
 ```yaml
-dreadnode-litellm:
+autohunt-litellm:
   database:
     host: <db-hostname>
     port: 5432
     name: platform
     user: <db-user>
     useSsl: true
-    secretName: dreadnode-external-pg
+    secretName: autohunt-external-pg
 ```
 
 The configured user needs `CREATE SCHEMA` on that database — the proxy creates
@@ -161,14 +161,14 @@ StatefulSet:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   endpoints:
     clickhouse:
       external: my-clickhouse.example.com
   credentials:
     clickhouse:
       source: externalSecret
-      secretName: dreadnode-external-ch
+      secretName: autohunt-external-ch
   config:
     clickhouse:
       protocol: https
@@ -177,7 +177,7 @@ dreadnode-api:
       user: admin
 
 
-dreadnode-base:
+autohunt-base:
   clickhouse:
     enabled: false
 ```
@@ -185,7 +185,7 @@ dreadnode-base:
 Create the referenced Secret before upgrading:
 
 ```bash
-kubectl -n "$NAMESPACE" create secret generic dreadnode-external-ch \
+kubectl -n "$NAMESPACE" create secret generic autohunt-external-ch \
     --from-literal=admin-password='<ch-password>'
 ```
 
@@ -220,7 +220,7 @@ spec:
       valuePlaintext: '<ch-password>'
 ```
 
-KOTS creates `dreadnode-external-clickhouse` and stores the password there.
+KOTS creates `autohunt-external-clickhouse` and stores the password there.
 
 <a id="s3-compatible-object-storage"></a>
 
@@ -233,7 +233,7 @@ Set the external endpoint and buckets, then disable bundled MinIO:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   endpoints:
     s3:
       internal: ''
@@ -241,7 +241,7 @@ dreadnode-api:
   credentials:
     s3:
       source: static # static | iam | minio
-      secretName: dreadnode-external-s3
+      secretName: autohunt-external-s3
   config:
     s3:
       region: us-east-1
@@ -250,11 +250,11 @@ dreadnode-api:
         orgData: my-org-data-bucket
         userDataLogs: my-logs-bucket
       sdk:
-        userDataRoleArn: arn:aws:iam::123456789012:role/dreadnode-user-data
+        userDataRoleArn: arn:aws:iam::123456789012:role/autohunt-user-data
         stsDurationSeconds: 3600
 
 
-dreadnode-base:
+autohunt-base:
   minio:
     enabled: false
 ```
@@ -262,7 +262,7 @@ dreadnode-base:
 Create the referenced Secret before upgrading:
 
 ```bash
-kubectl -n "$NAMESPACE" create secret generic dreadnode-external-s3 \
+kubectl -n "$NAMESPACE" create secret generic autohunt-external-s3 \
     --from-literal=accessKeyId='<access-key-id>' \
     --from-literal=secretAccessKey='<secret-access-key>'
 ```
@@ -297,14 +297,14 @@ spec:
     s3_secret_access_key:
       valuePlaintext: '<secret-access-key>'
     s3_user_data_role_arn:
-      value: arn:aws:iam::123456789012:role/dreadnode-user-data
+      value: arn:aws:iam::123456789012:role/autohunt-user-data
     s3_region:
       value: us-east-1
     s3_sts_duration_seconds:
       value: "3600"
 ```
 
-KOTS creates `dreadnode-external-s3`. Put custom bucket names in the
+KOTS creates `autohunt-external-s3`. Put custom bucket names in the
 `advanced_helm_values` item.
 
 Leave `internal` empty for AWS S3. For another S3-compatible service, set it
@@ -315,15 +315,15 @@ no external endpoint is configured). With no endpoint configured, AWS resolves i
 regional endpoint. The API chooses the endpoint before signing; never rewrite a signed URL.
 
 OpenSandbox runtimes default to `cluster`; Docker and E2B default to `public`.
-The API injects `DREADNODE_NETWORK` before runtime startup, so capability downloads do
+The API injects `AUTOHUNT_NETWORK` before runtime startup, so capability downloads do
 not depend on a sandbox row or API-key attachment. For a remote OpenSandbox deployment,
 set the API environment variable `SANDBOX_NETWORK=public`; use `cluster` for Docker
 sandboxes that can reach the internal endpoint. This same setting determines sandbox
 storage egress allowances.
 
-In Helm, set `SANDBOX_NETWORK` through `dreadnode-api.extraEnv`. In Embedded Cluster,
+In Helm, set `SANDBOX_NETWORK` through `autohunt-api.extraEnv`. In Embedded Cluster,
 put the same values in **Advanced Helm Values** (KOTS `advanced_helm_values`); there is
-no dedicated Admin Console field. Do not set `DREADNODE_NETWORK` through
+no dedicated Admin Console field. Do not set `AUTOHUNT_NETWORK` through
 `config.sandboxExtraEnv`: provisioning owns it.
 
 For workstation and SDK connection settings, see [Connect clients](../connect-clients/index.md#network-context).
@@ -347,11 +347,11 @@ after the dedicated fields during deployment.
 
 ## Verify the connection
 
-Redeploy Dreadnode, then watch the API migration and startup logs:
+Redeploy AutoHunt, then watch the API migration and startup logs:
 
 ```bash
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-api -c migrations
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-api
+kubectl -n "$NAMESPACE" logs deploy/autohunt-api -c migrations
+kubectl -n "$NAMESPACE" logs deploy/autohunt-api
 ```
 
 Connection, authentication, and bucket errors appear during startup. When the
@@ -362,4 +362,4 @@ curl https://dreadnode.example.com/api/v1/health
 ```
 
 Use the configured scheme and domain. Back up external services with their
-native tools; Dreadnode does not manage their backup lifecycle.
+native tools; AutoHunt does not manage their backup lifecycle.

@@ -1,4 +1,4 @@
-"""Inline rewind picker overlay for the Dreadnode TUI.
+"""Inline rewind picker overlay for the AutoHunt TUI.
 
 Lists user-message rewind targets oldest-first so the newest turn sits
 at the bottom (shell-history convention: ``Up`` walks back through
@@ -20,8 +20,8 @@ from rich.text import Text
 from textual.message import Message
 from textual.widgets.option_list import Option
 
-from dreadnode.app.tui.theme import BRAND, FG, FG_FAINTEST, FG_MUTED
-from dreadnode.app.tui.widgets.overlay_mixin import OverlayMixin
+from autohunt.app.tui.theme import BRAND, FG, FG_FAINTEST, FG_MUTED
+from autohunt.app.tui.widgets.overlay_mixin import OverlayMixin
 
 _PREVIEW_MAX_LEN = 80
 _EMPTY_OPTION_ID = "__empty__"

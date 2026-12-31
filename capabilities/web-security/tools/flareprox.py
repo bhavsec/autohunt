@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Annotated
 
 import httpx
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 
 # Minimal Cloudflare Worker that proxies requests to a target specified via
 # X-Target-URL header or ?url= query parameter. Only a small allowlist of

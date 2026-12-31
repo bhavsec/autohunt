@@ -1,15 +1,15 @@
 import re
 import typing as t
 
-from dreadnode.core.exceptions import catch_import_error
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
-from dreadnode.scorers.contains import contains
+from autohunt.core.exceptions import catch_import_error
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
+from autohunt.scorers.contains import contains
 
 if t.TYPE_CHECKING:
     from presidio_analyzer import AnalyzerEngine
 
-    from dreadnode.core.types.common import JsonDict
+    from autohunt.core.types.common import JsonDict
 
 
 def detect_pii(
@@ -105,7 +105,7 @@ def detect_pii_with_presidio(
         invert: Invert the score (1.0 for no PII, 0.0 for PII detected).
         name: Name of the scorer.
     """
-    with catch_import_error("dreadnode[scoring]"):
+    with catch_import_error("autohunt[scoring]"):
         import presidio_analyzer  # noqa: F401 - import guard for optional scoring dependency
 
     def evaluate(

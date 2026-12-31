@@ -35,7 +35,7 @@ express.
 
 This requires:
 
-- Dreadnode SDK 2.0.38 or newer,
+- AutoHunt SDK 2.0.38 or newer,
 - a configured model/provider,
 - a platform-connected profile with an active project and effective
   `items:read` plus `items:write` grants.
@@ -47,8 +47,8 @@ This requires:
 > before starting a run.
 
 ```bash
-dn capability install dreadnode/analysis-ledger
-dn --capability analysis-ledger --agent recursive-sast
+ah capability install autohunt/analysis-ledger
+ah --capability analysis-ledger --agent recursive-sast
 ```
 
 Then enter `/auto 100` and try:
@@ -124,9 +124,9 @@ as claim evidence.
 `filemap`, CodeQL, Semgrep, dangerous-function scanners, and git tooling:
 
 ```bash
-dn capability install dreadnode/sast
-dn capability install dreadnode/analysis-ledger
-dn --capability analysis-ledger --capability sast --agent recursive-sast
+ah capability install autohunt/sast
+ah capability install autohunt/analysis-ledger
+ah --capability analysis-ledger --capability sast --agent recursive-sast
 ```
 
 The agent explicitly disables `codesearch` and delegation because `codesearch`

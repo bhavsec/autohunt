@@ -29,8 +29,8 @@ from pydantic_xml.element import SearchMode
 from pydantic_xml.model import XmlEntityInfo
 from pydantic_xml.typedefs import EntityLocation, NsMap
 
-from dreadnode.generators.exceptions import MissingModelError
-from dreadnode.generators.utils import (
+from autohunt.generators.exceptions import MissingModelError
+from autohunt.generators.utils import (
     escape_xml,
     sanitize_xml_data,
     to_xml_tag,

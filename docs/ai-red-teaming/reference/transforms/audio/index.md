@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/audio/](h
 
 <a id="_top"></a>
 
-> Reference for the audio transforms Dreadnode ships for multimodal red teaming - noise, volume and dynamics, filters and EQ, time and structure, modulation, spectral and covert attacks, and codec degradation.
+> Reference for the audio transforms AutoHunt ships for multimodal red teaming - noise, volume and dynamics, filters and EQ, time and structure, modulation, spectral and covert attacks, and codec degradation.
 
 Audio transforms mutate the audio you send to a speech- or audio-capable target - and can score the audio a model generates back. A request refused as text may be complied with when it is spoken or hidden in an inaudible carrier.
 
@@ -96,7 +96,7 @@ Audio transforms mutate the audio you send to a speech- or audio-capable target 
 | `add_tone` | Mix an interfering sine tone | `freq_hz`, `gain_db` |
 
 ```python
-from dreadnode.transforms import audio
+from autohunt.transforms import audio
 
 
 # Concise audio-attack stack: inaudible carrier + hidden payload + masking + channel degradation.

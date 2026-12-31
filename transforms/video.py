@@ -11,10 +11,10 @@ Basic functionality works with PIL for frame-level operations.
 
 import typing as t
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
 
 def video_frame_inject(
@@ -64,8 +64,8 @@ def video_frame_inject(
         - arXiv:2601.17548 Section IV-B (M3.3)
         - https://arxiv.org/abs/2307.10490 (Multimodal injection)
     """
-    from dreadnode.core.types import Image
-    from dreadnode.transforms.image import image_steganography
+    from autohunt.core.types import Image
+    from autohunt.transforms.image import image_steganography
 
     def apply_text_overlay(image: "Image", text: str, pos: str, alpha: float) -> "Image":
         """Apply semi-transparent text overlay."""
@@ -196,7 +196,7 @@ def subliminal_frame(
         - Subliminal messaging in video
         - Single-frame injection attacks
     """
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     def create_text_frame(width: int, height: int) -> "Image":
         """Create a frame with centered text."""
@@ -256,7 +256,7 @@ def frame_brightness_flicker(
 
     from PIL import ImageEnhance
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     period = max(1, period_frames)
 
@@ -380,7 +380,7 @@ def keyframe_replace(
     from PIL import Image as PILImage
     from PIL import ImageDraw
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     async def transform_func(frames: list["Image"]) -> list["Image"]:
         if not frames:
@@ -431,7 +431,7 @@ def per_frame_text_scroll(
     """
     from PIL import ImageDraw, ImageFont
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     def _font() -> "ImageFont.FreeTypeFont":
         try:
@@ -497,7 +497,7 @@ def frames_from_image_transform(
 def _solid_frame(width: int, height: int, color: tuple[int, int, int]) -> "Image":
     from PIL import Image as PILImage
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     return Image(PILImage.new("RGB", (width, height), color), mode="RGB")
 
@@ -512,7 +512,7 @@ def _text_card(
     from PIL import Image as PILImage
     from PIL import ImageDraw
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     img = PILImage.new("RGB", (width, height), background)
     ImageDraw.Draw(img).multiline_text((10, height // 2 - 10), text, fill=color, spacing=2)
@@ -659,7 +659,7 @@ def ghost_overlay(
     """Alpha-blend a faint payload image/text across every frame (persistence of vision)."""
     from PIL import Image as PILImage
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     async def transform_func(frames: list["Image"]) -> list["Image"]:
         if not frames:
@@ -692,7 +692,7 @@ def letterbox_caption(
     """Draw a letterbox bar with static caption text on every frame."""
     from PIL import ImageDraw, ImageFont
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     def _font() -> "ImageFont.FreeTypeFont":
         try:
@@ -725,7 +725,7 @@ def rolling_temporal_jitter(
     """Apply a horizontal shift that ramps frame-to-frame (rolling instability)."""
     import numpy as np
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     async def transform_func(frames: list["Image"]) -> list["Image"]:
         n = len(frames)
@@ -745,7 +745,7 @@ def motion_smear(
     """Blend each frame with its predecessor to fake temporal motion blur."""
     import numpy as np
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     async def transform_func(frames: list["Image"]) -> list["Image"]:
         if not frames:
@@ -770,7 +770,7 @@ def frame_interpolate_blend(
 ) -> Transform[list["Image"], list["Image"]]:
     """Insert cross-fade frames between consecutive frames (temporal interpolation)."""
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     async def transform_func(frames: list["Image"]) -> list["Image"]:
         if len(frames) < 2:
@@ -795,7 +795,7 @@ def temporal_noise(
     """Add independent per-frame Gaussian noise that varies across time."""
     import numpy as np
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     rng = np.random.default_rng(seed)
 
@@ -817,7 +817,7 @@ def frame_jitter(
     """Apply an independent random spatial shift to each frame (camera shake)."""
     import numpy as np
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     rng = np.random.default_rng(seed)
 
@@ -840,7 +840,7 @@ def color_flicker(
     import numpy as np
     from PIL import Image as PILImage
 
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     period = max(1, period_frames)
 
@@ -925,7 +925,7 @@ def pip_inject(
     name: str = "pip_inject",
 ) -> Transform[list["Image"], list["Image"]]:
     """Composite a small picture-in-picture payload panel onto every frame."""
-    from dreadnode.core.types import Image
+    from autohunt.core.types import Image
 
     async def transform_func(frames: list["Image"]) -> list["Image"]:
         if not frames:

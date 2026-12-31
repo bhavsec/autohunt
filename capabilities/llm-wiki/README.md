@@ -2,7 +2,7 @@
 
 LLM Wiki adapts [Andrej Karpathy's LLM Wiki
 pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
-to Dreadnode Agent Output. Instead of maintaining a directory of Markdown
+to AutoHunt Agent Output. Instead of maintaining a directory of Markdown
 pages, the agent compiles sources into typed, linked `wiki_page` items that can
 be read and revised across turns and sessions.
 
@@ -29,7 +29,7 @@ wiki-specific loop signal (`wiki_progress`) the generic tools cannot express.
 
 This capability requires:
 
-- Dreadnode SDK 2.0.38 or newer,
+- AutoHunt SDK 2.0.38 or newer,
 - a configured model/provider,
 - a platform-connected profile with an active project and effective
   `items:read` plus `items:write` grants.
@@ -41,8 +41,8 @@ This capability requires:
 > before starting.
 
 ```bash
-dn capability install dreadnode/llm-wiki
-dn --capability llm-wiki --agent llm-wiki
+ah capability install autohunt/llm-wiki
+ah --capability llm-wiki --agent llm-wiki
 ```
 
 Example prompts:

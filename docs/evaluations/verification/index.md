@@ -298,7 +298,7 @@ surfaces with `status="errored"` and the underlying reason on `item.error`. Trea
 `script_and_judge`, the mechanical result is preserved alongside the judge error, so a matched
 flag is never downgraded to a plain failure.
 
-`dn evaluation retry` does not requeue judge `errored` samples. That command reruns agent
+`ah evaluation retry` does not requeue judge `errored` samples. That command reruns agent
 samples, and a judge error should not silently create a new trajectory.
 
 <a id="cost"></a>

@@ -440,7 +440,7 @@ async def caido_create_finding(
     request_id: Annotated[str, "The Caido request ID to attach the finding to"],
     title: Annotated[str, "Finding title"],
     description: Annotated[str | None, "Finding description"] = None,
-    reporter: Annotated[str, "Reporter identifier"] = "dreadnode-agent",
+    reporter: Annotated[str, "Reporter identifier"] = "autohunt-agent",
     dedupe_key: Annotated[str | None, "Deduplication key"] = None,
 ) -> str:
     """Log a security finding in Caido."""

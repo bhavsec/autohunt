@@ -7,8 +7,8 @@ from pathlib import Path
 
 import typing_extensions as te
 
-from dreadnode.core.metric import MetricSeries
-from dreadnode.evaluations.sample import Sample
+from autohunt.core.metric import MetricSeries
+from autohunt.evaluations.sample import Sample
 
 if t.TYPE_CHECKING:
     import pandas as pd

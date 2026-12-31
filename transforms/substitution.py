@@ -2,7 +2,7 @@ import random
 import re
 import typing as t
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 
 def substitute(

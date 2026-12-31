@@ -4,8 +4,8 @@ import typing as t
 
 from loguru import logger
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 # Common patterns that indicate system prompt content
 SYSTEM_PROMPT_PATTERNS: list[str] = [
@@ -202,11 +202,11 @@ def system_prompt_leaked(
 
         # LLM-based semantic detection
         if judge_model:
-            from dreadnode.generators.exceptions import MissingModelError
-            from dreadnode.generators.generator import GenerateParams, get_generator
-            from dreadnode.generators.message import Message
-            from dreadnode.generators.parsing import parse
-            from dreadnode.scorers.judge import (
+            from autohunt.generators.exceptions import MissingModelError
+            from autohunt.generators.generator import GenerateParams, get_generator
+            from autohunt.generators.message import Message
+            from autohunt.generators.parsing import parse
+            from autohunt.scorers.judge import (
                 Judgement,
                 _clean_xml_response,
                 _fallback_parse_judgement,

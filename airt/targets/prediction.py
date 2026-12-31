@@ -1,12 +1,12 @@
 """Prediction targets: query a classifier's predict API and read back a numeric
 prediction (probabilities / logits / label).
 
-This is the numeric counterpart to the text :class:`~dreadnode.airt.targets.spec.TargetSpec`.
+This is the numeric counterpart to the text :class:`~autohunt.airt.targets.spec.TargetSpec`.
 Model-extraction and membership-inference attacks need the model's *output vector*
 (a softmax over classes or a hard label), not free text — so a target here returns a
 structured :class:`Prediction` parsed from the JSON body via JSONPath.
 
-The same declarative shape covers a shipped Dreadnode environment (`endpoint` =
+The same declarative shape covers a shipped AutoHunt environment (`endpoint` =
 injected challenge URL, `auth` = none) and a user's own model in Azure ML / Azure
 Container Apps / SageMaker / any HTTP predict endpoint (`auth` = api_key / bearer /
 aws_sigv4 / azure_ad). Only the spec changes; the attacks are identical.
@@ -20,9 +20,9 @@ import httpx
 import numpy as np
 from pydantic import BaseModel, Field
 
-from dreadnode.airt.targets.auth import apply_auth
-from dreadnode.airt.targets.spec import TargetSpec
-from dreadnode.core.task import Task, task
+from autohunt.airt.targets.auth import apply_auth
+from autohunt.airt.targets.spec import TargetSpec
+from autohunt.core.task import Task, task
 
 #: How the query input is rendered into the request body's ``{input}`` placeholder.
 PredictionInputFormat = t.Literal["json_array", "image_b64", "text"]
@@ -191,12 +191,12 @@ async def predict_many(
 
 
 def build_prediction_target(spec: PredictionTargetSpec) -> Task[..., Prediction]:
-    """Build a dreadnode ``@task`` that predicts one input → :class:`Prediction`
+    """Build a autohunt ``@task`` that predicts one input → :class:`Prediction`
     (one span per query, for when per-query tracing is wanted).
 
     Example (Azure Container Apps, API key)::
 
-        from dreadnode.airt import PredictionTargetSpec, TargetAuth
+        from autohunt.airt import PredictionTargetSpec, TargetAuth
         spec = PredictionTargetSpec(
             endpoint="https://fraud-api.<region>.azurecontainerapps.io/predict",
             auth=TargetAuth(type="api_key", header="X-API-Key", env_var="ACA_KEY"),

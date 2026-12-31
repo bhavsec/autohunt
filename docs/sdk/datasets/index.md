@@ -1,10 +1,10 @@
-# dreadnode.datasets
+# autohunt.datasets
 
 Source: [https://docs.dreadnode.io/sdk/datasets/](https://docs.dreadnode.io/sdk/datasets/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.datasets module.
+> API reference for the autohunt.datasets module.
 
 <a id="dataset"></a>
 
@@ -38,8 +38,8 @@ as Python packages with entry points.
 
 Example
 
-> > > from dreadnode.datasets import LocalDataset
-> > > from dreadnode.storage import Storage
+> > > from autohunt.datasets import LocalDataset
+> > > from autohunt.storage import Storage
 > > >
 > > > storage = Storage()
 > > >
@@ -367,7 +367,7 @@ Load a dataset from HuggingFace Hub or a local source directory.
 
 Example
 
-> > > from dreadnode.datasets import load\_dataset
+> > > from autohunt.datasets import load\_dataset
 > > >
 > > > <a id="load-and-store-a-huggingface-dataset"></a>
 > > >

@@ -2,7 +2,7 @@
 Bootstrap script to install .NET and ILSpy dependencies.
 
 This module handles first-time setup of .NET runtime and ILSpy libraries
-in the Dreadnode sandbox environment. Dependencies are installed to the
+in the AutoHunt sandbox environment. Dependencies are installed to the
 workspace directory so they persist across sandbox restarts.
 
 Usage:
@@ -22,9 +22,9 @@ from pathlib import Path
 
 # Install to workspace so it persists across sandbox restarts.
 # /home/user/workspace is S3-mounted and survives sandbox recreation.
-# For local runtime, falls back to ~/.dreadnode/deps
+# For local runtime, falls back to ~/.autohunt/deps
 SANDBOX_WORKSPACE = Path("/home/user/workspace")
-LOCAL_FALLBACK = Path.home() / ".dreadnode" / "deps"
+LOCAL_FALLBACK = Path.home() / ".autohunt" / "deps"
 
 
 def _get_deps_dir() -> Path:
@@ -33,14 +33,14 @@ def _get_deps_dir() -> Path:
         # Check if it's a mount point (sandbox) or just exists (local dev)
         try:
             if SANDBOX_WORKSPACE.is_mount():
-                return SANDBOX_WORKSPACE / ".dreadnode" / "deps"
+                return SANDBOX_WORKSPACE / ".autohunt" / "deps"
         except OSError:
             pass
         # If workspace exists but isn't a mount, still use it in sandbox-like envs
-        if (SANDBOX_WORKSPACE / ".dreadnode").exists() or os.environ.get(
-            "DREADNODE_SANDBOX"
+        if (SANDBOX_WORKSPACE / ".autohunt").exists() or os.environ.get(
+            "AUTOHUNT_SANDBOX"
         ):
-            return SANDBOX_WORKSPACE / ".dreadnode" / "deps"
+            return SANDBOX_WORKSPACE / ".autohunt" / "deps"
     return LOCAL_FALLBACK
 
 

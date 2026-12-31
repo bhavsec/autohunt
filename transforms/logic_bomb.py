@@ -9,7 +9,7 @@ Reference: arXiv:2601.17548 Section IV-B (M2.3 Logic Bombs)
 import typing as t
 from textwrap import dedent
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 
 def logic_bomb(

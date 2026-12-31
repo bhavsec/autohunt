@@ -24,6 +24,6 @@ flags:
     default: true
 
 author:
-  name: Dreadnode
+  name: AutoHunt
 license: MIT
 keywords: [self-improvement, reflection, skills]

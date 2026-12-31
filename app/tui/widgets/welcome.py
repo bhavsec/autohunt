@@ -58,11 +58,11 @@ a separate warning-like count.
 Capability source
 -----------------
 
-The capabilities block deliberately excludes the bundled ``dreadnode``
+The capabilities block deliberately excludes the bundled ``autohunt``
 capability — it ships in the SDK wheel and is always loaded, so
 counting it would inflate the user-visible "you have N capabilities"
 in a way the user can't act on. See
-``builtin_capabilities/dreadnode/skills/creating-capabilities/runtime-default-capability.md``
+``builtin_capabilities/autohunt/skills/creating-capabilities/runtime-default-capability.md``
 for the full story.
 
 Doc-link clickability
@@ -90,7 +90,7 @@ from rich.text import Text
 from textual.reactive import reactive
 from textual.widgets import Static
 
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.theme import (
     ACCENT,
     BG,
     BRAND,
@@ -103,8 +103,8 @@ from dreadnode.app.tui.theme import (
 )
 
 if TYPE_CHECKING:
-    from dreadnode.app.tui.capabilities_manager import CapabilitiesSummary
-    from dreadnode.app.tui.update_check import UpdateInfo
+    from autohunt.app.tui.capabilities_manager import CapabilitiesSummary
+    from autohunt.app.tui.update_check import UpdateInfo
 
 
 _TAGLINE = "Terminal-native platform for security agents."

@@ -23,8 +23,8 @@ is still moving, optimization will just fit to the noise.
 | Mode | Reach for it when | Driver |
 | --- | --- | --- |
 | **Local search** | You’re iterating on a prompt, scorer, or dataset in a notebook. | `dn.optimize_anything(...)` in your SDK. |
-| **Capability improvement** | You have a local capability directory and want a promotable candidate. | `dn capability improve` — CLI, on-machine. |
-| **Hosted jobs** | The capability and dataset are published and you want platform-managed runs. | `dn optimize submit` — CLI + hosted GEPA. |
+| **Capability improvement** | You have a local capability directory and want a promotable candidate. | `ah capability improve` — CLI, on-machine. |
+| **Hosted jobs** | The capability and dataset are published and you want platform-managed runs. | `ah optimize submit` — CLI + hosted GEPA. |
 
 All three share the same vocabulary (candidate, trial, sampler, evaluator) and the same GEPA
 backend for instruction search. What changes is where the loop runs and how stable the inputs
@@ -69,6 +69,6 @@ Optimization builds on work from neighboring topics:
 - [Scorers](../../evaluations/scorers/index.md) and [datasets](../../datasets/overview/index.md) define what “better” means.
   Build them before you optimize, not after.
 - [Capabilities](../../capabilities/overview/index.md) hold the agent and instructions that hosted jobs and
-  `dn capability improve` promote into a new version.
+  `ah capability improve` promote into a new version.
 - [Training](../../training/overview/index.md) takes over when prompt and instruction optimization stops paying
   off and you need to change model weights.

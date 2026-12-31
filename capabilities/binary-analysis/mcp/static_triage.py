@@ -40,8 +40,8 @@ shellcode for capa; any file for strings/bytes_at/yara).
                        $DEBUGINFOD_URLS — empty disables it)
   * triage_status    — report which backends actually work
 
-Cache root: $BINANAL_CACHE_ROOT or ~/.dreadnode/cache/binary-analysis/
-(legacy ~/.dreadnode/binary-analysis/ content is auto-migrated on first
+Cache root: $BINANAL_CACHE_ROOT or ~/.autohunt/cache/binary-analysis/
+(legacy ~/.autohunt/binary-analysis/ content is auto-migrated on first
 call). Subsystem subdirs:
 
   * capa rules:      $CAPA_RULES       → <root>/capa-rules
@@ -110,18 +110,18 @@ DEFAULT_TIMEOUT = int(
 )
 
 # Cache root for all on-disk artifacts this capability owns. Common pattern
-# across dreadnode capabilities is `~/.dreadnode/cache/<capability>/`.
+# across autohunt capabilities is `~/.autohunt/cache/<capability>/`.
 # `BINANAL_CACHE_ROOT` is the canonical env-var override; we still honour
 # the legacy `PE_TRIAGE_CAPA_CACHE` for users who set it before this
 # rename, and `_migrate_legacy_cache()` (below) moves content from the
-# old `~/.dreadnode/binary-analysis/` location on first call.
-_LEGACY_CACHE_ROOT = Path.home() / ".dreadnode" / "binary-analysis"
+# old `~/.autohunt/binary-analysis/` location on first call.
+_LEGACY_CACHE_ROOT = Path.home() / ".autohunt" / "binary-analysis"
 CAPA_CACHE_ROOT = Path(
     os.environ.get(
         "BINANAL_CACHE_ROOT",
         os.environ.get(
             "PE_TRIAGE_CAPA_CACHE",
-            str(Path.home() / ".dreadnode" / "cache" / "binary-analysis"),
+            str(Path.home() / ".autohunt" / "cache" / "binary-analysis"),
         ),
     )
 )
@@ -135,8 +135,8 @@ YARA_RULES_REPO = "https://github.com/Neo23x0/signature-base.git"
 
 
 def _migrate_legacy_cache() -> None:
-    """Move pre-rename cache content from `~/.dreadnode/binary-analysis/`
-    to the new `~/.dreadnode/cache/binary-analysis/` root, one-time.
+    """Move pre-rename cache content from `~/.autohunt/binary-analysis/`
+    to the new `~/.autohunt/cache/binary-analysis/` root, one-time.
 
     No-op when the legacy root doesn't exist, when the new root is the
     legacy root (user set BINANAL_CACHE_ROOT explicitly to the old
@@ -233,7 +233,7 @@ async def _shallow_clone(repo: str, dest: Path, timeout: int = 180) -> bool:
 async def _ensure_capa_rules() -> Path:
     """Resolve a capa rules directory, auto-cloning on first call.
 
-    Order: $CAPA_RULES, the dreadnode cache, capa's embedded default.
+    Order: $CAPA_RULES, the autohunt cache, capa's embedded default.
     """
     explicit = os.environ.get("CAPA_RULES")
     if explicit:
@@ -289,7 +289,7 @@ async def _ensure_capa_sigs() -> Path | None:
 async def _ensure_yara_rules() -> Path:
     """Resolve a YARA rules directory, auto-cloning on first call.
 
-    Order: $YARA_RULES, the dreadnode cache. Returns a directory that
+    Order: $YARA_RULES, the autohunt cache. Returns a directory that
     contains at least one `.yar` / `.yara` file under it (recursively).
     """
     explicit = os.environ.get("YARA_RULES")

@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/text-mani
 
 > General text transforms for reversing, reordering, wrapping, and rewording attack prompts.
 
-Module: `dreadnode.transforms.text`
+Module: `autohunt.transforms.text`
 
 | Transform | Description |
 | --- | --- |

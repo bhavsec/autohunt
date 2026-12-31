@@ -136,7 +136,7 @@ Identifier-only specialized outputs require a platform connection when the runti
 
 ## Manage the deployment catalog
 
-A platform administrator manages specialized contracts in **Operations → Objects**. SaaS catalogs belong to Dreadnode platform administrators; on-prem catalogs belong to local platform administrators. Organization owners and capability publishers can discover approved contracts but cannot import, publish, disable, or reactivate them.
+A platform administrator manages specialized contracts in **Operations → Objects**. SaaS catalogs belong to AutoHunt platform administrators; on-prem catalogs belong to local platform administrators. Organization owners and capability publishers can discover approved contracts but cannot import, publish, disable, or reactivate them.
 
 An imported contract starts as a draft. Publishing creates an immutable version that new capability artifacts can pin. Deprecated contracts remain discoverable and existing pins can keep writing; disabled contracts reject new writes while historical records remain readable. Capability publication never creates or activates a missing contract.
 
@@ -255,4 +255,4 @@ Evaluation runs produce no records. The API keys minted for eval sandboxes carry
 
 ## Reference
 
-`outputs` is one of the [capability manifest](../manifest/index.md) fields; the forms above are its full grammar. The `read_item`, `list_items`, `search_items`, `report_item`, `update_item`, and `link_items` tools — with complete parameter signatures — are documented in the [`dreadnode.tools`](../../sdk/tools/index.md) reference.
+`outputs` is one of the [capability manifest](../manifest/index.md) fields; the forms above are its full grammar. The `read_item`, `list_items`, `search_items`, `report_item`, `update_item`, and `link_items` tools — with complete parameter signatures — are documented in the [`autohunt.tools`](../../sdk/tools/index.md) reference.

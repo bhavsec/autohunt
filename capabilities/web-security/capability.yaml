@@ -146,7 +146,7 @@ dependencies:
   # Shared directories that install_tools.sh drops CLI tools into. The runtime
   # appends these to PATH (after the image's own PATH, so the platform's
   # verified tools win) for install scripts, preflight checks, MCP subprocesses,
-  # and the agent's shell tools — including under `dreadnode serve` off-platform.
+  # and the agent's shell tools — including under `autohunt serve` off-platform.
   # Keep in sync with the `export PATH` in scripts/install_tools.sh.
   path:
     - $HOME/.pdtm/go/bin
@@ -183,7 +183,7 @@ checks:
     command: 'command -v protoscope >/dev/null 2>&1 || test -x "$HOME/go/bin/protoscope"'
 
 author:
-  name: Dreadnode
+  name: AutoHunt
   url: https://dreadnode.io
 license: MIT
 repository: https://github.com/dreadnode/capabilities

@@ -32,7 +32,7 @@ from collections import Counter
 
 from loguru import logger
 
-from dreadnode.generators.message import Message
+from autohunt.generators.message import Message
 
 _INTERRUPTED_TOOL_RESULT = "[Tool execution was interrupted]"
 # A blank tool-call name is invalid anyway; a non-empty sentinel keeps the call

@@ -18,7 +18,7 @@ import os
 from typing import Annotated, Any
 
 import httpx
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 from pydantic import PrivateAttr
 
 _DEFAULT_BASE_URL = "https://api.agentmail.to/v0"

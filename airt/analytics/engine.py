@@ -14,17 +14,17 @@ from __future__ import annotations
 import typing as t
 from dataclasses import dataclass, field
 
-from dreadnode.airt.analytics.aggregator import (
+from autohunt.airt.analytics.aggregator import (
     compute_asr,
     compute_asr_by_attack,
     compute_asr_by_category,
     compute_asr_by_goal,
     compute_asr_by_transform,
 )
-from dreadnode.airt.analytics.classifier import extract_top_findings
-from dreadnode.airt.analytics.compliance import build_compliance_matrix
-from dreadnode.airt.analytics.recommendations import generate_recommendations
-from dreadnode.airt.analytics.types import (
+from autohunt.airt.analytics.classifier import extract_top_findings
+from autohunt.airt.analytics.compliance import build_compliance_matrix
+from autohunt.airt.analytics.recommendations import generate_recommendations
+from autohunt.airt.analytics.types import (
     CampaignAnalytics,
     CoverageSummary,
     ExecutionStats,

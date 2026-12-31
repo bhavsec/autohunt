@@ -6,13 +6,13 @@ Source: [https://docs.dreadnode.io/models/quickstart/](https://docs.dreadnode.io
 
 > Author a model directory, publish a version to your organization, and load it back from code.
 
-Package a trained checkpoint as a Dreadnode model, push it, and pull it back from Python — all from the CLI.
+Package a trained checkpoint as a AutoHunt model, push it, and pull it back from Python — all from the CLI.
 
 <a id="prerequisites"></a>
 
 ## Prerequisites
 
-- The Dreadnode CLI authenticated (`dn login`) — see [Authentication](../../getting-started/authentication/index.md)
+- The AutoHunt CLI authenticated (`ah login`) — see [Authentication](../../getting-started/authentication/index.md)
 - Python with `transformers` installed when you plan to load the model back
 - A model source directory: weights, tokenizer files, and any config the framework expects
 
@@ -47,7 +47,7 @@ summary: 7B assistant fine-tuned on support tickets.
 ## 2. Inspect locally
 
 ```bash
-dn model inspect ./support-assistant
+ah model inspect ./support-assistant
 ```
 
 ```plaintext
@@ -73,7 +73,7 @@ Files
 ## 3. Push to the registry
 
 ```bash
-dn model push ./support-assistant
+ah model push ./support-assistant
 ```
 
 ```plaintext
@@ -87,8 +87,8 @@ The version goes to your organization (`acme` here) and is visible only to that 
 ## 4. Load it from code
 
 ```python
-import dreadnode as dn
-from dreadnode.models import Model
+import autohunt as dn
+from autohunt.models import Model
 
 
 dn.pull_package(["model://acme/support-assistant:0.1.0"])
@@ -113,15 +113,15 @@ version: 0.2.0
 ```
 
 ```bash
-dn model push ./support-assistant
+ah model push ./support-assistant
 # → acme/[email protected]
 ```
 
-Older versions stay in the registry. When you’re ready to promote, attach metrics with `dn model metrics` and move the `champion` alias:
+Older versions stay in the registry. When you’re ready to promote, attach metrics with `ah model metrics` and move the `champion` alias:
 
 ```bash
-dn model metrics [email protected] intent_accuracy=0.873 f1=0.86
-dn model alias [email protected] champion
+ah model metrics [email protected] intent_accuracy=0.873 f1=0.86
+ah model alias [email protected] champion
 ```
 
 See [Versions & metrics](../versions/index.md) for the comparison, promotion, and retirement flow.
@@ -134,4 +134,4 @@ See [Versions & metrics](../versions/index.md) for the comparison, promotion, an
 - Compare releases, attach metrics, move aliases → [Versions & metrics](../versions/index.md)
 - Pull, load, and feed the model into an evaluation → [Using in code](../using/index.md)
 - Browse what’s already in the registry → [Catalog](../catalog/index.md)
-- Every CLI verb → [`dn model`](../../cli/model/index.md)
+- Every CLI verb → [`ah model`](../../cli/model/index.md)

@@ -15,9 +15,9 @@ script references, with no missing files.
 | `/help`, `/new`, `/clear`, `/sessions`, `/agents`, `/agent`, `/model`, `/models`, `/thinking`, `/transcript`, `/status`, `/rename`, `/tools`, `/copy`, `/quit` | Registry and dispatcher routes checked. Session and model operations use the selected runtime client. Clipboard fallback uses the host's clipboard command. |
 | `/reload`, `/capabilities`, `/skills`, `/mcp`, `/workers`, `/compact`, `/rewind`, `/auto`, `/interactive`, `/policy`, `/background`, `/bg` | Registry routes checked. These operations use runtime APIs and resolved capability metadata. Capability paths are resolved against the runtime working directory; project, user, explicit and environment search precedence is retained. |
 | `/export` | Quoted filenames, home expansion, spaces and nested output directories tested. Exports are local to the TUI, relative to its working directory. Multiple or malformed filename arguments are rejected. |
-| `/console`, `/report-bug`, `/spans` | Source paths checked: console and diagnostic exports use the central Dreadnode logs directory; spans use the local session store. These commands do not depend on the directory used to reconnect to Screen. |
+| `/console`, `/report-bug`, `/spans` | Source paths checked: console and diagnostic exports use the central AutoHunt logs directory; spans use the local session store. These commands do not depend on the directory used to reconnect to Screen. |
 | `/login`, `/logout`, `/whoami`, `/profile`, `/workspace`, `/workspaces`, `/projects`, `/runtimes`, `/environments`, `/secrets`, `/traces`, `/sandboxes`, `/evaluations`, `/pull` | Registry routes and local profile/cache path construction checked. Platform-dependent operations still require a configured account; no login, credential revocation, download or external job was performed by this audit. |
-| `/version`, `/update` | Version resolves through the current SDK installation. Updater selection and post-update verification target the running environment, including when another `dn` is on PATH. No upgrade was performed. `/update` remains the upstream SDK updater; checkout source changes are managed by Git. |
+| `/version`, `/update` | Version resolves through the current SDK installation. Updater selection and post-update verification target the running environment, including when another `ah` is on PATH. No upgrade was performed. `/update` remains the upstream SDK updater; checkout source changes are managed by Git. |
 
 ## Path fixes and functional checks
 
@@ -38,7 +38,7 @@ script references, with no missing files.
   startup logs.
 - The raw launcher is exercised from a different directory. Screen reconnects
   retain their existing process and working directory, as documented in README.
-- Stale shell startup references to the removed `.dreadnode-cli/bin` directory
+- Stale shell startup references to the removed `.autohunt-cli/bin` directory
   were replaced with `~/.local/bin`. The `autohunt` launcher is also found by a
   minimal noninteractive shell, as used by remote commands.
 - References rooted at `${CAPABILITY_ROOT}` in project manifests are checked

@@ -1,22 +1,22 @@
 # Leadership Demo — "The Ultralytics Moment"
 
-A realistic, narratable walkthrough built around a real-world incident ReversingLabs leadership will immediately recognize. Shows Spectra Assure as the *only* SCA-class tool that would have caught it — and shows Dreadnode operationalizing it into an autonomous workflow, not a chatbot with a scanner bolted on.
+A realistic, narratable walkthrough built around a real-world incident ReversingLabs leadership will immediately recognize. Shows Spectra Assure as the *only* SCA-class tool that would have caught it — and shows AutoHunt operationalizing it into an autonomous workflow, not a chatbot with a scanner bolted on.
 
 ## Why this demo
 
 In **December 2024**, the `ultralytics` PyPI package — the most widely deployed YOLO computer-vision library, >60M downloads — was compromised via a GitHub Actions cache-poisoning attack. Versions `8.3.41` and `8.3.45` shipped with a cryptominer payload. Traditional SCA tools (Snyk, Dependabot, OSS Review Toolkit) missed it at release time because the vulnerability wasn't a known CVE and the manifest metadata looked clean. The package's *behavior* had changed — new network endpoints, a new binary dropper — and that's exactly what Spectra Assure's differential analysis is built to detect.
 
-This demo reconstructs the scenario as if the Dreadnode agent had been running in a customer's pre-merge CI gate on **December 5, 2024, at 14:22 UTC** — roughly two hours after `8.3.41` went live on PyPI.
+This demo reconstructs the scenario as if the AutoHunt agent had been running in a customer's pre-merge CI gate on **December 5, 2024, at 14:22 UTC** — roughly two hours after `8.3.41` went live on PyPI.
 
-The pitch is one line: *"This is what Spectra Assure catches. This is what Dreadnode turns it into."*
+The pitch is one line: *"This is what Spectra Assure catches. This is what AutoHunt turns it into."*
 
 ## The Scenario
 
-**Customer:** A mid-size ML platform company (think "Scale AI" archetype). 80 engineers, weekly release cadence, heavy PyPI consumption. They've licensed Spectra Assure Enterprise and have Dreadnode deployed in their engineering org for agent-driven security workflows.
+**Customer:** A mid-size ML platform company (think "Scale AI" archetype). 80 engineers, weekly release cadence, heavy PyPI consumption. They've licensed Spectra Assure Enterprise and have AutoHunt deployed in their engineering org for agent-driven security workflows.
 
 **Trigger:** Dependabot opens PR #4821 — *"Bump ultralytics from 8.3.40 to 8.3.41"* — as part of its weekly minor-version sweep. The PR passes lint, unit tests, and the existing SCA checks (Snyk shows no new CVEs). Under the old workflow, this merges on Monday morning.
 
-**What happens instead:** The repo's pre-merge CI invokes the Dreadnode Supply Chain Analyst agent against the updated `pyproject.toml`.
+**What happens instead:** The repo's pre-merge CI invokes the AutoHunt Supply Chain Analyst agent against the updated `pyproject.toml`.
 
 ## The Agent Run (narrated)
 

@@ -4,8 +4,8 @@ import os
 import shutil
 import tempfile
 
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.tools.execute import execute
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.tools.execute import execute
 from loguru import logger
 
 

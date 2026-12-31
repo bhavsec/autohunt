@@ -12,8 +12,8 @@ from uuid import uuid4
 
 from loguru import logger
 
-from dreadnode.agents.tools import Toolset, current_tool_call, tool, tool_method
-from dreadnode.app.api.models import (
+from autohunt.agents.tools import Toolset, current_tool_call, tool, tool_method
+from autohunt.app.api.models import (
     HumanInputResponse,
     HumanPrompt,
     HumanPromptOption,
@@ -21,7 +21,7 @@ from dreadnode.app.api.models import (
     QuestionAnswer,
     ToolApprovalRequest,
 )
-from dreadnode.core.meta import Config
+from autohunt.core.meta import Config
 
 
 class UserCancelled(Exception):  # noqa: N818
@@ -90,7 +90,7 @@ class RuntimePermissionBridge:
     """Bridges a foreign engine's tool-approval callback into the HITL path.
 
     Implements the ``PermissionBridge`` protocol (see
-    ``dreadnode.agents.engines.base``). A foreign engine (e.g. ``claude-code``)
+    ``autohunt.agents.engines.base``). A foreign engine (e.g. ``claude-code``)
     calls :meth:`request_tool_approval`; we build a ``HumanPrompt`` and route it
     through the *same* per-turn human-prompt handler ``ask_user`` uses, so the
     existing ``prompt.required`` / ``prompt.respond`` UX is preserved — including

@@ -6,14 +6,14 @@ Source: [https://docs.dreadnode.io/datasets/publishing/](https://docs.dreadnode.
 
 > Push versions to the registry, control visibility, cut new versions, and retire old ones.
 
-Publishing a dataset is two decisions: which bytes go into the registry, and who can see them. `dn dataset push` handles the upload; visibility is a separate, name-level switch you can flip at any time.
+Publishing a dataset is two decisions: which bytes go into the registry, and who can see them. `ah dataset push` handles the upload; visibility is a separate, name-level switch you can flip at any time.
 
 <a id="push-a-version"></a>
 
 ## Push a version
 
 ```bash
-dn dataset push ./support-prompts
+ah dataset push ./support-prompts
 ```
 
 ```plaintext
@@ -27,7 +27,7 @@ The CLI reads `dataset.yaml`, validates the manifest, hashes every artifact, upl
 ### Override the registry name
 
 ```bash
-dn dataset push ./support-prompts --name intent-eval-set
+ah dataset push ./support-prompts --name intent-eval-set
 ```
 
 Use `--name` when the directory and registry names diverge, or to publish into another org (`--name another-org/intent-eval-set`) you have write access to. Without `--name`, the name from `dataset.yaml` (or the directory name) is prefixed with your active organization.
@@ -37,7 +37,7 @@ Use `--name` when the directory and registry names diverge, or to publish into a
 ### Dry-run before uploading
 
 ```bash
-dn dataset push ./support-prompts --skip-upload
+ah dataset push ./support-prompts --skip-upload
 ```
 
 `--skip-upload` runs every local step — schema validation, blob hashing, manifest build — and stops before the HTTP upload. Use it to verify the package cleanly in CI or when you want to know what will happen without committing bytes to the registry.
@@ -47,7 +47,7 @@ dn dataset push ./support-prompts --skip-upload
 ### Publish directly from Python
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 dn.configure(server="https://app.dreadnode.io", api_key="dn_...", organization="acme")
@@ -68,21 +68,21 @@ Datasets are **private to your organization by default**. Visibility is name-lev
 
 | Action | Command |
 | --- | --- |
-| Make the dataset public | `dn dataset publish support-prompts` |
-| Restrict it again | `dn dataset unpublish support-prompts` |
-| Publish at push time | `dn dataset push ./support-prompts --publish` |
+| Make the dataset public | `ah dataset publish support-prompts` |
+| Restrict it again | `ah dataset unpublish support-prompts` |
+| Publish at push time | `ah dataset push ./support-prompts --publish` |
 
 `publish` and `unpublish` accept multiple names:
 
 ```bash
-dn dataset publish support-prompts classify-intent
+ah dataset publish support-prompts classify-intent
 ```
 
 They reject version-qualified references (`[email protected]`) because visibility is not per-version. Flip the switch once and every version follows.
 
 > **Caution**
 >
-> Public datasets are visible to every Dreadnode organization and appear in the shared catalog. Do
+> Public datasets are visible to every AutoHunt organization and appear in the shared catalog. Do
 > not publish datasets that contain customer data, credentials, or anything you would not paste into
 > a public GitHub repo.
 
@@ -97,7 +97,7 @@ version: 0.2.0
 ```
 
 ```bash
-dn dataset push ./support-prompts
+ah dataset push ./support-prompts
 # → acme/[email protected]
 ```
 
@@ -110,13 +110,13 @@ Downstream consumers don’t move until you update their references. Adopt `@0.2
 ## Retire a version
 
 ```bash
-dn dataset delete acme/[email protected]
+ah dataset delete acme/[email protected]
 ```
 
 `delete` requires a version — there’s no “delete the whole family” verb. The CLI confirms before deleting; pass `--yes` for automation:
 
 ```bash
-dn dataset delete acme/[email protected] --yes
+ah dataset delete acme/[email protected] --yes
 ```
 
 Deletion is permanent. Evaluations, training jobs, and cached pulls that reference the deleted version will fail to resolve.
@@ -128,4 +128,4 @@ Deletion is permanent. Evaluations, training jobs, and cached pulls that referen
 - Make sure the bytes are right before you publish → [Authoring](../authoring/index.md)
 - Find it in the registry after publishing → [Catalog](../catalog/index.md)
 - Load it from Python or feed it into a training job → [Using in code](../using/index.md)
-- Every CLI verb → [`dn dataset`](../../cli/dataset/index.md)
+- Every CLI verb → [`ah dataset`](../../cli/dataset/index.md)

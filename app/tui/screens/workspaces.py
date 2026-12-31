@@ -21,15 +21,15 @@ from textual import work
 from textual.containers import VerticalScroll
 from textual.widgets import Static
 
-from dreadnode.app.tui.screens.base import (
-    DreadnodeScreen,
+from autohunt.app.tui.screens.base import (
+    AutoHuntScreen,
     handle_search_input_key,
     handle_search_input_paste,
     render_hint_bar,
     render_screen_header,
     render_search_bar,
 )
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.theme import (
     ACCENT,
     ERROR,
     FG,
@@ -46,8 +46,8 @@ if t.TYPE_CHECKING:
     from textual.events import Key, Paste
     from textual.timer import Timer
 
-    from dreadnode.app.api.client import ApiClient
-    from dreadnode.app.api.models import Organization, Project, Workspace
+    from autohunt.app.api.client import ApiClient
+    from autohunt.app.api.models import Organization, Project, Workspace
 
 
 # ── Data structures ──────────────────────────────────────────────────────────
@@ -148,7 +148,7 @@ def _filter_org_groups(groups: list[_OrgGroup], query: str) -> list[_OrgGroup]:
 # ── Main screen ──────────────────────────────────────────────────────────────
 
 
-class WorkspaceScreen(DreadnodeScreen):
+class WorkspaceScreen(AutoHuntScreen):
     """Full-screen workspace & project browser."""
 
     def __init__(

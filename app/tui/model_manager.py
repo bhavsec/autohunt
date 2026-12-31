@@ -14,17 +14,17 @@ from uuid import uuid4
 import httpx
 from loguru import logger
 
-from dreadnode.app.api.client import ApiClient
-from dreadnode.app.config import Profile
-from dreadnode.app.tui.error_handler import INSUFFICIENT_CREDITS_MESSAGE
-from dreadnode.core.exceptions import InsufficientCreditsError
-from dreadnode.core.tls import cached_platform_ssl_context
+from autohunt.app.api.client import ApiClient
+from autohunt.app.config import Profile
+from autohunt.app.tui.error_handler import INSUFFICIENT_CREDITS_MESSAGE
+from autohunt.core.exceptions import InsufficientCreditsError
+from autohunt.core.tls import cached_platform_ssl_context
 
 PLATFORM_MODELS_UNAVAILABLE_MESSAGE = "Platform-hosted models are not available"
-DREADNODE_LLM_BASE_ENV = "DREADNODE_LLM_BASE"
-DREADNODE_LLM_API_KEY_ENV = "DREADNODE_LLM_API_KEY"
+AUTOHUNT_LLM_BASE_ENV = "AUTOHUNT_LLM_BASE"
+AUTOHUNT_LLM_API_KEY_ENV = "AUTOHUNT_LLM_API_KEY"
 LITELLM_REFRESH_WINDOW = timedelta(minutes=5)
-PROXY_MODELS_CACHE_FILE = Path.home() / ".dreadnode" / "proxy-models.json"
+PROXY_MODELS_CACHE_FILE = Path.home() / ".autohunt" / "proxy-models.json"
 MODEL_BROWSER_FEATURED_LIMIT = 12
 MODEL_BROWSER_SEARCH_LIMIT = 50
 DEFAULT_INFERENCE_CREDITS_PER_DOLLAR = 1000
@@ -141,7 +141,7 @@ class ModelManager:
 
     def open_model_browser_screen(self) -> None:
         """Open the full-screen model browser (toggles closed if already open)."""
-        from dreadnode.app.opencode_go import normalize_go_model_id
+        from autohunt.app.opencode_go import normalize_go_model_id
 
         if self._ui_host.model_browser_open():
             self._ui_host.dismiss_pushed_screens()
@@ -173,7 +173,7 @@ class ModelManager:
         current_model = self._context.current_model()
         if not model_id:
             return
-        from dreadnode.app.opencode_go import normalize_go_model_id
+        from autohunt.app.opencode_go import normalize_go_model_id
 
         model_id = normalize_go_model_id(model_id)
         if model_id == current_model:
@@ -185,7 +185,7 @@ class ModelManager:
 
     def browser_seed_models(self) -> list[dict[str, t.Any]]:
         """Build the local seed set shown before the browser fetches featured results."""
-        from dreadnode.app.opencode_go import go_browser_models, normalize_go_model_id
+        from autohunt.app.opencode_go import go_browser_models, normalize_go_model_id
 
         results = go_browser_models()
         seen = {model["id"] for model in results}
@@ -217,8 +217,8 @@ class ModelManager:
         if self._state.proxy_model_ids_synced:
             return
 
-        resolved_base_url = base_url or os.environ.get(DREADNODE_LLM_BASE_ENV, "").strip()
-        resolved_api_key = api_key or os.environ.get(DREADNODE_LLM_API_KEY_ENV, "").strip()
+        resolved_base_url = base_url or os.environ.get(AUTOHUNT_LLM_BASE_ENV, "").strip()
+        resolved_api_key = api_key or os.environ.get(AUTOHUNT_LLM_API_KEY_ENV, "").strip()
         if not resolved_base_url or not resolved_api_key:
             return
 
@@ -245,7 +245,7 @@ class ModelManager:
             )
         self._state.proxy_model_ids_synced = True
 
-        from dreadnode.app.opencode_go import normalize_go_model_id
+        from autohunt.app.opencode_go import normalize_go_model_id
 
         self._ui_host.refresh_model_browser(
             platform_models=list(self._state.platform_models),
@@ -293,7 +293,7 @@ class ModelManager:
         if self._context.model_was_explicitly_selected():
             return
 
-        from dreadnode.app.client.runtime_client import DEFAULT_MODEL
+        from autohunt.app.client.runtime_client import DEFAULT_MODEL
 
         if self._context.current_model() != DEFAULT_MODEL:
             return
@@ -332,8 +332,8 @@ class ModelManager:
         self._state.access_restricted = False
         self._state.proxy_model_ids_synced = False
         self._state.litellm_key_expires_at = None
-        os.environ.pop(DREADNODE_LLM_BASE_ENV, None)
-        os.environ.pop(DREADNODE_LLM_API_KEY_ENV, None)
+        os.environ.pop(AUTOHUNT_LLM_BASE_ENV, None)
+        os.environ.pop(AUTOHUNT_LLM_API_KEY_ENV, None)
 
     @staticmethod
     def parse_inference_credits_per_dollar(value: t.Any) -> int | None:
@@ -740,7 +740,7 @@ class ModelManager:
         current: list[dict[str, t.Any]],
     ) -> list[dict[str, t.Any]]:
         """Build platform picker entries from supported proxy model IDs."""
-        from dreadnode.app.model_catalog import display_name
+        from autohunt.app.model_catalog import display_name
 
         current_by_id = {
             model["id"]: model for model in current if isinstance(model.get("id"), str)
@@ -890,8 +890,8 @@ class ModelManager:
         base_url = result.get("base_url") or result.get("url")
         api_key = result.get("api_key") or result.get("key")
         if isinstance(base_url, str) and isinstance(api_key, str):
-            os.environ[DREADNODE_LLM_BASE_ENV] = base_url
-            os.environ[DREADNODE_LLM_API_KEY_ENV] = api_key
+            os.environ[AUTOHUNT_LLM_BASE_ENV] = base_url
+            os.environ[AUTOHUNT_LLM_API_KEY_ENV] = api_key
             self._ui_host.refresh_model_context()
 
         self._state.litellm_key_expires_at = self.parse_expires_at(

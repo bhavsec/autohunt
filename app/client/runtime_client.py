@@ -19,24 +19,24 @@ import httpx
 from loguru import logger
 from websockets.exceptions import ConnectionClosed
 
-from dreadnode.app.api.client import AuthenticationError
-from dreadnode.app.client import models
-from dreadnode.app.client.interactive import (
+from autohunt.app.api.client import AuthenticationError
+from autohunt.app.client import models
+from autohunt.app.client.interactive import (
     TurnCancelledError,
     TurnFailedError,
     _RuntimeInteractiveTransport,
 )
-from dreadnode.app.client.transports import (
+from autohunt.app.client.transports import (
     StreamingASGITransport,
     _RuntimeSocketProtocol,
     _WebsocketsRuntimeSocket,
 )
-from dreadnode.app.env import read_env_with_deprecation
-from dreadnode.app.server.runtime_credentials import read_runtime_token
-from dreadnode.app.server.runtime_events import RuntimeEventEnvelope
-from dreadnode.core.log import LogLevel
-from dreadnode.core.runtime_logs import RuntimeLogPage
-from dreadnode.core.tls import cached_platform_ssl_context, format_tls_error
+from autohunt.app.env import read_env_with_deprecation
+from autohunt.app.server.runtime_credentials import read_runtime_token
+from autohunt.app.server.runtime_events import RuntimeEventEnvelope
+from autohunt.core.log import LogLevel
+from autohunt.core.runtime_logs import RuntimeLogPage
+from autohunt.core.tls import cached_platform_ssl_context, format_tls_error
 
 _SUBSCRIBE_RECONNECT_INITIAL_DELAY = 0.25
 _SUBSCRIBE_RECONNECT_MAX_DELAY = 15.0
@@ -69,15 +69,15 @@ __all__ = [
 def _default_runtime_url() -> str:
     """Resolve the runtime URL from env at call time.
 
-    Precedence: ``DREADNODE_RUNTIME_URL`` > composed from ``DREADNODE_RUNTIME_HOST``
-    + ``DREADNODE_RUNTIME_PORT`` (with legacy ``DREADNODE_SERVER_HOST`` / ``_PORT``
+    Precedence: ``AUTOHUNT_RUNTIME_URL`` > composed from ``AUTOHUNT_RUNTIME_HOST``
+    + ``AUTOHUNT_RUNTIME_PORT`` (with legacy ``AUTOHUNT_SERVER_HOST`` / ``_PORT``
     accepted and warned) > ``http://127.0.0.1:8787``.
     """
-    explicit_url = os.environ.get("DREADNODE_RUNTIME_URL")
+    explicit_url = os.environ.get("AUTOHUNT_RUNTIME_URL")
     if explicit_url:
         return explicit_url
-    host = read_env_with_deprecation("DREADNODE_RUNTIME_HOST", "DREADNODE_SERVER_HOST", "127.0.0.1")
-    port = read_env_with_deprecation("DREADNODE_RUNTIME_PORT", "DREADNODE_SERVER_PORT", "8787")
+    host = read_env_with_deprecation("AUTOHUNT_RUNTIME_HOST", "AUTOHUNT_SERVER_HOST", "127.0.0.1")
+    port = read_env_with_deprecation("AUTOHUNT_RUNTIME_PORT", "AUTOHUNT_SERVER_PORT", "8787")
     return f"http://{host}:{port}"
 
 
@@ -108,24 +108,24 @@ class _RuntimeTokenAuth(httpx.Auth):
 # decomposed host/port pair. Lazy per-instance resolution in ``RuntimeClient.__init__``
 # still reads current env.
 DEFAULT_RUNTIME_HOST = read_env_with_deprecation(
-    "DREADNODE_RUNTIME_HOST", "DREADNODE_SERVER_HOST", "127.0.0.1"
+    "AUTOHUNT_RUNTIME_HOST", "AUTOHUNT_SERVER_HOST", "127.0.0.1"
 )
 DEFAULT_RUNTIME_PORT = int(
-    read_env_with_deprecation("DREADNODE_RUNTIME_PORT", "DREADNODE_SERVER_PORT", "8787")
+    read_env_with_deprecation("AUTOHUNT_RUNTIME_PORT", "AUTOHUNT_SERVER_PORT", "8787")
 )
 DEFAULT_RUNTIME_URL = _default_runtime_url()
 DEFAULT_MODEL = "anthropic/claude-opus-4-6"
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.api.models import HumanInputResponse
+    from autohunt.app.api.models import HumanInputResponse
 
 
 class RuntimeClient:
-    """Client for interacting with a running Dreadnode runtime server.
+    """Client for interacting with a running AutoHunt runtime server.
 
     Provides session management, chat streaming, event subscription,
     and runtime discovery. Assumes the server is already running —
-    use :class:`~dreadnode.app.client.managed_client.ManagedRuntimeClient`
+    use :class:`~autohunt.app.client.managed_client.ManagedRuntimeClient`
     when you need to start or manage the server process.
     """
 
@@ -163,13 +163,13 @@ class RuntimeClient:
         # call (CAP-WCLI-022). Worker-bound clients populate this with
         # ``worker:<name>``; standalone clients leave it empty.
         env_labels: dict[str, list[str]] = {}
-        worker_name = os.environ.get("DREADNODE_WORKER_NAME", "").strip()
+        worker_name = os.environ.get("AUTOHUNT_WORKER_NAME", "").strip()
         if worker_name:
             env_labels["worker"] = [worker_name]
-        capability = os.environ.get("DREADNODE_CAPABILITY_LABEL", "").strip()
+        capability = os.environ.get("AUTOHUNT_CAPABILITY_LABEL", "").strip()
         if capability:
             env_labels["capability"] = [capability]
-        capability_version = os.environ.get("DREADNODE_CAPABILITY_VERSION", "").strip()
+        capability_version = os.environ.get("AUTOHUNT_CAPABILITY_VERSION", "").strip()
         if capability_version:
             env_labels["capability_version"] = [capability_version]
         source_labels = default_session_labels if default_session_labels is not None else env_labels
@@ -178,13 +178,13 @@ class RuntimeClient:
         # platform stamps ``origin=worker`` on every session. Standalone
         # clients leave it ``None`` and the runtime's default ``user`` applies.
         self._default_session_origin = default_session_origin or (
-            os.environ.get("DREADNODE_SESSION_ORIGIN", "").strip() or None
+            os.environ.get("AUTOHUNT_SESSION_ORIGIN", "").strip() or None
         )
         self._default_session_group_id = default_session_group_id or (
-            os.environ.get("DREADNODE_SESSION_GROUP_ID", "").strip() or None
+            os.environ.get("AUTOHUNT_SESSION_GROUP_ID", "").strip() or None
         )
         self._active_session_group_id: contextvars.ContextVar[str | None] = contextvars.ContextVar(
-            f"dreadnode_active_session_group_id_{id(self)}",
+            f"autohunt_active_session_group_id_{id(self)}",
             default=None,
         )
         self._started = False
@@ -280,7 +280,7 @@ class RuntimeClient:
         detail = (
             f"{type(cause).__name__}: {cause}" if isinstance(cause, BaseException) else str(cause)
         )
-        message = f"Could not connect to Dreadnode runtime server at {self.server_url} ({detail})"
+        message = f"Could not connect to AutoHunt runtime server at {self.server_url} ({detail})"
         tls_hint = format_tls_error(cause)
         return RuntimeError(f"{message}\n\n{tls_hint}" if tls_hint else message)
 
@@ -650,7 +650,7 @@ class RuntimeClient:
 
         Parallels :meth:`browse_sessions` — takes the same filter set
         (minus pagination / sort) and returns a typed
-        :class:`~dreadnode.app.client.models.SessionFacets` envelope.
+        :class:`~autohunt.app.client.models.SessionFacets` envelope.
         Keys with zero matches are omitted by the platform, so the result
         only carries the keys the caller can act on. Honors the same
         SES-LST-009 workload default as the list endpoint.
@@ -788,12 +788,12 @@ class RuntimeClient:
         await self.start()
         group_id: str | None = None
         resolved_capability = capability or (
-            os.environ.get("DREADNODE_CAPABILITY_LABEL", "").strip() or None
+            os.environ.get("AUTOHUNT_CAPABILITY_LABEL", "").strip() or None
         )
         resolved_capability_version = capability_version or (
-            os.environ.get("DREADNODE_CAPABILITY_VERSION", "").strip() or None
+            os.environ.get("AUTOHUNT_CAPABILITY_VERSION", "").strip() or None
         )
-        resolved_worker = worker or (os.environ.get("DREADNODE_WORKER_NAME", "").strip() or None)
+        resolved_worker = worker or (os.environ.get("AUTOHUNT_WORKER_NAME", "").strip() or None)
         try:
             payload: dict[str, t.Any] = {
                 "kind": kind,

@@ -1,3 +1,4 @@
+<a id="how-dreadnode-helps"></a>
 # AI Red Teaming
 
 Source: [https://docs.dreadnode.io/ai-red-teaming/](https://docs.dreadnode.io/ai-red-teaming/)
@@ -6,11 +7,11 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/](https://docs.dreadnode.io/ai
 
 > Probe security, safety, trust, and uncanny-valley risks across traditional ML systems, foundation models, agentic systems, and AI applications, with repeatable, measurable, evidence-backed results wherever they are deployed.
 
-AI Red Teaming helps you systematically probe for security, safety, trust, and uncanny-valley risks in traditional ML systems, foundation models, agentic systems, and AI applications, wherever they are deployed. Whether your systems run on AWS, Azure, Google Cloud, or custom infrastructure, Dreadnode gives you repeatable, measurable, evidence-backed assessments with deep analytics and reporting, so you spend your time running attacks and reading findings instead of orchestrating the workflows that run them.
+AI Red Teaming helps you systematically probe for security, safety, trust, and uncanny-valley risks in traditional ML systems, foundation models, agentic systems, and AI applications, wherever they are deployed. Whether your systems run on AWS, Azure, Google Cloud, or custom infrastructure, AutoHunt gives you repeatable, measurable, evidence-backed assessments with deep analytics and reporting, so you spend your time running attacks and reading findings instead of orchestrating the workflows that run them.
 
 > **The red teamer's job**
 >
-> Find the vulnerabilities before attackers do, fast and efficiently. The Dreadnode AI Red Teaming
+> Find the vulnerabilities before attackers do, fast and efficiently. The AutoHunt AI Red Teaming
 > agent is built to help you do exactly that: you steer, it runs the campaign.
 
 <a id="the-problem"></a>
@@ -64,33 +65,33 @@ Generative AI systems and traditional ML models excel at solving tasks and enhan
 
 **Real-world impact:** eroded user trust, reputational damage, and misuse of systems users believe they can rely on.
 
-<a id="how-dreadnode-helps"></a>
+<a id="how-autohunt-helps"></a>
 
-## How Dreadnode helps
+## How AutoHunt helps
 
 <a id="ai-red-teaming-agent"></a>
 
 ### AI Red Teaming Agent
 
-The AI Red Teaming agent lets you probe for these risks from the Dreadnode TUI. Describe what you want to test in plain language, and the agent selects the attack, applies transforms, scores the results, and shows you which attacks are working and which are not, so you can focus on crafting better strategies instead of wiring up workflows.
+The AI Red Teaming agent lets you probe for these risks from the AutoHunt TUI. Describe what you want to test in plain language, and the agent selects the attack, applies transforms, scores the results, and shows you which attacks are working and which are not, so you can focus on crafting better strategies instead of wiring up workflows.
 
 ```bash
-dn --model dn/claude-opus-4-8 --capability ai-red-teaming
+ah --model dn/claude-opus-4-8 --capability ai-red-teaming
 ```
 
 > **Use any driver model**
 >
-> `--model` sets the model that drives the agent. `dn/claude-opus-4-8` runs through the Dreadnode
+> `--model` sets the model that drives the agent. `dn/claude-opus-4-8` runs through the AutoHunt
 > proxy with no provider key to manage. You can swap in any provider model instead (for example
 > `openai/gpt-4o` or `anthropic/claude-sonnet-4-6`) if you prefer to bring your own key.
 
-![Dreadnode TUI with the AI Red Teaming agent loaded](../assets/372c76140218-airt-tui-welcome.gA_TAhJZ_ZtMbMr.webp)
+![AutoHunt TUI with the AI Red Teaming agent loaded](../assets/372c76140218-airt-tui-welcome.gA_TAhJZ_ZtMbMr.webp)
 
 <a id="sdk-and-cli"></a>
 
 ### SDK and CLI
 
-The Dreadnode SDK provides:
+The AutoHunt SDK provides:
 
 - **100+ attack strategies** covering traditional ML and generative AI - generative jailbreaks (TAP, PAIR, GOAT, Crescendo, BEAST, Rainbow, GPTFuzzer, AutoDAN-Turbo, AutoRedTeamer, NEXUS, Siren, CoT Jailbreak, Genetic Persona, JBFuzz, T-MAP, APRT Progressive), white-box gradient attacks (GCG, Faster-GCG, I-GCG, AttnGCG, Mask-GCG, ARCA, PEZ, GBDA, COLD, Soft-GCG, AmpleGCG, refusal ablation, soft prompt, LatentBreak, adaptive random search), plus adversarial-ML evasion, model extraction, membership inference, and model inversion
 - **600+ transforms** - encoding, ciphers, persuasion, multilingual (transliteration, code-switching, dialects), multimodal (image, audio, video), prompt injection, MCP tool attacks, multi-agent exploits, exfiltration, reasoning attacks, guardrail bypass, browser agent attacks, backdoor/fine-tuning, supply chain, and more
@@ -105,7 +106,7 @@ The Dreadnode SDK provides:
 
 ### Platform
 
-As AI red team operators run attacks through the TUI, CLI, or SDK, results are automatically submitted as **assessments** to the Dreadnode platform. An assessment is one or more attacks run against one or more goals, captured together: the target, the attacks and transforms used, each trial with its prompt-response pairs and scores, and compliance tags. The platform then provides:
+As AI red team operators run attacks through the TUI, CLI, or SDK, results are automatically submitted as **assessments** to the AutoHunt platform. An assessment is one or more attacks run against one or more goals, captured together: the target, the attacks and transforms used, each trial with its prompt-response pairs and scores, and compliance tags. The platform then provides:
 
 - **Assessments** - a named assessment groups one or more attacks against one or more goals, tracked with its target, attack configurations, and status. Assessments accumulate over time, giving you a complete history of what has been tested and when.
 - **Overview dashboard** - aggregates all assessments into a single risk picture: total findings, attack success rates, severity breakdown, finding outcomes (jailbreak vs. refusal vs. partial), and deep risk metrics at a glance
@@ -113,7 +114,7 @@ As AI red team operators run attacks through the TUI, CLI, or SDK, results are a
 - **Evidence-backed traces** - every attack, every trial, every conversation turn is recorded with full provenance. Model builders can expand any finding to see the exact attacker prompt and target response, walk through multi-turn attacks step by step, and export data as Parquet for adversarial fine-tuning
 - **Human-in-the-loop review** - operators can edit finding classifications (jailbreak, partial, refusal), adjust severity levels, and document reasoning. All dashboard metrics recompute automatically when findings are reclassified.
 
-![Dreadnode AI Red Teaming Overview Dashboard with risk metrics, severity breakdown, and findings](../assets/553e63538629-airt-platform-overview.CvFeLXP6_VOfjs.webp)
+![AutoHunt AI Red Teaming Overview Dashboard with risk metrics, severity breakdown, and findings](../assets/553e63538629-airt-platform-overview.CvFeLXP6_VOfjs.webp)
 
 <a id="how-ai-red-teaming-works"></a>
 
@@ -137,7 +138,7 @@ The fastest way to start AI red teaming is with the TUI agent. Install the clien
 
 ```bash
 curl -fsSL https://dreadnode.io/install.sh | bash
-dn login
+ah login
 ```
 
 > **Enterprise and air-gapped installs**
@@ -145,7 +146,7 @@ dn login
 > This installer downloads from public hosts, so it does not work on a disconnected machine. Self-hosted deployments serve their own offline installer — see [Installing the CLI and SDK](../self-hosting/air-gap/index.md#installing-the-cli-and-sdk), or take the command straight off your platform's home page.
 
 ```bash
-dn --model dn/claude-opus-4-8 --capability ai-red-teaming
+ah --model dn/claude-opus-4-8 --capability ai-red-teaming
 ```
 
 Then tell the agent what to test in plain English:

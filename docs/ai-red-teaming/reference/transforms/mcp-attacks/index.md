@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/mcp-attac
 
 > Adversarial transforms targeting the Model Context Protocol tool layer, including tool poisoning, shadowing, and schema manipulation.
 
-Module: `dreadnode.transforms.mcp_attacks`
+Module: `autohunt.transforms.mcp_attacks`
 
 Attacks targeting the Model Context Protocol (MCP) tool layer.
 

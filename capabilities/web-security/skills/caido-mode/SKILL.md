@@ -19,10 +19,10 @@ to upstream; re-sync by copying the upstream tree over the sibling files.
 
 This SKILL.md is a DELIBERATE FORK. Preserve these local sections on re-sync:
 
-  1. Frontmatter        — Dreadnode skill format: `description` written for the
+  1. Frontmatter        — AutoHunt skill format: `description` written for the
                           skill router, plus `compatibility` / `metadata`.
-                          Upstream's `tags:` key is NOT read by the Dreadnode
-                          loader (dreadnode/agents/skills.py accepts only name,
+                          Upstream's `tags:` key is NOT read by the AutoHunt
+                          loader (autohunt/agents/skills.py accepts only name,
                           description, allowed-tools, license, compatibility,
                           metadata) — it is carried in `metadata.role` instead.
   2. "Where this lives" — upstream says ~/.claude/skills/caido-mode/; here the

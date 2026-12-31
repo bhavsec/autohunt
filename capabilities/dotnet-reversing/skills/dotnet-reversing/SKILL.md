@@ -130,7 +130,7 @@ report_poc(poc="## Exploitation\n1. Extract JWT secret\n2. Forge admin token\n3.
 
 finish_task(success=True, markdown_summary="Found 2 high-severity issues...")
 ```
-Always report findings to persist them to the Dreadnode platform.
+Always report findings to persist them to the AutoHunt platform.
 
 ## .NET Vulnerability Patterns: Vulnerable vs Safe
 

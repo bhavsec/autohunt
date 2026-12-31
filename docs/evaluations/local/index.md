@@ -7,13 +7,13 @@ Source: [https://docs.dreadnode.io/evaluations/local/](https://docs.dreadnode.io
 > Run dataset-driven evaluations in your own Python process with Evaluation and @dn.evaluation — no sandboxes, no task archives.
 
 ```python
-import dreadnode as dn
-from dreadnode.scorers import contains
+import autohunt as dn
+from autohunt.scorers import contains
 
 
 @dn.evaluation(
     dataset=[
-        {"question": "What is Dreadnode?"},
+        {"question": "What is AutoHunt?"},
         {"question": "What does an evaluation produce?"},
     ],
     scorers=[contains("Answer:")],
@@ -60,8 +60,8 @@ keys with task params.
 
 ```python
 from pathlib import Path
-import dreadnode as dn
-from dreadnode.evaluations import Evaluation
+import autohunt as dn
+from autohunt.evaluations import Evaluation
 
 
 def normalize(rows: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -120,7 +120,7 @@ any execution error.
 ## Stream events during execution
 
 ```python
-from dreadnode.evaluations import EvalEnd, EvalSample, EvalStart
+from autohunt.evaluations import EvalEnd, EvalSample, EvalStart
 
 
 async with evaluation.stream() as events:

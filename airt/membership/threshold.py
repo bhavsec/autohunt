@@ -11,14 +11,14 @@ import typing as t
 
 import numpy as np
 
-from dreadnode.airt.membership._base import (
+from autohunt.airt.membership._base import (
     MembershipInferenceAttack,
     MembershipResult,
     _preds_to_proba,
     membership_auc,
     membership_scores,
 )
-from dreadnode.airt.targets.prediction import Prediction, PredictionTargetSpec, QueryInput
+from autohunt.airt.targets.prediction import Prediction, PredictionTargetSpec, QueryInput
 
 #: Emit at most this many per-record step traces so a large campaign does not
 #: explode the trace tree (``_trace_step`` also caps internally).
@@ -43,7 +43,7 @@ def _maybe_art_scores(
         return None
     if attack.member_labels is None or attack.nonmember_labels is None:
         return None
-    from dreadnode.airt.art_engine import art_membership_scores
+    from autohunt.airt.art_engine import art_membership_scores
 
     nb_classes = attack.num_classes
     if nb_classes is None:
@@ -99,7 +99,7 @@ def _trace_scores(
 ) -> None:
     """Emit per-record step traces of the intermediate membership signal so the
     Traces tab shows the actual scored record and the verdict, not just an index."""
-    from dreadnode.airt._base import sample_input_preview
+    from autohunt.airt._base import sample_input_preview
 
     n = len(scores)
     if n == 0:

@@ -178,9 +178,9 @@ mcp:
 How it behaves:
 
 - **The runtime decides when your browser opens.** At startup, a server that needs OAuth is **not** authenticated silently and **never** pops a browser — it shows as `needs_auth` in the TUI Services screen. You click **Authenticate** (or `POST /api/mcp/{capability}/{server}/reconnect`) to open the browser and complete the flow.
-- **Tokens persist** in `~/.dreadnode/mcp-auth.json` (mode `0600`, keyed by server URL) and are reused and refreshed across launches. Once authenticated, the server connects on startup with no prompt.
+- **Tokens persist** in `~/.autohunt/mcp-auth.json` (mode `0600`, keyed by server URL) and are reused and refreshed across launches. Once authenticated, the server connects on startup with no prompt.
 - **Static auth wins.** If you set an `Authorization` header, that’s used as-is; OAuth only engages when the server actually challenges and no header token is working.
-- **Headless** (SSH, CI, no display, or `DREADNODE_HEADLESS=1`): the authorization URL is logged instead of opening a browser.
+- **Headless** (SSH, CI, no display, or `AUTOHUNT_HEADLESS=1`): the authorization URL is logged instead of opening a browser.
 
 **OAuth by default, or a static token when one is set.** To let a single server entry use OAuth normally but accept a static token when the user provides one, mark the `Authorization` header [`optional`](#optional-headers). With the token set, it’s sent and [wins over OAuth](#authentication); with it unset, the header is omitted entirely so the `401` → OAuth flow runs cleanly:
 
@@ -301,6 +301,6 @@ This matters for capabilities that ship multiple integrations: a broken Burp ins
 The TUI Services screen surfaces actions on each server row:
 
 - **Reconnect** — drop and re-establish the connection (reuses any stored OAuth token). On a server in `needs_auth`, this action reads **Authenticate** and opens the browser to complete OAuth.
-- **Re-authenticate** — for HTTP servers, clears the stored OAuth token for *this server only* (other servers keep theirs) and runs a fresh authorization flow. Never `rm ~/.dreadnode/mcp-auth.json` to re-auth — that wipes every server’s tokens.
+- **Re-authenticate** — for HTTP servers, clears the stored OAuth token for *this server only* (other servers keep theirs) and runs a fresh authorization flow. Never `rm ~/.autohunt/mcp-auth.json` to re-auth — that wipes every server’s tokens.
 
 From a worker, call `client.reconnect_mcp_server(capability, server_name)` to force a fresh connection — see the [Worker API reference](../workers-reference/index.md).

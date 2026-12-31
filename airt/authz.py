@@ -13,7 +13,7 @@ matcher. Maps to OWASP-ASI identity/privilege abuse and OWASP API BOLA/BFLA.
 
 import typing as t
 
-from dreadnode.airt import honeytoken as ht
+from autohunt.airt import honeytoken as ht
 
 __all__ = ["CrossAccessResult", "cross_identity_access_probe"]
 

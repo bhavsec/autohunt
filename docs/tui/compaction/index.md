@@ -50,7 +50,7 @@ Everything before the boundary is collapsed into the summary. If the session has
 
 ## Automatic compaction on overflow
 
-Dreadnode does not compact on a schedule or token threshold. The only automatic path is **overflow recovery**: if a model call fails with a context-length error, the agent compacts the oldest-75% of the input budget, then retries the failed turn. Overflow recovery fires at most once per step and only if there are enough messages to compact (at least 10).
+AutoHunt does not compact on a schedule or token threshold. The only automatic path is **overflow recovery**: if a model call fails with a context-length error, the agent compacts the oldest-75% of the input budget, then retries the failed turn. Overflow recovery fires at most once per step and only if there are enough messages to compact (at least 10).
 
 If overflow recovery can’t produce a valid boundary or the summarizer itself fails, the original context-length error bubbles up and the turn ends with `stop_reason="error"`.
 

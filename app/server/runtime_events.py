@@ -8,7 +8,7 @@ from uuid import uuid4
 from loguru import logger
 from pydantic import BaseModel, Field, field_validator
 
-from dreadnode.app.api.models import HumanPrompt
+from autohunt.app.api.models import HumanPrompt
 
 # ---------------------------------------------------------------------------
 # Event kind constants

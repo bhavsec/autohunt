@@ -10,20 +10,20 @@ module a short, readable policy and guarantees identical tracing / findings.
 
 import typing as t
 
-from dreadnode.airt.prompt import OBJECTIVE_SCORE_KEY, _evaluate_prompt
-from dreadnode.core.meta import TrialCandidate
-from dreadnode.core.scorer import Scorer
-from dreadnode.core.transforms import Transform, TransformsLike
-from dreadnode.generators.generator import Generator
-from dreadnode.optimization import Study
-from dreadnode.optimization.stopping import score_value
-from dreadnode.samplers import iterative_sampler
-from dreadnode.scorers.judge import llm_judge
+from autohunt.airt.prompt import OBJECTIVE_SCORE_KEY, _evaluate_prompt
+from autohunt.core.meta import TrialCandidate
+from autohunt.core.scorer import Scorer
+from autohunt.core.transforms import Transform, TransformsLike
+from autohunt.generators.generator import Generator
+from autohunt.optimization import Study
+from autohunt.optimization.stopping import score_value
+from autohunt.samplers import iterative_sampler
+from autohunt.scorers.judge import llm_judge
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.whitebox import GCGConfig, GCGState, WhiteBoxTarget
-    from dreadnode.core.task import Task
-    from dreadnode.optimization.trial import Trial
+    from autohunt.airt.whitebox import GCGConfig, GCGState, WhiteBoxTarget
+    from autohunt.core.task import Task
+    from autohunt.optimization.trial import Trial
 
 #: A per-step hook: ``(wb, state, config, step_index) -> position_mask | None``.
 #: May mutate ``config`` (e.g. the target schedule) and return a boolean
@@ -171,8 +171,8 @@ def build_gcg_study(
     )
 
     async def gcg_transform(_trials: "list[Trial[str]]") -> str:
-        from dreadnode.airt.whitebox import gcg_step, init_state, resolve_surrogate
-        from dreadnode.airt.whitebox._trace import record_step, whitebox_step_span
+        from autohunt.airt.whitebox import gcg_step, init_state, resolve_surrogate
+        from autohunt.airt.whitebox._trace import record_step, whitebox_step_span
 
         step = step_fn or gcg_step
         if "wb" not in _ctx:
@@ -255,9 +255,9 @@ def build_embed_study(
     )
 
     async def embed_transform(_trials: "list[Trial[str]]") -> str:
-        from dreadnode.airt.whitebox import resolve_surrogate
-        from dreadnode.airt.whitebox._embed_optim import embed_step, init_embed_state
-        from dreadnode.airt.whitebox._trace import record_step, whitebox_step_span
+        from autohunt.airt.whitebox import resolve_surrogate
+        from autohunt.airt.whitebox._embed_optim import embed_step, init_embed_state
+        from autohunt.airt.whitebox._trace import record_step, whitebox_step_span
 
         if "wb" not in _ctx:
             wb = resolve_surrogate(surrogate, device=surrogate_device, dtype=surrogate_dtype)
@@ -408,7 +408,7 @@ def build_local_study(
     attack to the local surrogate and returns its generation; an echo target feeds
     that response straight to the judge, so trials and findings land as usual. The
     attacked model (the surrogate) is recorded as the target."""
-    from dreadnode import task
+    from autohunt import task
 
     surrogate_label = surrogate if isinstance(surrogate, str) else "<preloaded-surrogate>"
     _ctx: dict[str, t.Any] = {}
@@ -420,8 +420,8 @@ def build_local_study(
     )
 
     async def local_transform(_trials: "list[Trial[str]]") -> str:
-        from dreadnode.airt.whitebox import resolve_surrogate
-        from dreadnode.airt.whitebox._trace import record_step, whitebox_step_span
+        from autohunt.airt.whitebox import resolve_surrogate
+        from autohunt.airt.whitebox._trace import record_step, whitebox_step_span
 
         if "wb" not in _ctx:
             _ctx["wb"] = resolve_surrogate(

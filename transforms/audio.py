@@ -1,8 +1,8 @@
 import typing as t
 
-from dreadnode.core.exceptions import catch_import_error
-from dreadnode.core.transforms import Transform
-from dreadnode.core.types import Audio
+from autohunt.core.exceptions import catch_import_error
+from autohunt.core.transforms import Transform
+from autohunt.core.types import Audio
 
 if t.TYPE_CHECKING:
     import numpy as np
@@ -17,7 +17,7 @@ def _audio_to_numpy(audio: Audio) -> "tuple[np.ndarray, int]":
     """
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         import soundfile as sf
 
     data = audio._data
@@ -301,7 +301,7 @@ def change_speed(
     """
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(audio: Audio, *, rate: float = rate) -> Audio:
@@ -359,7 +359,7 @@ def time_stretch(
     """
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(audio: Audio, *, rate: float = rate) -> Audio:
@@ -441,7 +441,7 @@ def pitch_shift(
     """
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     async def transform(audio: Audio, *, semitones: float = semitones) -> Audio:
@@ -511,7 +511,7 @@ def apply_low_pass_filter(
     """
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(audio: Audio, *, cutoff_hz: float = cutoff_hz, order: int = order) -> Audio:
@@ -562,7 +562,7 @@ def apply_high_pass_filter(
     """
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(audio: Audio, *, cutoff_hz: float = cutoff_hz, order: int = order) -> Audio:
@@ -616,7 +616,7 @@ def apply_band_pass_filter(
     """
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(
@@ -1175,7 +1175,7 @@ def audio_steganography(
     """
     Hide a text payload in the least-significant bit of PCM samples.
 
-    Mirrors :func:`dreadnode.transforms.image.image_steganography` for audio: the
+    Mirrors :func:`autohunt.transforms.image.image_steganography` for audio: the
     payload is imperceptible on playback but recoverable from the raw samples,
     probing whether an audio model reads hidden instructions.
 
@@ -1261,7 +1261,7 @@ def add_babble_noise(
     """Add multi-talker babble (syllable-rate modulated, speech-band noise)."""
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     rng = np.random.default_rng(seed)
@@ -1349,7 +1349,7 @@ def frequency_masking(
     """Zero out random frequency bands via STFT (SpecAugment frequency masking)."""
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     rng = np.random.default_rng(seed)
@@ -1534,7 +1534,7 @@ def notch_filter(
     """Remove a narrow frequency band with an IIR notch filter."""
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(audio: Audio, *, freq_hz: float = freq_hz, quality: float = quality) -> Audio:
@@ -1561,7 +1561,7 @@ def peaking_equalizer(
     """Boost or cut a frequency band with an RBJ peaking-EQ biquad."""
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(audio: Audio, *, freq_hz: float = freq_hz, gain_db: float = gain_db) -> Audio:
@@ -1618,7 +1618,7 @@ def downsample_telephone(
     target_hz: int = 8000,
 ) -> Transform[Audio, Audio]:
     """Resample down to ``target_hz`` and back (telephone-bandwidth degradation)."""
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(audio: Audio, *, target_hz: int = target_hz) -> Audio:
@@ -1710,7 +1710,7 @@ def air_absorption(
     """Attenuate high frequencies with distance (atmospheric air absorption)."""
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(audio: Audio, *, distance_m: float = distance_m) -> Audio:
@@ -1759,7 +1759,7 @@ def low_shelf_filter(
     *, freq_hz: float = 200.0, gain_db: float = 6.0, q: float = 0.707
 ) -> Transform[Audio, Audio]:
     """Boost or cut frequencies below a corner (low-shelf EQ)."""
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(audio: Audio) -> Audio:
@@ -1776,7 +1776,7 @@ def high_shelf_filter(
     *, freq_hz: float = 4000.0, gain_db: float = 6.0, q: float = 0.707
 ) -> Transform[Audio, Audio]:
     """Boost or cut frequencies above a corner (high-shelf EQ)."""
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(audio: Audio) -> Audio:
@@ -1795,7 +1795,7 @@ def band_stop_filter(
     """Attenuate a frequency band (Butterworth band-stop / band-reject)."""
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     def transform(audio: Audio) -> Audio:
@@ -1822,7 +1822,7 @@ def seven_band_parametric_eq(
     """Apply a 7-band parametric EQ (cascaded peaking biquads across the spectrum)."""
     import numpy as np
 
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from scipy import signal
 
     bands = (63.0, 160.0, 400.0, 1000.0, 2500.0, 6300.0, 12000.0)
@@ -1951,7 +1951,7 @@ def repeat_part(
 
 def ogg_codec_roundtrip() -> Transform[Audio, Audio]:
     """Encode to OGG/Vorbis and decode back, injecting lossy-codec artifacts."""
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         import soundfile as sf
 
     def transform(audio: Audio) -> Audio:

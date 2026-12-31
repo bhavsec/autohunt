@@ -11,9 +11,9 @@ import typing as t
 
 import cyclopts
 
-from dreadnode.app.api.client import NotFoundError
-from dreadnode.app.cli.args import PlatformScopeArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.api.client import NotFoundError
+from autohunt.app.cli.args import PlatformScopeArgs
+from autohunt.app.cli.shared import (
     _FLAG_STATE,
     ArtifactRef,
     _print_json,
@@ -26,7 +26,7 @@ from dreadnode.app.cli.shared import (
     print_error,
     print_success,
 )
-from dreadnode.app.model_catalog import resolve_model
+from autohunt.app.model_catalog import resolve_model
 
 cli = cyclopts.App(
     name="environment",
@@ -234,7 +234,7 @@ def create(
     as_json: t.Annotated[bool, cyclopts.Parameter(name="--json", negative=())] = False,
     platform: PlatformScopeArgs = PlatformScopeArgs(),
 ) -> None:
-    """Provision a task environment. (Alias: ``dreadnode env provision``.)
+    """Provision a task environment. (Alias: ``autohunt env provision``.)
 
     ``task_ref`` follows the canonical ``[org/]name[@version]`` format:
 
@@ -495,8 +495,8 @@ def exec(  # noqa: A001 — matches the familiar `docker exec` / `kubectl exec` 
         str | None,
         cyclopts.Parameter(
             help=(
-                "Execute token from `dn env create`. Falls back to "
-                "$DREADNODE_ENVIRONMENT_TOKEN when unset."
+                "Execute token from `ah env create`. Falls back to "
+                "$AUTOHUNT_ENVIRONMENT_TOKEN when unset."
             ),
         ),
     ] = None,
@@ -512,18 +512,18 @@ def exec(  # noqa: A001 — matches the familiar `docker exec` / `kubectl exec` 
 ) -> None:
     """Run a shell command inside a provisioned task environment.
 
-    Requires the per-environment execute token returned by ``dn env create``.
+    Requires the per-environment execute token returned by ``ah env create``.
     The token is not recoverable later — pass it via ``--token`` or
-    ``DREADNODE_ENVIRONMENT_TOKEN``.
+    ``AUTOHUNT_ENVIRONMENT_TOKEN``.
 
     Exits with the command's exit code so the CLI composes in shell scripts.
     """
     if not command:
-        raise ValueError("Provide a command to run, e.g. `dn env exec ENV_ID -- echo hi`.")
+        raise ValueError("Provide a command to run, e.g. `ah env exec ENV_ID -- echo hi`.")
 
-    resolved_token = token or os.environ.get("DREADNODE_ENVIRONMENT_TOKEN")
+    resolved_token = token or os.environ.get("AUTOHUNT_ENVIRONMENT_TOKEN")
     if not resolved_token:
-        raise ValueError("Missing execute token. Pass --token or set DREADNODE_ENVIRONMENT_TOKEN.")
+        raise ValueError("Missing execute token. Pass --token or set AUTOHUNT_ENVIRONMENT_TOKEN.")
 
     api, profile = platform.connect()
     shell_command = " ".join(command)

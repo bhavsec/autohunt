@@ -1,10 +1,10 @@
-# dreadnode.storage
+# autohunt.storage
 
 Source: [https://docs.dreadnode.io/sdk/storage/](https://docs.dreadnode.io/sdk/storage/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.storage module.
+> API reference for the autohunt.storage module.
 
 <a id="azureblobcredentials"></a>
 
@@ -304,7 +304,7 @@ Storage manager for local and remote storage.
 Directory structure:
 
 ```python
-~/.dreadnode/
+~/.autohunt/
   packages/
     datasets/
     agents/
@@ -362,7 +362,7 @@ Create storage manager.
   (`Path | None`, default:
   `None`
   )
-  –Root cache directory. Defaults to ~/.dreadnode.
+  –Root cache directory. Defaults to ~/.autohunt.
 - **`api`**
   (`ApiClient | None`, default:
   `None`
@@ -839,7 +839,7 @@ package_path(
 
 Path to package directory.
 
-Returns: ~/.dreadnode/packages///[version/]
+Returns: ~/.autohunt/packages///[version/]
 
 <a id="remote_artifact_path"></a>
 

@@ -119,7 +119,7 @@ _runtime_capture_sink_id: int | None = None
 
 def enable_runtime_capture() -> None:
     """Install runtime diagnostics without changing the process's other sinks."""
-    from dreadnode.core.runtime_logs import runtime_log_buffer
+    from autohunt.core.runtime_logs import runtime_log_buffer
 
     global _runtime_capture_enabled, _runtime_capture_sink_id  # noqa: PLW0603 - process logging state
     _runtime_capture_enabled = True
@@ -156,9 +156,9 @@ def _private_log_opener(path: str, flags: int) -> int:
 
 
 def _tui_filter(record: dict) -> bool:
-    """Filter TUI log entries: dreadnode.* at any level, others at WARNING+."""
+    """Filter TUI log entries: autohunt.* at any level, others at WARNING+."""
     source = record["name"] or ""
-    if source.startswith("dreadnode"):
+    if source.startswith("autohunt"):
         return True
     return record["level"].no >= logging.WARNING
 
@@ -202,7 +202,7 @@ def _add_tui_sinks(level: str) -> tuple[int, int | None]:
     file_level = "DEBUG" if level.upper() == "TRACE" else level.upper()
     file_sink_id: int | None = None
     with contextlib.suppress(OSError, ValueError):
-        from dreadnode.app import paths
+        from autohunt.app import paths
 
         paths.LOGS_DIR.mkdir(parents=True, exist_ok=True)
         file_sink_id = logger.add(
@@ -236,7 +236,7 @@ def enable_tui_capture(level: str = "trace") -> int:
     # over the Textual TUI. Logs are captured into the ring buffer
     # and displayed inside the TUI's console panel instead.
     logger.remove()
-    logger.enable("dreadnode")
+    logger.enable("autohunt")
     _tui_capture_sink_id, _tui_file_sink_id = _add_tui_sinks(level)
     if _runtime_capture_enabled:
         enable_runtime_capture()
@@ -282,7 +282,7 @@ _SERVER_FORMAT = (
 def _resolve_level(level: LogLevel | None) -> str:
     """Resolve log level from argument, env var, or default to 'info'."""
     resolved = (
-        level if level is not None else os.environ.get("DREADNODE_LOG_LEVEL", "info")
+        level if level is not None else os.environ.get("AUTOHUNT_LOG_LEVEL", "info")
     ).lower()
     if resolved not in t.get_args(LogLevel):
         resolved = "info"
@@ -317,7 +317,7 @@ def configure_logging(
 
     Args:
         level: Console log level. If omitted, defaults to the
-            ``DREADNODE_LOG_LEVEL`` env var or ``info``.
+            ``AUTOHUNT_LOG_LEVEL`` env var or ``info``.
         log_file: Optional file path for logging.
         log_file_level: Log level for file output.
         verbose: Enable richer tracebacks and show source paths.
@@ -328,7 +328,7 @@ def configure_logging(
     global _tui_file_sink_id
 
     logger.remove()
-    logger.enable("dreadnode")
+    logger.enable("autohunt")
 
     # Rich-formatted console output via RichHandler
     logger.add(
@@ -365,20 +365,20 @@ def configure_server_logging(
     Configure loguru for server/serve mode (structured, timestamped, no Rich).
 
     Intercepts uvicorn and fastapi stdlib loggers into loguru.
-    Also checks the ``DREADNODE_LOG_FILE`` env var for a file sink path.
+    Also checks the ``AUTOHUNT_LOG_FILE`` env var for a file sink path.
 
     Args:
         level: Console log level. If omitted, defaults to the
-            ``DREADNODE_LOG_LEVEL`` env var or ``info``.
+            ``AUTOHUNT_LOG_LEVEL`` env var or ``info``.
         log_file: Optional file path for logging. Falls back to
-            ``DREADNODE_LOG_FILE`` env var if not provided.
+            ``AUTOHUNT_LOG_FILE`` env var if not provided.
         log_file_level: Log level for file output.
     """
     resolved_level = _resolve_level(level)
-    resolved_log_file = log_file or os.environ.get("DREADNODE_LOG_FILE")
+    resolved_log_file = log_file or os.environ.get("AUTOHUNT_LOG_FILE")
 
     logger.remove()
-    logger.enable("dreadnode")
+    logger.enable("autohunt")
 
     # Structured stdout output
     logger.add(

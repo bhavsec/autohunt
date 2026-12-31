@@ -7,7 +7,7 @@ from typing import Any
 from rich.text import Text
 from textual.widgets import Static
 
-from dreadnode.app.tui.theme import ACCENT, FG_FAINTEST, FG_SUBTLE
+from autohunt.app.tui.theme import ACCENT, FG_FAINTEST, FG_SUBTLE
 
 
 def render_whoami(

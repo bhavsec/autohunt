@@ -12,10 +12,10 @@ from enum import Enum, auto
 
 from loguru import logger
 
-from dreadnode.core.types import Image
-from dreadnode.optimization.sampler import Sample, Sampler
-from dreadnode.optimization.trial import Trial
-from dreadnode.scorers.image import Norm
+from autohunt.core.types import Image
+from autohunt.optimization.sampler import Sample, Sampler
+from autohunt.optimization.trial import Trial
+from autohunt.scorers.image import Norm
 
 if t.TYPE_CHECKING:
     import numpy as np

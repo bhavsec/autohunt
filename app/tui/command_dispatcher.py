@@ -1,20 +1,20 @@
-"""Slash command dispatcher for the Dreadnode TUI.
+"""Slash command dispatcher for the AutoHunt TUI.
 
 The TUI recognises ~40 slash commands (see
-:data:`dreadnode.app.tui.commands.SLASH_COMMANDS`). This module owns the
+:data:`autohunt.app.tui.commands.SLASH_COMMANDS`). This module owns the
 dispatch table that maps each command keyword to a concrete action, plus
 the simple command implementations that aren't worth spinning out into
 their own managers: thinking-effort control, workspace info, platform
 listings, pull-artifact, skill loading, and notification helpers.
 
-The dispatch table used to live inline in ``DreadnodeTextualApp._handle_command``,
+The dispatch table used to live inline in ``AutoHuntTextualApp._handle_command``,
 a 145-line method mixing routing logic with auth gating with per-command
 argument handling with a skill-name fallback. Moving it here makes the
 routing table into a real first-class concept and removes ~200+ lines of
 scaffolding from ``app.py``.
 
 Heavyweight command bodies that are tightly coupled to Textual widgets or
-the turn lifecycle stay on ``DreadnodeTextualApp`` and are reached via the
+the turn lifecycle stay on ``AutoHuntTextualApp`` and are reached via the
 :class:`CommandActions` port — specifically ``_update_command`` (subprocess
 + reactives + welcome-banner mutations), ``_compact_command`` (turn
 lifecycle + transcript rebuild), and the ``_open_*_dialog`` methods
@@ -29,12 +29,12 @@ import typing as t
 from loguru import logger
 from textual.notifications import Notification, SeverityLevel
 
-from dreadnode.app.client.models import RuntimeInfo
-from dreadnode.app.config import Profile
-from dreadnode.app.tui.commands import SLASH_COMMANDS
+from autohunt.app.client.models import RuntimeInfo
+from autohunt.app.config import Profile
+from autohunt.app.tui.commands import SLASH_COMMANDS
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.client.managed_client import ManagedRuntimeClient
+    from autohunt.app.client.managed_client import ManagedRuntimeClient
 
 
 # =============================================================================
@@ -227,7 +227,7 @@ class CommandActions(t.Protocol):
     #
     # These are method hooks on the adapter rather than direct imports on
     # :class:`CommandDispatcher` so that tests which monkeypatch
-    # ``dreadnode.app.tui.app._active_profile`` (or ``_platform_client``,
+    # ``autohunt.app.tui.app._active_profile`` (or ``_platform_client``,
     # or ``Package.pull``) see their patches take effect — the adapter
     # resolves each bare name inside ``app.py``'s module namespace at
     # call time.
@@ -424,9 +424,9 @@ class CommandDispatcher:
             return
 
         if cmd == "version":
-            from dreadnode.version import VERSION
+            from autohunt.version import VERSION
 
-            self._actions.flash(f"Dreadnode v{VERSION}", severity="info")
+            self._actions.flash(f"AutoHunt v{VERSION}", severity="info")
             return
 
         if cmd in {"whoami", "getuid"}:
@@ -516,7 +516,7 @@ class CommandDispatcher:
 
     def handle_thinking_command(self, args: list[str]) -> None:
         """Handle ``/thinking`` for effort level control."""
-        from dreadnode.app.tui.model_variants import get_variants
+        from autohunt.app.tui.model_variants import get_variants
 
         if not args:
             if self._actions.thinking_enabled() and self._actions.effort_label():

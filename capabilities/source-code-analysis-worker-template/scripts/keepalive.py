@@ -1,4 +1,4 @@
-"""Keep a Dreadnode runtime sandbox alive while a long analysis is in flight.
+"""Keep a AutoHunt runtime sandbox alive while a long analysis is in flight.
 
 Calls ``POST /api/v1/org/<org>/ws/<workspace>/runtimes/<runtime_id>/keepalive``
 on a loop until interrupted. Each call extends the sandbox by up to one hour
@@ -8,12 +8,12 @@ minutes leaves a comfortable buffer.
 Stdlib-only on purpose so it works without the SDK installed. Run it next to
 ``analyze.py``::
 
-    DREADNODE_API_KEY=... python scripts/keepalive.py \\
+    AUTOHUNT_API_KEY=... python scripts/keepalive.py \\
         <runtime-uuid> --platform-url https://app.dreadnode.io \\
         --org <org-slug> --workspace <workspace-slug>
 
 Auth: this hits the *platform* API, not the sandbox URL. Use your platform
-API key (the one your ``dn`` CLI is logged in with), not the sandbox token
+API key (the one your ``ah`` CLI is logged in with), not the sandbox token
 the launcher uses.
 """
 
@@ -45,24 +45,24 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--platform-url",
         default=os.environ.get(
-            "DREADNODE_PLATFORM_URL", "https://platform.dreadnode.io"
+            "AUTOHUNT_PLATFORM_URL", "https://platform.dreadnode.io"
         ),
-        help="Platform base URL (default: $DREADNODE_PLATFORM_URL or platform.dreadnode.io).",
+        help="Platform base URL (default: $AUTOHUNT_PLATFORM_URL or platform.dreadnode.io).",
     )
     parser.add_argument(
         "--org",
-        default=os.environ.get("DREADNODE_ORG"),
-        help="Organization slug (default: $DREADNODE_ORG).",
+        default=os.environ.get("AUTOHUNT_ORG"),
+        help="Organization slug (default: $AUTOHUNT_ORG).",
     )
     parser.add_argument(
         "--workspace",
-        default=os.environ.get("DREADNODE_WORKSPACE"),
-        help="Workspace slug (default: $DREADNODE_WORKSPACE).",
+        default=os.environ.get("AUTOHUNT_WORKSPACE"),
+        help="Workspace slug (default: $AUTOHUNT_WORKSPACE).",
     )
     parser.add_argument(
         "--api-key",
-        default=os.environ.get("DREADNODE_API_KEY"),
-        help="Platform API key (default: $DREADNODE_API_KEY).",
+        default=os.environ.get("AUTOHUNT_API_KEY"),
+        help="Platform API key (default: $AUTOHUNT_API_KEY).",
     )
     parser.add_argument(
         "--extend-seconds",
@@ -78,11 +78,11 @@ def parse_args() -> argparse.Namespace:
     )
     args = parser.parse_args()
     if not args.org:
-        parser.error("--org or $DREADNODE_ORG is required")
+        parser.error("--org or $AUTOHUNT_ORG is required")
     if not args.workspace:
-        parser.error("--workspace or $DREADNODE_WORKSPACE is required")
+        parser.error("--workspace or $AUTOHUNT_WORKSPACE is required")
     if not args.api_key:
-        parser.error("--api-key or $DREADNODE_API_KEY is required")
+        parser.error("--api-key or $AUTOHUNT_API_KEY is required")
     if not 60 <= args.extend_seconds <= 3600:
         parser.error("--extend-seconds must be between 60 and 3600")
     if args.interval < 30:

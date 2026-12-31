@@ -639,7 +639,7 @@ null
 
 *Capture Traces*
 
-Capture Dreadnode trajectories for GEPA reflection
+Capture AutoHunt trajectories for GEPA reflection
 
 boolean
 

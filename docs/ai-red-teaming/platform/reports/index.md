@@ -59,7 +59,7 @@ Navigate to **AI Red Teaming → Reports** in your workspace. The builder is sco
    - **PDF** - an executive-ready document with charts and tables. Appropriate for CISO, governance, audit sharing.
    - **DOCX** - the same sections, charts, and tables as the PDF, as a Word document you can edit before sharing. Open it in Microsoft Word or LibreOffice; (Note: Apple Pages may not lay out landscape pages like the findings tables correctly).
    - **CSV** - the findings tables as a flat CSV, for downstream pipelines, adversarial training datasets, or ad-hoc analysis.
-5. **(Optional) Brand the report.** Turn on **Custom branding** to replace Dreadnode’s default header, title, and logo with your own **Company name**, **Report title**, and **Logo** (PNG, up to 2 MB). Add a **Confidentiality footer** to print a disclaimer at the bottom of every page, with or without custom branding. The preview beside the form shows how both read. Branding applies to PDF and DOCX; CSV has none.
+5. **(Optional) Brand the report.** Turn on **Custom branding** to replace AutoHunt’s default header, title, and logo with your own **Company name**, **Report title**, and **Logo** (PNG, up to 2 MB). Add a **Confidentiality footer** to print a disclaimer at the bottom of every page, with or without custom branding. The preview beside the form shows how both read. Branding applies to PDF and DOCX; CSV has none.
 6. **Click Generate report.** The button counts the seconds while the report builds. When it’s ready, the file downloads and a **Report ready** notification appears. If your browser blocks the automatic download (common on Safari iOS), click **Download** in that notification.
 
    The download link is valid for 1 hour. After that, generate the report again. If a build takes longer than a minute, the page stops waiting and asks you to try again shortly.
@@ -95,7 +95,7 @@ Anyone with `airt:read` can see a project’s templates. Saving, updating, renam
 
 ## Related
 
-- [Export](../export/index.md) - Parquet findings export and CLI `dn airt` report commands
+- [Export](../export/index.md) - Parquet findings export and CLI `ah airt` report commands
 - [Compliance](../compliance/index.md) - framework mapping used by the Compliance coverage section
 - [Overview Dashboard](../overview-dashboard/index.md) - the headline risk metrics that feed the report’s Risk score section
 - [Assessments](../assessments/index.md) - the underlying per-campaign data a report summarizes

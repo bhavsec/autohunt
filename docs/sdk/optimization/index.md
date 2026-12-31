@@ -1,10 +1,11 @@
-# dreadnode.optimization
+<a id="dreadnodeagentadapter"></a>
+# autohunt.optimization
 
 Source: [https://docs.dreadnode.io/sdk/optimization/](https://docs.dreadnode.io/sdk/optimization/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.optimization module.
+> API reference for the autohunt.optimization module.
 
 <a id="searchspace"></a>
 
@@ -51,9 +52,9 @@ Signals that GEPA rejected a proposed candidate.
 Capability adapter that scores candidates against a provisioned task environment.
 
 Each dataset row is evaluated by provisioning a `TaskEnvironment` via
-:func:`dreadnode.task_env`, rendering the task instruction, running the
+:func:`autohunt.task_env`, rendering the task instruction, running the
 rebuilt agent, and invoking the configured scorers against the agent’s
-output. Scorers can read `dreadnode.core.current_task_environment` to
+output. Scorers can read `autohunt.core.current_task_environment` to
 reach the live sandbox (e.g. to shell-probe for a flag) while it is still
 provisioned.
 
@@ -76,7 +77,7 @@ concept, and that adapter should be used instead.
 
 - **`task_ref`**
   (`str`)
-  –Default task reference passed to :func:`dreadnode.task_env`
+  –Default task reference passed to :func:`autohunt.task_env`
   when a row does not override it.
 - **`timeout_sec`**
   (`int | None`)
@@ -149,9 +150,9 @@ Distribution()
 
 Base class for all search space distributions.
 
-<a id="dreadnodeagentadapter"></a>
+<a id="autohuntagentadapter"></a>
 
-## DreadnodeAgentAdapter
+## AutoHuntAgentAdapter
 
 Adapter that evaluates agent instruction candidates with Evaluation.
 
@@ -271,7 +272,7 @@ Floating-point distribution for continuous parameters.
 
 ## GEPABackend
 
-GEPA-backed implementation of Dreadnode optimize\_anything.
+GEPA-backed implementation of AutoHunt optimize\_anything.
 
 <a id="int"></a>
 
@@ -334,7 +335,7 @@ Signals that a new best trial has been found.
 
 ## Optimization
 
-Dreadnode-native optimize\_anything executor.
+AutoHunt-native optimize\_anything executor.
 
 <a id="effective_dataset"></a>
 
@@ -388,7 +389,7 @@ Raised when an optimization backend cannot execute a request.
 
 ## OptimizationConfig
 
-Top-level configuration for Dreadnode optimize\_anything runs.
+Top-level configuration for AutoHunt optimize\_anything runs.
 
 <a id="optimizationdependencyerror"></a>
 
@@ -437,7 +438,7 @@ OptimizationEvaluationBatch(
 )
 ```
 
-Batch evaluation data returned by Dreadnode-native adapters.
+Batch evaluation data returned by AutoHunt-native adapters.
 
 <a id="optimizationevaluator"></a>
 
@@ -449,7 +450,7 @@ Callable used to score a text candidate.
 
 ## OptimizationEvent
 
-Base event type for Dreadnode optimize\_anything.
+Base event type for AutoHunt optimize\_anything.
 
 <a id="optimizationresult"></a>
 
@@ -472,7 +473,7 @@ OptimizationResult(
 )
 ```
 
-Result of a Dreadnode optimize\_anything run.
+Result of a AutoHunt optimize\_anything run.
 
 <a id="frontier_size"></a>
 
@@ -1195,7 +1196,7 @@ airt_metrics_detail: dict[str, Any] | None = None
 ```
 
 Free-form metrics payload serialized onto the study span as
-`dreadnode.airt.metrics_detail` (rolled into the finding’s metrics\_detail JSONB).
+`autohunt.airt.metrics_detail` (rolled into the finding’s metrics\_detail JSONB).
 A mutable dict the attack may fill DURING the run (e.g. white-box loss curve +
 tuning knobs); read at end-of-run, so late-bound metrics are captured.
 
@@ -1792,4 +1793,4 @@ optimize_anything(
 ) -> Optimization[CandidateT]
 ```
 
-Construct a Dreadnode-native optimize\_anything executor.
+Construct a AutoHunt-native optimize\_anything executor.

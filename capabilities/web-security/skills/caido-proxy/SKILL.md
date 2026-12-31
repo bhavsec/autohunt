@@ -85,7 +85,7 @@ resp.code.gte:500
 | `caido_list_scopes` | — |
 | `caido_create_scope` | `name`, `allowlist[]`, `denylist[]` |
 | `caido_list_findings` | `filter`, `limit` = 20 |
-| `caido_create_finding` | `request_id`, `title`, `description`, `reporter` = `dreadnode-agent`, `dedupe_key` |
+| `caido_create_finding` | `request_id`, `title`, `description`, `reporter` = `autohunt-agent`, `dedupe_key` |
 | `caido_replay_sessions` | `limit` = 20 |
 
 Note the argument style: `request_id` (singular, snake_case) and a comma-joined

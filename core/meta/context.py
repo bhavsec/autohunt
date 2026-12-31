@@ -2,9 +2,9 @@ import os
 import typing as t
 from abc import ABC, abstractmethod
 
-from dreadnode.core.exceptions import warn_at_user_stacklevel
-from dreadnode.core.types.common import UNSET, AnyDict, Unset
-from dreadnode.tracing.span import current_task_span, find_span_by_type
+from autohunt.core.exceptions import warn_at_user_stacklevel
+from autohunt.core.types.common import UNSET, AnyDict, Unset
+from autohunt.tracing.span import current_task_span, find_span_by_type
 
 
 class ContextWarning(UserWarning):
@@ -411,7 +411,7 @@ class DatasetField(Context):
         return f"DatasetField(name='{self.ref_name}')"
 
     def _resolve(self) -> t.Any:
-        from dreadnode.evaluations.evaluation import current_dataset_row
+        from autohunt.evaluations.evaluation import current_dataset_row
 
         if (row := current_dataset_row.get()) is None:
             raise RuntimeError("DatasetField() can only be used within an active Eval.")
@@ -437,7 +437,7 @@ class CurrentTrial(Context):
     """
 
     def _resolve(self) -> t.Any:
-        from dreadnode.optimization.study import current_trial
+        from autohunt.optimization.study import current_trial
 
         if (trial := current_trial.get()) is None:
             raise RuntimeError("CurrentTrial() must be used inside an active optimization study.")
@@ -451,7 +451,7 @@ class TrialCandidate(Context):
     """
 
     def _resolve(self) -> t.Any:
-        from dreadnode.optimization.study import current_trial
+        from autohunt.optimization.study import current_trial
 
         if (trial := current_trial.get()) is None:
             raise RuntimeError("TrialCandidate() must be used inside an active optimization study.")
@@ -465,7 +465,7 @@ class TrialOutput(Context):
     """
 
     def _resolve(self) -> t.Any:
-        from dreadnode.optimization.study import current_trial
+        from autohunt.optimization.study import current_trial
 
         if (trial := current_trial.get()) is None:
             raise RuntimeError("TrialOutput() must be used inside an active optimization study.")
@@ -479,7 +479,7 @@ class TrialScore(Context):
     """
 
     def _resolve(self) -> t.Any:
-        from dreadnode.optimization.study import current_trial
+        from autohunt.optimization.study import current_trial
 
         if (trial := current_trial.get()) is None:
             raise RuntimeError("TrialScore() must be used inside an active optimization study.")

@@ -19,7 +19,7 @@ Pipeline (per-boot):
 3. ``scripts`` — bash scripts per capability, in declaration order. Skipped
    when the install marker is already present.
 
-A successful packages+scripts pass writes ``.dreadnode-installed`` into the
+A successful packages+scripts pass writes ``.autohunt-installed`` into the
 capability's cache directory. ``CapabilitySyncClient`` atomically replaces
 that directory whenever the capability's runtime_digest changes, so the
 marker disappears with the directory and a fresh install runs automatically
@@ -42,7 +42,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from dreadnode.capabilities.types import DependencySpec
+from autohunt.capabilities.types import DependencySpec
 
 # Per-step subprocess timeout. Heavy installs (Caido, Burp, large pip
 # resolutions) need a generous budget; ``checks:`` is the 5s fast surface.
@@ -71,7 +71,7 @@ _SEALED_TIMEOUT_SECONDS = 180
 # Sized from the platform's own readiness budget when it tells us, so the two
 # cannot drift: an operator who raises `readyTimeoutSeconds` for slow internal
 # mirrors gets a proportionally longer install pass without a second knob.
-_READY_BUDGET_ENV = "DREADNODE_RUNTIME_READY_BUDGET_SEC"
+_READY_BUDGET_ENV = "AUTOHUNT_RUNTIME_READY_BUDGET_SEC"
 
 # Held back from the install pass for the rest of startup — scope validation
 # with its retry backoff, capability sync, discovery, and the platform's own
@@ -88,7 +88,7 @@ _pass_deadline: float | None = None
 # directive about one behaviour, not a description of the deployment: the SDK
 # runs in a sandbox, on a laptop, in CI and inside a customer's own process,
 # and only the first of those is ever told this.
-_INSTALL_MODE_ENV = "DREADNODE_CAPABILITY_INSTALL"
+_INSTALL_MODE_ENV = "AUTOHUNT_CAPABILITY_INSTALL"
 
 # Substrings that mark a failure as an outbound attempt rather than a local
 # one. Advisory: the failure is recorded either way, and this only decides how
@@ -175,7 +175,7 @@ def _label_failure(err: str) -> str:
 # Marker written into each capability's cache directory after a successful
 # packages+scripts pass. Wiped automatically when the sync replaces the
 # directory on a runtime_digest change.
-_INSTALLED_MARKER = ".dreadnode-installed"
+_INSTALLED_MARKER = ".autohunt-installed"
 
 
 @dataclass
@@ -307,7 +307,7 @@ def install_dependencies(
     """Run the three-step install pipeline across the supplied capabilities.
 
     ``specs`` is the list returned by
-    :func:`dreadnode.capabilities.loader.preload_dependency_specs` — tuples of
+    :func:`autohunt.capabilities.loader.preload_dependency_specs` — tuples of
     ``(capability_name, capability_dir, DependencySpec)``.
 
     ``on_step`` receives each step's name as it begins — ``packages.<cap>``,
@@ -578,7 +578,7 @@ def _in_virtualenv() -> bool:
     """Whether the running interpreter lives inside a virtualenv.
 
     ``VIRTUAL_ENV`` is only set by ``bin/activate``, so an image that execs the
-    venv interpreter directly (``/opt/venv/bin/python -m dreadnode ...``) leaves
+    venv interpreter directly (``/opt/venv/bin/python -m autohunt ...``) leaves
     it unset; ``sys.prefix``/``sys.base_prefix`` is the reliable signal.
     """
     return sys.prefix != sys.base_prefix or bool(os.environ.get("VIRTUAL_ENV", "").strip())

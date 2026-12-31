@@ -11,12 +11,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from dreadnode.app.env import resolve_python_executable
-from dreadnode.app.paths import resolve_local_path
-from dreadnode.app.tui.command_dispatcher import CommandActions, CommandDispatcher
-from dreadnode.app.tui.commands import SLASH_COMMANDS
-from dreadnode.app.tui import update_check
-from dreadnode.capabilities.loader import resolve_search_paths
+from autohunt.app.env import resolve_python_executable
+from autohunt.app.paths import resolve_local_path
+from autohunt.app.tui.command_dispatcher import CommandActions, CommandDispatcher
+from autohunt.app.tui.commands import SLASH_COMMANDS
+from autohunt.app.tui import update_check
+from autohunt.capabilities.loader import resolve_search_paths
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -63,8 +63,8 @@ class PathResolutionTests(unittest.TestCase):
                 os.environ,
                 {
                     "HOME": str(root),
-                    "DREADNODE_CAPABILITY_DIRS": "~/extra",
-                    "DREADNODE_PROJECT_ROOT": "~/work",
+                    "AUTOHUNT_CAPABILITY_DIRS": "~/extra",
+                    "AUTOHUNT_PROJECT_ROOT": "~/work",
                 },
             ):
                 paths = resolve_search_paths(
@@ -88,9 +88,9 @@ class FileToolPathTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(self.env.stop)
 
     async def test_read_write_and_edit_tools_accept_home_and_spaced_paths(self):
-        from dreadnode.tools.read import read
-        from dreadnode.tools.write import write
-        from dreadnode.tools.editing import (
+        from autohunt.tools.read import read
+        from autohunt.tools.write import write
+        from autohunt.tools.editing import (
             edit_file,
             multiedit,
             insert_lines,
@@ -107,7 +107,7 @@ class FileToolPathTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((self.work / "report file.txt").read_text(), "first\nsecond\n")
 
     async def test_explicit_home_working_directory_controls_writes(self):
-        from dreadnode.tools.write import write
+        from autohunt.tools.write import write
 
         await write("subfolder/result.txt", "correct", cwd="~/work with spaces")
         self.assertEqual((self.work / "subfolder/result.txt").read_text(), "correct")
@@ -119,7 +119,7 @@ class FileToolPathTests(unittest.IsolatedAsyncioTestCase):
             ("grep", "grep", {"pattern": "PATH_SENTINEL"}),
             ("ls", "ls", {}),
         ]:
-            module = importlib.import_module("dreadnode.tools." + module_name)
+            module = importlib.import_module("autohunt.tools." + module_name)
             tool = getattr(module, tool_name)
             for fallback in [False, True]:
                 with self.subTest(tool=tool_name, fallback=fallback):
@@ -131,7 +131,7 @@ class FileToolPathTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIn("sample file.txt", result)
 
     async def test_patch_move_and_delete_use_the_same_path_rules(self):
-        from dreadnode.tools.apply_patch import apply_patch
+        from autohunt.tools.apply_patch import apply_patch
 
         await apply_patch(
             "*** Begin Patch\n*** Add File: ~/work with spaces/first.txt\n+old\n*** End Patch"
@@ -147,17 +147,17 @@ class FileToolPathTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse((self.work / "moved.txt").exists())
 
     async def test_shell_uses_expanded_working_directory(self):
-        from dreadnode.tools.execute import bash
+        from autohunt.tools.execute import bash
 
         output = await bash("pwd", cwd="~/work with spaces")
         self.assertEqual(Path(output.strip()).resolve(), self.work.resolve())
 
     async def test_tui_shell_api_uses_the_runtime_working_directory(self):
-        from dreadnode.app.server.app import execute_shell
+        from autohunt.app.server.app import execute_shell
 
         state = Mock()
         state.ensure_working_directory.return_value = self.work
-        with patch("dreadnode.app.server.app.get_state", return_value=state):
+        with patch("autohunt.app.server.app.get_state", return_value=state):
             response = await execute_shell(command="pwd")
             self.assertEqual(
                 Path(json.loads(response.body)["stdout"].strip()).resolve(),
@@ -170,11 +170,11 @@ class FileToolPathTests(unittest.IsolatedAsyncioTestCase):
             )
 
     async def test_python_uses_project_environment_and_keeps_workspace_imports(self):
-        from dreadnode.tools.execute import python
+        from autohunt.tools.execute import python
 
         (self.work / "local_fixture.py").write_text("VALUE = 'WORKSPACE_IMPORT_OK'\n")
         with patch(
-            "dreadnode.tools.execute.resolve_python_executable",
+            "autohunt.tools.execute.resolve_python_executable",
             return_value=sys.executable,
         ):
             result = await python(
@@ -189,7 +189,7 @@ class FileToolPathTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("1.2.3", result)
 
     async def test_report_source_uses_expanded_home_path(self):
-        from dreadnode.tools.report import report
+        from autohunt.tools.report import report
 
         source = self.work / "report.md"
         source.write_text("# Report body")
@@ -197,8 +197,8 @@ class FileToolPathTests(unittest.IsolatedAsyncioTestCase):
         instance.cache = self.home
         instance.storage.reports_path = self.home / "reports"
         with (
-            patch("dreadnode._get_default_instance", return_value=instance),
-            patch("dreadnode.tools.report.write_timestamped") as write,
+            patch("autohunt._get_default_instance", return_value=instance),
+            patch("autohunt.tools.report.write_timestamped") as write,
         ):
             write.return_value = self.home / "reports" / "saved.md"
             report(source_path="~/work with spaces/report.md")
@@ -209,15 +209,15 @@ class InterpreterPathTests(unittest.TestCase):
     def test_active_environment_wins_over_other_sdk_installations(self):
         with (
             patch(
-                "dreadnode.app.env._get_venv_python",
+                "autohunt.app.env._get_venv_python",
                 return_value="/project/.venv/bin/python3",
             ),
             patch(
-                "dreadnode.app.env._get_dreadnode_installation_python",
+                "autohunt.app.env._get_autohunt_installation_python",
                 return_value="/unrelated/python",
             ) as other,
             patch(
-                "dreadnode.app.env._validate_python_has_dreadnode", return_value=True
+                "autohunt.app.env._validate_python_has_autohunt", return_value=True
             ),
         ):
             self.assertEqual(resolve_python_executable(), "/project/.venv/bin/python3")
@@ -244,7 +244,7 @@ class InterpreterPathTests(unittest.TestCase):
                     "--python",
                     str(python),
                     "--upgrade",
-                    "dreadnode",
+                    "autohunt",
                 ],
             )
 
@@ -255,12 +255,12 @@ class InterpreterPathTests(unittest.TestCase):
             foreign = root / "other" / "bin"
             current.mkdir(parents=True)
             foreign.mkdir(parents=True)
-            (foreign / "dn").touch()
+            (foreign / "ah").touch()
             with (
                 patch.object(update_check.sys, "prefix", str(current.parent)),
                 patch.object(update_check.sys, "executable", str(current / "python")),
                 patch.object(
-                    update_check.shutil, "which", return_value=str(foreign / "dn")
+                    update_check.shutil, "which", return_value=str(foreign / "ah")
                 ),
             ):
                 self.assertEqual(update_check._running_exe_dir(), current)
@@ -272,12 +272,12 @@ class InterpreterPathTests(unittest.TestCase):
             public = root / "public-bin"
             current.mkdir(parents=True)
             public.mkdir()
-            (current / "dn").touch()
-            (public / "dn").symlink_to(current / "dn")
+            (current / "ah").touch()
+            (public / "ah").symlink_to(current / "ah")
             with (
                 patch.object(update_check.sys, "prefix", str(current.parent)),
                 patch.object(
-                    update_check.shutil, "which", return_value=str(public / "dn")
+                    update_check.shutil, "which", return_value=str(public / "ah")
                 ),
             ):
                 self.assertEqual(update_check._running_exe_dir(), public.resolve())
@@ -285,13 +285,13 @@ class InterpreterPathTests(unittest.TestCase):
     def test_upgrade_verification_uses_the_updated_environment(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "dn").touch()
+            (root / "ah").touch()
             with (
                 patch.object(
                     update_check, "_running_venv_python", return_value=root / "python"
                 ),
                 patch.object(
-                    update_check.shutil, "which", return_value="/unrelated/dn"
+                    update_check.shutil, "which", return_value="/unrelated/ah"
                 ),
                 patch.object(
                     update_check.subprocess,
@@ -300,7 +300,7 @@ class InterpreterPathTests(unittest.TestCase):
                 ) as run,
             ):
                 self.assertEqual(update_check.verify_upgrade("2.0.53"), "2.0.53")
-            self.assertEqual(run.call_args.args[0], [str(root / "dn"), "--version"])
+            self.assertEqual(run.call_args.args[0], [str(root / "ah"), "--version"])
 
 
 class SlashCommandRouteTests(unittest.TestCase):
@@ -366,7 +366,7 @@ class LaunchPathTests(unittest.TestCase):
         self.assertRegex(result.stdout.strip(), r"^\d+\.\d+\.\d+")
 
     def test_runtime_spawn_uses_current_python_and_literal_arguments(self):
-        from dreadnode.app.client.managed_client import ManagedRuntimeClient
+        from autohunt.app.client.managed_client import ManagedRuntimeClient
 
         client = ManagedRuntimeClient(capability_dirs=[str(ROOT / "capabilities")])
         client._platform_server = "https://example.invalid/path with spaces"
@@ -374,10 +374,10 @@ class LaunchPathTests(unittest.TestCase):
         try:
             with (
                 patch(
-                    "dreadnode.app.client.managed_client.resolve_python_executable",
+                    "autohunt.app.client.managed_client.resolve_python_executable",
                     return_value="/project with spaces/.venv/bin/python",
                 ),
-                patch("dreadnode.app.client.managed_client.subprocess.Popen") as spawn,
+                patch("autohunt.app.client.managed_client.subprocess.Popen") as spawn,
             ):
                 client._spawn_local_server()
             command = spawn.call_args.args[0]
@@ -387,7 +387,7 @@ class LaunchPathTests(unittest.TestCase):
                     "/project with spaces/.venv/bin/python",
                     "-P",
                     "-m",
-                    "dreadnode",
+                    "autohunt",
                     "serve",
                 ],
             )
@@ -398,7 +398,7 @@ class LaunchPathTests(unittest.TestCase):
                 command[command.index("--api-key") + 1], client._platform_api_key
             )
             self.assertEqual(
-                spawn.call_args.kwargs["env"]["DREADNODE_CAPABILITY_DIRS"].split(
+                spawn.call_args.kwargs["env"]["AUTOHUNT_CAPABILITY_DIRS"].split(
                     os.pathsep
                 )[0],
                 str(ROOT / "capabilities"),

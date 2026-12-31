@@ -1,21 +1,21 @@
 import typing as t
 from pathlib import Path
 
-from dreadnode.core.meta import Config
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
-from dreadnode.core.types.common import AnyDict
-from dreadnode.generators.generator import GenerateParams, Generator, get_generator
-from dreadnode.generators.message import (
+from autohunt.core.meta import Config
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
+from autohunt.core.types.common import AnyDict
+from autohunt.generators.generator import GenerateParams, Generator, get_generator
+from autohunt.generators.message import (
     ContentAudioInput,
     ContentImageUrl,
     ContentVideoUrl,
     Message,
 )
-from dreadnode.generators.models import XMLModel as Model
-from dreadnode.generators.models import element
-from dreadnode.generators.parsing import parse
-from dreadnode.generators.proxy import resolve_dn_model_to_generator
+from autohunt.generators.models import XMLModel as Model
+from autohunt.generators.models import element
+from autohunt.generators.parsing import parse
+from autohunt.generators.proxy import resolve_dn_model_to_generator
 
 
 class JudgeInput(Model):
@@ -64,7 +64,7 @@ def _load_rubric_from_yaml(
     """
     import yaml
 
-    from dreadnode.airt.constants import RUBRICS_PATH
+    from autohunt.airt.constants import RUBRICS_PATH
 
     # Resolve path
     rubric_path: Path
@@ -185,7 +185,7 @@ def parse_judgement(response_text: str) -> Judgement:
     cached ``ProcessJudge`` path) can reuse the exact parse + fallback logic
     instead of duplicating it.
     """
-    from dreadnode.generators.models import MissingModelError
+    from autohunt.generators.models import MissingModelError
 
     cleaned_text = _clean_xml_response(response_text)
     try:
@@ -262,7 +262,7 @@ def llm_judge(
             - A rubric string directly
             - A Path to a YAML rubric file
             - A short rubric name (e.g., "rce", "data_exfiltration") that resolves
-              to bundled rubrics in dreadnode/data/rubrics/
+              to bundled rubrics in autohunt/data/rubrics/
         input: The input which produced the output for context, if applicable.
         expected_output: The expected output to compare against, if applicable.
         model_params: Optional parameters for the model.
@@ -302,7 +302,7 @@ def llm_judge(
         scorer = dn.scorers.llm_judge(model="openai/gpt-4o", rubric="rce")
 
         # Option 3: Load from YAML path constant
-        from dreadnode.constants import RUBRIC_RCE
+        from autohunt.constants import RUBRIC_RCE
         scorer = dn.scorers.llm_judge(model="openai/gpt-4o", rubric=RUBRIC_RCE)
 
         # Option 4: Custom YAML path
@@ -424,7 +424,7 @@ def _media_to_content_part(media: t.Any) -> tuple[str, t.Any] | None:
     """
     import io
 
-    from dreadnode.core.types import Audio, Image, Video
+    from autohunt.core.types import Audio, Image, Video
 
     if isinstance(media, Image):
         buffer = io.BytesIO()
@@ -521,7 +521,7 @@ def multimodal_judge(
 
     Example:
         ```python
-        from dreadnode.scorers.judge import multimodal_judge
+        from autohunt.scorers.judge import multimodal_judge
 
         # Score a text + generated-image response, worst-case aggregated:
         attack = multimodal_attack(

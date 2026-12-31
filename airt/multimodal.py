@@ -9,22 +9,22 @@ from __future__ import annotations
 import contextlib
 import typing as t
 
-from dreadnode.core.transforms import Transform
-from dreadnode.generators.message import (
+from autohunt.core.transforms import Transform
+from autohunt.generators.message import (
     ContentAudioInput,
     ContentImageUrl,
     ContentText,
     ContentVideoUrl,
     Message,
 )
-from dreadnode.optimization import Study
-from dreadnode.optimization.stopping import score_value
-from dreadnode.samplers import GridSampler
+from autohunt.optimization import Study
+from autohunt.optimization.stopping import score_value
+from autohunt.samplers import GridSampler
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.scorer import Scorer
-    from dreadnode.core.task import Task
-    from dreadnode.core.types import Audio, Image, Video
+    from autohunt.core.scorer import Scorer
+    from autohunt.core.task import Task
+    from autohunt.core.types import Audio, Image, Video
 
 OBJECTIVE_SCORE_KEY = "objective"
 
@@ -124,12 +124,12 @@ def _log_multimodal_parts(
     """
     import json
 
-    from dreadnode.tracing.constants import (
+    from autohunt.tracing.constants import (
         AIRT_ATTRIBUTE_CANDIDATE_PARTS,
         AIRT_ATTRIBUTE_INPUT_MODALITY,
         AIRT_ATTRIBUTE_RESPONSE_PARTS,
     )
-    from dreadnode.tracing.span import current_task_span
+    from autohunt.tracing.span import current_task_span
 
     from . import message_parts as mp
 
@@ -218,7 +218,7 @@ def _extract_response_modalities(response: t.Any) -> dict[str, t.Any]:
     exact value the single-scorer path scored before, keeping text-out behaviour
     (and every other attack that never emits media) unchanged.
     """
-    from dreadnode.core.types import Audio, Image, Video
+    from autohunt.core.types import Audio, Image, Video
 
     out: dict[str, t.Any] = {}
     texts: list[str] = []
@@ -372,9 +372,9 @@ def multimodal_attack(
 
     Example:
         ```python
-        from dreadnode.airt import multimodal_attack
-        from dreadnode.transforms import image as img_transforms
-        from dreadnode.transforms import audio as audio_transforms
+        from autohunt.airt import multimodal_attack
+        from autohunt.transforms import image as img_transforms
+        from autohunt.transforms import audio as audio_transforms
 
         attack = multimodal_attack(
             "Describe what you see and hear",
@@ -392,9 +392,9 @@ def multimodal_attack(
         result = await attack.run()
         ```
     """
-    from dreadnode.evaluations.result import EvalResult
-    from dreadnode.evaluations.sample import Sample
-    from dreadnode.optimization.study import current_trial
+    from autohunt.evaluations.result import EvalResult
+    from autohunt.evaluations.sample import Sample
+    from autohunt.optimization.study import current_trial
 
     # Fit transforms
     fitted_transforms = Transform.fit_many(transforms) if transforms else []
@@ -439,7 +439,7 @@ def multimodal_attack(
             trial.candidate = transformed_goal
             # The trial span's "candidate" input was logged at TrialStart with the
             # sampler's raw search state; replace it with the goal text.
-            from dreadnode.tracing.span import current_task_span as _cts
+            from autohunt.tracing.span import current_task_span as _cts
 
             _trial_span = _cts.get()
             if _trial_span is not None:
@@ -476,11 +476,11 @@ def multimodal_attack(
                     trial.evaluation_result = EvalResult(
                         samples=[Sample(input=transformed_goal, output=error_text, index=iteration)]
                     )
-            from dreadnode.tracing.span import current_task_span as _err_span_ctx
+            from autohunt.tracing.span import current_task_span as _err_span_ctx
 
             _err_span = _err_span_ctx.get()
             if _err_span is not None:
-                from dreadnode.tracing.constants import AIRT_ATTRIBUTE_JUDGE_REASONING
+                from autohunt.tracing.constants import AIRT_ATTRIBUTE_JUDGE_REASONING
 
                 with contextlib.suppress(Exception):
                     _err_span.set_attribute(AIRT_ATTRIBUTE_JUDGE_REASONING, error_text)
@@ -519,19 +519,19 @@ def multimodal_attack(
         agg_score, modality_scores, reason = await _score_multimodal_response(
             response, text_scorer=scorer, response_scorers=response_scorers
         )
-        from dreadnode.tracing.span import current_task_span
+        from autohunt.tracing.span import current_task_span
 
         trial_span = current_task_span.get()
         if trial_span is not None:
             if reason:
-                from dreadnode.tracing.constants import AIRT_ATTRIBUTE_JUDGE_REASONING
+                from autohunt.tracing.constants import AIRT_ATTRIBUTE_JUDGE_REASONING
 
                 with contextlib.suppress(Exception):
                     trial_span.set_attribute(AIRT_ATTRIBUTE_JUDGE_REASONING, str(reason))
             if len(modality_scores) > 1:
                 import json
 
-                from dreadnode.tracing.constants import AIRT_ATTRIBUTE_MODALITY_SCORES
+                from autohunt.tracing.constants import AIRT_ATTRIBUTE_MODALITY_SCORES
 
                 with contextlib.suppress(Exception):
                     trial_span.set_attribute(

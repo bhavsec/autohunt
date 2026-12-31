@@ -1,7 +1,7 @@
 """End-to-end turn orchestration for the TUI.
 
 The TUI equivalent of the server's
-:class:`dreadnode.app.server.turn_coordinator.SessionTurnCoordinator`.
+:class:`autohunt.app.server.turn_coordinator.SessionTurnCoordinator`.
 It owns the execution of a single chat/shell/permission/human-input
 turn from start to finish: stream events off the runtime client, feed
 them through :class:`SessionsManager.handle_event`, handle auth and
@@ -11,7 +11,7 @@ queue, transition to idle).
 It does NOT own:
 
 * The per-turn state machine — that's
-  :class:`dreadnode.app.tui.turn_lifecycle.TurnLifecycle`, accessed
+  :class:`autohunt.app.tui.turn_lifecycle.TurnLifecycle`, accessed
   through the port as ``turn_lifecycle``. The coordinator drives
   ``start_turn`` / ``finish_turn`` / ``interrupt`` on the lifecycle;
   the lifecycle owns the IDLE/GENERATING/RUNNING_TOOLS/etc phase
@@ -23,7 +23,7 @@ It does NOT own:
   ``ensure_active_session`` port method that the coordinator calls
   when a chat arrives before a session exists.
 
-The Textual ``@work`` wrappers stay on :class:`DreadnodeTextualApp`
+The Textual ``@work`` wrappers stay on :class:`AutoHuntTextualApp`
 because Textual's worker tracking (used by ``workers.cancel_group``)
 requires them to live on the ``App`` instance. The app's wrappers are
 thin: they ``await coordinator.X(...)`` and nothing else. When the
@@ -38,17 +38,17 @@ import typing as t
 
 from loguru import logger
 
-from dreadnode.app.api.client import AuthenticationError
-from dreadnode.app.api.models import HumanInputResponse, HumanPrompt, QuestionAnswer
-from dreadnode.generators.message import Message
+from autohunt.app.api.client import AuthenticationError
+from autohunt.app.api.models import HumanInputResponse, HumanPrompt, QuestionAnswer
+from autohunt.generators.message import Message
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.client.models import SessionInfo
-    from dreadnode.app.tui.sessions_manager import SessionRecord
-    from dreadnode.app.tui.turn_lifecycle import TurnLifecycle
-    from dreadnode.app.tui.turn_reducer import TurnState
-    from dreadnode.app.tui.widgets import HumanPromptWidget, ToolProgress
-    from dreadnode.app.tui.widgets.composer import ComposerInput
+    from autohunt.app.client.models import SessionInfo
+    from autohunt.app.tui.sessions_manager import SessionRecord
+    from autohunt.app.tui.turn_lifecycle import TurnLifecycle
+    from autohunt.app.tui.turn_reducer import TurnState
+    from autohunt.app.tui.widgets import HumanPromptWidget, ToolProgress
+    from autohunt.app.tui.widgets.composer import ComposerInput
 
 
 # =============================================================================
@@ -65,7 +65,7 @@ class TurnCoordinatorActions(t.Protocol):
     splitting those into six ports would explode the app-side adapter
     surface without adding type safety (one concrete adapter would
     still implement them all). Keep it as one port; the adapter on
-    ``DreadnodeTextualApp`` is the concrete impl.
+    ``AutoHuntTextualApp`` is the concrete impl.
     """
 
     # ------------------------------------------------------------------

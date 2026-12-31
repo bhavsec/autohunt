@@ -12,13 +12,13 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any
 
-from dreadnode.core.tls import cached_platform_ssl_context
+from autohunt.core.tls import cached_platform_ssl_context
 
 if TYPE_CHECKING:
     import httpx
 
-    from dreadnode.agents import Agent
-    from dreadnode.training.rollouts.types import MessageLog
+    from autohunt.agents import Agent
+    from autohunt.training.rollouts.types import MessageLog
 
 
 class DNAgentAdapter:
@@ -34,8 +34,8 @@ class DNAgentAdapter:
 
     Example:
         ```python
-        from dreadnode import Agent
-        from dreadnode.training import RolloutOrchestrator, DNAgentAdapter
+        from autohunt import Agent
+        from autohunt.training import RolloutOrchestrator, DNAgentAdapter
 
         agent = Agent(model="...", tools=[...])
         adapter = DNAgentAdapter(agent)
@@ -95,8 +95,8 @@ class DNAgentAdapter:
         stop: list[str] | None,
     ) -> tuple[str, dict[str, Any]]:
         """Generate single step using agent's generator directly."""
-        from dreadnode.generators.generator import GenerateParams
-        from dreadnode.generators.message import Message
+        from autohunt.generators.generator import GenerateParams
+        from autohunt.generators.message import Message
 
         try:
             # Access agent's generator property
@@ -229,7 +229,7 @@ class VllmAdapter:
 
     Example:
         ```python
-        from dreadnode.training import RolloutOrchestrator, VllmAdapter
+        from autohunt.training import RolloutOrchestrator, VllmAdapter
 
         adapter = VllmAdapter(base_url="http://localhost:8000", model="trained-model")
         result = await orchestrator.run_single(adapter, goal, env)

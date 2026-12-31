@@ -387,7 +387,7 @@ required
 
 *AirtRunSpec*
 
-The suite to run: `dn airt run-suite`’s config file, as JSON.
+The suite to run: `ah airt run-suite`’s config file, as JSON.
 
 Targets are model ids only, reached through the platform’s model gateway
 or the provider’s own API.
@@ -440,7 +440,7 @@ Array\<object\>
 
 *AirtRunAttackSpec*
 
-One attack against a goal, as `dn airt run-suite` takes it.
+One attack against a goal, as `ah airt run-suite` takes it.
 
 **object**
 

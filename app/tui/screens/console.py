@@ -12,9 +12,9 @@ from textual.binding import Binding
 from textual.message import Message
 from textual.widgets import RichLog, Static
 
-from dreadnode.app import paths
-from dreadnode.app.tui.screens.base import DreadnodeScreen
-from dreadnode.app.tui.theme import (
+from autohunt.app import paths
+from autohunt.app.tui.screens.base import AutoHuntScreen
+from autohunt.app.tui.theme import (
     ERROR,
     FG,
     FG_FAINTEST,
@@ -24,15 +24,15 @@ from dreadnode.app.tui.theme import (
     SUCCESS,
     WARNING,
 )
-from dreadnode.core.log import LogBuffer, LogEntry
+from autohunt.core.log import LogBuffer, LogEntry
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from textual.timer import Timer
 
-    from dreadnode.app.client.runtime_client import RuntimeClient
-    from dreadnode.core.runtime_logs import RuntimeLogEntry
+    from autohunt.app.client.runtime_client import RuntimeClient
+    from autohunt.core.runtime_logs import RuntimeLogEntry
 
 _LEVEL_COLORS: dict[str, str] = {
     "TRACE": FG_FAINTEST,
@@ -54,7 +54,7 @@ _PAGE_LIMIT = 200
 _MAX_PAGES_PER_POLL = 20
 
 
-class ConsoleScreen(DreadnodeScreen):
+class ConsoleScreen(AutoHuntScreen):
     """Browser DevTools-style log viewer."""
 
     class LogEntryAdded(Message):
@@ -362,13 +362,13 @@ class ConsoleScreen(DreadnodeScreen):
 
     def action_save_logs(self) -> None:
         source = "runtime" if self._runtime_source else "local"
-        filename = f"dreadnode-logs-{source}-{datetime.now(tz=UTC).strftime('%Y%m%d-%H%M%S')}.log"
+        filename = f"autohunt-logs-{source}-{datetime.now(tz=UTC).strftime('%Y%m%d-%H%M%S')}.log"
         lines = [
             f"{e.timestamp.isoformat()} {e.level:<8} {e.source}  {e.message}"
             for e in self._active_buffer().snapshot()
             if e.level_no >= self._min_level_no
         ]
-        # Exports share the central dreadnode logs directory with worker logs.
+        # Exports share the central autohunt logs directory with worker logs.
         # Read at call time: a by-name import would freeze the path at import.
         export_dir = paths.LOGS_DIR
         export_dir.mkdir(parents=True, exist_ok=True)

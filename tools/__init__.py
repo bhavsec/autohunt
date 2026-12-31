@@ -2,27 +2,27 @@ import importlib
 import typing as t
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.tools import Tool, Toolset
-    from dreadnode.tools.apply_patch import apply_patch
-    from dreadnode.tools.dreadnode_cli import dreadnode_cli
-    from dreadnode.tools.editing import delete_lines, edit_file, insert_lines, multiedit
-    from dreadnode.tools.execute import bash, python
-    from dreadnode.tools.fetch import fetch
-    from dreadnode.tools.glob import glob
-    from dreadnode.tools.grep import grep
-    from dreadnode.tools.interaction import UserCancelled, ask_user, confirm
-    from dreadnode.tools.ls import ls
-    from dreadnode.tools.memory import Memory
-    from dreadnode.tools.project_memory import ProjectMemory
-    from dreadnode.tools.read import read
-    from dreadnode.tools.report import report
-    from dreadnode.tools.report_items import ItemReads, link_items, report_item, update_item
-    from dreadnode.tools.submission import Submission
-    from dreadnode.tools.think import think
-    from dreadnode.tools.todo import todo
-    from dreadnode.tools.web_extract import web_extract
-    from dreadnode.tools.web_search import web_search
-    from dreadnode.tools.write import write
+    from autohunt.agents.tools import Tool, Toolset
+    from autohunt.tools.apply_patch import apply_patch
+    from autohunt.tools.autohunt_cli import autohunt_cli
+    from autohunt.tools.editing import delete_lines, edit_file, insert_lines, multiedit
+    from autohunt.tools.execute import bash, python
+    from autohunt.tools.fetch import fetch
+    from autohunt.tools.glob import glob
+    from autohunt.tools.grep import grep
+    from autohunt.tools.interaction import UserCancelled, ask_user, confirm
+    from autohunt.tools.ls import ls
+    from autohunt.tools.memory import Memory
+    from autohunt.tools.project_memory import ProjectMemory
+    from autohunt.tools.read import read
+    from autohunt.tools.report import report
+    from autohunt.tools.report_items import ItemReads, link_items, report_item, update_item
+    from autohunt.tools.submission import Submission
+    from autohunt.tools.think import think
+    from autohunt.tools.todo import todo
+    from autohunt.tools.web_extract import web_extract
+    from autohunt.tools.web_search import web_search
+    from autohunt.tools.write import write
 
 # Lazy attribute access via __getattr__ — submodules are loaded on demand
 # to avoid circular imports. Each public name maps to a submodule that
@@ -39,7 +39,7 @@ __all__ = [
     "bash",
     "confirm",
     "delete_lines",
-    "dreadnode_cli",
+    "autohunt_cli",
     "edit_file",
     "fetch",
     "glob",
@@ -101,22 +101,22 @@ def default_tools(
 
     Imports are deferred to avoid circular dependencies.
     """
-    from dreadnode.tools.apply_patch import apply_patch
-    from dreadnode.tools.editing import delete_lines, edit_file, insert_lines, multiedit
-    from dreadnode.tools.execute import bash, python
-    from dreadnode.tools.fetch import fetch
-    from dreadnode.tools.glob import glob
-    from dreadnode.tools.grep import grep
-    from dreadnode.tools.interaction import ask_user, confirm
-    from dreadnode.tools.ls import ls
-    from dreadnode.tools.memory import Memory
-    from dreadnode.tools.read import read
-    from dreadnode.tools.report import report
-    from dreadnode.tools.think import think
-    from dreadnode.tools.todo import todo
-    from dreadnode.tools.web_extract import web_extract
-    from dreadnode.tools.web_search import web_search
-    from dreadnode.tools.write import write
+    from autohunt.tools.apply_patch import apply_patch
+    from autohunt.tools.editing import delete_lines, edit_file, insert_lines, multiedit
+    from autohunt.tools.execute import bash, python
+    from autohunt.tools.fetch import fetch
+    from autohunt.tools.glob import glob
+    from autohunt.tools.grep import grep
+    from autohunt.tools.interaction import ask_user, confirm
+    from autohunt.tools.ls import ls
+    from autohunt.tools.memory import Memory
+    from autohunt.tools.read import read
+    from autohunt.tools.report import report
+    from autohunt.tools.think import think
+    from autohunt.tools.todo import todo
+    from autohunt.tools.web_extract import web_extract
+    from autohunt.tools.web_search import web_search
+    from autohunt.tools.write import write
 
     tools: list[Tool | Toolset] = [
         read,
@@ -142,7 +142,7 @@ def default_tools(
         Memory(),
     ]
     if include_items:
-        from dreadnode.tools.report_items import link_items, report_item, update_item
+        from autohunt.tools.report_items import link_items, report_item, update_item
 
         tools.extend([report_item, update_item, link_items])
     if additional_toolsets:

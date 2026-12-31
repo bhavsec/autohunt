@@ -30,8 +30,8 @@ from textual.containers import Horizontal
 from textual.message import Message
 from textual.widgets import Input, Static
 
-from dreadnode.app.api.models import HumanPrompt, HumanQuestion, QuestionAnswer
-from dreadnode.app.tui.theme import ACCENT, BG, BORDER, FG, FG_MUTED, FG_SUBTLE
+from autohunt.app.api.models import HumanPrompt, HumanQuestion, QuestionAnswer
+from autohunt.app.tui.theme import ACCENT, BG, BORDER, FG, FG_MUTED, FG_SUBTLE
 
 _PLACEHOLDER = "Type your answer…"
 

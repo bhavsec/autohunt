@@ -15,8 +15,8 @@ import ray
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from dreadnode.training.ray.config import RayGRPOConfig
-from dreadnode.training.ray.learner import TrainingBatch, grpo_loss
+from autohunt.training.ray.config import RayGRPOConfig
+from autohunt.training.ray.learner import TrainingBatch, grpo_loss
 
 
 @dataclass

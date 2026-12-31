@@ -1,7 +1,7 @@
 """Runtime env var resolution with deprecation warnings for legacy names.
 
-Centralizes reads of the ``DREADNODE_RUNTIME_*`` family so legacy aliases (which
-collided with the platform ``DREADNODE_SERVER`` var or lived under the narrow
+Centralizes reads of the ``AUTOHUNT_RUNTIME_*`` family so legacy aliases (which
+collided with the platform ``AUTOHUNT_SERVER`` var or lived under the narrow
 ``SANDBOX_`` prefix) can be honored during the deprecation window without
 duplicating warning bookkeeping at every call site.
 """
@@ -31,11 +31,11 @@ _WARN_LOCK = threading.Lock()
 
 
 def resolve_python_executable() -> str:
-    """Resolve the Python executable for dreadnode, never using sys.executable.
+    """Resolve the Python executable for autohunt, never using sys.executable.
 
-    Finds the correct Python that has dreadnode SDK installed by checking:
+    Finds the correct Python that has autohunt SDK installed by checking:
     1. Active virtual environment
-    2. Dreadnode installation paths
+    2. AutoHunt installation paths
     3. UV tool environments
     4. PATH with validation
 
@@ -43,42 +43,42 @@ def resolve_python_executable() -> str:
         Path to the Python executable that should be used for subprocess execution.
 
     Raises:
-        ValueError: If no Python with dreadnode SDK is found.
+        ValueError: If no Python with autohunt SDK is found.
     """
     # The active project environment must win over another installed SDK.
     venv_python = _get_venv_python()
-    if venv_python and _validate_python_has_dreadnode(venv_python):
+    if venv_python and _validate_python_has_autohunt(venv_python):
         logger.debug(f"Using virtual environment Python: {venv_python}")
         return venv_python
 
-    # Try dreadnode installation detection
-    installation_python = _get_dreadnode_installation_python()
-    if installation_python and _validate_python_has_dreadnode(installation_python):
-        logger.debug(f"Using dreadnode installation Python: {installation_python}")
+    # Try autohunt installation detection
+    installation_python = _get_autohunt_installation_python()
+    if installation_python and _validate_python_has_autohunt(installation_python):
+        logger.debug(f"Using autohunt installation Python: {installation_python}")
         return installation_python
 
     # 2. Try UV tool environment
     uv_python = _get_uv_tool_python()
-    if uv_python and _validate_python_has_dreadnode(uv_python):
+    if uv_python and _validate_python_has_autohunt(uv_python):
         logger.debug(f"Using UV tool Python: {uv_python}")
         return uv_python
 
     # 4. Try PATH with validation
     for python_name in ["python3", "python"]:
         python_from_path = shutil.which(python_name)
-        if python_from_path and _validate_python_has_dreadnode(python_from_path):
+        if python_from_path and _validate_python_has_autohunt(python_from_path):
             logger.debug(f"Using PATH Python: {python_from_path}")
             return python_from_path
 
     # 5. FAIL FAST - no sys.executable fallback
     raise ValueError(
-        "Dreadnode installation not found. No Python executable found with dreadnode SDK installed. "
+        "AutoHunt installation not found. No Python executable found with autohunt SDK installed. "
         "Please install following the documentation: https://docs.dreadnode.io/getting-started/quickstart/"
     )
 
 
 def _get_platform_uv_tool_paths() -> list[Path]:
-    """Get platform-specific UV tool installation paths for dreadnode."""
+    """Get platform-specific UV tool installation paths for autohunt."""
     paths = []
 
     if platform.system() == "Windows":
@@ -88,7 +88,7 @@ def _get_platform_uv_tool_paths() -> list[Path]:
                 Path(os.environ["LOCALAPPDATA"])
                 / "uv"
                 / "tools"
-                / "dreadnode"
+                / "autohunt"
                 / "Scripts"
                 / "python.exe"
             )
@@ -97,7 +97,7 @@ def _get_platform_uv_tool_paths() -> list[Path]:
                 Path(os.environ["APPDATA"])
                 / "uv"
                 / "tools"
-                / "dreadnode"
+                / "autohunt"
                 / "Scripts"
                 / "python.exe"
             )
@@ -108,7 +108,7 @@ def _get_platform_uv_tool_paths() -> list[Path]:
             / "share"
             / "uv"
             / "tools"
-            / "dreadnode"
+            / "autohunt"
             / "Scripts"
             / "python.exe"
         )
@@ -116,23 +116,23 @@ def _get_platform_uv_tool_paths() -> list[Path]:
         # Unix-like systems (Linux, macOS)
         paths.extend(
             [
-                Path.home() / ".local" / "share" / "uv" / "tools" / "dreadnode" / "bin" / "python3",
-                Path.home() / ".local" / "share" / "uv" / "tools" / "dreadnode" / "bin" / "python",
+                Path.home() / ".local" / "share" / "uv" / "tools" / "autohunt" / "bin" / "python3",
+                Path.home() / ".local" / "share" / "uv" / "tools" / "autohunt" / "bin" / "python",
             ]
         )
 
     return paths
 
 
-def _get_dreadnode_installation_python() -> str | None:
-    """Find Python from dreadnode installation directory."""
+def _get_autohunt_installation_python() -> str | None:
+    """Find Python from autohunt installation directory."""
     # Method 1: Derive from current executable location
     current_executable = sys.argv[0]
     if current_executable:
         executable_path = Path(current_executable).resolve()
 
-        # UV tool pattern: ~/.local/share/uv/tools/dreadnode/bin/dreadnode
-        if "uv/tools/dreadnode" in str(executable_path):
+        # UV tool pattern: ~/.local/share/uv/tools/autohunt/bin/autohunt
+        if "uv/tools/autohunt" in str(executable_path):
             # UV tool installation - Python is in same directory
             if platform.system() == "Windows":
                 potential_python = executable_path.parent / "python.exe"
@@ -146,9 +146,9 @@ def _get_dreadnode_installation_python() -> str | None:
                     return str(potential_python)
 
         # Check for other common installation patterns:
-        # ~/.local/bin/dn -> ~/.local/bin/python3
-        # ~/.dreadnode/bin/dn -> ~/.dreadnode/bin/python3
-        # /usr/local/bin/dn -> /usr/local/bin/python3
+        # ~/.local/bin/ah -> ~/.local/bin/python3
+        # ~/.autohunt/bin/ah -> ~/.autohunt/bin/python3
+        # /usr/local/bin/ah -> /usr/local/bin/python3
         if platform.system() == "Windows":
             potential_python = executable_path.parent / "python.exe"
         else:
@@ -166,14 +166,14 @@ def _get_dreadnode_installation_python() -> str | None:
     if platform.system() == "Windows":
         installation_paths.extend(
             [
-                Path.home() / ".dreadnode" / "Scripts" / "python.exe",
+                Path.home() / ".autohunt" / "Scripts" / "python.exe",
                 Path.home() / "AppData" / "Local" / "Programs" / "Python" / "python.exe",
             ]
         )
     else:
         installation_paths.extend(
             [
-                Path.home() / ".dreadnode" / "bin" / "python3",
+                Path.home() / ".autohunt" / "bin" / "python3",
                 Path.home() / ".local" / "bin" / "python3",
                 Path("/usr/local/bin/python3"),
             ]
@@ -193,7 +193,7 @@ def _get_uv_tool_python() -> str | None:
     if current_executable:
         executable_path = Path(current_executable).resolve()
 
-        # UV tool pattern: ~/.local/share/uv/tools/dreadnode/bin/dreadnode
+        # UV tool pattern: ~/.local/share/uv/tools/autohunt/bin/autohunt
         if "uv/tools" in str(executable_path):
             # Extract the tool directory and find Python
             tool_parts = str(executable_path).split("uv/tools/")
@@ -212,7 +212,7 @@ def _get_uv_tool_python() -> str | None:
                     if uv_python.exists():
                         return str(uv_python)
 
-    # Fallback: check platform-specific standard UV tool locations for dreadnode
+    # Fallback: check platform-specific standard UV tool locations for autohunt
     platform_paths = _get_platform_uv_tool_paths()
     for python_path in platform_paths:
         if python_path.exists():
@@ -232,11 +232,11 @@ def _get_venv_python() -> str | None:
     return None
 
 
-def _validate_python_has_dreadnode(python_path: str) -> bool:
-    """Verify this Python can import dreadnode SDK."""
+def _validate_python_has_autohunt(python_path: str) -> bool:
+    """Verify this Python can import autohunt SDK."""
     try:
         result = subprocess.run(  # noqa: S603
-            [python_path, "-c", "import dreadnode; import dreadnode.app; print('OK')"],
+            [python_path, "-c", "import autohunt; import autohunt.app; print('OK')"],
             capture_output=True,
             text=True,
             timeout=5,

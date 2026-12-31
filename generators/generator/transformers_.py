@@ -9,7 +9,7 @@ from transformers import (
     TextGenerationPipeline,
 )
 
-from dreadnode.generators.generator.base import (
+from autohunt.generators.generator.base import (
     GeneratedMessage,
     GeneratedText,
     GenerateParams,
@@ -19,7 +19,7 @@ from dreadnode.generators.generator.base import (
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.message import Message
+    from autohunt.generators.message import Message
 
 DEFAULT_MAX_TOKENS = 1024
 """Lifting the default max tokens from transformers"""

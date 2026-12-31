@@ -5,15 +5,15 @@ from __future__ import annotations
 import typing as t
 from dataclasses import dataclass
 
-from dreadnode.training.etl._common import (
+from autohunt.training.etl._common import (
     normalize_messages,
     normalize_optional_string,
     normalize_prompt,
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.datasets.dataset import Dataset
-    from dreadnode.datasets.local import LocalDataset
+    from autohunt.datasets.dataset import Dataset
+    from autohunt.datasets.local import LocalDataset
 
 
 @dataclass(slots=True)

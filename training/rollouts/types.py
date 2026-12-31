@@ -10,7 +10,7 @@ if t.TYPE_CHECKING:
 
     import torch
 
-    from dreadnode.agents.trajectory import Trajectory
+    from autohunt.agents.trajectory import Trajectory
 
 
 class MessageRole(str, Enum):
@@ -205,9 +205,9 @@ class RolloutResult:
         Convert to DN SDK Trajectory.
 
         Returns:
-            dreadnode.core.agents.trajectory.Trajectory
+            autohunt.core.agents.trajectory.Trajectory
         """
-        from dreadnode.agents.trajectory import trajectory_from_openai_format
+        from autohunt.agents.trajectory import trajectory_from_openai_format
 
         return trajectory_from_openai_format(self.to_openai_format())
 
@@ -232,7 +232,7 @@ class RolloutResult:
         Returns:
             RolloutResult instance
         """
-        from dreadnode.agents.trajectory import trajectory_to_openai_format
+        from autohunt.agents.trajectory import trajectory_to_openai_format
 
         messages = trajectory_to_openai_format(trajectory)
         message_log: MessageLog = [

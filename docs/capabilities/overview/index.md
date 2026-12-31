@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/capabilities/overview/](https://docs.dreadnod
 
 <a id="_top"></a>
 
-> Portable bundles of agents, tools, skills, workflows, MCP servers, flags, and workers that extend a Dreadnode runtime.
+> Portable bundles of agents, tools, skills, workflows, MCP servers, flags, and workers that extend a AutoHunt runtime.
 
 A capability is a directory that extends a runtime with everything an agent needs to do a job — prompts, tools, skills, MCP servers, background workers, and environment setup. You drop it on disk, push it to the registry, install it from the TUI, and the runtime picks up every piece from one manifest.
 
@@ -64,7 +64,7 @@ Capabilities live in two surfaces. The **web catalog** (`/capabilities`) is wher
 
 ![Web capability catalog — grid view](../../assets/ca879df3a05a-web-catalog-grid.BpH-4BAk_Z1iDi8P.webp)
 
-The **TUI capability manager** (`Ctrl+P` in `dn`) is where you install, enable, and operate them on a running runtime. It shows live component status, flag state, and per-capability actions:
+The **TUI capability manager** (`Ctrl+P` in `ah`) is where you install, enable, and operate them on a running runtime. It shows live component status, flag state, and per-capability actions:
 
 ![TUI capability manager — installed tab with live state](../../assets/c6cc74923352-tui-manager-installed.CsayrV7X_Z4fsV7.webp)
 
@@ -81,4 +81,4 @@ discover → parse manifest → validate flags → run checks →
 start MCP servers → start workers → register agents/tools
 ```
 
-A local runtime searches project-local (`.dreadnode/capabilities/`) first, then user-local (`~/.dreadnode/capabilities/`), then anything on `DREADNODE_CAPABILITY_DIRS`. The first match wins on name collisions. A sandbox runtime sees only capabilities synced from your workspace — local search paths are not consulted.
+A local runtime searches project-local (`.autohunt/capabilities/`) first, then user-local (`~/.autohunt/capabilities/`), then anything on `AUTOHUNT_CAPABILITY_DIRS`. The first match wins on name collisions. A sandbox runtime sees only capabilities synced from your workspace — local search paths are not consulted.

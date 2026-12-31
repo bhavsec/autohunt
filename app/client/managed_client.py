@@ -21,21 +21,21 @@ import httpx
 import uvicorn
 from loguru import logger
 
-from dreadnode.app.client import models
-from dreadnode.app.client.runtime_client import (
+from autohunt.app.client import models
+from autohunt.app.client.runtime_client import (
     DEFAULT_RUNTIME_HOST,
     DEFAULT_RUNTIME_PORT,
     DEFAULT_RUNTIME_URL,
     RuntimeClient,
 )
-from dreadnode.app.client.transports import StreamingASGITransport
-from dreadnode.app.env import read_env_with_deprecation, resolve_python_executable
-from dreadnode.app.paths import resolve_local_path
+from autohunt.app.client.transports import StreamingASGITransport
+from autohunt.app.env import read_env_with_deprecation, resolve_python_executable
+from autohunt.app.paths import resolve_local_path
 
 DEFAULT_START_TIMEOUT_S = 60.0
 """Budget for a spawned runtime to come up, covering liveness *and* readiness.
 
-A spawned ``dn serve`` answers nothing until its lifespan startup returns, and
+A spawned ``ah serve`` answers nothing until its lifespan startup returns, and
 that now blocks on the litellm warm — up to ``_LITELLM_WARM_TIMEOUT_SEC`` (45s),
 and 5.45-17.6s in practice on a sandbox's cold overlay FS (ENG-8259). The old
 20s covered the import on a warm filesystem and nothing else.
@@ -45,14 +45,14 @@ _INPROC_BIND_RETRIES = 3
 if t.TYPE_CHECKING:
     import concurrent.futures
 
-    from dreadnode.app.config import Profile
+    from autohunt.app.config import Profile
 
 
 class ManagedRuntimeClient(RuntimeClient):
     """Runtime client that can start and manage the server process.
 
     Use this when the client is responsible for ensuring the server
-    is running — the TUI, ``dn --print``, and similar launchers.
+    is running — the TUI, ``ah --print``, and similar launchers.
     Workers and standalone scripts that connect to an already-running
     server should use :class:`RuntimeClient` directly.
     """
@@ -121,7 +121,7 @@ class ManagedRuntimeClient(RuntimeClient):
 
         Reads the *effective* scope (``organization`` / ``workspace`` /
         ``project``), not the persisted ``default_*`` fields — CLI flags and
-        ``DREADNODE_*`` env vars land as ephemeral overrides, and the
+        ``AUTOHUNT_*`` env vars land as ephemeral overrides, and the
         runtime has to boot into the same scope the TUI validated and
         talks to. Booting into the saved defaults instead sends session
         reads and writes to a workspace the user never asked for.
@@ -262,7 +262,7 @@ class ManagedRuntimeClient(RuntimeClient):
         await super().close()
 
         if self._in_process:
-            from dreadnode.app.server.app import reset_app_state
+            from autohunt.app.server.app import reset_app_state
 
             reset_app_state()
             self._clear_inproc_env()
@@ -301,7 +301,7 @@ class ManagedRuntimeClient(RuntimeClient):
             await self._stop_uvicorn()
             await self._http_client.aclose()
 
-            from dreadnode.app.server.app import reset_app_state
+            from autohunt.app.server.app import reset_app_state
 
             reset_app_state()
 
@@ -362,17 +362,17 @@ class ManagedRuntimeClient(RuntimeClient):
     async def _start_in_process(self) -> None:
         """Initialize the FastAPI app in-process, bind a loopback HTTP server
         for out-of-process workers, and connect in-proc callers via ASGI."""
-        from dreadnode.core.log import enable_runtime_capture
+        from autohunt.core.log import enable_runtime_capture
 
         enable_runtime_capture()
         logger.info("Starting in-process runtime server")
-        from dreadnode.app.server.app import (
+        from autohunt.app.server.app import (
             _start_litellm_warm,
             get_state,
             initialize_app,
             server_lifecycle,
         )
-        from dreadnode.app.server.app import app as server_app
+        from autohunt.app.server.app import app as server_app
 
         # Pre-bind the loopback socket BEFORE initialize_app/lifespan so the
         # auth middleware sees the token (it reads env at request time) and
@@ -416,7 +416,7 @@ class ManagedRuntimeClient(RuntimeClient):
         state = get_state()
         state.runtime_url = self.server_url
         state.runtime_token = token
-        state.runtime_id = os.environ.get("DREADNODE_RUNTIME_ID")
+        state.runtime_id = os.environ.get("AUTOHUNT_RUNTIME_ID")
 
         # Create the transport — it owns a dedicated server event loop. Both
         # the manual server_lifecycle context AND our embedded uvicorn run on
@@ -491,21 +491,21 @@ class ManagedRuntimeClient(RuntimeClient):
         """Resolve (host, port, bound_socket, token, token_was_minted).
 
         Precedence:
-          - host: ``DREADNODE_RUNTIME_HOST`` env > ``127.0.0.1``. Auto-bind is
+          - host: ``AUTOHUNT_RUNTIME_HOST`` env > ``127.0.0.1``. Auto-bind is
             loopback-only by design — operators who need LAN exposure should
-            run ``dn serve`` externally.
-          - port: ``DREADNODE_RUNTIME_PORT`` env > ephemeral (kernel-assigned).
+            run ``ah serve`` externally.
+          - port: ``AUTOHUNT_RUNTIME_PORT`` env > ephemeral (kernel-assigned).
           - port (restart): the previously-bound port is preferred so
             re-spawned subprocess workers get the same URL.
-          - token: ``DREADNODE_RUNTIME_TOKEN`` env > auto-mint (32 bytes
+          - token: ``AUTOHUNT_RUNTIME_TOKEN`` env > auto-mint (32 bytes
             url-safe).
         """
         explicit_host = read_env_with_deprecation(
-            "DREADNODE_RUNTIME_HOST", "DREADNODE_SERVER_HOST", ""
+            "AUTOHUNT_RUNTIME_HOST", "AUTOHUNT_SERVER_HOST", ""
         )
         host = explicit_host or "127.0.0.1"
 
-        port_str = read_env_with_deprecation("DREADNODE_RUNTIME_PORT", "DREADNODE_SERVER_PORT", "")
+        port_str = read_env_with_deprecation("AUTOHUNT_RUNTIME_PORT", "AUTOHUNT_SERVER_PORT", "")
         if port_str and port_str != "0":
             requested_port = int(port_str)
         elif self._inproc_bind_port is not None:
@@ -515,7 +515,7 @@ class ManagedRuntimeClient(RuntimeClient):
 
         sock = self._bind_loopback_socket(host, requested_port)
 
-        explicit_token = read_env_with_deprecation("DREADNODE_RUNTIME_TOKEN", "SANDBOX_AUTH_TOKEN")
+        explicit_token = read_env_with_deprecation("AUTOHUNT_RUNTIME_TOKEN", "SANDBOX_AUTH_TOKEN")
         if explicit_token:
             return host, sock.getsockname()[1], sock, explicit_token, False
 
@@ -547,7 +547,7 @@ class ManagedRuntimeClient(RuntimeClient):
         raise last_exc
 
     def _set_inproc_env(self, host: str, port: int, minted_token: str | None) -> None:
-        """Set DREADNODE_RUNTIME_* env vars and remember which we own.
+        """Set AUTOHUNT_RUNTIME_* env vars and remember which we own.
 
         Writing HOST/PORT/URL keeps the env consistent with the bound socket
         for any in-process consumer that constructs ``RuntimeClient()`` with
@@ -556,16 +556,16 @@ class ManagedRuntimeClient(RuntimeClient):
         """
         url = f"http://{host}:{port}"
         for key, value in (
-            ("DREADNODE_RUNTIME_HOST", host),
-            ("DREADNODE_RUNTIME_PORT", str(port)),
-            ("DREADNODE_RUNTIME_URL", url),
+            ("AUTOHUNT_RUNTIME_HOST", host),
+            ("AUTOHUNT_RUNTIME_PORT", str(port)),
+            ("AUTOHUNT_RUNTIME_URL", url),
         ):
             if os.environ.get(key) != value:
                 os.environ[key] = value
                 self._inproc_env_keys.add(key)
         if minted_token is not None:
-            os.environ["DREADNODE_RUNTIME_TOKEN"] = minted_token
-            self._inproc_env_keys.add("DREADNODE_RUNTIME_TOKEN")
+            os.environ["AUTOHUNT_RUNTIME_TOKEN"] = minted_token
+            self._inproc_env_keys.add("AUTOHUNT_RUNTIME_TOKEN")
 
     def _clear_inproc_env(self) -> None:
         for key in self._inproc_env_keys:
@@ -590,7 +590,7 @@ class ManagedRuntimeClient(RuntimeClient):
             resolve_python_executable(),
             "-P",
             "-m",
-            "dreadnode",
+            "autohunt",
             "serve",
             "--host",
             DEFAULT_RUNTIME_HOST,
@@ -611,17 +611,17 @@ class ManagedRuntimeClient(RuntimeClient):
         self._owned_log_file = tempfile.NamedTemporaryFile(  # noqa: SIM115 - manually owned across subprocess lifecycle
             mode="w+",
             encoding="utf-8",
-            prefix="dreadnode-tui-server-",
+            prefix="autohunt-tui-server-",
             suffix=".log",
             delete=False,
         )
         process_env = os.environ.copy()
         if self._capability_dirs:
             extra_dirs = [str(resolve_local_path(path)) for path in self._capability_dirs]
-            inherited_dirs = process_env.get("DREADNODE_CAPABILITY_DIRS", "")
+            inherited_dirs = process_env.get("AUTOHUNT_CAPABILITY_DIRS", "")
             if inherited_dirs:
                 extra_dirs.append(inherited_dirs)
-            process_env["DREADNODE_CAPABILITY_DIRS"] = os.pathsep.join(extra_dirs)
+            process_env["AUTOHUNT_CAPABILITY_DIRS"] = os.pathsep.join(extra_dirs)
         self._owned_process = subprocess.Popen(  # noqa: S603 - command is assembled from fixed local runtime arguments
             command,
             stdout=self._owned_log_file,
@@ -653,7 +653,7 @@ class ManagedRuntimeClient(RuntimeClient):
                 log_tail = self._read_log_tail()
                 details = f"\n\n{log_tail}" if log_tail else ""
                 raise RuntimeError(
-                    f"Local Dreadnode server exited with status {self._owned_process.returncode}.{details}"
+                    f"Local AutoHunt server exited with status {self._owned_process.returncode}.{details}"
                 )
             if await self._is_healthy():
                 remaining = max(deadline - time.monotonic(), 0.0)
@@ -673,7 +673,7 @@ class ManagedRuntimeClient(RuntimeClient):
         log_tail = self._read_log_tail()
         details = f"\n\n{log_tail}" if log_tail else ""
         raise RuntimeError(
-            f"Timed out waiting for local Dreadnode server at {self.server_url}.{details}"
+            f"Timed out waiting for local AutoHunt server at {self.server_url}.{details}"
         )
 
     def _read_log_tail(self, max_chars: int = 4000) -> str:

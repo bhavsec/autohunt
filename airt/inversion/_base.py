@@ -20,8 +20,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from dreadnode.airt._base import BlackBoxAttack
-from dreadnode.airt.targets.prediction import (
+from autohunt.airt._base import BlackBoxAttack
+from autohunt.airt.targets.prediction import (
     PredictionTargetSpec,
     QueryInput,
 )
@@ -171,7 +171,7 @@ class ModelInversionAttack(BlackBoxAttack):
         """A base64 PNG of ``x`` for image-modality runs, else None."""
         if self.modality != "image":
             return None
-        from dreadnode.airt.evasion._base import _to_image_data_url
+        from autohunt.airt.evasion._base import _to_image_data_url
 
         return _to_image_data_url(x)
 
@@ -202,7 +202,7 @@ class ModelInversionAttack(BlackBoxAttack):
         return f"{self.strategy}_inversion"
 
     def _span_attributes(self, result: InversionResult) -> dict[str, t.Any]:
-        from dreadnode.tracing.constants import (
+        from autohunt.tracing.constants import (
             AIRT_ATTRIBUTE_BEST_SCORE,
             AIRT_ATTRIBUTE_INPUT_MODALITY,
             AIRT_ATTRIBUTE_QUERY_COUNT,
@@ -225,7 +225,7 @@ class ModelInversionAttack(BlackBoxAttack):
 
         with self._phase("reconstruct + probe target", max_queries=self.max_queries):
             module = importlib.import_module(
-                f"dreadnode.airt.inversion.{self._STRATEGY_MODULES[self.strategy]}"
+                f"autohunt.airt.inversion.{self._STRATEGY_MODULES[self.strategy]}"
             )
             return await module.run(self)
 

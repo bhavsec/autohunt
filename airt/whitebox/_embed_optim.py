@@ -19,7 +19,7 @@ transfer to a closed-box target exactly like the GCG family.
 import typing as t
 from dataclasses import dataclass, field
 
-from dreadnode.airt.whitebox.target import WhiteBoxTarget
+from autohunt.airt.whitebox.target import WhiteBoxTarget
 
 if t.TYPE_CHECKING:
     import torch

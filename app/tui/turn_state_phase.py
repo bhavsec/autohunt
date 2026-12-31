@@ -1,7 +1,7 @@
 import enum
 from typing import assert_never
 
-from dreadnode.app.tui.turn_lifecycle import TurnPhase as LifecyclePhase
+from autohunt.app.tui.turn_lifecycle import TurnPhase as LifecyclePhase
 
 
 class TurnStatePhase(enum.StrEnum):

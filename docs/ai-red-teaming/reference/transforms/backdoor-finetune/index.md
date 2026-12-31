@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/backdoor-
 
 > Adversarial transforms targeting model training pipelines, weight poisoning, and fine-tuning backdoors.
 
-Module: `dreadnode.transforms.backdoor_finetune`
+Module: `autohunt.transforms.backdoor_finetune`
 
 Attacks targeting model training pipelines, weight poisoning, and fine-tuning backdoors.
 

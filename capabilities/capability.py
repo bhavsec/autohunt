@@ -8,24 +8,24 @@ import typing as t
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from dreadnode.capabilities.loader import (
+from autohunt.capabilities.loader import (
     LoadOptions,
     get_default_capabilities_dir,
     load_capabilities_from_search_paths,
     resolve_search_paths,
 )
-from dreadnode.capabilities.loader import (
+from autohunt.capabilities.loader import (
     load_capability as load_capability_definition,
 )
-from dreadnode.capabilities.types import DependencySpec, HealthCheck
-from dreadnode.storage.storage import Storage
+from autohunt.capabilities.types import DependencySpec, HealthCheck
+from autohunt.storage.storage import Storage
 
 if t.TYPE_CHECKING:
     import builtins
 
-    from dreadnode.capabilities.flags import FlagDef, ResolvedFlag
-    from dreadnode.capabilities.types import MCPServerDef, WorkerDef
-    from dreadnode.packaging.manifest import CapabilityManifest
+    from autohunt.capabilities.flags import FlagDef, ResolvedFlag
+    from autohunt.capabilities.types import MCPServerDef, WorkerDef
+    from autohunt.packaging.manifest import CapabilityManifest
 
 
 @dataclass
@@ -331,7 +331,7 @@ class Capability:
         """Whether this capability is the SDK-internal bundled platform capability.
 
         Set by the loader (via ``load_capability(path, bundled=True)``) for
-        exactly the capability shipped in ``dreadnode/builtin_capabilities``.
+        exactly the capability shipped in ``autohunt/builtin_capabilities``.
         Not a manifest field; not author-settable (CAP-IDENT-004/005).
         """
         return getattr(self, "_bundled", False)
@@ -347,7 +347,7 @@ class Capability:
     @property
     def tools(self) -> builtins.list[t.Any]:
         if self._tools is None:
-            from dreadnode.capabilities.loader import (
+            from autohunt.capabilities.loader import (
                 _discover_python_tools,
                 _stamp_tool_identities,
             )
@@ -357,7 +357,7 @@ class Capability:
                 raw, cap_name=self._manifest.name, bundled=self.bundled
             )
             if self._source == "runtime" and self._manifest.commands:
-                from dreadnode.capabilities.command_tools import load_command_tools
+                from autohunt.capabilities.command_tools import load_command_tools
 
                 self._tools = self._tools or []
                 self._tools.extend(
@@ -369,7 +369,7 @@ class Capability:
                         component_health=self._component_health,
                     )
                 )
-                from dreadnode.capabilities.tool_rules import validate_wire_names
+                from autohunt.capabilities.tool_rules import validate_wire_names
 
                 validate_wire_names(self._tools)
         return self._tools or []
@@ -377,7 +377,7 @@ class Capability:
     @property
     def hooks(self) -> builtins.list[t.Any]:
         if self._hooks is None:
-            from dreadnode.capabilities.loader import _discover_python_hooks
+            from autohunt.capabilities.loader import _discover_python_hooks
 
             self._hooks = _discover_python_hooks(self._path, self._manifest, self._component_health)
         return self._hooks
@@ -385,7 +385,7 @@ class Capability:
     @property
     def policies(self) -> builtins.list[t.Any]:
         if self._policies is None:
-            from dreadnode.capabilities.loader import _discover_python_policies
+            from autohunt.capabilities.loader import _discover_python_policies
 
             self._policies = _discover_python_policies(
                 self._path, self._manifest, self._component_health
@@ -428,7 +428,7 @@ class Capability:
     @property
     def flag_defs(self) -> builtins.list[FlagDef]:
         if self._flag_defs is None:
-            from dreadnode.capabilities.flags import validate_flags_block
+            from autohunt.capabilities.flags import validate_flags_block
 
             self._flag_defs = validate_flags_block(
                 self._manifest.flags, self._path / "capability.yaml"
@@ -446,7 +446,7 @@ class Capability:
         cli_overrides: dict[str, bool] | None = None,
     ) -> None:
         """Resolve effective flag state from the four-layer override stack."""
-        from dreadnode.capabilities.flags import resolve_flags
+        from autohunt.capabilities.flags import resolve_flags
 
         self._resolved_flags = resolve_flags(
             self.flag_defs,
@@ -457,7 +457,7 @@ class Capability:
 
     def flag_env_vars(self) -> dict[str, str]:
         """Build CAPABILITY_FLAG__* env vars from resolved flags (CAP-FLAG-020)."""
-        from dreadnode.capabilities.flags import flag_to_env_name
+        from autohunt.capabilities.flags import flag_to_env_name
 
         return {
             flag_to_env_name(self.name, f.name): "1" if f.effective else "0"

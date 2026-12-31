@@ -9,13 +9,13 @@ description: >
   https://mcp.atlassian.com/v1/mcp; first use opens a browser
   for OAuth (the authorization server lives on auth.atlassian.com),
   then subsequent launches reconnect silently using a stored refresh
-  token (see ~/.dreadnode/mcp-auth.json).
+  token (see ~/.autohunt/mcp-auth.json).
 
 mcp:
   servers:
     atlassian:
       url: https://mcp.atlassian.com/v1/mcp
-      # Native HTTP MCP + Dreadnode-managed OAuth (CAP-MCP-011).
+      # Native HTTP MCP + AutoHunt-managed OAuth (CAP-MCP-011).
       # Discovery note, since this one is not like Linear or GitLab:
       # Atlassian publishes no RFC 9728 protected-resource document
       # (the .well-known/oauth-protected-resource paths 404 and the 401
@@ -25,11 +25,11 @@ mcp:
       # — which names cf.mcp.atlassian.com for authorize/token/register
       # and advertises DCR. That fallback is what makes this work; don't
       # "fix" it to a protected-resource lookup. For non-interactive
-      # contexts (CI, headless eval), set DREADNODE_HEADLESS=1 and
+      # contexts (CI, headless eval), set AUTOHUNT_HEADLESS=1 and
       # complete the flow manually.
       auth:
         type: oauth
-        client_name: dreadnode
+        client_name: autohunt
       headers:
         # OAuth by default, or set ATLASSIAN_BASIC (base64 of
         # `email:api_token`) for unattended Basic auth — admin must enable
@@ -46,7 +46,7 @@ skills:
   - skills/atlassian/
 
 author:
-  name: Dreadnode
+  name: AutoHunt
   url: https://dreadnode.io
 license: MIT
 repository: https://github.com/dreadnode/capabilities

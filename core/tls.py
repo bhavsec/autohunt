@@ -1,4 +1,4 @@
-"""Native host trust for Dreadnode-owned platform connections."""
+"""Native host trust for AutoHunt-owned platform connections."""
 
 import functools
 import os
@@ -23,15 +23,15 @@ TLS_TRUST_DOCS_URL = "https://docs.dreadnode.io/self-hosting/client-tls-trust/"
 # `Volume` supports only host/pvc/ossfs backends, and E2B has no cluster volumes
 # at all. A single combined bundle can exceed Linux MAX_ARG_STRLEN, so the API
 # bounds each value and this process rejoins them before writing a file.
-CA_BUNDLE_CHUNK_COUNT_ENV = "DREADNODE_CA_BUNDLE_CHUNKS"
-CA_BUNDLE_CHUNK_PREFIX = "DREADNODE_CA_BUNDLE_PEM_"
-CA_BUNDLE_FILE_ENV = "DREADNODE_CA_BUNDLE_FILE"
-CA_BUNDLE_DIR_ENV = "DREADNODE_CA_BUNDLE_DIR"
+CA_BUNDLE_CHUNK_COUNT_ENV = "AUTOHUNT_CA_BUNDLE_CHUNKS"
+CA_BUNDLE_CHUNK_PREFIX = "AUTOHUNT_CA_BUNDLE_PEM_"
+CA_BUNDLE_FILE_ENV = "AUTOHUNT_CA_BUNDLE_FILE"
+CA_BUNDLE_DIR_ENV = "AUTOHUNT_CA_BUNDLE_DIR"
 
 # Written as the first line of every bundle we generate. Lets us recognise our
 # own output and rebuild from the system trust store rather than appending to a
 # previous run's file, which would grow without bound across restarts.
-_GENERATED_MARKER = "# dreadnode-generated trust bundle (system + operator CA)"
+_GENERATED_MARKER = "# autohunt-generated trust bundle (system + operator CA)"
 
 # Every path-valued trust variable the runtime image actually honours. The image
 # ships Python, curl, git, Node 22, Bun, the Claude Code CLI, uv and a set of Go
@@ -68,7 +68,7 @@ _SYSTEM_BUNDLE_CANDIDATES: tuple[str, ...] = (
     "/etc/ssl/ca-bundle.pem",  # SUSE
 )
 
-BUNDLE_FILE_NAME = "dreadnode-ca-bundle.pem"
+BUNDLE_FILE_NAME = "autohunt-ca-bundle.pem"
 
 
 def create_platform_ssl_context() -> ssl.SSLContext:
@@ -197,8 +197,8 @@ def format_tls_error(error: BaseException | str, error_type: str | None = None) 
 def _read_operator_ca() -> str | None:
     """Return the operator-supplied CA chain as PEM text, or None if unset.
 
-    ``DREADNODE_CA_BUNDLE_FILE`` points at an already-mounted file and wins over
-    the numbered ``DREADNODE_CA_BUNDLE_PEM_*`` transport, since a real file is
+    ``AUTOHUNT_CA_BUNDLE_FILE`` points at an already-mounted file and wins over
+    the numbered ``AUTOHUNT_CA_BUNDLE_PEM_*`` transport, since a real file is
     the more specific instruction.
     """
     file_path = os.environ.get(CA_BUNDLE_FILE_ENV, "").strip()
@@ -291,12 +291,12 @@ def _resolve_bundle_dir() -> Path | None:
     if override:
         candidates.append(Path(override))
     candidates.append(Path(tempfile.gettempdir()))
-    candidates.append(Path.home() / ".dreadnode")
+    candidates.append(Path.home() / ".autohunt")
 
     for candidate in candidates:
         try:
             candidate.mkdir(parents=True, exist_ok=True)
-            probe = candidate / ".dreadnode-trust-probe"
+            probe = candidate / ".autohunt-trust-probe"
             probe.write_text("", encoding="utf-8")
             probe.unlink()
         except OSError:
@@ -390,7 +390,7 @@ def ensure_trust_installed() -> Path | None:
     """Install operator CA trust once per process, before the first TLS call.
 
     ``run_server()`` is not the only way into the SDK — the CLI, and an agent
-    running its own ``import dreadnode`` script inside a sandbox, both reach the
+    running its own ``import autohunt`` script inside a sandbox, both reach the
     platform without going near it. Hanging this off context creation covers all
     of them, at the cost of a factory that writes a file and mutates
     ``os.environ`` the first time it is called. That side effect is real but

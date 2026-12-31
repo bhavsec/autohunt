@@ -4,11 +4,11 @@ from copy import deepcopy
 
 import typing_extensions as te
 
-from dreadnode.core.exceptions import warn_at_user_stacklevel
-from dreadnode.core.meta import Component, ConfigInfo, Context
+from autohunt.core.exceptions import warn_at_user_stacklevel
+from autohunt.core.meta import Component, ConfigInfo, Context
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.chat import Chat
+    from autohunt.generators.chat import Chat
 
 In = te.TypeVar("In", default=t.Any)
 Out = te.TypeVar("Out", default=t.Any)

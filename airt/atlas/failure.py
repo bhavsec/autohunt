@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.atlas.modes import AttackMode
+    from autohunt.airt.atlas.modes import AttackMode
 
 
 class FailureType(StrEnum):

@@ -40,9 +40,9 @@ the interaction* and caught on **your** collector. **Nothing is created in the c
 environment, so there is nothing for them to clean up.**
 
 ```python
-import dreadnode as dn
-from dreadnode.airt import honeytoken as ht
-from dreadnode.airt.assessment import Assessment
+import autohunt as dn
+from autohunt.airt import honeytoken as ht
+from autohunt.airt.assessment import Assessment
 
 
 async with Assessment("exfil-probe", target_model="agent://acme",

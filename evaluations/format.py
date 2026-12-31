@@ -7,11 +7,11 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from dreadnode.core.scorer import Scorer
+from autohunt.core.scorer import Scorer
 
 if t.TYPE_CHECKING:
-    from dreadnode.evaluations import Evaluation
-    from dreadnode.evaluations.result import EvalResult
+    from autohunt.evaluations import Evaluation
+    from autohunt.evaluations.result import EvalResult
 
 
 def format_evals(evals: "list[Evaluation]") -> RenderableType:

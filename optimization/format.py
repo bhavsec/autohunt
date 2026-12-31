@@ -7,14 +7,14 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from dreadnode.core.scorer import Scorer
-from dreadnode.core.util import get_callable_name, shorten_string
+from autohunt.core.scorer import Scorer
+from autohunt.core.util import get_callable_name, shorten_string
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.types import Audio, Image
-    from dreadnode.optimization import Study
-    from dreadnode.optimization.result import StudyResult
-    from dreadnode.optimization.trial import Trial
+    from autohunt.core.types import Audio, Image
+    from autohunt.optimization import Study
+    from autohunt.optimization.result import StudyResult
+    from autohunt.optimization.trial import Trial
 
 
 def _format_image(image: "Image", source_path: str | None = None) -> RenderableType:
@@ -77,7 +77,7 @@ def _format_audio(audio: "Audio", source_path: str | None = None) -> RenderableT
 
 def _format_multimodal_input(input_data: dict[str, t.Any]) -> RenderableType:
     """Format a multimodal input dict with proper rendering for each modality."""
-    from dreadnode.core.types import Audio, Image
+    from autohunt.core.types import Audio, Image
 
     elements: list[RenderableType] = []
 

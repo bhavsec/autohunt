@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/capability/](https://docs.dreadnode.io/cl
 > Build, package, and share composable agent capabilities.
 
 ```bash
-$ dn capability <command>
+$ ah capability <command>
 ```
 
 Composable packages of agents, tools, and skills — capture domain expertise, share it, and refine it over time.
@@ -16,7 +16,7 @@ Composable packages of agents, tools, and skills — capture domain expertise, s
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="init"></a>
 
@@ -25,7 +25,7 @@ Composable packages of agents, tools, and skills — capture domain expertise, s
 *Aliases: `new`*
 
 ```bash
-$ dn capability init <name>
+$ ah capability init <name>
 ```
 
 Scaffold a new capability directory ready for development.
@@ -49,13 +49,13 @@ The result passes `capability validate` immediately. Use
 ## install
 
 ```bash
-$ dn capability install <ref>
+$ ah capability install <ref>
 ```
 
 Install a capability so agents can use it.
 
 If the argument is a path to a directory on disk, the capability
-is validated and symlinked into ~/.dreadnode/capabilities/ so edits
+is validated and symlinked into ~/.autohunt/capabilities/ so edits
 are live. Use —copy to create a frozen snapshot instead.
 
 Otherwise the argument is treated as a registry reference and the
@@ -75,7 +75,7 @@ warning and ask for confirmation first.
 ## uninstall
 
 ```bash
-$ dn capability uninstall <name>
+$ ah capability uninstall <name>
 ```
 
 Uninstall a locally-installed capability.
@@ -98,7 +98,7 @@ use `rm` instead.
 *Aliases: `upload`*
 
 ```bash
-$ dn capability push <path>
+$ ah capability push <path>
 ```
 
 Publish a capability to your organization’s registry.
@@ -116,7 +116,7 @@ Publish a capability to your organization’s registry.
 ## publish
 
 ```bash
-$ dn capability publish <refs>
+$ ah capability publish <refs>
 ```
 
 Make one or more capability families visible to other organizations.
@@ -130,7 +130,7 @@ Make one or more capability families visible to other organizations.
 ## unpublish
 
 ```bash
-$ dn capability unpublish <refs>
+$ ah capability unpublish <refs>
 ```
 
 Make one or more capability families private.
@@ -146,7 +146,7 @@ Make one or more capability families private.
 *Aliases: `ls`*
 
 ```bash
-$ dn capability list
+$ ah capability list
 ```
 
 Show capabilities in your organization.
@@ -163,12 +163,12 @@ Show capabilities in your organization.
 ## status
 
 ```bash
-$ dn capability status
+$ ah capability status
 ```
 
 Show capabilities installed locally and whether they’re enabled.
 
-Reads the local install state (`~/.dreadnode/capabilities/` plus the
+Reads the local install state (`~/.autohunt/capabilities/` plus the
 state file) so agents and humans can see at a glance what the running
 runtime will pick up on the next reload.
 
@@ -181,7 +181,7 @@ runtime will pick up on the next reload.
 ## info
 
 ```bash
-$ dn capability info <ref>
+$ ah capability info <ref>
 ```
 
 Show details and available versions for a capability.
@@ -202,7 +202,7 @@ inspect public capabilities from other organizations.
 *Aliases: `download`*
 
 ```bash
-$ dn capability pull <ref>
+$ ah capability pull <ref>
 ```
 
 Download a capability to a local directory.
@@ -227,7 +227,7 @@ This does **not** install or activate the capability — use
 *Aliases: `rm`*
 
 ```bash
-$ dn capability delete <ref>
+$ ah capability delete <ref>
 ```
 
 Remove a published capability version from the registry.
@@ -242,7 +242,7 @@ Remove a published capability version from the registry.
 ## sync
 
 ```bash
-$ dn capability sync <src>
+$ ah capability sync <src>
 ```
 
 Bulk-copy capabilities between a local directory and a platform.
@@ -258,7 +258,7 @@ follows from which is which:
   air-gapped instance.
 
 The platform URL resolves to a profile you have logged in to; if none
-matches, the command tells you to `dn login --server <url>` first.
+matches, the command tells you to `ah login --server <url>` first.
 
 **Options**
 
@@ -272,7 +272,7 @@ matches, the command tells you to `dn login --server <url>` first.
 ## improve
 
 ```bash
-$ dn capability improve --dataset <path> --scorer <list[str]> <path>
+$ ah capability improve --dataset <path> --scorer <list[str]> <path>
 ```
 
 Improve a local capability against a local dataset with stack-aware optimization.
@@ -285,7 +285,7 @@ Improve a local capability against a local dataset with stack-aware optimization
 - `--agent` — Optional agent name when the capability exports multiple agents
 - `--model` — Execution model override; required for inheriting agents
 - `--reflection-model` — Reflection model override; defaults to the execution model
-- `--proposer-capability` — Optional capability path or ref used to propose candidate text updates. Defaults to dreadnode/capability-improver when available from local capability roots.
+- `--proposer-capability` — Optional capability path or ref used to propose candidate text updates. Defaults to autohunt/capability-improver when available from local capability roots.
 - `--proposer-agent` — Optional agent name inside the proposer capability
 - `--proposer-model` — Model override for the proposer capability agent
 - `--holdout-dataset` — Optional held-out local dataset used for keep/discard gating
@@ -308,7 +308,7 @@ Improve a local capability against a local dataset with stack-aware optimization
 *Aliases: `check`*
 
 ```bash
-$ dn capability validate <path>
+$ ah capability validate <path>
 ```
 
 Check that a capability is well-formed before publishing.

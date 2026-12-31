@@ -30,7 +30,7 @@ The common case: a prompt dataset supplies the prompts, the capability runs the 
 server-side reward recipe decides what counts as success.
 
 ```bash
-dn train rl \
+ah train rl \
   --model Qwen/Qwen3-8B \
   --capability [email protected] \
   --task security-mutillidae-sqli-login-bypass \
@@ -54,11 +54,11 @@ the prompt dataset supplies the prompts, the task supplies the ground truth. See
 When the experience already exists as Worlds rollouts:
 
 ```bash
-dn train rl \
+ah train rl \
   --model Qwen/Qwen3-8B \
   --capability [email protected] \
-  --trajectory-dataset dreadnode/[email protected] \
-  --trajectory-dataset dreadnode/[email protected] \
+  --trajectory-dataset autohunt/[email protected] \
+  --trajectory-dataset autohunt/[email protected] \
   --algorithm importance_sampling
 ```
 
@@ -72,9 +72,9 @@ intermediate conversion step.
 To let the job generate experience against a live Worlds manifest during training:
 
 ```bash
-dn train rl \
+ah train rl \
   --model Qwen/Qwen3-8B \
-  --capability dreadnode/[email protected] \
+  --capability autohunt/[email protected] \
   --world-manifest-id c8af2b7b-9b54-4b21-95a9-b8d403cd8c11 \
   --world-runtime-id 8b8fd3af-9a5e-47c8-9f67-7b87ca9387eb \
   --world-agent-name operator \
@@ -119,8 +119,8 @@ Async modes require `--max-steps-off-policy`. For `one_step_off_async` it must b
 ## From the SDK
 
 ```python
-from dreadnode.app.api.client import ApiClient
-from dreadnode.app.api.models import (
+from autohunt.app.api.client import ApiClient
+from autohunt.app.api.models import (
     CapabilityRef,
     CreateTinkerRLJobRequest,
     DatasetRef,
@@ -179,7 +179,7 @@ The flags you’ll touch most:
 | `--stop <token>` | Stop sequence (repeatable). |
 | `--prompt-split <name>` | Dataset split to use for prompt sampling when the prompt dataset has splits. |
 
-Full surface: [`dn train`](../../cli/train/index.md).
+Full surface: [`ah train`](../../cli/train/index.md).
 
 <a id="after-the-job-starts"></a>
 

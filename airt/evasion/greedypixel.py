@@ -10,8 +10,8 @@ individually help, yielding sparser perturbations.
 
 import typing as t
 
-from dreadnode.airt.evasion._base import ModelEvasionAttack, _dist
-from dreadnode.airt.targets.prediction import PredictionTargetSpec, QueryInput
+from autohunt.airt.evasion._base import ModelEvasionAttack, _dist
+from autohunt.airt.targets.prediction import PredictionTargetSpec, QueryInput
 
 
 async def run(attack: ModelEvasionAttack) -> t.Any:

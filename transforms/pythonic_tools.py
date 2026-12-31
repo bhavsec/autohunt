@@ -7,17 +7,17 @@ import uuid
 
 from pydantic_xml import create_model as pydantic_xml_create_model
 
-from dreadnode.agents.tools import FunctionCall, ToolCall, ToolDefinition, ToolResponse
-from dreadnode.core.transforms import PostTransform, Transform
-from dreadnode.generators.generator import GenerateParams
-from dreadnode.generators.message import (
+from autohunt.agents.tools import FunctionCall, ToolCall, ToolDefinition, ToolResponse
+from autohunt.core.transforms import PostTransform, Transform
+from autohunt.generators.generator import GenerateParams
+from autohunt.generators.message import (
     Message,
     inject_system_content,
     strip_system_content,
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.chat import Chat
+    from autohunt.generators.chat import Chat
 
 
 class PythonicToolAstError(Exception):

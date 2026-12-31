@@ -30,7 +30,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import httpx
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 from pydantic import PrivateAttr
 
 REPORT_FORMATS = (

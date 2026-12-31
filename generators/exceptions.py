@@ -10,7 +10,7 @@ import typing as t
 import typing_extensions as te
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.message import Message
+    from autohunt.generators.message import Message
 
 # User Throwable Exceptions
 

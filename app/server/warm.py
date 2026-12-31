@@ -4,7 +4,7 @@ The agent E2B templates run this once, at build time, as the template's start
 command (``platform/e2b/template_base.py``). The VM is snapshotted after it
 exits, and every sandbox created from the template resumes with the files this
 process read already in the guest page cache. Only the page cache survives: the
-API starts a fresh ``dreadnode serve`` with creation-time environment variables.
+API starts a fresh ``autohunt serve`` with creation-time environment variables.
 
 An import list trails the code, so this does not name modules. It executes
 what the first turn executes: import the serve graph, build an agent, then
@@ -45,9 +45,9 @@ def _import_first_turn_graph() -> None:
 
 async def _dry_generation() -> str:
     """Run one gateway-routed generation the way a chat turn does, offline."""
-    from dreadnode.generators.generator import GenerateParams
-    from dreadnode.generators.message import Message
-    from dreadnode.generators.proxy import build_proxy_generator
+    from autohunt.generators.generator import GenerateParams
+    from autohunt.generators.message import Message
+    from autohunt.generators.proxy import build_proxy_generator
 
     generator = build_proxy_generator(WARM_MODEL, api_base=LOOPBACK_GATEWAY, api_key="warm")
     try:
@@ -68,7 +68,7 @@ def warm() -> dict[str, t.Any]:
     os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
     started = time.perf_counter()
     _import_first_turn_graph()
-    server = importlib.import_module("dreadnode.app.server.app")
+    server = importlib.import_module("autohunt.app.server.app")
     imported = time.perf_counter()
     server.create_agent("openai/gpt-4o-mini")
     agent_built = time.perf_counter()
@@ -84,7 +84,7 @@ def warm() -> dict[str, t.Any]:
 
 
 def main(argv: t.Sequence[str] | None = None) -> int:
-    """``python -m dreadnode.app.server.warm [--report]``.
+    """``python -m autohunt.app.server.warm [--report]``.
 
     ``--report`` adds the loaded module names so a test can check coverage.
     """

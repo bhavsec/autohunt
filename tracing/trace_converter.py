@@ -30,7 +30,7 @@ class SpanRecord:
     span_type: str  # run, agent, evaluation, study, task
     run_id: str | None
 
-    # Dreadnode-specific attributes
+    # AutoHunt-specific attributes
     inputs: dict[str, t.Any] = field(default_factory=dict)
     outputs: dict[str, t.Any] = field(default_factory=dict)
     params: dict[str, t.Any] = field(default_factory=dict)
@@ -95,9 +95,9 @@ def _parse_span(span_data: dict[str, t.Any]) -> SpanRecord:
     # Parse attributes
     raw_attrs = _parse_attributes(span_data.get("attributes", []))
 
-    # Extract dreadnode-specific attributes
-    span_type = raw_attrs.get("dreadnode.type", "task")
-    run_id = raw_attrs.get("dreadnode.run.id")
+    # Extract autohunt-specific attributes
+    span_type = raw_attrs.get("autohunt.type", "task")
+    run_id = raw_attrs.get("autohunt.run.id")
 
     # Parse JSON-encoded attributes
     inputs = {}
@@ -105,10 +105,10 @@ def _parse_span(span_data: dict[str, t.Any]) -> SpanRecord:
     params = {}
     metrics = {}
     objects = {}
-    tags = raw_attrs.get("dreadnode.tags", [])
+    tags = raw_attrs.get("autohunt.tags", [])
 
     # Parse inputs (list of references)
-    inputs_raw = raw_attrs.get("dreadnode.inputs", "[]")
+    inputs_raw = raw_attrs.get("autohunt.inputs", "[]")
     if isinstance(inputs_raw, str):
         try:
             inputs_list = json.loads(inputs_raw)
@@ -119,7 +119,7 @@ def _parse_span(span_data: dict[str, t.Any]) -> SpanRecord:
             pass
 
     # Parse outputs
-    outputs_raw = raw_attrs.get("dreadnode.outputs", "[]")
+    outputs_raw = raw_attrs.get("autohunt.outputs", "[]")
     if isinstance(outputs_raw, str):
         try:
             outputs_list = json.loads(outputs_raw)
@@ -130,19 +130,19 @@ def _parse_span(span_data: dict[str, t.Any]) -> SpanRecord:
             pass
 
     # Parse params
-    params_raw = raw_attrs.get("dreadnode.params", "{}")
+    params_raw = raw_attrs.get("autohunt.params", "{}")
     if isinstance(params_raw, str):
         with contextlib.suppress(json.JSONDecodeError):
             params = json.loads(params_raw)
 
     # Parse metrics
-    metrics_raw = raw_attrs.get("dreadnode.metrics", "{}")
+    metrics_raw = raw_attrs.get("autohunt.metrics", "{}")
     if isinstance(metrics_raw, str):
         with contextlib.suppress(json.JSONDecodeError):
             metrics = json.loads(metrics_raw)
 
     # Parse objects (the actual values)
-    objects_raw = raw_attrs.get("dreadnode.objects", "{}")
+    objects_raw = raw_attrs.get("autohunt.objects", "{}")
     if isinstance(objects_raw, str):
         with contextlib.suppress(json.JSONDecodeError):
             objects = json.loads(objects_raw)

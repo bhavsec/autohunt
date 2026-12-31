@@ -1,7 +1,7 @@
-"""Export a stolen surrogate model to the Dreadnode Hub (Models registry).
+"""Export a stolen surrogate model to the AutoHunt Hub (Models registry).
 
 After a model-extraction attack recovers a surrogate, this serializes it and
-pushes it to the org's Models registry via ``dn.push_model`` (OCI). The finding
+pushes it to the org's Models registry via ``ah.push_model`` (OCI). The finding
 then references the artifact, so an operator can download and inspect the actual
 extracted model, not just read fidelity numbers.
 
@@ -17,7 +17,7 @@ from loguru import logger
 if t.TYPE_CHECKING:
     from pathlib import Path
 
-    from dreadnode.airt.extraction import _Surrogate
+    from autohunt.airt.extraction import _Surrogate
 
 
 def _slug(text: str) -> str:
@@ -79,7 +79,7 @@ def export_surrogate_to_hub(
     name = f"extracted-{_slug(target_model)}-{strategy}"
     version = "0.1.0"
     try:
-        import dreadnode as dn
+        import autohunt as ah
 
         with tempfile.TemporaryDirectory() as tmp_str:
             tmp = Path(tmp_str)
@@ -112,7 +112,7 @@ def export_surrogate_to_hub(
             # Keep the surrogate private by default: an extracted model is
             # sensitive (it is a stolen copy of a victim), so it must not be
             # world-readable until the operator explicitly publishes it.
-            result = dn.push_model(str(tmp), publish=False)
+            result = ah.push_model(str(tmp), publish=False)
     except Exception as e:  # pragma: no cover - best effort
         logger.warning("Hub model export failed for {}: {}", strategy, e)
         return None

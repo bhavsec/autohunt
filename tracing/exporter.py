@@ -5,8 +5,8 @@ from loguru import logger
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from requests import Session
 
-from dreadnode.core.tls import create_platform_http_session
-from dreadnode.version import VERSION
+from autohunt.core.tls import create_platform_http_session
+from autohunt.version import VERSION
 
 
 class CustomOTLPSpanExporter(OTLPSpanExporter):
@@ -23,11 +23,11 @@ class CustomOTLPSpanExporter(OTLPSpanExporter):
             otlp_user_agent = otlp_user_agent.decode("utf-8")
 
         if otlp_user_agent:
-            combined_user_agent = f"dreadnode/{VERSION} {otlp_user_agent}"
+            combined_user_agent = f"autohunt/{VERSION} {otlp_user_agent}"
             self._session.headers["User-Agent"] = combined_user_agent
         else:
             # Fallback if somehow OTel didn't set a User-Agent
-            self._session.headers["User-Agent"] = f"dreadnode/{VERSION}"
+            self._session.headers["User-Agent"] = f"autohunt/{VERSION}"
 
     def _export(self, serialized_data: bytes, timeout_sec: float | None = None) -> t.Any:
         """Export serialized spans and warn clearly on billing-related 429s."""

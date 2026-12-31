@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/integrations/](https://docs.dreadnode.io/inte
 
 > Run agents from Slack and send reviewed output to HackerOne, Linear, or your own webhook.
 
-Mention the Dreadnode app in Slack to run an agent and follow its progress in the thread.
+Mention the AutoHunt app in Slack to run an agent and follow its progress in the thread.
 [Run agents from Slack](slack/index.md) walks through connecting your workspace,
 starting a task, and choosing what the channel sees.
 
@@ -18,7 +18,7 @@ An agent finds a vulnerability. You want it in HackerOne, Linear, or your own sy
 want to hand the agent a credential and let it send whatever it likes. Integrations give you a
 controlled handoff from agent output to an external destination.
 
-You decide where results can go and what each payload looks like. Before anything leaves Dreadnode,
+You decide where results can go and what each payload looks like. Before anything leaves AutoHunt,
 a reviewer can inspect the rendered payload and confirm the submission.
 
 > **Before you begin**
@@ -34,8 +34,8 @@ A connection holds the address and credentials for one destination. It might poi
 team’s HackerOne program, Linear team, or an HTTPS endpoint owned by your SOC. Connections
 belong to the organization, so several projects can safely reuse the same destination.
 
-Dreadnode encrypts connection credentials and never shows their full values after you save them.
-Testing a connection checks that Dreadnode can use its configuration before you attach it to a
+AutoHunt encrypts connection credentials and never shows their full values after you save them.
+Testing a connection checks that AutoHunt can use its configuration before you attach it to a
 project workflow.
 
 <a id="an-action-says-what-to-send"></a>
@@ -64,7 +64,7 @@ each project uses it.
 5. Open **Agents → Output**, select a matching result, and choose **Submit to…**.
 6. Review the payload and confirm the submission.
 
-Dreadnode records the payload, result, destination, and submitting user for every attempt. Successful
+AutoHunt records the payload, result, destination, and submitting user for every attempt. Successful
 HackerOne and Linear submissions also link back to the external record.
 
 <a id="let-agents-prepare-the-review-queue"></a>

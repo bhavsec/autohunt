@@ -6,11 +6,11 @@ import re
 from typing import TYPE_CHECKING, Any, Literal, overload
 
 if TYPE_CHECKING:
-    from dreadnode.agents import Agent
-    from dreadnode.app.config import Profile
-    from dreadnode.datasets import Dataset, LocalDataset
-    from dreadnode.models import LocalModel, Model
-    from dreadnode.storage.storage import Storage
+    from autohunt.agents import Agent
+    from autohunt.app.config import Profile
+    from autohunt.datasets import Dataset, LocalDataset
+    from autohunt.models import LocalModel, Model
+    from autohunt.storage.storage import Storage
 
 
 # URI pattern: scheme://path or just path (scheme can include hyphens)
@@ -87,7 +87,7 @@ def load(
         The loaded resource (Dataset, LocalDataset, Model, LocalModel, Agent, etc.)
 
     Example:
-        >>> import dreadnode as dn
+        >>> import autohunt as dn
         >>>
         >>> # Load a published dataset package
         >>> ds = dn.load("dataset://my-org/sentiment-data")
@@ -147,7 +147,7 @@ def _load_dataset_package(
     Raises:
         KeyError: If the dataset manifest is not available locally.
     """
-    from dreadnode.datasets.dataset import Dataset
+    from autohunt.datasets.dataset import Dataset
 
     if "/" in name:
         org, pkg_name = name.split("/", 1)
@@ -179,7 +179,7 @@ def _load_hf_dataset(
     **kwargs: Any,
 ) -> LocalDataset:
     """Load a dataset from HuggingFace Hub."""
-    from dreadnode.datasets.local import load_dataset
+    from autohunt.datasets.local import load_dataset
 
     return load_dataset(path, storage=storage, dataset_name=name, **kwargs)
 
@@ -196,7 +196,7 @@ def _load_agent_package(
     Raises:
         KeyError: If the package is not installed.
     """
-    from dreadnode.agents.loader import AgentPackage
+    from autohunt.agents.loader import AgentPackage
 
     # Parse org/name for error message
     if "/" in name:
@@ -231,7 +231,7 @@ def _load_model_package(
     Raises:
         KeyError: If the model manifest is not available locally.
     """
-    from dreadnode.models.model import Model
+    from autohunt.models.model import Model
 
     if "/" in name:
         org, pkg_name = name.split("/", 1)
@@ -263,6 +263,6 @@ def _load_hf_model(
     **kwargs: Any,
 ) -> LocalModel:
     """Load a model from HuggingFace Hub."""
-    from dreadnode.models.local import load_model
+    from autohunt.models.local import load_model
 
     return load_model(path, storage=storage, model_name=name, **kwargs)

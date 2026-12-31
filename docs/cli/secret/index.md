@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/secret/](https://docs.dreadnode.io/cli/se
 > Discover user secrets for selector-based injection.
 
 ```bash
-$ dn secret <command>
+$ ah secret <command>
 ```
 
 Discover user secrets (read-only).
@@ -16,7 +16,7 @@ Discover user secrets (read-only).
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="list"></a>
 
@@ -25,7 +25,7 @@ Discover user secrets (read-only).
 *Aliases: `ls`*
 
 ```bash
-$ dn secret list
+$ ah secret list
 ```
 
 List configured user secrets.

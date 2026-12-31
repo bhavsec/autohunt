@@ -37,7 +37,7 @@ Web Chat is now open to all users this week, alongside a full air-gap deployment
 
 - **Chat session list pagination and search.** The chat session list now supports pagination and full-text search by title, model, agent, and label — no more 100-session cap cutting off older history.
 - **Sandbox detail page redesign.** The sandbox detail page now shows resolved workload context, and the sandbox list and detail views have been substantially redesigned with search, navigation, and richer runtime information.
-- **`dn runtime ls` ownership awareness.** `dn runtime ls` now marks runtimes you don’t own and accepts `--mine` to filter to only your runtimes.
+- **`ah runtime ls` ownership awareness.** `ah runtime ls` now marks runtimes you don’t own and accepts `--mine` to filter to only your runtimes.
 - **Air-gap install documentation.** Air-gap installation now has a complete procedure covering all three install paths, with corrected claims about outbound endpoints and bundle availability.
 - **Vendored model catalog for air-gapped deployments.** Air-gapped deployments no longer silently lose model pricing: the model catalog is now vendored locally and outbound connections are enforced by server-side policy.
 - **On-prem runtime image pinning.** On-prem deployments now pin the sandbox runtime to the exact release version, ensuring Helm charts, Replicated manifests, and air-gap bundles all resolve the same immutable image.

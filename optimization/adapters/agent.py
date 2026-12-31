@@ -5,18 +5,18 @@ import typing as t
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from dreadnode.agents.trajectory import Trajectory, trajectory_to_turns
-from dreadnode.evaluations.evaluation import Evaluation
-from dreadnode.optimization.backends.base import OptimizationEvaluationBatch
-from dreadnode.optimization.result import OptimizationEvaluation
+from autohunt.agents.trajectory import Trajectory, trajectory_to_turns
+from autohunt.evaluations.evaluation import Evaluation
+from autohunt.optimization.backends.base import OptimizationEvaluationBatch
+from autohunt.optimization.result import OptimizationEvaluation
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.agent import Agent
+    from autohunt.agents.agent import Agent
 else:
     Agent = t.Any
 
 
-class DreadnodeAgentAdapter(BaseModel):
+class AutoHuntAgentAdapter(BaseModel):
     """Adapter that evaluates agent instruction candidates with Evaluation."""
 
     model_config = ConfigDict(arbitrary_types_allowed=True)

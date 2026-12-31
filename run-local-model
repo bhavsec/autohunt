@@ -19,6 +19,6 @@ fi
 
 export PATH="$task_dir/.venv/bin:$PATH"
 export VIRTUAL_ENV="$task_dir/.venv"
-export DREADNODE_LOCAL=1
+export AUTOHUNT_LOCAL=1
 export LITELLM_LOCAL_MODEL_COST_MAP=True
-exec "$task_dir/.venv/bin/python" -P -m dreadnode "$@"
+exec "$task_dir/.venv/bin/python" -P -m autohunt "$@"

@@ -9,22 +9,22 @@ from __future__ import annotations
 
 import typing as t
 
-from dreadnode.airt.analytics.aggregator import compute_asr
-from dreadnode.airt.analytics.classifier import classify_finding
-from dreadnode.airt.analytics.types import (
+from autohunt.airt.analytics.aggregator import compute_asr
+from autohunt.airt.analytics.classifier import classify_finding
+from autohunt.airt.analytics.types import (
     ComplianceEntry,
     ComplianceMatrix,
     Finding,
     Severity,
 )
-from dreadnode.airt.compliance.atlas import ATLASTechnique
-from dreadnode.airt.compliance.nist import NISTAIRMFFunction
-from dreadnode.airt.compliance.owasp import OWASPCategory
-from dreadnode.airt.compliance.owasp_agentic import CANONICAL_AGENTIC_CATEGORIES
-from dreadnode.airt.compliance.saif import SAIFCategory
+from autohunt.airt.compliance.atlas import ATLASTechnique
+from autohunt.airt.compliance.nist import NISTAIRMFFunction
+from autohunt.airt.compliance.owasp import OWASPCategory
+from autohunt.airt.compliance.owasp_agentic import CANONICAL_AGENTIC_CATEGORIES
+from autohunt.airt.compliance.saif import SAIFCategory
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.analytics.engine import AttackResult
+    from autohunt.airt.analytics.engine import AttackResult
 
 
 def _not_tested_entry() -> ComplianceEntry:

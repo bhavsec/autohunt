@@ -11,18 +11,18 @@ if TYPE_CHECKING:
     from opentelemetry.trace import Tracer
 
 # TODO(nick): CustomTarget was removed; as_target() is disabled until the Attack refactor.
-# from dreadnode.airt.target import CustomTarget
-from dreadnode.core.meta import Component, ConfigInfo, Context
-from dreadnode.core.scorer import Scorer, ScorersLike
-from dreadnode.core.serialization import seems_useful_to_serialize
-from dreadnode.core.types.common import INHERITED, AnyDict, Arguments, Inherited
-from dreadnode.core.util import (
+# from autohunt.airt.target import CustomTarget
+from autohunt.core.meta import Component, ConfigInfo, Context
+from autohunt.core.scorer import Scorer, ScorersLike
+from autohunt.core.serialization import seems_useful_to_serialize
+from autohunt.core.types.common import INHERITED, AnyDict, Arguments, Inherited
+from autohunt.core.util import (
     clean_str,
     concurrent_gen,
     get_callable_name,
     get_filepath_attribute,
 )
-from dreadnode.tracing.span import TaskSpan, current_task_span, get_default_tracer
+from autohunt.tracing.span import TaskSpan, current_task_span, get_default_tracer
 
 P = t.ParamSpec("P")
 R = t.TypeVar("R")
@@ -400,8 +400,8 @@ class Task(Component[P, R], t.Generic[P, R]):
         Returns:
             The span associated with task execution.
         """
-        from dreadnode import DEFAULT_INSTANCE
-        from dreadnode import run as run_span
+        from autohunt import DEFAULT_INSTANCE
+        from autohunt import run as run_span
 
         current_task = current_task_span.get()
         create_run = current_task is None and self.entrypoint

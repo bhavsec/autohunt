@@ -3,12 +3,12 @@ import typing as t
 from pydantic import Field
 from transformers import AutoTokenizer
 
-from dreadnode.generators.tokenizer.base import Tokenizer
+from autohunt.generators.tokenizer.base import Tokenizer
 
 if t.TYPE_CHECKING:
     from transformers import PreTrainedTokenizer
 
-    from dreadnode.generators.chat import Chat
+    from autohunt.generators.chat import Chat
 
 
 class TransformersTokenizer(Tokenizer):

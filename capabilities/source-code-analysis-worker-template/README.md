@@ -13,7 +13,7 @@
 
 ## What's A Worker?
 
-**Workers** in Dreadnode are long-lived background components shipped with
+**Workers** in AutoHunt are long-lived background components shipped with
 a capability. They sit on the runtime, subscribe to events, and run
 asynchronously alongside chat sessions. They're a general-purpose primitive
 for anything you'd want to do server-side, in response to runtime
@@ -111,8 +111,8 @@ uv run --project packages/sdk python source-code-analysis-worker-template/script
   --output markdown-it-report.md
 ```
 
-`--runtime-url` and `--runtime-token` fall back to `DREADNODE_RUNTIME_URL`
-and `DREADNODE_RUNTIME_TOKEN`. Output streams to stdout while the worker
+`--runtime-url` and `--runtime-token` fall back to `AUTOHUNT_RUNTIME_URL`
+and `AUTOHUNT_RUNTIME_TOKEN`. Output streams to stdout while the worker
 runs:
 
 ```text
@@ -251,7 +251,7 @@ them:
 - `agent_role`: which agent (`attack-surface-mapper`, `cve-history-researcher`, etc.).
 - `finding_id` (validators only): the specific finding being checked.
 
-In the Dreadnode trace UI you can filter by any of these. Every agent's
+In the AutoHunt trace UI you can filter by any of these. Every agent's
 work for one repo lands under one filter, every validator for one finding
 lands under another. Validators carry both labels so you can drill from a
 run, into a finding, into the agent that validated it.
@@ -339,33 +339,33 @@ re-published *and* the sandbox is bounced. The dev loop is two steps:
 
 ```bash
 # 1. Re-push the capability (overwrite the same version in your org registry)
-uv run --project packages/sdk dn capability push \
+uv run --project packages/sdk ah capability push \
   ./source-code-analysis-worker-template --force
 
 # 2. Reset and start the runtime so the new sandbox bundles the latest code
 uv run --project packages/sdk python source-code-analysis-worker-template/scripts/restart.py \
   <runtime-id> \
-  --org dreadnode --workspace main
+  --org autohunt --workspace main
 ```
 
 `scripts/restart.py` prints the new `sandbox_url` and `sandbox_token` from
 the `start_runtime` response — paste those into the next `analyze.py`
-invocation. Auth is the platform API key from your `dn login` profile.
+invocation. Auth is the platform API key from your `ah login` profile.
 
 If you'd rather bump versions instead of overwriting in place:
 
 ```bash
 # Edit capability.yaml: version 0.1.0 → 0.1.1, then push without --force
-uv run --project packages/sdk dn capability push \
+uv run --project packages/sdk ah capability push \
   ./source-code-analysis-worker-template
 
 # restart.py will update the runtime config to point at the new version
 # before the bounce
 uv run --project packages/sdk python source-code-analysis-worker-template/scripts/restart.py \
   <runtime-id> \
-  --org dreadnode --workspace main \
+  --org autohunt --workspace main \
   --bump-version 0.1.1 \
-  --capability dreadnode/source-code-analysis-worker-template
+  --capability autohunt/source-code-analysis-worker-template
 ```
 
 For the fastest iteration loop while developing, pass `--local` to
@@ -381,7 +381,7 @@ straight from this directory, so neither push nor restart is needed.
 | [`tools/findings.py`](tools/findings.py) | The `record_finding` tool the final-reviewer calls per high/critical finding. |
 | [`workers/coordinator.py`](workers/coordinator.py) | The single-file worker. Reads top-to-bottom as a tutorial example. |
 | [`scripts/analyze.py`](scripts/analyze.py) | The launcher. Publishes the request event and watches progress. |
-| [`scripts/restart.py`](scripts/restart.py) | Helper: reset and re-start the runtime sandbox after a `dn capability push`. |
+| [`scripts/restart.py`](scripts/restart.py) | Helper: reset and re-start the runtime sandbox after a `ah capability push`. |
 | [`scripts/keepalive.py`](scripts/keepalive.py) | Helper: loops `keepalive_runtime` to extend a sandbox past its 1-hour expiry. |
 | [`tests/`](tests/) | Unit tests for the coordinator's deterministic helpers (URL validation, tool-call extraction, prompt assembly, report assembly). Run with `uv run --extra dev pytest`. |
 

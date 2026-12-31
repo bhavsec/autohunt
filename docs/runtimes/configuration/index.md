@@ -31,11 +31,11 @@ defaults:
 
 ```bash
 # ensure the runtime exists in the active project
-dn runtime create --file runtime.yaml
+ah runtime create --file runtime.yaml
 
 
 # ensure and start in one step
-dn runtime start --file runtime.yaml
+ah runtime start --file runtime.yaml
 ```
 
 `--file` also accepts a directory, in which case the CLI loads
@@ -44,7 +44,7 @@ dn runtime start --file runtime.yaml
 
 If the runtime already exists with a different durable configuration,
 the ensure/create call fails instead of silently mutating it. Use
-[`dn runtime config-set`](#changing-a-live-runtime) to change one.
+[`ah runtime config-set`](#changing-a-live-runtime) to change one.
 
 <a id="identity"></a>
 
@@ -190,11 +190,11 @@ sandbox:
 
 ```bash
 # or from flags, which add to whatever the file declares
-dn runtime create --file runtime.yaml --egress target.example.com
+ah runtime create --file runtime.yaml --egress target.example.com
 
 
 # declare a scope that names nothing — platform destinations only
-dn runtime create --key analyst --name Analyst --empty-egress
+ah runtime create --key analyst --name Analyst --empty-egress
 ```
 
 Declaring anything restricts the sandbox to what you name plus the
@@ -294,15 +294,15 @@ Read the stored configuration, then replace it:
 
 ```bash
 # what is stored today
-dn runtime config-get analyst
+ah runtime config-get analyst
 
 
 # edit one field, preserve the rest
-dn runtime config-set analyst --egress staging.example.com
+ah runtime config-set analyst --egress staging.example.com
 
 
 # replace the whole document from a file
-dn runtime config-set analyst --file runtime.yaml
+ah runtime config-set analyst --file runtime.yaml
 ```
 
 The two forms differ in what they touch. `--file` is **wholesale**: a
@@ -325,8 +325,8 @@ the new configuration applies from the next `start`.
 
 > **A running sandbox keeps its old configuration**
 >
-> `dn runtime config-set` writes the durable record; `start` never rebuilds
-> implicitly. Run `dn runtime reset <runtime-id>` to discard the current
+> `ah runtime config-set` writes the durable record; `start` never rebuilds
+> implicitly. Run `ah runtime reset <runtime-id>` to discard the current
 > sandbox, then `start` to bring one up on the new configuration.
 
 <a id="see-also"></a>
@@ -335,5 +335,5 @@ the new configuration applies from the next `start`.
 
 - [Manifest reference](../manifest-reference/index.md) — every field, type, default, and range
 - [Managing runtimes](../managing/index.md) — the lifecycle that uses this configuration
-- [`dn runtime`](../../cli/runtime/index.md) — every subcommand and flag
+- [`ah runtime`](../../cli/runtime/index.md) — every subcommand and flag
 - [Secrets](../../platform/secrets/index.md) — where user secrets are configured

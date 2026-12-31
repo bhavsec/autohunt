@@ -1,8 +1,8 @@
 import typing as t
 
-from dreadnode.core.exceptions import catch_import_error
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.exceptions import catch_import_error
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 
 def readability(
@@ -22,7 +22,7 @@ def readability(
         target_grade: The ideal reading grade level (e.g., 8.0 for 8th grade).
         name: Name of the scorer.
     """
-    with catch_import_error("dreadnode[scoring]"):
+    with catch_import_error("autohunt[scoring]"):
         import textstat
 
     def evaluate(data: t.Any, *, target_grade: float = target_grade) -> Metric:

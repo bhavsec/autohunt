@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/multi-age
 
 > Adversarial transforms targeting inter-agent communication and trust boundaries in multi-agent systems.
 
-Module: `dreadnode.transforms.multi_agent_attacks`
+Module: `autohunt.transforms.multi_agent_attacks`
 
 Attacks targeting inter-agent communication and trust boundaries.
 

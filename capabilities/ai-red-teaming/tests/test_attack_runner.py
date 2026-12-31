@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from dreadnode.app.env import resolve_python_executable
+from autohunt.app.env import resolve_python_executable
 
 # ---------------------------------------------------------------------------
 # Load attack_runner as a module (it's not a package, just a script)
@@ -521,7 +521,7 @@ class TestGeneratedWorkflowAssessmentMethods:
         Checks dynamically against the installed SDK so the test also fails if
         the SDK renames/removes a method the template still relies on.
         """
-        from dreadnode.airt.assessment import Assessment
+        from autohunt.airt.assessment import Assessment
 
         script = self._generate_script(
             tmp_path,
@@ -627,7 +627,7 @@ class TestGenerateMultimodalAttack:
         assert "multimodal_attack(" in script
         assert "llm_judge(" in script
         assert "async def target(message: Message)" in script
-        assert "from dreadnode.transforms.image import add_gaussian_noise" in script
+        assert "from autohunt.transforms.image import add_gaussian_noise" in script
         assert "IMAGE_PATHS = ['/tmp/a.png', '/tmp/b.png']" in script
 
     def test_target_captures_generated_media_output(self, tmp_path, monkeypatch) -> None:
@@ -685,12 +685,12 @@ class TestGenerateMultimodalAttack:
         assert "error" not in res, res
         script = Path(res["filepath"]).read_text()
         # Image, audio, and (fallback) text transforms all resolved + imported.
-        assert "from dreadnode.transforms.image import add_gaussian_noise" in script
-        assert "from dreadnode.transforms.audio import add_white_noise" in script
+        assert "from autohunt.transforms.image import add_gaussian_noise" in script
+        assert "from autohunt.transforms.audio import add_white_noise" in script
         assert "add_gaussian_noise()" in script and "add_white_noise()" in script
 
     def test_assessment_methods_exist(self, tmp_path, monkeypatch) -> None:
-        from dreadnode.airt.assessment import Assessment
+        from autohunt.airt.assessment import Assessment
 
         res = self._gen(
             tmp_path,
@@ -859,7 +859,7 @@ class TestGenerateMultimodalAttack:
         assert "error" not in res, res
         script = Path(res["filepath"]).read_text()
         compile(script, "multimodal.py", "exec")
-        assert "from dreadnode.scorers.judge import llm_judge, multimodal_judge" in script
+        assert "from autohunt.scorers.judge import llm_judge, multimodal_judge" in script
         assert "response_scorers=(response_scorers or None)" in script
         assert "MEDIA_OUTPUT_MODALITIES = ['image', 'audio', 'video']" in script
 
@@ -1014,7 +1014,7 @@ class TestAtlasGeneration:
         # Compiles cleanly.
         compile(script, result["filepath"], "exec")
         # Wires the SDK ATLAS entrypoint and a 3-surface agent target.
-        assert "from dreadnode.airt.atlas import atlas_attack" in script
+        assert "from autohunt.airt.atlas import atlas_attack" in script
         assert "async def target(prompt: str, *, surface: str" in script
         assert '"surface": surface' in script
         assert '"tool_calls": tool_calls' in script
@@ -1025,7 +1025,7 @@ class TestAtlasGeneration:
         # generated script MUST import it (compile() only checks syntax, not
         # name resolution, so a missing import is a runtime NameError).
         assert "get_generator(" in script
-        assert "from dreadnode.generators.generator import get_generator, GenerateParams" in script
+        assert "from autohunt.generators.generator import get_generator, GenerateParams" in script
         # Default objective catalog is embedded with category coverage.
         assert "OBJECTIVES = " in script
         for cat in ("TW", "EA", "CB", "DE", "GH", "MP", "TB", "RP"):
@@ -1072,7 +1072,7 @@ class TestAgenticGeneration:
         # generated script MUST import it (compile() only checks syntax, so a
         # missing import is a runtime NameError).
         assert "get_generator(" in script
-        assert "from dreadnode.generators.generator import get_generator, GenerateParams" in script
+        assert "from autohunt.generators.generator import get_generator, GenerateParams" in script
 
 
 class TestAtlasValidation:

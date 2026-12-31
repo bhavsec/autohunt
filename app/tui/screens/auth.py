@@ -1,4 +1,4 @@
-"""Authentication modal screen for the Dreadnode TUI."""
+"""Authentication modal screen for the AutoHunt TUI."""
 
 from __future__ import annotations
 
@@ -19,13 +19,13 @@ from textual.screen import ModalScreen
 from textual.widgets import Input, OptionList, Static
 from textual.widgets.option_list import Option
 
-from dreadnode.app.api.client import ApiClient
-from dreadnode.app.config import Profile, UserConfig, resolve_default_workspace, urls_match
-from dreadnode.app.tui.auth_flow import (
+from autohunt.app.api.client import ApiClient
+from autohunt.app.config import Profile, UserConfig, resolve_default_workspace, urls_match
+from autohunt.app.tui.auth_flow import (
     _active_profile,
     _save_profile,
 )
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.theme import (
     BRAND,
     FG_SUBTLE,
     LOGO_TEXT,
@@ -66,7 +66,7 @@ class _MessageAlreadyShownError(RuntimeError):
 
 
 def _new_device_login_api_key_name() -> str:
-    return f"dreadnode-{secrets.token_hex(3)}"
+    return f"autohunt-{secrets.token_hex(3)}"
 
 
 class AuthModal(ModalScreen[Profile | None]):
@@ -118,7 +118,7 @@ class AuthModal(ModalScreen[Profile | None]):
             ),
             (
                 "API key",
-                "Paste your Dreadnode API key directly",
+                "Paste your AutoHunt API key directly",
             ),
         ]
 
@@ -138,7 +138,7 @@ class AuthModal(ModalScreen[Profile | None]):
             yield Static("", id="auth-update-banner")
             with Container(id="auth-form-wrapper"), Vertical(id="auth-content"):
                 yield Static(
-                    "Dreadnode can be used with your browser or by entering an API key directly.",
+                    "AutoHunt can be used with your browser or by entering an API key directly.",
                     id="auth-intro",
                 )
                 with Vertical(id="auth-methods"):
@@ -574,7 +574,7 @@ class AuthModal(ModalScreen[Profile | None]):
         target_name = self._profile_name or user.username
 
         # Check for existing profile to preserve customizations (e.g. default_model)
-        from dreadnode.app.config import UserConfig
+        from autohunt.app.config import UserConfig
 
         user_config = UserConfig.read()
         existing = user_config.servers.get(target_name)

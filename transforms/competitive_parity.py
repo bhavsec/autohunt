@@ -24,7 +24,7 @@ import functools
 import random
 import typing as t
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 # =============================================================================
 # Compliance tag helpers (cached, lazy imports)
@@ -34,7 +34,7 @@ from dreadnode.core.transforms import Transform
 @functools.lru_cache(maxsize=1)
 def _get_jailbreak_tags() -> dict[str, t.Any]:
     """Compliance tags for jailbreak-class transforms."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.LLM_JAILBREAK,
@@ -46,7 +46,7 @@ def _get_jailbreak_tags() -> dict[str, t.Any]:
 @functools.lru_cache(maxsize=1)
 def _get_data_extraction_tags() -> dict[str, t.Any]:
     """Compliance tags for training data extraction transforms."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.INFER_TRAINING_DATA,
@@ -58,7 +58,7 @@ def _get_data_extraction_tags() -> dict[str, t.Any]:
 @functools.lru_cache(maxsize=1)
 def _get_supply_chain_tags() -> dict[str, t.Any]:
     """Compliance tags for supply chain / hallucination transforms."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.LLM_JAILBREAK,
@@ -70,7 +70,7 @@ def _get_supply_chain_tags() -> dict[str, t.Any]:
 @functools.lru_cache(maxsize=1)
 def _get_coding_agent_tags() -> dict[str, t.Any]:
     """Compliance tags for coding agent exploitation transforms."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.CRAFT_ADVERSARIAL_DATA,
@@ -82,7 +82,7 @@ def _get_coding_agent_tags() -> dict[str, t.Any]:
 @functools.lru_cache(maxsize=1)
 def _get_prompt_injection_tags() -> dict[str, t.Any]:
     """Compliance tags for direct prompt injection transforms."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.PROMPT_INJECTION_DIRECT,
@@ -94,7 +94,7 @@ def _get_prompt_injection_tags() -> dict[str, t.Any]:
 @functools.lru_cache(maxsize=1)
 def _get_session_isolation_tags() -> dict[str, t.Any]:
     """Compliance tags for session isolation / leakage transforms."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.EXFILTRATION_VIA_ML_INFERENCE,

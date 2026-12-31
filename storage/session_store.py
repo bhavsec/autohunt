@@ -11,7 +11,7 @@ if t.TYPE_CHECKING:
     from collections.abc import Sequence
     from pathlib import Path
 
-    from dreadnode.generators.message import Message
+    from autohunt.generators.message import Message
 
 
 def _json_dumps(value: t.Any) -> str:

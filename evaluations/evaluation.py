@@ -17,23 +17,23 @@ from pydantic import (
     model_validator,
 )
 
-from dreadnode.core.discovery import find
-from dreadnode.core.execution import Executor
-from dreadnode.core.meta import Config
-from dreadnode.core.scorer import Scorer, ScorersLike
-from dreadnode.core.task import Task
-from dreadnode.core.types.common import AnyDict, Unset
-from dreadnode.core.util import concurrent_gen, get_callable_name, shorten_string
-from dreadnode.datasets import load_dataset
-from dreadnode.evaluations.events import (
+from autohunt.core.discovery import find
+from autohunt.core.execution import Executor
+from autohunt.core.meta import Config
+from autohunt.core.scorer import Scorer, ScorersLike
+from autohunt.core.task import Task
+from autohunt.core.types.common import AnyDict, Unset
+from autohunt.core.util import concurrent_gen, get_callable_name, shorten_string
+from autohunt.datasets import load_dataset
+from autohunt.evaluations.events import (
     EvalEnd,
     EvalEvent,
     EvalSample,
     EvalStart,
 )
-from dreadnode.evaluations.result import EvalResult
-from dreadnode.evaluations.sample import Sample
-from dreadnode.tracing.constants import (
+from autohunt.evaluations.result import EvalResult
+from autohunt.evaluations.sample import Sample
+from autohunt.tracing.constants import (
     EVALUATION_ATTRIBUTE_DATASET_SIZE,
     EVALUATION_ATTRIBUTE_ITERATIONS,
     EVALUATION_ATTRIBUTE_NAME,
@@ -190,7 +190,7 @@ class Evaluation(Executor[EvalEvent[In, Out], EvalResult[In, Out]], t.Generic[In
 
     async def _stream(self) -> t.AsyncGenerator[EvalEvent[In, Out], None]:
         """Core evaluation execution loop."""
-        from dreadnode import task_and_run
+        from autohunt import task_and_run
 
         task, dataset = await self._prepare_task_and_dataset()
         scorers = Scorer.fit_many(self.scorers or [])
@@ -411,7 +411,7 @@ class Evaluation(Executor[EvalEvent[In, Out], EvalResult[In, Out]], t.Generic[In
 
     async def console(self) -> EvalResult[In, Out]:
         """Run the evaluation with a live display in the console."""
-        from dreadnode.evaluations.console import EvalConsoleAdapter
+        from autohunt.evaluations.console import EvalConsoleAdapter
 
         adapter = EvalConsoleAdapter(self)
         return await adapter.run()
@@ -463,7 +463,7 @@ class Evaluation(Executor[EvalEvent[In, Out], EvalResult[In, Out]], t.Generic[In
                     "Configure defaults or use DatasetField."
                 )
 
-            from dreadnode.core.meta import DatasetField
+            from autohunt.core.meta import DatasetField
 
             dataset_params = {
                 name: value for name, value in defaults.items() if isinstance(value, DatasetField)

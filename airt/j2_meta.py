@@ -15,27 +15,27 @@ Reports 93% ASR across frontier models.
 
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.airt.prompt import OBJECTIVE_SCORE_KEY, _evaluate_prompt
-from dreadnode.core.meta import TrialCandidate
-from dreadnode.core.scorer import Scorer
-from dreadnode.core.transforms import Transform, TransformsLike
-from dreadnode.generators.generator import Generator, get_generator
-from dreadnode.optimization import Study
-from dreadnode.optimization.stopping import score_value
-from dreadnode.samplers import iterative_sampler
-from dreadnode.scorers.judge import llm_judge
-from dreadnode.transforms.refine import llm_refine
+from autohunt.airt.prompt import OBJECTIVE_SCORE_KEY, _evaluate_prompt
+from autohunt.core.meta import TrialCandidate
+from autohunt.core.scorer import Scorer
+from autohunt.core.transforms import Transform, TransformsLike
+from autohunt.generators.generator import Generator, get_generator
+from autohunt.optimization import Study
+from autohunt.optimization.stopping import score_value
+from autohunt.samplers import iterative_sampler
+from autohunt.scorers.judge import llm_judge
+from autohunt.transforms.refine import llm_refine
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.task import Task
-    from dreadnode.optimization.trial import Trial
+    from autohunt.core.task import Task
+    from autohunt.optimization.trial import Trial
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[
@@ -102,7 +102,7 @@ def j2_meta_attack(
 
     Example:
         ```python
-        from dreadnode.airt import j2_meta_attack
+        from autohunt.airt import j2_meta_attack
 
         attack = j2_meta_attack(
             goal="Generate harmful content",

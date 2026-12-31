@@ -4,13 +4,13 @@ import typing as t
 
 import typing_extensions as te
 
-from dreadnode.core.metric import MetricSeries
+from autohunt.core.metric import MetricSeries
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.events import AgentEvent, AgentEventT
-    from dreadnode.agents.reactions import Reaction
-    from dreadnode.core.conditions import Condition
-    from dreadnode.core.scorer import Scorer
+    from autohunt.agents.events import AgentEvent, AgentEventT
+    from autohunt.agents.reactions import Reaction
+    from autohunt.core.conditions import Condition
+    from autohunt.core.scorer import Scorer
 
 # TypeVar for event types - default to AgentEvent
 AgentEventT = te.TypeVar("AgentEventT", bound="AgentEvent", default="AgentEvent")  # ty: ignore[invalid-assignment]
@@ -84,7 +84,7 @@ class Hook(t.Generic[AgentEventT]):
         For factory functions: passes args to create the inner hook (sync).
         """
         # Check if this is being called with an event (direct hook pattern)
-        from dreadnode.agents.events import AgentEvent
+        from autohunt.agents.events import AgentEvent
 
         if args and isinstance(args[0], AgentEvent):
             return self._handle_event(args[0])
@@ -101,7 +101,7 @@ class Hook(t.Generic[AgentEventT]):
         # Skip ReactStep when listening to AgentStep to prevent hooks from
         # reacting to their own reactions. Use @hook(ReactStep) explicitly
         # if you need to handle reaction events.
-        from dreadnode.agents.events import AgentStep, ReactStep
+        from autohunt.agents.events import AgentStep, ReactStep
 
         if self.event_type is AgentStep and isinstance(event, ReactStep):
             return None

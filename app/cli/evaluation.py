@@ -10,8 +10,8 @@ import cyclopts
 import yaml
 from rich.table import Table
 
-from dreadnode.app.cli.args import PlatformScopeArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformScopeArgs
+from autohunt.app.cli.shared import (
     _FLAG_STATUS,
     _collect_pages,
     _continuation,
@@ -33,8 +33,8 @@ from dreadnode.app.cli.shared import (
     parse_env_model_overrides,
     print_link,
 )
-from dreadnode.app.model_catalog import resolve_model
-from dreadnode.packaging.egress import merge_targets as merge_egress_targets
+from autohunt.app.model_catalog import resolve_model
+from autohunt.packaging.egress import merge_targets as merge_egress_targets
 
 cli = cyclopts.App(
     name="evaluation",
@@ -563,7 +563,7 @@ def _render_get_detail(job: dict[str, t.Any], analytics: dict[str, t.Any] | None
             f"{_label('Components')}[yellow]{degraded} "
             f"sample{'s' if degraded != 1 else ''} ran on a degraded runtime[/yellow]"
         )
-        console.print(f"{_continuation()}[dim]dn evaluation samples {eval_id[:8]}[/dim]")
+        console.print(f"{_continuation()}[dim]ah evaluation samples {eval_id[:8]}[/dim]")
     console.print()
 
     # Progress bar — pass rate gets semantic color
@@ -771,11 +771,11 @@ def create(
         runtime_id: Runtime record ID for tracking; does not select a model.
         model: Model identifier (e.g. dn/gpt-5 or openai/gpt-4o-mini for BYOK).
             Required unless --capability provides one. Run
-            `dn inference-model list` for platform models; pass any
+            `ah inference-model list` for platform models; pass any
             LiteLLM-compatible BYOK ID after configuring credentials.
         capability: Capability to load, NAME[@VERSION] or org/name@version
             (e.g. acme/web-security@1.0.0). Also pass --model if it has no
-            entry-agent model. Run `dn capability list` to discover.
+            entry-agent model. Run `ah capability list` to discover.
         agent: Entry agent to run, by name as declared in the capability's
             agents/ directory. Defaults to the capability's first declared
             agent, which is ordering-dependent — name one explicitly when
@@ -786,7 +786,7 @@ def create(
             (or native) is used. Requires the harness in the eval sandbox.
         secret: Secret selector to inject into evaluation sandboxes. Repeatable.
             Exact names are strict; glob selectors are best-effort. Run
-            `dn secret list` to discover configured names.
+            `ah secret list` to discover configured names.
         concurrency: Maximum concurrent evaluation samples.
         task_timeout_sec: Timeout per task in seconds.
         max_steps: Maximum agent tool/generation steps per sample.
@@ -858,21 +858,21 @@ def create(
 
     if not request.get("name"):
         raise ValueError(
-            "dn evaluation create requires a name. Pass one positionally or in --file."
+            "ah evaluation create requires a name. Pass one positionally or in --file."
         )
     if request.get("agent_type") and not request.get("capability"):
         raise ValueError(
-            "dn evaluation create requires --capability alongside --agent. "
+            "ah evaluation create requires --capability alongside --agent. "
             "Without a capability the runtime searches every loaded one and "
             "falls back to the default agent when the name matches nothing, "
             "which is the ambiguity --agent exists to remove."
         )
     if not request.get("model") and not request.get("capability"):
         raise ValueError(
-            "dn evaluation create requires --model or --capability. "
+            "ah evaluation create requires --model or --capability. "
             "--runtime-id alone does not choose an execution model. "
-            "See `dn inference-model list` for available models "
-            "and `dn capability list` for available capabilities."
+            "See `ah inference-model list` for available models "
+            "and `ah capability list` for available capabilities."
         )
 
     if not console.is_terminal and not as_json:
@@ -939,7 +939,7 @@ def create(
     _render(payload, as_json=as_json, summary=_summarize_evaluation)
     if not as_json and eval_id:
         short = _short_id(eval_id)
-        _hint(f"dn evaluation get {short}")
+        _hint(f"ah evaluation get {short}")
         _print_eval_link(profile, eval_id)
 
 
@@ -1038,9 +1038,9 @@ def get(
         _render_get_detail(payload, analytics)
         short = _short_id(evaluation_id)
         if job_status in _TERMINAL_JOB_STATUSES:
-            _hint(f"dn evaluation list-samples {short}")
+            _hint(f"ah evaluation list-samples {short}")
         else:
-            _hint(f"dn evaluation list-samples {short}")
+            _hint(f"ah evaluation list-samples {short}")
         _print_eval_link(profile, evaluation_id)
 
 
@@ -1151,7 +1151,7 @@ def list_samples(
 
     short_eval = _short_id(evaluation_id)
     sample_id_hint = _short_id(items[0].get("id", "")) if len(items) == 1 else "<sample-id>"
-    _hint(f"dn evaluation get-sample {short_eval}/{sample_id_hint}")
+    _hint(f"ah evaluation get-sample {short_eval}/{sample_id_hint}")
 
 
 # ---------------------------------------------------------------------------
@@ -1236,9 +1236,9 @@ def get_sample(
     if duration != "-":
         console.print(f"{_label('Elapsed')}{duration}")
 
-    # Agent execution telemetry (from metadata_json._dreadnode.agent_result)
-    dreadnode_meta = (payload.get("metadata_json") or {}).get("_dreadnode", {})
-    agent_result = dreadnode_meta.get("agent_result", {})
+    # Agent execution telemetry (from metadata_json._autohunt.agent_result)
+    autohunt_meta = (payload.get("metadata_json") or {}).get("_autohunt", {})
+    agent_result = autohunt_meta.get("agent_result", {})
     if agent_result:
         console.print()
         # The agent the runtime actually bound, which is not always the one
@@ -1289,10 +1289,10 @@ def get_sample(
         if agent_error:
             console.print(f"{_label('Agent Error')}[red]{agent_error}[/red]")
 
-    # Runtime component health (from metadata_json._dreadnode.component_health).
+    # Runtime component health (from metadata_json._autohunt.component_health).
     # Only non-ok components are recorded, so anything present here is a
     # component that did not come up cleanly on the runtime this sample ran on.
-    component_health = dreadnode_meta.get("component_health")
+    component_health = autohunt_meta.get("component_health")
     if component_health:
         entries = [c for c in component_health if isinstance(c, dict)]
         # Same severity split the API predicate and the web UI use: a component
@@ -1343,7 +1343,7 @@ def get_sample(
     # env-sandbox / runtime-sandbox phases fail outside of a task-authored
     # provision script. Surfaces which phase stalled + elapsed, so operators
     # don't have to open Logfire for every timeout (ENG-6249).
-    provision_failure = dreadnode_meta.get("provision_failure") or {}
+    provision_failure = autohunt_meta.get("provision_failure") or {}
     if provision_failure:
         console.print()
         phase_raw = str(provision_failure.get("phase") or "unknown")
@@ -1548,7 +1548,7 @@ def retry(
     _render(payload, as_json=as_json, summary=_summarize_evaluation)
     if not as_json:
         short = _short_id(evaluation_id)
-        _hint(f"dn evaluation wait {short}")
+        _hint(f"ah evaluation wait {short}")
 
 
 # ---------------------------------------------------------------------------
@@ -1576,7 +1576,7 @@ def export(
     to skip them.
 
     Each transcript file is a `SessionTranscriptResponse` JSON payload — see
-    `dn evaluation get-transcript --help` for the shape. Samples without a
+    `ah evaluation get-transcript --help` for the shape. Samples without a
     linked session (old evals or items where the runtime's session
     registration failed) are skipped with a warning.
 

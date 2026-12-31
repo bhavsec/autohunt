@@ -25,7 +25,7 @@ Projects provide:
 
 - **A stable Studio route** — project keys appear in URLs such as `/{org}/studio/{workspace}/{project}`
 - **Grouping** — a common bucket for attached runtimes, sessions, sandboxes, evaluations, AIRT assessments, and traces related to that work
-- **A default context** — when a create flow omits `project_id`, Dreadnode resolves the workspace’s default project
+- **A default context** — when a create flow omits `project_id`, AutoHunt resolves the workspace’s default project
 - **Runtime association** — a project can group zero or more durable runtimes for interactive work
 
 Projects do **not** replace the real boundaries around that work. Workspaces still control access,

@@ -16,9 +16,9 @@ from pydantic import (
     field_validator,
 )
 
-from dreadnode.agents.tools import ToolChoice, ToolDefinition
-from dreadnode.generators.exceptions import InvalidGeneratorError
-from dreadnode.generators.message import Message
+from autohunt.agents.tools import ToolChoice, ToolDefinition
+from autohunt.generators.exceptions import InvalidGeneratorError
+from autohunt.generators.message import Message
 
 CallableT = t.TypeVar("CallableT", bound=t.Callable[..., t.Any])
 
@@ -444,7 +444,7 @@ class Generator(BaseModel):
     - `generate_texts`: Process a batch of texts.
     """
 
-    model_config = ConfigDict(json_schema_extra={"dreadnode.type": "generator"})
+    model_config = ConfigDict(json_schema_extra={"autohunt.type": "generator"})
 
     model: str
     """The model name to be used by the generator."""
@@ -761,7 +761,7 @@ def get_generator(
         raise InvalidGeneratorError(identifier) from e
 
     if provider == "litellm" and model.startswith("opencode-go/"):
-        from dreadnode.app.opencode_go import build_go_generator
+        from autohunt.app.opencode_go import build_go_generator
 
         return build_go_generator(model, params=merged_params, **init_kwargs)
 

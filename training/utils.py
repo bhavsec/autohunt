@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, cast
 
-from dreadnode.generators.models import XMLModel, element
+from autohunt.generators.models import XMLModel, element
 
 
 @dataclass

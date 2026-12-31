@@ -138,11 +138,11 @@ def _bsim_db_path(database: str) -> str:
     """Filesystem base path for a named BSim H2 database under the cache root.
 
     Mirrors the capability.yaml cache convention
-    (`$BINANAL_CACHE_ROOT` or `~/.dreadnode/cache/binary-analysis`) with a `bsim/`
+    (`$BINANAL_CACHE_ROOT` or `~/.autohunt/cache/binary-analysis`) with a `bsim/`
     subdir. The H2 engine appends its own extension to this base. Creates the
     directory so callers can write into it."""
     root = os.environ.get("BINANAL_CACHE_ROOT") or os.path.expanduser(
-        "~/.dreadnode/cache/binary-analysis"
+        "~/.autohunt/cache/binary-analysis"
     )
     bsim_dir = os.path.join(root, "bsim")
     os.makedirs(bsim_dir, exist_ok=True)

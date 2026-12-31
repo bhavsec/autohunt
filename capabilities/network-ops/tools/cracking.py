@@ -3,9 +3,9 @@ import os
 import re
 import tempfile
 
-from dreadnode import Config
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.tools.execute import execute
+from autohunt import Config
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.tools.execute import execute
 from loguru import logger
 
 g_hashcat_lock = asyncio.Lock()

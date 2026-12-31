@@ -5,8 +5,8 @@ import typing as t
 
 import cyclopts
 
-from dreadnode.app.cli.args import PlatformScopeArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformScopeArgs
+from autohunt.app.cli.shared import (
     _FLAG_STATUS,
     ArtifactRef,
     _render,
@@ -18,7 +18,7 @@ from dreadnode.app.cli.shared import (
     confirm_destructive,
     console,
 )
-from dreadnode.app.model_catalog import resolve_model
+from autohunt.app.model_catalog import resolve_model
 
 RewardRecipeChoice = t.Literal[
     "contains_v1",
@@ -101,7 +101,7 @@ def _wait_for_optimization_job(
 
 
 # ---------------------------------------------------------------------------
-# submit (default command — runs when `dn optimize` has no subcommand)
+# submit (default command — runs when `ah optimize` has no subcommand)
 # ---------------------------------------------------------------------------
 
 
@@ -112,9 +112,9 @@ def submit(
         str,
         cyclopts.Parameter(
             help=(
-                "Model identifier. Run `dn inference-model list` for platform "
+                "Model identifier. Run `ah inference-model list` for platform "
                 "models; pass any LiteLLM-compatible BYOK ID after configuring "
-                "credentials with `dn secret list`."
+                "credentials with `ah secret list`."
             ),
         ),
     ],
@@ -123,7 +123,7 @@ def submit(
         cyclopts.Parameter(
             help=(
                 "Capability ref in NAME@VERSION form (e.g. acme/web-security@1.0.0). "
-                "Run `dn capability list` to discover available capabilities."
+                "Run `ah capability list` to discover available capabilities."
             ),
         ),
     ],
@@ -307,7 +307,7 @@ def submit(
     platform: PlatformScopeArgs = PlatformScopeArgs(),
 ) -> None:
     """Submit a hosted optimization job."""
-    from dreadnode.app.api.models import (
+    from autohunt.app.api.models import (
         CapabilityRef,
         CreateGEPAOptimizationJobRequest,
         DatasetRef,

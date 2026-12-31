@@ -35,8 +35,8 @@ Compliance:
 import json
 import typing as t
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 
 def _parse_args(value: t.Any) -> t.Any:

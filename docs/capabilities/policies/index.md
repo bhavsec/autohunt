@@ -12,10 +12,10 @@ A session policy is a named bundle of hooks that fires on agent events during a 
 import typing as t
 
 
-from dreadnode.agents.events import AgentStart, AgentStep
-from dreadnode.agents.reactions import Finish
-from dreadnode.core.hook import hook
-from dreadnode.policies import SessionPolicy
+from autohunt.agents.events import AgentStart, AgentStep
+from autohunt.agents.reactions import Finish
+from autohunt.core.hook import hook
+from autohunt.policies import SessionPolicy
 from pydantic import Field, PrivateAttr
 
 
@@ -80,9 +80,9 @@ Decorate `async` methods with `@hook(EventType)` to register them. Each method r
 import typing as t
 
 
-from dreadnode.agents.events import AgentStart, ToolError
-from dreadnode.core.hook import hook
-from dreadnode.policies import SessionPolicy
+from autohunt.agents.events import AgentStart, ToolError
+from autohunt.core.hook import hook
+from autohunt.policies import SessionPolicy
 from loguru import logger
 
 
@@ -105,7 +105,7 @@ class ObservedPolicy(SessionPolicy):
 
 A hook returns `None` to observe only, or a `Reaction` (`Finish`, `Continue`, others) to redirect the agent. The runtime collects every `@hook`-decorated method on the class via `policy.hooks` at the start of every turn and threads them into the agent’s hook bundle alongside the capability-shipped hooks.
 
-The protocol — events, return reactions, conditions, scorers — is the same as standalone capability hooks. The full event list, decorator options, and `Hook` class live in the [`dreadnode.agents`](../../sdk/agents/index.md) reference.
+The protocol — events, return reactions, conditions, scorers — is the same as standalone capability hooks. The full event list, decorator options, and `Hook` class live in the [`autohunt.agents`](../../sdk/agents/index.md) reference.
 
 <a id="pydantic-fields-for-configuration"></a>
 
@@ -223,5 +223,5 @@ POST /api/sessions
 
 ## Reference
 
-- [`dreadnode.policies`](../../sdk/policies/index.md) — `SessionPolicy`, `register_policy`, `resolve_policy`, `registered_policy_names`.
-- [`dreadnode.agents`](../../sdk/agents/index.md) — the `@hook` decorator, the `Hook` class, and every event type a hook can listen for.
+- [`autohunt.policies`](../../sdk/policies/index.md) — `SessionPolicy`, `register_policy`, `resolve_policy`, `registered_policy_names`.
+- [`autohunt.agents`](../../sdk/agents/index.md) — the `@hook` decorator, the `Hook` class, and every event type a hook can listen for.

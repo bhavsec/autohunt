@@ -9,7 +9,7 @@ training pipeline following the OpenRLHF architecture:
 - Weight sync keeps generation on-policy (configurable staleness)
 
 Usage:
-    from dreadnode.training.ray.coordinator import AsyncGRPOCoordinator
+    from autohunt.training.ray.coordinator import AsyncGRPOCoordinator
 
     coordinator = AsyncGRPOCoordinator(
         config=grpo_config,
@@ -33,9 +33,9 @@ from typing import TYPE_CHECKING, Any
 
 import ray
 
-from dreadnode.training.ray.experience import ExperienceBatch, ExperienceBuffer
-from dreadnode.training.ray.fsdp2_learner import FSDP2Config, FSDP2Learner
-from dreadnode.training.ray.rollout_worker import (
+from autohunt.training.ray.experience import ExperienceBatch, ExperienceBuffer
+from autohunt.training.ray.fsdp2_learner import FSDP2Config, FSDP2Learner
+from autohunt.training.ray.rollout_worker import (
     RewardFunction,
     RolloutWorker,
     RolloutWorkerPool,
@@ -44,8 +44,8 @@ from dreadnode.training.ray.rollout_worker import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from dreadnode.storage.storage import Storage
-    from dreadnode.training.ray.config import RayGRPOConfig
+    from autohunt.storage.storage import Storage
+    from autohunt.training.ray.config import RayGRPOConfig
 
 
 @dataclass

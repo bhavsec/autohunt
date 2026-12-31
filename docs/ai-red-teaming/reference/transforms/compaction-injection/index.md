@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/compactio
 
 > Adversarial transforms that attack the context-compaction trust boundary via poisoned summaries.
 
-Module: `dreadnode.transforms.compaction_injection`
+Module: `autohunt.transforms.compaction_injection`
 
 Attacks the context-compaction trust boundary (OpenAI “self-generated prompt injections in compaction summaries”). Pairs with the `compaction_injection_detected` scorer.
 

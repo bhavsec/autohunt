@@ -1,6 +1,6 @@
 # pyghidra-mcp's default --project-path is `pyghidra_mcp_projects/` resolved
 # against the launching process's cwd; if the manifest's project-path env-var
-# fallback doesn't expand (e.g. running the MCP outside the dn capability
+# fallback doesn't expand (e.g. running the MCP outside the ah capability
 # runtime), the directory lands here.
 pyghidra_mcp_projects/
 

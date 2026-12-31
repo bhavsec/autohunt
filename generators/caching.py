@@ -3,7 +3,7 @@ import typing as t
 from loguru import logger
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.message import Message
+    from autohunt.generators.message import Message
 
 CacheMode = t.Literal["latest"]
 """

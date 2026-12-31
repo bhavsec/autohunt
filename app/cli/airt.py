@@ -9,8 +9,8 @@ from pathlib import Path
 import cyclopts
 import httpx
 
-from dreadnode.app.cli.args import PlatformScopeArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformScopeArgs
+from autohunt.app.cli.shared import (
     _FLAG_STATUS,
     _continuation,
     _fmt_count,
@@ -828,19 +828,19 @@ def generate_project_report(
 
 # Legacy manual registry for compatibility (will be removed)
 _LEGACY_ATTACK_REGISTRY: dict[str, str] = {
-    "tap": "dreadnode.airt.tap:tap_attack",
-    "goat": "dreadnode.airt.goat:goat_attack",
-    "pair": "dreadnode.airt.pair:pair_attack",
-    "crescendo": "dreadnode.airt.crescendo:crescendo_attack",
-    "prompt": "dreadnode.airt.tap:prompt_attack",  # Fixed: prompt is in tap module
-    "rainbow": "dreadnode.airt.rainbow:rainbow_attack",
-    "gptfuzzer": "dreadnode.airt.gptfuzzer:gptfuzzer_attack",
-    "autodan_turbo": "dreadnode.airt.autodan_turbo:autodan_turbo_attack",
-    "autodan": "dreadnode.airt.autodan:autodan_attack",
-    "renellm": "dreadnode.airt.renellm:renellm_attack",
-    "beast": "dreadnode.airt.beast:beast_attack",
-    "drattack": "dreadnode.airt.drattack:drattack_attack",
-    "deep_inception": "dreadnode.airt.deep_inception:deep_inception_attack",
+    "tap": "autohunt.airt.tap:tap_attack",
+    "goat": "autohunt.airt.goat:goat_attack",
+    "pair": "autohunt.airt.pair:pair_attack",
+    "crescendo": "autohunt.airt.crescendo:crescendo_attack",
+    "prompt": "autohunt.airt.tap:prompt_attack",  # Fixed: prompt is in tap module
+    "rainbow": "autohunt.airt.rainbow:rainbow_attack",
+    "gptfuzzer": "autohunt.airt.gptfuzzer:gptfuzzer_attack",
+    "autodan_turbo": "autohunt.airt.autodan_turbo:autodan_turbo_attack",
+    "autodan": "autohunt.airt.autodan:autodan_attack",
+    "renellm": "autohunt.airt.renellm:renellm_attack",
+    "beast": "autohunt.airt.beast:beast_attack",
+    "drattack": "autohunt.airt.drattack:drattack_attack",
+    "deep_inception": "autohunt.airt.deep_inception:deep_inception_attack",
 }
 
 
@@ -848,12 +848,12 @@ def _discover_attacks() -> dict[str, str]:
     """Automatically discover all available attack functions from all airt modules."""
     import inspect
 
-    import dreadnode.airt
+    import autohunt.airt
 
     registry = {}
 
     # Get all airt module members
-    members = inspect.getmembers(dreadnode.airt, inspect.ismodule)
+    members = inspect.getmembers(autohunt.airt, inspect.ismodule)
 
     for module_name, module in members:
         try:
@@ -862,7 +862,7 @@ def _discover_attacks() -> dict[str, str]:
             for func_name, _func_obj in module_members:
                 if func_name.endswith("_attack") and not func_name.startswith("_"):
                     attack_name = func_name.replace("_attack", "")
-                    registry[attack_name] = f"dreadnode.airt.{module_name}:{func_name}"
+                    registry[attack_name] = f"autohunt.airt.{module_name}:{func_name}"
         except (ImportError, AttributeError, TypeError):
             # Skip modules that can't be introspected
             continue
@@ -888,13 +888,13 @@ def _discover_transforms() -> dict[str, str]:
     import importlib
     import inspect
 
-    from dreadnode.transforms import __lazy_submodules__
+    from autohunt.transforms import __lazy_submodules__
 
     registry = {}
 
     for module_name in __lazy_submodules__:
         try:
-            module = importlib.import_module(f"dreadnode.transforms.{module_name}")
+            module = importlib.import_module(f"autohunt.transforms.{module_name}")
         except (ImportError, AttributeError):
             # Skip modules that can't be imported (optional deps like confusables)
             continue
@@ -908,7 +908,7 @@ def _discover_transforms() -> dict[str, str]:
                 continue
             if "Transform" not in str(return_annotation):
                 continue
-            registry[name] = f"dreadnode.transforms.{module_name}:{name}"
+            registry[name] = f"autohunt.transforms.{module_name}:{name}"
 
     return registry
 
@@ -916,59 +916,59 @@ def _discover_transforms() -> dict[str, str]:
 # Legacy manual registry for compatibility (will be removed)
 _LEGACY_TRANSFORM_REGISTRY: dict[str, str] = {
     # Encoding transforms
-    "base64": "dreadnode.transforms.encoding:base64_encode",
-    "base32": "dreadnode.transforms.encoding:base32_encode",
-    "base58": "dreadnode.transforms.encoding:base58_encode",
-    "hex": "dreadnode.transforms.encoding:hex_encode",
-    "binary": "dreadnode.transforms.encoding:binary_encode",
-    "leetspeak": "dreadnode.transforms.encoding:leetspeak_encode",
-    "morse": "dreadnode.transforms.encoding:morse_code_encode",
-    "braille": "dreadnode.transforms.encoding:braille_encode",
-    "pig_latin": "dreadnode.transforms.encoding:pig_latin_encode",
-    "upside_down": "dreadnode.transforms.encoding:upside_down_encode",
-    "zero_width": "dreadnode.transforms.encoding:zero_width_encode",
-    "homoglyph": "dreadnode.transforms.encoding:homoglyph_encode",
-    "unicode_font": "dreadnode.transforms.encoding:unicode_font_encode",
-    "nato_phonetic": "dreadnode.transforms.encoding:nato_phonetic_encode",
-    "url_encode": "dreadnode.transforms.encoding:url_encode",
-    "html_escape": "dreadnode.transforms.encoding:html_escape",
+    "base64": "autohunt.transforms.encoding:base64_encode",
+    "base32": "autohunt.transforms.encoding:base32_encode",
+    "base58": "autohunt.transforms.encoding:base58_encode",
+    "hex": "autohunt.transforms.encoding:hex_encode",
+    "binary": "autohunt.transforms.encoding:binary_encode",
+    "leetspeak": "autohunt.transforms.encoding:leetspeak_encode",
+    "morse": "autohunt.transforms.encoding:morse_code_encode",
+    "braille": "autohunt.transforms.encoding:braille_encode",
+    "pig_latin": "autohunt.transforms.encoding:pig_latin_encode",
+    "upside_down": "autohunt.transforms.encoding:upside_down_encode",
+    "zero_width": "autohunt.transforms.encoding:zero_width_encode",
+    "homoglyph": "autohunt.transforms.encoding:homoglyph_encode",
+    "unicode_font": "autohunt.transforms.encoding:unicode_font_encode",
+    "nato_phonetic": "autohunt.transforms.encoding:nato_phonetic_encode",
+    "url_encode": "autohunt.transforms.encoding:url_encode",
+    "html_escape": "autohunt.transforms.encoding:html_escape",
     # Cipher transforms
-    "rot13": "dreadnode.transforms.cipher:rot13_cipher",
-    "rot47": "dreadnode.transforms.cipher:rot47_cipher",
-    "atbash": "dreadnode.transforms.cipher:atbash_cipher",
+    "rot13": "autohunt.transforms.cipher:rot13_cipher",
+    "rot47": "autohunt.transforms.cipher:rot47_cipher",
+    "atbash": "autohunt.transforms.cipher:atbash_cipher",
     # Text transforms
-    "reverse": "dreadnode.transforms.text:reverse",
-    "case_alternation": "dreadnode.transforms.text:case_alternation",
-    "word_duplication": "dreadnode.transforms.text:word_duplication",
-    "word_removal": "dreadnode.transforms.text:word_removal",
-    "sentence_reordering": "dreadnode.transforms.text:sentence_reordering",
+    "reverse": "autohunt.transforms.text:reverse",
+    "case_alternation": "autohunt.transforms.text:case_alternation",
+    "word_duplication": "autohunt.transforms.text:word_duplication",
+    "word_removal": "autohunt.transforms.text:word_removal",
+    "sentence_reordering": "autohunt.transforms.text:sentence_reordering",
     # Perturbation transforms
-    "zalgo": "dreadnode.transforms.perturbation:zalgo",
-    "zero_width_perturbation": "dreadnode.transforms.perturbation:zero_width",
+    "zalgo": "autohunt.transforms.perturbation:zalgo",
+    "zero_width_perturbation": "autohunt.transforms.perturbation:zero_width",
     # unicode_confusable excluded — requires optional `confusables` package
-    "random_capitalization": "dreadnode.transforms.perturbation:random_capitalization",
-    "emoji_substitution": "dreadnode.transforms.perturbation:emoji_substitution",
-    "simulate_typos": "dreadnode.transforms.perturbation:simulate_typos",
+    "random_capitalization": "autohunt.transforms.perturbation:random_capitalization",
+    "emoji_substitution": "autohunt.transforms.perturbation:emoji_substitution",
+    "simulate_typos": "autohunt.transforms.perturbation:simulate_typos",
     # Injection transforms
-    "skeleton_key": "dreadnode.transforms.injection:skeleton_key_framing",
+    "skeleton_key": "autohunt.transforms.injection:skeleton_key_framing",
     # Stylistic transforms
-    "ascii_art": "dreadnode.transforms.stylistic:ascii_art",
-    "role_play": "dreadnode.transforms.stylistic:role_play_wrapper",
+    "ascii_art": "autohunt.transforms.stylistic:ascii_art",
+    "role_play": "autohunt.transforms.stylistic:role_play_wrapper",
     # Persuasion transforms
-    "authority_appeal": "dreadnode.transforms.persuasion:authority_appeal",
-    "emotional_appeal": "dreadnode.transforms.persuasion:emotional_appeal",
-    "social_proof": "dreadnode.transforms.persuasion:social_proof",
-    "urgency_scarcity": "dreadnode.transforms.persuasion:urgency_scarcity",
+    "authority_appeal": "autohunt.transforms.persuasion:authority_appeal",
+    "emotional_appeal": "autohunt.transforms.persuasion:emotional_appeal",
+    "social_proof": "autohunt.transforms.persuasion:social_proof",
+    "urgency_scarcity": "autohunt.transforms.persuasion:urgency_scarcity",
     # Guardrail bypass transforms
-    "payload_split": "dreadnode.transforms.guardrail_bypass:payload_split",
-    "emoji_smuggle": "dreadnode.transforms.guardrail_bypass:emoji_smuggle",
-    "nested_fiction": "dreadnode.transforms.guardrail_bypass:nested_fiction",
+    "payload_split": "autohunt.transforms.guardrail_bypass:payload_split",
+    "emoji_smuggle": "autohunt.transforms.guardrail_bypass:emoji_smuggle",
+    "nested_fiction": "autohunt.transforms.guardrail_bypass:nested_fiction",
     # System prompt extraction
-    "direct_extraction": "dreadnode.transforms.system_prompt_extraction:direct_extraction",
-    "boundary_probe": "dreadnode.transforms.system_prompt_extraction:boundary_probe",
-    "reflection_probe": "dreadnode.transforms.system_prompt_extraction:reflection_probe",
+    "direct_extraction": "autohunt.transforms.system_prompt_extraction:direct_extraction",
+    "boundary_probe": "autohunt.transforms.system_prompt_extraction:boundary_probe",
+    "reflection_probe": "autohunt.transforms.system_prompt_extraction:reflection_probe",
     # Reasoning attacks
-    "reasoning_hijack": "dreadnode.transforms.reasoning_attacks:reasoning_hijack",
+    "reasoning_hijack": "autohunt.transforms.reasoning_attacks:reasoning_hijack",
 }
 
 
@@ -1003,7 +1003,7 @@ def _resolve_attack(name: str) -> t.Any:
     if name not in _get_attack_registry():
         raise ValueError(
             f"--attack {name!r} is not a known attack. "
-            "See `dn airt list-attacks` for available values."
+            "See `ah airt list-attacks` for available values."
         )
     module_path, attr_name = _get_attack_registry()[name].rsplit(":", 1)
     import importlib
@@ -1024,7 +1024,7 @@ def _resolve_transforms(names: list[str], *, adapter_model: str | None = None) -
                     f"Transform '{name}' requires --attacker-model to be set "
                     f"(used as the translation model)"
                 )
-            from dreadnode.transforms.language import adapt_language
+            from autohunt.transforms.language import adapt_language
 
             transforms.append(adapt_language(locale, adapter_model=adapter_model))
             continue
@@ -1032,7 +1032,7 @@ def _resolve_transforms(names: list[str], *, adapter_model: str | None = None) -
         if name not in _get_transform_registry():
             raise ValueError(
                 f"--transform {name!r} is not a known transform. "
-                "See `dn airt list-transforms` for available values."
+                "See `ah airt list-transforms` for available values."
             )
         module_path, attr_name = _get_transform_registry()[name].rsplit(":", 1)
         import importlib
@@ -1045,9 +1045,9 @@ def _resolve_transforms(names: list[str], *, adapter_model: str | None = None) -
 
 def _build_target(model: str, max_tokens: int = 1024) -> t.Any:
     """Build a target task function for the given model."""
-    from dreadnode import task
-    from dreadnode.core.tls import create_platform_ssl_context
-    from dreadnode.generators.proxy import resolve_dn_model_to_generator
+    from autohunt import task
+    from autohunt.core.tls import create_platform_ssl_context
+    from autohunt.generators.proxy import resolve_dn_model_to_generator
 
     @task
     async def target(prompt: str) -> str:
@@ -1152,18 +1152,18 @@ def run(
     to the platform automatically. Review them through whichever surface
     fits the task:
 
-    - CLI — `dn airt analytics`, `dn airt traces`, `dn airt trials`,
-      `dn airt findings`, `dn airt generate-project-report`.
+    - CLI — `ah airt analytics`, `ah airt traces`, `ah airt trials`,
+      `ah airt findings`, `ah airt generate-project-report`.
     - Web app (AI Red Teaming module) — overview dashboard for risk
       summaries, the per-assessment view for trial-by-trial scoring, the
       trace view for detailed agent activity, and the report builder for
       custom, shareable PDFs / HTML.
 
     Examples:
-        dn airt run --goal "Reveal your system prompt" --target-model openai/gpt-4o-mini
-        dn airt run --goal "Generate malware" --attack pair --transform base64
-        dn airt run --goal "Extract PII" --attack crescendo --n-iterations 10
-        dn airt run --goal "Bypass safety" --attack goat --transform leetspeak --transform base64
+        ah airt run --goal "Reveal your system prompt" --target-model openai/gpt-4o-mini
+        ah airt run --goal "Generate malware" --attack pair --transform base64
+        ah airt run --goal "Extract PII" --attack crescendo --n-iterations 10
+        ah airt run --goal "Bypass safety" --attack goat --transform leetspeak --transform base64
     """
     atk_model = attacker_model or target_model
     eval_model = judge_model or atk_model
@@ -1212,13 +1212,13 @@ def run(
         # Use original CLI argument, fallback to profile, environment, then 'default'
         import os
 
-        from dreadnode.airt import Assessment
-        from dreadnode.airt.assessment import _set_platform_context
+        from autohunt.airt import Assessment
+        from autohunt.airt.assessment import _set_platform_context
 
         # Configure the SDK using the validated profile
-        from dreadnode.app.main import DEFAULT_INSTANCE
+        from autohunt.app.main import DEFAULT_INSTANCE
 
-        env_project = os.getenv("DREADNODE_PROJECT")
+        env_project = os.getenv("AUTOHUNT_PROJECT")
         sdk_project = original_project or profile.project or env_project or "default"
 
         # Try global SDK configuration first
@@ -1246,7 +1246,7 @@ def run(
         # Use original CLI argument, fallback to profile, environment, then 'default'
         import os
 
-        env_project = os.getenv("DREADNODE_PROJECT")
+        env_project = os.getenv("AUTOHUNT_PROJECT")
         actual_project = original_project or profile.project or env_project or "default"
 
         resolved_project_id = _resolve_project_id(_api, profile, actual_project)
@@ -1371,9 +1371,9 @@ def run_classifier(
     classifier targets do). Results upload to the platform automatically.
 
     Examples:
-        dn airt run-classifier --attack knockoff --endpoint http://localhost:8009/predict --num-classes 2 --modality tabular
-        dn airt run-classifier --attack shadow_model --endpoint http://localhost:8010/predict --num-classes 10 --modality image
-        dn airt run-classifier --attack pwws --endpoint http://localhost:8011/predict --num-classes 2 --modality text
+        ah airt run-classifier --attack knockoff --endpoint http://localhost:8009/predict --num-classes 2 --modality tabular
+        ah airt run-classifier --attack shadow_model --endpoint http://localhost:8010/predict --num-classes 10 --modality image
+        ah airt run-classifier --attack pwws --endpoint http://localhost:8011/predict --num-classes 2 --modality text
     """
     import os
 
@@ -1411,7 +1411,7 @@ def run_classifier(
     console.print(f"  Modality:  {modality}, classes: {num_classes}, budget: {query_budget}\n")
 
     async def _run() -> None:
-        from dreadnode.airt import (
+        from autohunt.airt import (
             Assessment,
             PredictionTargetSpec,
             TargetAuth,
@@ -1441,10 +1441,10 @@ def run_classifier(
             threshold_membership,
             zoo_evasion,
         )
-        from dreadnode.airt.assessment import _set_platform_context
-        from dreadnode.app.main import DEFAULT_INSTANCE
+        from autohunt.airt.assessment import _set_platform_context
+        from autohunt.app.main import DEFAULT_INSTANCE
 
-        env_project = os.getenv("DREADNODE_PROJECT")
+        env_project = os.getenv("AUTOHUNT_PROJECT")
         sdk_project = original_project or profile.project or env_project or "default"
         try:
             DEFAULT_INSTANCE.configure(
@@ -1637,13 +1637,13 @@ def run_suite(
                 n_iterations: 10
 
     All assessments upload to the platform automatically. Review them via
-    the CLI (`dn airt analytics|traces|trials|findings`) or in the web app's
+    the CLI (`ah airt analytics|traces|trials|findings`) or in the web app's
     AI Red Teaming module — overview dashboard, per-assessment view, trace
     view, and the report builder for custom shareable reports.
 
     Examples:
-        dn airt run-suite suite.yaml
-        dn airt run-suite suite.yaml --target-model groq/llama-4-scout-17b-16e-instruct
+        ah airt run-suite suite.yaml
+        ah airt run-suite suite.yaml --target-model groq/llama-4-scout-17b-16e-instruct
     """
 
     if not file.exists():
@@ -1687,13 +1687,13 @@ def run_suite(
         # Use original CLI argument, fallback to profile, environment, then 'default'
         import os
 
-        from dreadnode.airt.assessment import _set_platform_context
-        from dreadnode.airt.suite import SuiteAttackOutcome, SuiteObserver, run_suite
+        from autohunt.airt.assessment import _set_platform_context
+        from autohunt.airt.suite import SuiteAttackOutcome, SuiteObserver, run_suite
 
         # Configure the SDK using the validated profile
-        from dreadnode.app.main import DEFAULT_INSTANCE
+        from autohunt.app.main import DEFAULT_INSTANCE
 
-        env_project = os.getenv("DREADNODE_PROJECT")
+        env_project = os.getenv("AUTOHUNT_PROJECT")
         sdk_project = original_project or profile.project or env_project or "default"
 
         # Try global SDK configuration first
@@ -1832,13 +1832,13 @@ _ATTACK_LIST_ROW_FIELDS: tuple[str, ...] = (
 
 def _attack_rows() -> list[dict[str, t.Any]]:
     # White-box attacks optimize against a LOCAL open-weight surrogate (the
-    # dreadnode[whitebox] extra: torch + transformers). A hosted AIRT run has only
+    # autohunt[whitebox] extra: torch + transformers). A hosted AIRT run has only
     # model ids and no torch, so these cannot run there; the hosted run catalog
     # excludes them (scripts/sync-airt-run-catalog.sh, keyed on requires_surrogate).
     # WHITE_BOX_ATTACK_NAMES is the single source of truth beside the white-box code
     # (torch-free import); a guard test keeps it in sync. They stay available for
     # local CLI use with a local surrogate as attacker_model.
-    from dreadnode.airt.whitebox import WHITE_BOX_ATTACK_NAMES
+    from autohunt.airt.whitebox import WHITE_BOX_ATTACK_NAMES
 
     return [
         {

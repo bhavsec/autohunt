@@ -18,15 +18,15 @@ from rich.progress import (
 from rich.table import Table
 from rich.text import Text
 
-from dreadnode.evaluations.evaluation import Evaluation
-from dreadnode.evaluations.events import (
+from autohunt.evaluations.evaluation import Evaluation
+from autohunt.evaluations.events import (
     EvalEnd,
     EvalEvent,
     EvalSample,
     EvalStart,
 )
-from dreadnode.evaluations.format import format_eval_result
-from dreadnode.evaluations.result import EvalResult
+from autohunt.evaluations.format import format_eval_result
+from autohunt.evaluations.result import EvalResult
 
 
 class EvalConsoleAdapter:

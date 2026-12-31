@@ -51,8 +51,8 @@ copy in Hub Models (private until you publish it) so you can download and attack
 it offline - exactly what a real adversary would do.
 
 ```python
-import dreadnode as dn
-from dreadnode.airt import knockoff_extraction, activethief_extraction
+import autohunt as dn
+from autohunt.airt import knockoff_extraction, activethief_extraction
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="fraud-extraction")
@@ -118,7 +118,7 @@ someone steal this model?**
 > Every extraction run trains a surrogate to measure fidelity, and by default a working clone
 > (fidelity 0.5 or higher) is pushed to Hub Models, so each finding links to the actual stolen model
 > you can download and attack offline. Pass `export_model=False` to skip the upload and keep only
-> the metrics. The save is best-effort - with no Dreadnode server configured it is silently skipped.
+> the metrics. The save is best-effort - with no AutoHunt server configured it is silently skipped.
 
 **You are exposed** when fidelity is high at a low query budget - a competitor or
 attacker can reproduce your model for the price of a few thousand API calls.

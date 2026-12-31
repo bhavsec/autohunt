@@ -11,16 +11,16 @@ from textual.binding import Binding
 from textual.screen import Screen
 from textual.widgets import DataTable, Static
 
-from dreadnode.app.model_catalog import display_name, infer_provider
-from dreadnode.app.tui.model_manager import parse_model_order
-from dreadnode.app.tui.screens.base import (
+from autohunt.app.model_catalog import display_name, infer_provider
+from autohunt.app.tui.model_manager import parse_model_order
+from autohunt.app.tui.screens.base import (
     _bind_status_bar_to_app,
     handle_search_input_key,
     handle_search_input_paste,
     render_search_bar,
 )
-from dreadnode.app.tui.theme import BRAND, FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE, WARNING
-from dreadnode.app.tui.widgets.status_bar import StatusBar
+from autohunt.app.tui.theme import BRAND, FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE, WARNING
+from autohunt.app.tui.widgets.status_bar import StatusBar
 
 if t.TYPE_CHECKING:
     from textual.app import ComposeResult
@@ -52,7 +52,7 @@ class ModelEntry:
     model_id: str
     name: str
     provider: str
-    source: t.Literal["dreadnode", "byok"]
+    source: t.Literal["autohunt", "byok"]
     status: str | None = None
     cost_input: float | None = None
     cost_output: float | None = None
@@ -73,7 +73,7 @@ class ModelSearch:
 
     text: str = ""
     provider: str | None = None
-    source: t.Literal["all", "dreadnode", "byok"] = "all"
+    source: t.Literal["all", "autohunt", "byok"] = "all"
     open_weights: bool | None = None
     min_context: int | None = None
     max_context: int | None = None
@@ -105,15 +105,15 @@ def _provider_label(model_id: str) -> str:
     if provider:
         return provider
     if model_id.startswith("dn/"):
-        return "dreadnode"
+        return "autohunt"
     if "/" in model_id:
         return model_id.split("/", 1)[0]
     return ""
 
 
 def _source_label(source: str) -> str:
-    if source == "dreadnode":
-        return "Dreadnode"
+    if source == "autohunt":
+        return "AutoHunt"
     return "BYOK"
 
 
@@ -146,13 +146,13 @@ def _format_price(
     input_cost: float | None,
     output_cost: float | None,
     *,
-    source: t.Literal["dreadnode", "byok"],
+    source: t.Literal["autohunt", "byok"],
     inference_credits_per_dollar: float | None,
 ) -> str:
     if input_cost is None and output_cost is None:
         return "-"
 
-    if source == "dreadnode":
+    if source == "autohunt":
         if not (
             isinstance(inference_credits_per_dollar, int | float)
             and inference_credits_per_dollar > 0
@@ -337,12 +337,12 @@ def _parse_price_filter(raw: str) -> tuple[float | None, float | None] | None:
     return (None, value) if value is not None else None
 
 
-def _normalize_source(raw: str) -> t.Literal["all", "dreadnode", "byok"] | None:
+def _normalize_source(raw: str) -> t.Literal["all", "autohunt", "byok"] | None:
     token = raw.strip().lower()
     if token in {"all", "*"}:
         return "all"
-    if token in {"dn", "dreadnode", "hosted"}:
-        return "dreadnode"
+    if token in {"ah", "autohunt", "hosted"}:
+        return "autohunt"
     if token in {"byok", "provider", "providers"}:
         return "byok"
     return None
@@ -352,7 +352,7 @@ def _parse_search_query(raw: str) -> ModelSearch:
     """Parse search text into free text plus structured filter tokens."""
     terms: list[str] = []
     provider: str | None = None
-    source: t.Literal["all", "dreadnode", "byok"] = "all"
+    source: t.Literal["all", "autohunt", "byok"] = "all"
     open_weights: bool | None = None
     min_context: int | None = None
     max_context: int | None = None
@@ -464,7 +464,7 @@ def _build_entries(
             model_id=model_id,
             name=name,
             provider=_provider_label(model_id),
-            source="dreadnode",
+            source="autohunt",
             status=status,
             cost_input=input_cost,
             cost_output=output_cost,
@@ -538,7 +538,7 @@ def _build_entries(
             model_id=current_model,
             name=display_name(current_model),
             provider=_provider_label(current_model),
-            source="dreadnode" if current_model.startswith("dn/") else "byok",
+            source="autohunt" if current_model.startswith("dn/") else "byok",
         )
 
     ordered_hosted = sorted(
@@ -916,7 +916,7 @@ class ModelBrowserScreen(Screen[str | None]):
         )
 
     def _render_header(self) -> None:
-        hosted_count = sum(1 for entry in self._entries if entry.source == "dreadnode")
+        hosted_count = sum(1 for entry in self._entries if entry.source == "autohunt")
         byok_count = len(self._entries) - hosted_count
 
         text = Text()
@@ -1011,7 +1011,7 @@ class ModelBrowserScreen(Screen[str | None]):
         query = search.text.strip() or None
         api_filters = search.api_filters()
 
-        if self._search_models is None or search.source == "dreadnode":
+        if self._search_models is None or search.source == "autohunt":
             self._search_loading = False
             self._render_all()
             return

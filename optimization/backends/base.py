@@ -7,14 +7,14 @@ from dataclasses import dataclass, field
 
 import typing_extensions as te
 
-from dreadnode.optimization.result import (
+from autohunt.optimization.result import (
     OptimizationEvaluation,
     normalize_optimization_evaluation,
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.optimization.api import Optimization
-    from dreadnode.optimization.events import OptimizationEvent
+    from autohunt.optimization.api import Optimization
+    from autohunt.optimization.events import OptimizationEvent
 
 CandidateT = te.TypeVar("CandidateT", default=t.Any)
 SideInfo = dict[str, t.Any]
@@ -28,7 +28,7 @@ EvaluatorResult = (
 
 @dataclass
 class OptimizationEvaluationBatch:
-    """Batch evaluation data returned by Dreadnode-native adapters."""
+    """Batch evaluation data returned by AutoHunt-native adapters."""
 
     outputs: list[t.Any] = field(default_factory=list)
     scores: list[float] = field(default_factory=list)
@@ -85,7 +85,7 @@ class OptimizationBackend(abc.ABC, t.Generic[CandidateT]):
 def normalize_evaluation_result(
     result: OptimizationEvaluation | tuple[float, SideInfo] | float,
 ) -> OptimizationEvaluation:
-    """Normalize evaluator return values into a single Dreadnode shape."""
+    """Normalize evaluator return values into a single AutoHunt shape."""
     if isinstance(result, tuple):
         score, side_info = result
         return OptimizationEvaluation(score=float(score), side_info=dict(side_info))  # ty: ignore[no-matching-overload] - side_info is a generic mapping

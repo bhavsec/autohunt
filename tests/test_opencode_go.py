@@ -7,27 +7,27 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
-from dreadnode.app import opencode_go as go
-from dreadnode.app.cli.args import TuiArgs
-from dreadnode.app.cli.main import create_app
-from dreadnode.app.local_model import configure_local_model
-from dreadnode.app.model_catalog import (
+from autohunt.app import opencode_go as go
+from autohunt.app.cli.args import TuiArgs
+from autohunt.app.cli.main import create_app
+from autohunt.app.local_model import configure_local_model
+from autohunt.app.model_catalog import (
     display_name,
     infer_provider,
     resolve_model,
     resolve_model_info,
 )
-from dreadnode.app.server.model_resolution import (
+from autohunt.app.server.model_resolution import (
     build_turn_generator,
     resolve_turn_model_config,
     validate_model_environment,
 )
-from dreadnode.app.tui.model_manager import ModelCatalogState, ModelManager
-from dreadnode.app.tui.model_variants import default_effort, get_variants
-from dreadnode.app.tui.screens.models import ModelBrowserScreen, _build_entries, _filter_entries
-from dreadnode.generators.generator import GenerateParams, LiteLLMGenerator, get_generator
-from dreadnode.generators.message import Message
-from dreadnode.tracing.span import bind_session_id
+from autohunt.app.tui.model_manager import ModelCatalogState, ModelManager
+from autohunt.app.tui.model_variants import default_effort, get_variants
+from autohunt.app.tui.screens.models import ModelBrowserScreen, _build_entries, _filter_entries
+from autohunt.generators.generator import GenerateParams, LiteLLMGenerator, get_generator
+from autohunt.generators.message import Message
+from autohunt.tracing.span import bind_session_id
 
 MODEL = "opencode-go/deepseek-v4.1-flash"
 RETIRED_FAST_MODEL = MODEL + "-fast"
@@ -83,7 +83,7 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
         self.assertEqual(go.configured_accounts(), [("OPENCODE_GO_API_KEY", "fixture-single")])
 
     def test_local_mode_routes_go_to_the_go_endpoint(self):
-        os.environ["DREADNODE_LOCAL"] = "1"
+        os.environ["AUTOHUNT_LOCAL"] = "1"
         for model in (MODEL, RETIRED_FAST_MODEL):
             with self.subTest(model=model):
                 config = resolve_turn_model_config(model, None, None)
@@ -97,13 +97,13 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
                 self.assertIsNone(validate_model_environment(config))
 
     def test_resumed_go_session_retains_its_route(self):
-        os.environ["DREADNODE_LOCAL"] = "1"
+        os.environ["AUTOHUNT_LOCAL"] = "1"
         config = resolve_turn_model_config(None, RETIRED_FAST_MODEL, None)
         self.assertTrue(config.opencode_go)
         self.assertEqual(config.canonical_model, MODEL)
 
     def test_account_selection_is_preserved_by_runtime_and_resume(self):
-        os.environ["DREADNODE_LOCAL"] = "1"
+        os.environ["AUTOHUNT_LOCAL"] = "1"
         for model, key in ((ACCOUNT1_MODEL, "fixture-one"), (ACCOUNT2_MODEL, "fixture-two")):
             with self.subTest(model=model):
                 config = resolve_turn_model_config(None, model, None)

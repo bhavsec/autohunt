@@ -8,8 +8,8 @@ from rich.text import Text
 from textual.message import Message
 from textual.widgets.option_list import Option
 
-from dreadnode.app.tui.theme import ACCENT, FG, FG_FAINTEST, FG_MUTED
-from dreadnode.app.tui.widgets.overlay_mixin import OverlayMixin
+from autohunt.app.tui.theme import ACCENT, FG, FG_FAINTEST, FG_MUTED
+from autohunt.app.tui.widgets.overlay_mixin import OverlayMixin
 
 
 class SkillsDialog(OverlayMixin):

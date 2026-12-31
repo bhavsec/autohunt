@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 import typing_extensions as te
 from pydantic import BaseModel, ConfigDict, Field
 
-from dreadnode.tracing.constants import (
+from autohunt.tracing.constants import (
     STUDY_ATTRIBUTE_MAX_TRIALS,
     STUDY_ATTRIBUTE_OBJECTIVES,
     STUDY_ATTRIBUTE_SEARCH_STRATEGY,
@@ -17,9 +17,9 @@ from dreadnode.tracing.constants import (
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.optimization.result import OptimizationResult, StudyResult
-    from dreadnode.optimization.trial import Trial
-    from dreadnode.tracing.span import TaskSpan
+    from autohunt.optimization.result import OptimizationResult, StudyResult
+    from autohunt.optimization.trial import Trial
+    from autohunt.tracing.span import TaskSpan
 
 CandidateT = te.TypeVar("CandidateT", default=t.Any)
 
@@ -187,7 +187,7 @@ class TrialStart(TrialEvent[CandidateT]):
         span.set_attribute(TRIAL_ATTRIBUTE_ID, str(self.trial_id))
         span.set_attribute(TRIAL_ATTRIBUTE_STEP, self.trial_step)
         if self.candidate is not None:
-            from dreadnode.optimization.study import _serialize_candidate
+            from autohunt.optimization.study import _serialize_candidate
 
             serialized = _serialize_candidate(self.candidate)
             span.set_attribute(TRIAL_ATTRIBUTE_CANDIDATE, serialized)
@@ -273,7 +273,7 @@ class NewBestTrial(TrialEvent[CandidateT]):
 
 
 class OptimizationEvent(BaseModel, t.Generic[CandidateT]):
-    """Base event type for Dreadnode optimize_anything."""
+    """Base event type for AutoHunt optimize_anything."""
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 

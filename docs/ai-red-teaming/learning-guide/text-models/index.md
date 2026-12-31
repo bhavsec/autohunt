@@ -54,8 +54,8 @@ returns the model’s reply).
 import asyncio
 
 
-import dreadnode as dn
-from dreadnode.airt import tap_attack
+import autohunt as dn
+from autohunt.airt import tap_attack
 from litellm import acompletion
 
 

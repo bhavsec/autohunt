@@ -16,9 +16,9 @@ from dataclasses import dataclass
 
 from loguru import logger
 
-from dreadnode.core.transforms import Transform, TransformLike
-from dreadnode.optimization.sampler import Sample, Sampler
-from dreadnode.optimization.trial import Trial
+from autohunt.core.transforms import Transform, TransformLike
+from autohunt.optimization.sampler import Sample, Sampler
+from autohunt.optimization.trial import Trial
 
 CandidateT = t.TypeVar("CandidateT")
 

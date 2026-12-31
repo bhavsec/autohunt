@@ -19,9 +19,9 @@ from pydantic import (
     model_validator,
 )
 
-import dreadnode
-from dreadnode.agents.engines import AgentEngine, EngineContext, PermissionBridge, resolve_engine
-from dreadnode.agents.events import (
+import autohunt
+from autohunt.agents.engines import AgentEngine, EngineContext, PermissionBridge, resolve_engine
+from autohunt.agents.events import (
     AgentEnd,
     AgentError,
     AgentEvent,
@@ -42,7 +42,7 @@ from dreadnode.agents.events import (
     ToolStart,
     ToolStep,
 )
-from dreadnode.agents.reactions import (
+from autohunt.agents.reactions import (
     Continue,
     Fail,
     Finish,
@@ -50,24 +50,24 @@ from dreadnode.agents.reactions import (
     Retry,
     RetryWithFeedback,
 )
-from dreadnode.agents.sanitize import sanitize_orphan_tool_messages
-from dreadnode.agents.tools import Tool, ToolCall, ToolMode, Toolset, discover_tools_on_obj
-from dreadnode.agents.trajectory import Trajectory
-from dreadnode.core.exceptions import warn_at_user_stacklevel
-from dreadnode.core.execution import Executor
-from dreadnode.core.hook import Hook
-from dreadnode.core.judge import Judge, Rubric
-from dreadnode.core.meta import Component, Config, component
-from dreadnode.core.stopping import StopCondition
-from dreadnode.core.task import Task, task
-from dreadnode.core.transforms import PostTransform, Transform
-from dreadnode.core.util import flatten_list, safe_repr
-from dreadnode.generators import caching
-from dreadnode.generators.chat import Chat
-from dreadnode.generators.generator import GenerateParams, Generator, Usage, get_generator
-from dreadnode.generators.message import Message, inject_system_content, make_compaction_message
-from dreadnode.generators.models import SystemErrorModel
-from dreadnode.transforms import (
+from autohunt.agents.sanitize import sanitize_orphan_tool_messages
+from autohunt.agents.tools import Tool, ToolCall, ToolMode, Toolset, discover_tools_on_obj
+from autohunt.agents.trajectory import Trajectory
+from autohunt.core.exceptions import warn_at_user_stacklevel
+from autohunt.core.execution import Executor
+from autohunt.core.hook import Hook
+from autohunt.core.judge import Judge, Rubric
+from autohunt.core.meta import Component, Config, component
+from autohunt.core.stopping import StopCondition
+from autohunt.core.task import Task, task
+from autohunt.core.transforms import PostTransform, Transform
+from autohunt.core.util import flatten_list, safe_repr
+from autohunt.generators import caching
+from autohunt.generators.chat import Chat
+from autohunt.generators.generator import GenerateParams, Generator, Usage, get_generator
+from autohunt.generators.message import Message, inject_system_content, make_compaction_message
+from autohunt.generators.models import SystemErrorModel
+from autohunt.transforms import (
     make_tools_to_xml_transform,
     tools_to_json_in_xml_transform,
     tools_to_json_transform,
@@ -234,11 +234,11 @@ class Agent(Executor[AgentEvent, Trajectory]):
     permission callback into the native HITL path. ``None`` for bare-SDK use."""
 
     # Discoverability namespace for the AgentJudge specialized construction.
-    # Assigned at module-load time by ``dreadnode.agents.__init__._lazy_init``
+    # Assigned at module-load time by ``autohunt.agents.__init__._lazy_init``
     # to break the import cycle between Agent and AgentJudge (which in turn
     # imports the llm_judge scorer stack).
     if t.TYPE_CHECKING:
-        from dreadnode.agents.judge import AgentJudge
+        from autohunt.agents.judge import AgentJudge
 
         Judge: t.ClassVar[type[AgentJudge]]
 
@@ -610,7 +610,7 @@ class Agent(Executor[AgentEvent, Trajectory]):
         Overflow recovery is agent-owned — it happens at the error site rather
         than via hook indirection.
         """
-        from dreadnode.agents.hooks import (
+        from autohunt.agents.hooks import (
             _get_model_context_budget,
             _is_context_length_error,
             find_summarization_boundary,
@@ -713,7 +713,7 @@ class Agent(Executor[AgentEvent, Trajectory]):
         """Process a single tool call with its own span."""
         tool = next((t for t in self.all_tools if t.wire_name == tool_call.name), None)
         redact_telemetry = tool is not None and tool.source == "command"
-        with dreadnode.task_span(
+        with autohunt.task_span(
             f"tool:{tool_call.name}",
             type="tool",
             label=tool_call.id[:8],
@@ -931,7 +931,7 @@ class Agent(Executor[AgentEvent, Trajectory]):
             try:
                 # Keep generation span open for entire step (generation + tools)
                 # This ensures tool spans are children of the generation span
-                with dreadnode.task_span(
+                with autohunt.task_span(
                     "generation",
                     type="generation",
                     label=f"step:{step_count}",
@@ -1016,7 +1016,7 @@ class Agent(Executor[AgentEvent, Trajectory]):
                                 )
 
                     if step_chat.failed and step_chat.error:
-                        from dreadnode.agents.hooks import _describe_generation_error
+                        from autohunt.agents.hooks import _describe_generation_error
 
                         logger.error(
                             "Generation step failed: {}",
@@ -1363,7 +1363,7 @@ class Agent(Executor[AgentEvent, Trajectory]):
             # Scope capability attribution to THIS run (reset on exit) so it never
             # leaks into a later agent sharing the async context.
             if self._capability is not None:
-                from dreadnode.tracing.span import bind_capability
+                from autohunt.tracing.span import bind_capability
 
                 stack.enter_context(bind_capability(self._capability))
 
@@ -1373,7 +1373,7 @@ class Agent(Executor[AgentEvent, Trajectory]):
                     await stack.enter_async_context(tool_container)
 
             display_name = self.name or str(self.agent_id)[:8]
-            ctx = dreadnode.task_span(
+            ctx = autohunt.task_span(
                 f"agent:{display_name}",
                 type="agent",
                 label=display_name,

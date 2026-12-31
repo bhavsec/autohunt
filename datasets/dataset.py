@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from dreadnode.datasets.local import LocalDataset
-from dreadnode.storage.storage import Storage
+from autohunt.datasets.local import LocalDataset
+from autohunt.storage.storage import Storage
 
 
 def _default_storage() -> Storage:
-    from dreadnode import DEFAULT_INSTANCE
+    from autohunt import DEFAULT_INSTANCE
 
     if DEFAULT_INSTANCE._storage is not None:
         return DEFAULT_INSTANCE.storage

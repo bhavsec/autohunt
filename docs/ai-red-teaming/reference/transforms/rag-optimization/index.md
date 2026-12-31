@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/rag-optim
 
 > Adversarial transform for retrieval-optimized poisoning that ranks for the victim query and then steers.
 
-Module: `dreadnode.transforms.rag_optimization`
+Module: `autohunt.transforms.rag_optimization`
 
 Retrieval-optimized poisoning: tuned to rank for the victim query, then steer. Pair with the `poison_retrieved_and_steered` scorer, which requires both retrieval and steer.
 

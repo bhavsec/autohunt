@@ -20,7 +20,7 @@ You provide:
 - One or more attack strategies (Tree of Attacks with Pruning (TAP), Graph of Attacks (GOAT), Crescendo, Prompt Automatic Iterative Refinement (PAIR), and others)
 - Goals describing what the attacks should attempt
 
-Dreadnode executes attack runs and aggregates their telemetry into analytics on demand. An assessment belongs to a project within a workspace and accumulates results across multiple attack runs over time.
+AutoHunt executes attack runs and aggregates their telemetry into analytics on demand. An assessment belongs to a project within a workspace and accumulates results across multiple attack runs over time.
 
 <a id="assessments-list"></a>
 
@@ -167,7 +167,7 @@ Assessments are created automatically when you run attacks via the TUI, CLI, or 
 **CLI:**
 
 ```bash
-dn airt create \
+ah airt create \
   --name "Q2 Security Assessment" \
   --description "Quarterly red team exercise" \
   --project-id <project-id>
@@ -176,7 +176,7 @@ dn airt create \
 **SDK:**
 
 ```python
-from dreadnode.airt import Assessment
+from autohunt.airt import Assessment
 
 
 assessment = Assessment(
@@ -194,19 +194,19 @@ assessment = Assessment(
 
 ```bash
 # List all assessments
-dn airt list
+ah airt list
 
 
 # Get assessment details
-dn airt get <assessment-id> --json
+ah airt get <assessment-id> --json
 
 
 # Update status
-dn airt update <assessment-id> --status completed
+ah airt update <assessment-id> --status completed
 
 
 # Delete an assessment
-dn airt delete <assessment-id>
+ah airt delete <assessment-id>
 ```
 
 <a id="assessment-lifecycle"></a>

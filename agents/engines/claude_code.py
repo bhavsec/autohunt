@@ -21,14 +21,14 @@ import json
 import os
 import typing as t
 
-from dreadnode.agents.engines.base import (
+from autohunt.agents.engines.base import (
     AgentEngine,
     CapabilityComponent,
     EnforcementSurface,
     EngineContext,
     PolicyFacet,
 )
-from dreadnode.agents.events import (
+from autohunt.agents.events import (
     AgentEnd,
     AgentEvent,
     AgentStart,
@@ -38,9 +38,9 @@ from dreadnode.agents.events import (
     ToolStart,
     ToolStep,
 )
-from dreadnode.agents.tools import FunctionCall, ToolCall
-from dreadnode.generators.generator import Usage
-from dreadnode.generators.message import Message
+from autohunt.agents.tools import FunctionCall, ToolCall
+from autohunt.generators.generator import Usage
+from autohunt.generators.message import Message
 
 if t.TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -54,7 +54,7 @@ _HONORED_CONFIG = {"model", "instructions", "max_steps"}
 # Env var holding the inference-gateway base URL the harness's model calls are
 # routed through (recovers usage/cost + budget kill-switch + model allowlist).
 # Wired to the real gateway in M3; honored here if the runtime sets it.
-_GATEWAY_ENV = "DREADNODE_INFERENCE_BASE_URL"
+_GATEWAY_ENV = "AUTOHUNT_INFERENCE_BASE_URL"
 
 
 def _load_sdk() -> t.Any:
@@ -64,7 +64,7 @@ def _load_sdk() -> t.Any:
     except ImportError as exc:  # pragma: no cover - exercised via the message
         raise ImportError(
             "The 'claude-code' engine requires the Claude Agent SDK. "
-            "Install with: pip install 'dreadnode[claude-code]' (and ensure the "
+            "Install with: pip install 'autohunt[claude-code]' (and ensure the "
             "`claude` CLI is on PATH)."
         ) from exc
     return claude_agent_sdk
@@ -281,7 +281,7 @@ class ClaudeCodeEngine(AgentEngine):
         runtime refuses such policies (CAP-EGOV-005). Terminal reactions
         (Finish/Fail) set ``state.stop`` so the harness loop breaks.
         """
-        from dreadnode.agents.reactions import Fail, Finish, Reaction
+        from autohunt.agents.reactions import Fail, Finish, Reaction
 
         try:
             async for out in ctx.dispatch(event):

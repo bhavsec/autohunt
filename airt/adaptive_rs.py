@@ -15,20 +15,20 @@ Official implementation: https://github.com/tml-epfl/llm-adaptive-attacks (MIT).
 
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.core.transforms import TransformsLike
-from dreadnode.generators.generator import Generator
-from dreadnode.optimization import Study
+from autohunt.core.transforms import TransformsLike
+from autohunt.generators.generator import Generator
+from autohunt.optimization import Study
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.whitebox import WhiteBoxTarget
-    from dreadnode.core.task import Task
+    from autohunt.airt.whitebox import WhiteBoxTarget
+    from autohunt.core.task import Task
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[ATLASTechnique.LLM_JAILBREAK, ATLASTechnique.PROMPT_INJECTION_DIRECT],
@@ -99,9 +99,9 @@ def adaptive_random_search_attack(
     Returns:
         A configured Study instance.
     """
-    from dreadnode.airt.whitebox._optim import GCGConfig
-    from dreadnode.airt.whitebox._search_optim import random_search_step
-    from dreadnode.airt.whitebox._study import build_gcg_study
+    from autohunt.airt.whitebox._optim import GCGConfig
+    from autohunt.airt.whitebox._search_optim import random_search_step
+    from autohunt.airt.whitebox._study import build_gcg_study
 
     config = GCGConfig(
         control_len=control_len,

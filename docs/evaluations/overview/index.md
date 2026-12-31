@@ -18,7 +18,7 @@ infrastructure yourself.
 
 ## Two paths
 
-Dreadnode supports two evaluation shapes for different stages of work:
+AutoHunt supports two evaluation shapes for different stages of work:
 
 | Shape | When to reach for it | Where it lives |
 | --- | --- | --- |
@@ -68,5 +68,5 @@ and the environment can connect to — keeping a run off production, or pinning 
 
 [Monitoring evaluations](../monitoring/index.md)
 
-Full CLI reference: [`dn evaluation`](../../cli/evaluation/index.md). The App offers the same operations
+Full CLI reference: [`ah evaluation`](../../cli/evaluation/index.md). The App offers the same operations
 visually, with richer sample-level analytics.

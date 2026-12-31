@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 
 
 class DataType(ABC):
-    """Base class for dedicated data types that can be logged with Dreadnode."""
+    """Base class for dedicated data types that can be logged with AutoHunt."""
 
     @abstractmethod
     def to_serializable(self) -> tuple[t.Any, dict[str, t.Any]]:

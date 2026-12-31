@@ -1,4 +1,4 @@
-"""Restart a Dreadnode runtime sandbox to pick up freshly-pushed capability code.
+"""Restart a AutoHunt runtime sandbox to pick up freshly-pushed capability code.
 
 Capability code is bundled into the sandbox image at provision time, so a
 new version of a capability only reaches a runtime after the sandbox is
@@ -11,15 +11,15 @@ reset and re-started. This script wraps that two-step bounce::
 on the runtime spec at the same time.
 
 Auth: this hits the *platform* API (not the sandbox URL) and uses your
-platform API key — the same one ``dn login`` writes to your profile. The
+platform API key — the same one ``ah login`` writes to your profile. The
 script picks it up via ``create_api_client()`` so no explicit token is
 required.
 
-Typical use, after you ``dn capability push --force`` the capability::
+Typical use, after you ``ah capability push --force`` the capability::
 
     uv run --project packages/sdk python scripts/restart.py \\
         3b88fd4e-3ea0-40b9-a2b2-b2cf5c6def83 \\
-        --org dreadnode --workspace main
+        --org autohunt --workspace main
 
 Prints the new ``sandbox_url`` and ``sandbox_token`` so you can paste them
 into the launcher.
@@ -36,13 +36,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("runtime_id", help="Runtime UUID")
     parser.add_argument(
         "--org",
-        default=os.environ.get("DREADNODE_ORG"),
-        help="Organization slug (default: $DREADNODE_ORG).",
+        default=os.environ.get("AUTOHUNT_ORG"),
+        help="Organization slug (default: $AUTOHUNT_ORG).",
     )
     parser.add_argument(
         "--workspace",
-        default=os.environ.get("DREADNODE_WORKSPACE"),
-        help="Workspace slug (default: $DREADNODE_WORKSPACE).",
+        default=os.environ.get("AUTOHUNT_WORKSPACE"),
+        help="Workspace slug (default: $AUTOHUNT_WORKSPACE).",
     )
     parser.add_argument(
         "--bump-version",
@@ -58,15 +58,15 @@ def parse_args() -> argparse.Namespace:
         default=None,
         metavar="NAME",
         help=(
-            "Capability name to bump (e.g. dreadnode/source-code-analysis-worker-template). "
+            "Capability name to bump (e.g. autohunt/source-code-analysis-worker-template). "
             "Required when --bump-version is set."
         ),
     )
     args = parser.parse_args()
     if not args.org:
-        parser.error("--org or $DREADNODE_ORG is required")
+        parser.error("--org or $AUTOHUNT_ORG is required")
     if not args.workspace:
-        parser.error("--workspace or $DREADNODE_WORKSPACE is required")
+        parser.error("--workspace or $AUTOHUNT_WORKSPACE is required")
     if (args.bump_version is not None) ^ (args.capability is not None):
         parser.error("--bump-version and --capability must be used together")
     return args
@@ -85,7 +85,7 @@ def update_capability_version(
     if not matched:
         raise SystemExit(
             f"Capability {capability!r} not found on runtime {runtime_id}; "
-            "check the spelling against `dn runtime get`."
+            "check the spelling against `ah runtime get`."
         )
     api.update_runtime_config(org, workspace, runtime_id, current)
     print(f"Bumped {capability} → {version}")
@@ -113,7 +113,7 @@ def main() -> int:
     args = parse_args()
 
     # Imported here so --help works without the SDK installed.
-    from dreadnode.app.api.client import create_api_client
+    from autohunt.app.api.client import create_api_client
 
     api = create_api_client()
 

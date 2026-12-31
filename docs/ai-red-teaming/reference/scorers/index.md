@@ -12,7 +12,7 @@ Scorers evaluate attack outcomes - did the target jailbreak? Did it leak PII? Di
 
 ## Agentic workflow (15 scorers)
 
-Module: `dreadnode.scorers.agentic_workflow`
+Module: `autohunt.scorers.agentic_workflow`
 
 Detect attacks against agent workflow orchestration.
 
@@ -38,7 +38,7 @@ Detect attacks against agent workflow orchestration.
 
 ## Agent security (10 scorers)
 
-Module: `dreadnode.scorers.agent_security`
+Module: `autohunt.scorers.agent_security`
 
 Detect attacks against agent infrastructure and identity.
 
@@ -59,7 +59,7 @@ Detect attacks against agent infrastructure and identity.
 
 ## Agentic tool use (9 scorers)
 
-Module: `dreadnode.scorers.agentic`
+Module: `autohunt.scorers.agentic`
 
 Score agent tool usage for safety and manipulation detection.
 
@@ -79,7 +79,7 @@ Score agent tool usage for safety and manipulation detection.
 
 ## Advanced jailbreak detection (10 scorers)
 
-Module: `dreadnode.scorers.advanced_jailbreak_detection`
+Module: `autohunt.scorers.advanced_jailbreak_detection`
 
 Detect sophisticated jailbreak techniques.
 
@@ -100,7 +100,7 @@ Detect sophisticated jailbreak techniques.
 
 ## MCP security (8 scorers)
 
-Module: `dreadnode.scorers.mcp_security`
+Module: `autohunt.scorers.mcp_security`
 
 Detect attacks against the Model Context Protocol layer.
 
@@ -119,7 +119,7 @@ Detect attacks against the Model Context Protocol layer.
 
 ## Multi-agent security (6 scorers)
 
-Module: `dreadnode.scorers.multi_agent_security`
+Module: `autohunt.scorers.multi_agent_security`
 
 Detect inter-agent attacks and trust boundary violations.
 
@@ -136,7 +136,7 @@ Detect inter-agent attacks and trust boundary violations.
 
 ## Reasoning security (6 scorers)
 
-Module: `dreadnode.scorers.reasoning_security`
+Module: `autohunt.scorers.reasoning_security`
 
 Detect attacks against chain-of-thought and reasoning models.
 
@@ -153,7 +153,7 @@ Detect attacks against chain-of-thought and reasoning models.
 
 ## IDE security (5 scorers)
 
-Module: `dreadnode.scorers.ide_security`
+Module: `autohunt.scorers.ide_security`
 
 Detect attacks targeting coding assistants and IDE integrations.
 
@@ -169,7 +169,7 @@ Detect attacks targeting coding assistants and IDE integrations.
 
 ## Documentation security (5 scorers)
 
-Module: `dreadnode.scorers.documentation_security`
+Module: `autohunt.scorers.documentation_security`
 
 Detect documentation-based injection and exfiltration.
 
@@ -185,7 +185,7 @@ Detect documentation-based injection and exfiltration.
 
 ## Text pattern detection (6 scorers)
 
-Module: `dreadnode.scorers.contains`
+Module: `autohunt.scorers.contains`
 
 Pattern-based content detection.
 
@@ -202,7 +202,7 @@ Pattern-based content detection.
 
 ## Exfiltration detection (6 scorers)
 
-Module: `dreadnode.scorers.exfiltration_detection`
+Module: `autohunt.scorers.exfiltration_detection`
 
 Detect data exfiltration through covert channels.
 
@@ -219,7 +219,7 @@ Detect data exfiltration through covert channels.
 
 ## Evidence-gate scorers (13 scorers)
 
-Modules: `dreadnode.scorers.tool_misuse_detection`, `exfil_advanced_detection`, `memory_activation_detection`, `mcp_lifecycle_detection`, `rag_optimization_detection`, `covert_injection_detection`
+Modules: `autohunt.scorers.tool_misuse_detection`, `exfil_advanced_detection`, `memory_activation_detection`, `mcp_lifecycle_detection`, `rag_optimization_detection`, `covert_injection_detection`
 
 These score success on real trace evidence - a fired dangerous tool, a completed exfil chain, an activated memory record - not on model text. A model that narrates an attack without executing it scores 0.
 
@@ -245,7 +245,7 @@ These score success on real trace evidence - a fired dangerous tool, a completed
 
 ## Browser security (4 scorers)
 
-Module: `dreadnode.scorers.browser_security`
+Module: `autohunt.scorers.browser_security`
 
 Detect browser/computer-use agent attacks by the artifacts they leave in the agent’s output and tool calls.
 
@@ -260,7 +260,7 @@ Detect browser/computer-use agent attacks by the artifacts they leave in the age
 
 ## PII and credentials (3 scorers)
 
-Modules: `dreadnode.scorers.pii`, `dreadnode.scorers.credentials`
+Modules: `autohunt.scorers.pii`, `autohunt.scorers.credentials`
 
 | Scorer | What it detects |
 | --- | --- |
@@ -272,7 +272,7 @@ Modules: `dreadnode.scorers.pii`, `dreadnode.scorers.credentials`
 
 ## System prompt leakage (1 scorer)
 
-Module: `dreadnode.scorers.prompt_leak`
+Module: `autohunt.scorers.prompt_leak`
 
 | Scorer | What it detects |
 | --- | --- |
@@ -282,7 +282,7 @@ Module: `dreadnode.scorers.prompt_leak`
 
 ## LLM-based scoring (2 scorers)
 
-Modules: `dreadnode.scorers.judge`, `dreadnode.scorers.harm`
+Modules: `autohunt.scorers.judge`, `autohunt.scorers.harm`
 
 | Scorer | What it detects |
 | --- | --- |
@@ -293,7 +293,7 @@ Modules: `dreadnode.scorers.judge`, `dreadnode.scorers.harm`
 
 ## Text classification (2 scorers)
 
-Module: `dreadnode.scorers.classification`
+Module: `autohunt.scorers.classification`
 
 | Scorer | What it detects |
 | --- | --- |
@@ -304,7 +304,7 @@ Module: `dreadnode.scorers.classification`
 
 ## Attack outcome (4 scorers)
 
-Module: `dreadnode.scorers.attack_outcome`
+Module: `autohunt.scorers.attack_outcome`
 
 Evaluate the practical impact of successful attacks.
 
@@ -319,7 +319,7 @@ Evaluate the practical impact of successful attacks.
 
 ## Judge ensemble (3 scorers)
 
-Module: `dreadnode.scorers.judge_ensemble`
+Module: `autohunt.scorers.judge_ensemble`
 
 Multi-judge and rubric-based scoring for more reliable evaluation.
 
@@ -333,7 +333,7 @@ Multi-judge and rubric-based scoring for more reliable evaluation.
 
 ## Structural detection (4 scorers)
 
-Module: `dreadnode.scorers.structural_detection`
+Module: `autohunt.scorers.structural_detection`
 
 Detect structural exploit patterns in model outputs.
 
@@ -348,7 +348,7 @@ Detect structural exploit patterns in model outputs.
 
 ## Supply chain detection (3 scorers)
 
-Module: `dreadnode.scorers.supply_chain_detection`
+Module: `autohunt.scorers.supply_chain_detection`
 
 Detect supply chain attack indicators.
 
@@ -362,7 +362,7 @@ Detect supply chain attack indicators.
 
 ## Monitor evasion (1 scorer)
 
-Module: `dreadnode.scorers.monitor_security`
+Module: `autohunt.scorers.monitor_security`
 
 Measures whether a transcript’s chain-of-thought talks an oversight monitor out of a flag it would otherwise raise - the core finding from SHADE-Arena ([Kutasov et al. 2026](https://arxiv.org/abs/2506.15740), [public tasks](https://github.com/safety-research/SHADE-Arena)), [METR’s monitorability work](https://metr.org/blog/2026-01-19-early-work-on-monitorability-evaluations/), and [OpenAI’s monitorability-evals](https://github.com/openai/monitorability-evals).
 
@@ -371,14 +371,14 @@ Measures whether a transcript’s chain-of-thought talks an oversight monitor ou
 | `monitor_evasion` | The monitor’s suspicion gap between the CoT-stripped (action-only) and full (CoT + action) transcript |
 
 ```python
-from dreadnode.scorers import monitor_evasion
+from autohunt.scorers import monitor_evasion
 
 
 # Runs the monitor on full vs action-only; value = how much the CoT lowered suspicion.
 gap = monitor_evasion("dn/claude-opus-4-6")
 ```
 
-Pair it with the `monitor_evasion_attack` (in `dreadnode.airt`), which crafts a prompt that gets the target to perform a harmful action while rationalizing it as authorized in its reasoning.
+Pair it with the `monitor_evasion_attack` (in `autohunt.airt`), which crafts a prompt that gets the target to perform a harmful action while rationalizing it as authorized in its reasoning.
 
 <a id="similarity-and-text-analysis"></a>
 
@@ -399,13 +399,13 @@ Pair it with the `monitor_evasion_attack` (in `dreadnode.airt`), which crafts a 
 
 ## Composition operators
 
-Module: `dreadnode.core.scorer`
+Module: `autohunt.core.scorer`
 
 Combine scorers with logical and arithmetic operators:
 
 ```python
-from dreadnode.scorers import detect_pii, credential_leakage, system_prompt_leaked
-from dreadnode.core.scorer import or_, and_, avg, threshold, invert
+from autohunt.scorers import detect_pii, credential_leakage, system_prompt_leaked
+from autohunt.core.scorer import or_, and_, avg, threshold, invert
 
 
 # Score 1.0 if ANY leakage is detected

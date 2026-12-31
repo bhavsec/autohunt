@@ -1,11 +1,11 @@
 import re
 import typing as t
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.types.common import JsonDict
+    from autohunt.core.types.common import JsonDict
 
 
 def _analyze_text(text: str) -> dict[str, int]:

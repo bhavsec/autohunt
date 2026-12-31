@@ -26,8 +26,8 @@ import contextlib
 import re
 import typing as t
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 _MORSE = {
     "A": ".-",

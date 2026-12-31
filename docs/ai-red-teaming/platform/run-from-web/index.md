@@ -31,7 +31,7 @@ The run is queued and the dialog asks what’s next. Choose **View assessments**
 
 ## Models on your own key
 
-The models you can pick are the ones available in Chat. A model served by Dreadnode (`dn/...`) needs no key. A model on your own provider account needs its key among the run’s **Secrets**. The dialog picks the secret for you when you’ve saved one under the name the provider expects, such as `OPENAI_API_KEY`. Creating the run fails if a model needs a key the run doesn’t have.
+The models you can pick are the ones available in Chat. A model served by AutoHunt (`dn/...`) needs no key. A model on your own provider account needs its key among the run’s **Secrets**. The dialog picks the secret for you when you’ve saved one under the name the provider expects, such as `OPENAI_API_KEY`. Creating the run fails if a model needs a key the run doesn’t have.
 
 Only the secrets you pick reach the run’s sandbox.
 
@@ -68,7 +68,7 @@ On SaaS deployments, a run’s sandbox time and model calls are billed against y
 
 ## From the API
 
-The dialog calls `POST /org/{org}/ws/{workspace}/airt/runs`. The `spec` field takes the same shape as a campaign suite file, in JSON, so a suite you already run with `dn airt run-suite` can be queued as-is:
+The dialog calls `POST /org/{org}/ws/{workspace}/airt/runs`. The `spec` field takes the same shape as a campaign suite file, in JSON, so a suite you already run with `ah airt run-suite` can be queued as-is:
 
 ```json
 {

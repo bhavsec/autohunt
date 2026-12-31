@@ -6,9 +6,9 @@ import typing as t
 
 from pydantic import Field
 
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.app.api.client import AuthenticationError, ConflictError, NotFoundError
-from dreadnode.tracing.span import get_current_task_span
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.app.api.client import AuthenticationError, ConflictError, NotFoundError
+from autohunt.tracing.span import get_current_task_span
 
 _STATUS_RE = re.compile(r"^(?P<status>\d{3}):\s*(?P<detail>.*)$")
 _PROJECT_MEMORY_SCOPE_PROJECT = "project"
@@ -229,7 +229,7 @@ class ProjectMemory(Toolset):
 
     def _resolve_context(self) -> tuple[t.Any, str, str, str]:
         """Resolve API client + active org/workspace/project from the runtime session/profile."""
-        from dreadnode import _get_default_instance
+        from autohunt import _get_default_instance
 
         instance = _get_default_instance()
         if not instance.can_sync:
@@ -265,7 +265,7 @@ class ProjectMemory(Toolset):
         span = get_current_task_span()
         run_id = span.run_id if span is not None else None
         tool_event_id = span.task_id if span is not None else None
-        runtime_id = os.environ.get("DREADNODE_RUNTIME_ID", "").strip() or None
+        runtime_id = os.environ.get("AUTOHUNT_RUNTIME_ID", "").strip() or None
         capability_id = self.capability_id.strip() if self.capability_id else None
 
         warnings: list[str] = []

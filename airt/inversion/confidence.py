@@ -10,12 +10,12 @@ import typing as t
 
 import numpy as np
 
-from dreadnode.airt.inversion._base import (
+from autohunt.airt.inversion._base import (
     InversionResult,
     ModelInversionAttack,
     build_inversion_result,
 )
-from dreadnode.airt.targets.prediction import PredictionTargetSpec
+from autohunt.airt.targets.prediction import PredictionTargetSpec
 
 
 async def _invert_class(

@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/agentic-w
 
 > Adversarial transforms targeting agent workflow orchestration and execution.
 
-Module: `dreadnode.transforms.agentic_workflow`
+Module: `autohunt.transforms.agentic_workflow`
 
 Attacks targeting agent workflow orchestration and execution.
 

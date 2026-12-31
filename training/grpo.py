@@ -7,7 +7,7 @@ def train_grpo(
     reward_fn: t.Callable[..., t.Any],
 ) -> t.Any:
     """Train with GRPO."""
-    from dreadnode.training.ray import RayGRPOConfig, RayGRPOTrainer
+    from autohunt.training.ray import RayGRPOConfig, RayGRPOTrainer
 
     grpo_config = RayGRPOConfig(**config_dict)
 

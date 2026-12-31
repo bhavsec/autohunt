@@ -13,8 +13,8 @@ boot and every subsequent ``_active_profile()`` / ``_platform_client()``
 call prefers it.
 """
 
-from dreadnode.app.api.client import ApiClient
-from dreadnode.app.config import Profile, UserConfig, urls_match
+from autohunt.app.api.client import ApiClient
+from autohunt.app.config import Profile, UserConfig, urls_match
 
 
 def _parse_login_args(args: list[str], default_platform_url: str) -> tuple[str, str | None]:
@@ -69,7 +69,7 @@ def _login_with_api_key(
     names like ``work`` or ``staging``).  Otherwise the authenticated user's
     username is used, matching the original behaviour.
     """
-    from dreadnode.app.config import resolve_default_workspace
+    from autohunt.app.config import resolve_default_workspace
 
     api = ApiClient(server_url, api_key=api_key)
     user = api.get_user()

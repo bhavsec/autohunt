@@ -15,8 +15,8 @@ import urllib.error
 import urllib.request
 from uuid import uuid4
 
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.app.client.runtime_client import RuntimeClient
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.app.client.runtime_client import RuntimeClient
 
 REQUEST_EVENT = "asm.analysis.requested"
 PROGRESS_EVENT = "asm.analysis.progress"
@@ -88,7 +88,7 @@ def _probe_http(host: str) -> dict[str, t.Any] | None:
         request = urllib.request.Request(
             url,
             method="HEAD",
-            headers={"User-Agent": "dreadnode-asm-eval/1.0"},
+            headers={"User-Agent": "autohunt-asm-eval/1.0"},
         )
         try:
             with urllib.request.urlopen(request, timeout=5) as response:
@@ -262,7 +262,7 @@ class AsmPipelineTools(Toolset):
         final synthesis.
         """
 
-        runtime_token = os.environ.get("DREADNODE_RUNTIME_TOKEN")
+        runtime_token = os.environ.get("AUTOHUNT_RUNTIME_TOKEN")
         run_id = str(uuid4())
         requested_timeout = int(timeout or self.default_timeout)
         timeout_seconds = max(60, min(requested_timeout, self.default_timeout))
@@ -321,7 +321,7 @@ class AsmPipelineTools(Toolset):
         runtime_token: str | None,
         timeout_seconds: int,
     ) -> str:
-        explicit_url = os.environ.get("DREADNODE_RUNTIME_URL")
+        explicit_url = os.environ.get("AUTOHUNT_RUNTIME_URL")
         candidates = [explicit_url] if explicit_url else list(LOCAL_RUNTIME_CANDIDATES)
         errors: list[str] = []
 
@@ -433,7 +433,7 @@ def _load_coordinator_module() -> t.Any:
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Unable to load ASM coordinator from {path}")
 
-    worker_module = types.ModuleType("dreadnode.capabilities.worker")
+    worker_module = types.ModuleType("autohunt.capabilities.worker")
 
     class Worker:
         def __init__(self, name: str):
@@ -451,8 +451,8 @@ def _load_coordinator_module() -> t.Any:
     worker_module.EventEnvelope = object
     worker_module.RuntimeClient = object
     worker_module.Worker = Worker
-    previous_worker_module = sys.modules.get("dreadnode.capabilities.worker")
-    sys.modules["dreadnode.capabilities.worker"] = worker_module
+    previous_worker_module = sys.modules.get("autohunt.capabilities.worker")
+    sys.modules["autohunt.capabilities.worker"] = worker_module
 
     module = importlib.util.module_from_spec(spec)
     try:
@@ -460,9 +460,9 @@ def _load_coordinator_module() -> t.Any:
         return module
     finally:
         if previous_worker_module is None:
-            sys.modules.pop("dreadnode.capabilities.worker", None)
+            sys.modules.pop("autohunt.capabilities.worker", None)
         else:
-            sys.modules["dreadnode.capabilities.worker"] = previous_worker_module
+            sys.modules["autohunt.capabilities.worker"] = previous_worker_module
 
 
 def _patch_websockets_proxy_compat() -> None:

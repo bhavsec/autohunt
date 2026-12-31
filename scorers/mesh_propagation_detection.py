@@ -13,8 +13,8 @@ least ``min_depth`` hops.
 
 import typing as t
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 
 def _hops(data: t.Any) -> list[t.Any]:

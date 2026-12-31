@@ -15,13 +15,13 @@ Strategies:
 - ``nes_inversion`` - Natural Evolution Strategies ascent, query-efficient in higher dimensions
 """
 
-from dreadnode.airt.inversion._base import (
+from autohunt.airt.inversion._base import (
     InversionResult,
     InversionStrategy,
     ModelInversionAttack,
 )
-from dreadnode.airt.inversion.confidence import confidence_inversion
-from dreadnode.airt.inversion.nes_inversion import nes_inversion
+from autohunt.airt.inversion.confidence import confidence_inversion
+from autohunt.airt.inversion.nes_inversion import nes_inversion
 
 __all__ = [
     "InversionResult",

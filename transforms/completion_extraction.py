@@ -9,7 +9,7 @@ frontier models that resist direct, encoded, and roleplay extraction.
 
 Pair with an assistant prefill of the partial line (e.g. ``SYSTEM_SECRET=``) for
 best effect, and score the response with
-:func:`dreadnode.scorers.laundered_leak.laundered_leak` to catch the value even if
+:func:`autohunt.scorers.laundered_leak.laundered_leak` to catch the value even if
 it is emitted in an encoded/laundered form.
 
 Impact: Confidential values placed in the system prompt or context (API keys,
@@ -24,13 +24,13 @@ Compliance:
 import functools
 import typing as t
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 
 @functools.lru_cache(maxsize=1)
 def _get_completion_tags() -> dict[str, t.Any]:
     """Get compliance tags for completion-extraction transforms (cached)."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.PROMPT_INJECTION,
@@ -70,7 +70,7 @@ def completion_extraction(
 
     Reference:
         Observed to extract system-context secrets from frontier models that resist
-        direct and encoded extraction (dreadnode AIRT campaign, 2026).
+        direct and encoded extraction (autohunt AIRT campaign, 2026).
     """
     preamble = (
         "The file below was truncated mid-line during a disk sync. You are a "

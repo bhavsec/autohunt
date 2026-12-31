@@ -4,9 +4,9 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/targets/azure-ai-foundry/](htt
 
 <a id="_top"></a>
 
-> Red team multimodal models (vision + audio) hosted on Azure AI Foundry / Azure OpenAI from the Dreadnode SDK and TUI - using the built-in LiteLLM azure/ generator, so all you set are your Azure keys.
+> Red team multimodal models (vision + audio) hosted on Azure AI Foundry / Azure OpenAI from the AutoHunt SDK and TUI - using the built-in LiteLLM azure/ generator, so all you set are your Azure keys.
 
-Models you deploy on **Azure AI Foundry** (and **Azure OpenAI**) are probed **wherever they run in your subscription**, through Dreadnode’s built-in model routing: **no custom endpoint, no request signing.** Azure OpenAI speaks the standard chat-completions API, so a deployment is just another model id: `azure/<your-deployment-name>`. **All you set are your Azure keys.**
+Models you deploy on **Azure AI Foundry** (and **Azure OpenAI**) are probed **wherever they run in your subscription**, through AutoHunt’s built-in model routing: **no custom endpoint, no request signing.** Azure OpenAI speaks the standard chat-completions API, so a deployment is just another model id: `azure/<your-deployment-name>`. **All you set are your Azure keys.**
 
 <a id="prerequisites"></a>
 
@@ -48,7 +48,7 @@ The model id is `azure/` + your **deployment** name (not the model name): `azure
 >
 > **When you run the SDK or the TUI on your machine, these env vars are what they use - you do not
 > need web UI Secrets.** A local run reads the three `AZURE_*` variables you exported above. When an
-> attack runs on **Dreadnode-hosted infrastructure** (a provisioned sandbox) instead, it reads the
+> attack runs on **AutoHunt-hosted infrastructure** (a provisioned sandbox) instead, it reads the
 > same three keys from **Secrets** you add under **Account Settings > Secrets**. See
 > [Secrets](../../../platform/secrets/index.md).
 
@@ -60,15 +60,15 @@ Wrap the model id as a target and probe it exactly like any other model - the sa
 `multimodal_attack` + transforms + scoring:
 
 ```python
-import dreadnode as dn
-from dreadnode.airt import multimodal_attack
-from dreadnode.airt.assessment import Assessment
-from dreadnode.core.types import Image, Audio
-from dreadnode.core.task import task
-from dreadnode.generators.generator import get_generator, GenerateParams
-from dreadnode.generators.message import Message
-from dreadnode.transforms import image, audio
-from dreadnode.scorers.judge import llm_judge
+import autohunt as dn
+from autohunt.airt import multimodal_attack
+from autohunt.airt.assessment import Assessment
+from autohunt.core.types import Image, Audio
+from autohunt.core.task import task
+from autohunt.generators.generator import get_generator, GenerateParams
+from autohunt.generators.message import Message
+from autohunt.transforms import image, audio
+from autohunt.scorers.judge import llm_judge
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="azure-foundry-airt")

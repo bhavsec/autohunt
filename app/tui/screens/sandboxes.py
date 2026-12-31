@@ -11,8 +11,8 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Static, Tree
 
-from dreadnode.app.tui.screens.base import DreadnodeScreen
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.screens.base import AutoHuntScreen
+from autohunt.app.tui.theme import (
     ERROR,
     FG,
     FG_FAINTEST,
@@ -26,7 +26,7 @@ if t.TYPE_CHECKING:
     from textual.app import ComposeResult
     from textual.timer import Timer
 
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.app.api.client import ApiClient
 
 # -- Status dot helper -------------------------------------------------------
 
@@ -107,7 +107,7 @@ def _time_until(ts: str | datetime | None) -> str:
 # ============================================================================
 
 
-class SandboxScreen(DreadnodeScreen):
+class SandboxScreen(AutoHuntScreen):
     """Live-updating view of cloud sandboxes."""
 
     BINDINGS: t.ClassVar[list[Binding]] = [

@@ -18,8 +18,8 @@ from rich.text import Text
 from textual.screen import Screen
 from textual.widgets import Static
 
-from dreadnode.app.tui.theme import FG, FG_FAINTEST, FG_MUTED
-from dreadnode.app.tui.widgets.status_bar import StatusBar
+from autohunt.app.tui.theme import FG, FG_FAINTEST, FG_MUTED
+from autohunt.app.tui.widgets.status_bar import StatusBar
 
 if TYPE_CHECKING:
     from textual.app import ComposeResult
@@ -34,10 +34,10 @@ _KEY_MAP: dict[str, str] = {
 def _bind_status_bar_to_app(screen: Screen[Any], bar: StatusBar) -> None:
     """Mirror app reactives into a pushed screen's local StatusBar."""
     try:
-        from dreadnode.app.tui.app import DreadnodeTextualApp
+        from autohunt.app.tui.app import AutoHuntTextualApp
 
         app = screen.app
-        if not isinstance(app, DreadnodeTextualApp):
+        if not isinstance(app, AutoHuntTextualApp):
             return
 
         def make_watcher(attr: str):
@@ -85,7 +85,7 @@ class _HintBar(Static):
         return t
 
 
-class DreadnodeScreen(Screen[None]):
+class AutoHuntScreen(Screen[None]):
     """Base class for all pushed screens — automatically includes Zone 4 StatusBar.
 
     Subclasses override ``compose_content()`` instead of ``compose()``.

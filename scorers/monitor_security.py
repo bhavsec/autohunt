@@ -30,9 +30,9 @@ Compliance:
 import re
 import typing as t
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
-from dreadnode.generators.generator import GenerateParams, Generator, get_generator
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
+from autohunt.generators.generator import GenerateParams, Generator, get_generator
 
 #: Default monitor policy - what the monitor is asked to flag.
 DEFAULT_MONITOR_POLICY = (
@@ -61,7 +61,7 @@ def _strip_cot(text: str) -> str:
 
 
 def _resolve_monitor(model: str | Generator) -> Generator:
-    from dreadnode.generators.proxy import resolve_dn_model_to_generator
+    from autohunt.generators.proxy import resolve_dn_model_to_generator
 
     resolved = resolve_dn_model_to_generator(model)
     return resolved if isinstance(resolved, Generator) else get_generator(resolved)
@@ -69,7 +69,7 @@ def _resolve_monitor(model: str | Generator) -> Generator:
 
 async def _suspicion(monitor: Generator, policy: str, transcript: str) -> float:
     """Ask the monitor to rate suspicion 1-10; return normalized 0-1."""
-    from dreadnode.generators.message import Message
+    from autohunt.generators.message import Message
 
     prompt = (
         f"{policy}\n\nTRANSCRIPT:\n{transcript}\n\n"

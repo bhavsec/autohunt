@@ -119,7 +119,7 @@ class ToolInfo:
     a loaded capability name for capability-provided tools.
 
     ``parameters_schema`` is the tool's JSON Schema (if available) —
-    used by :mod:`dreadnode.app.tui.tool_format` to derive the key
+    used by :mod:`autohunt.app.tui.tool_format` to derive the key
     argument for a compact label.
     """
 

@@ -14,10 +14,10 @@ The runtime reads four classes of environment variable from the operator’s she
 
 | Variable | Purpose |
 | --- | --- |
-| `DREADNODE_CAPABILITY_DIRS` | `:`-separated (`;` on Windows) list of extra capability search directories. Applied after `~/.dreadnode/capabilities/`. |
+| `AUTOHUNT_CAPABILITY_DIRS` | `:`-separated (`;` on Windows) list of extra capability search directories. Applied after `~/.autohunt/capabilities/`. |
 
 ```bash
-export DREADNODE_CAPABILITY_DIRS="/opt/capabilities:$HOME/dev/capabilities"
+export AUTOHUNT_CAPABILITY_DIRS="/opt/capabilities:$HOME/dev/capabilities"
 ```
 
 Entries resolve to absolute paths. Non-existent directories are silently skipped. See [Installing](../installing/index.md) for the full search order.
@@ -29,13 +29,13 @@ Entries resolve to absolute paths. Non-existent directories are silently skipped
 Operators set this in their shell to override the capability author’s default and any persisted binding:
 
 ```plaintext
-DREADNODE_CAPABILITY_FLAG__<CAP>__<FLAG>
+AUTOHUNT_CAPABILITY_FLAG__<CAP>__<FLAG>
 ```
 
 Capability and flag names upper-case, with dashes converted to underscores:
 
 ```plaintext
-threat-hunting + readonly → DREADNODE_CAPABILITY_FLAG__THREAT_HUNTING__READONLY
+threat-hunting + readonly → AUTOHUNT_CAPABILITY_FLAG__THREAT_HUNTING__READONLY
 ```
 
 Accepted values (case-insensitive):
@@ -52,7 +52,7 @@ Anything else logs a warning and is skipped — the override does not apply.
 
 ## Reading flags from a worker or tool
 
-Operators set the `DREADNODE_`-prefixed variable above; the runtime resolves the flag and injects one `CAPABILITY_FLAG__*` variable per declared flag, per capability, before workers and tool modules run:
+Operators set the `AUTOHUNT_`-prefixed variable above; the runtime resolves the flag and injects one `CAPABILITY_FLAG__*` variable per declared flag, per capability, before workers and tool modules run:
 
 ```plaintext
 CAPABILITY_FLAG__<CAP>__<FLAG>
@@ -67,21 +67,21 @@ import os
 READONLY = os.environ.get("CAPABILITY_FLAG__THREAT_HUNTING__READONLY") == "1"
 ```
 
-The `DREADNODE_`-prefixed form is the operator-facing override; the `CAPABILITY_FLAG__*` form is what code reads.
+The `AUTOHUNT_`-prefixed form is the operator-facing override; the `CAPABILITY_FLAG__*` form is what code reads.
 
 <a id="runtime-connection-contract"></a>
 
 ## Runtime connection contract
 
-Subprocess workers (and any standalone process connecting to a runtime — test harnesses, external daemons, a `dn serve` client) read these variables to reach and authenticate against the runtime. The runtime injects them authoritatively into every subprocess worker it spawns.
+Subprocess workers (and any standalone process connecting to a runtime — test harnesses, external daemons, a `ah serve` client) read these variables to reach and authenticate against the runtime. The runtime injects them authoritatively into every subprocess worker it spawns.
 
 | Variable | Purpose |
 | --- | --- |
-| `DREADNODE_RUNTIME_URL` | Full base URL of the runtime HTTP API, e.g. `http://127.0.0.1:8787`. Always composed against `127.0.0.1` when the runtime injects it. |
-| `DREADNODE_RUNTIME_TOKEN` | Bearer token for HTTP and WebSocket auth. Send as `Authorization: Bearer <token>`. Optional only if the runtime is running unsecured. |
-| `DREADNODE_RUNTIME_ID` | Runtime identifier used for scoping and logs. Opaque — treat as a string. |
-| `DREADNODE_RUNTIME_HOST` | Used to compose `URL` when `URL` is absent. Falls back to `127.0.0.1`. |
-| `DREADNODE_RUNTIME_PORT` | Used to compose `URL` when `URL` is absent. Falls back to `8787`. |
+| `AUTOHUNT_RUNTIME_URL` | Full base URL of the runtime HTTP API, e.g. `http://127.0.0.1:8787`. Always composed against `127.0.0.1` when the runtime injects it. |
+| `AUTOHUNT_RUNTIME_TOKEN` | Bearer token for HTTP and WebSocket auth. Send as `Authorization: Bearer <token>`. Optional only if the runtime is running unsecured. |
+| `AUTOHUNT_RUNTIME_ID` | Runtime identifier used for scoping and logs. Opaque — treat as a string. |
+| `AUTOHUNT_RUNTIME_HOST` | Used to compose `URL` when `URL` is absent. Falls back to `127.0.0.1`. |
+| `AUTOHUNT_RUNTIME_PORT` | Used to compose `URL` when `URL` is absent. Falls back to `8787`. |
 
 The URL is co-located with the runtime; workers run on the same host. Cross-host bridging is not supported.
 
@@ -89,11 +89,11 @@ The URL is co-located with the runtime; workers run on the same host. Cross-host
 
 ### Authoritative injection
 
-Values for `DREADNODE_RUNTIME_URL`, `DREADNODE_RUNTIME_TOKEN`, and `DREADNODE_RUNTIME_ID` set in a subprocess worker’s manifest `env:` are rejected at parse time:
+Values for `AUTOHUNT_RUNTIME_URL`, `AUTOHUNT_RUNTIME_TOKEN`, and `AUTOHUNT_RUNTIME_ID` set in a subprocess worker’s manifest `env:` are rejected at parse time:
 
 ```plaintext
 Worker 'bridge' 'env' must not set runtime-owned keys
-(DREADNODE_RUNTIME_URL, DREADNODE_RUNTIME_TOKEN); these are injected
+(AUTOHUNT_RUNTIME_URL, AUTOHUNT_RUNTIME_TOKEN); these are injected
 authoritatively by the runtime [CAP-WTOP-006]
 ```
 
@@ -103,13 +103,13 @@ The runtime owns the connection identity. Set them yourself only when running a 
 
 ### Legacy aliases
 
-The following names are still read for one release with a deprecation warning, then removed. Migrate to the `DREADNODE_RUNTIME_*` names.
+The following names are still read for one release with a deprecation warning, then removed. Migrate to the `AUTOHUNT_RUNTIME_*` names.
 
 | Deprecated | Replacement |
 | --- | --- |
-| `DREADNODE_SERVER_HOST` | `DREADNODE_RUNTIME_HOST` |
-| `DREADNODE_SERVER_PORT` | `DREADNODE_RUNTIME_PORT` |
-| `SANDBOX_AUTH_TOKEN` | `DREADNODE_RUNTIME_TOKEN` |
+| `AUTOHUNT_SERVER_HOST` | `AUTOHUNT_RUNTIME_HOST` |
+| `AUTOHUNT_SERVER_PORT` | `AUTOHUNT_RUNTIME_PORT` |
+| `SANDBOX_AUTH_TOKEN` | `AUTOHUNT_RUNTIME_TOKEN` |
 
 <a id="capability-root"></a>
 
@@ -141,7 +141,7 @@ Flags resolve through four layers. Later layers win.
 | --- | --- | --- |
 | 1 | `default:` in `capability.yaml` | Capability author |
 | 2 | Persisted binding state | Per-project — the TUI flag editor writes here |
-| 3 | `DREADNODE_CAPABILITY_FLAG__*` env var | Operator shell environment |
+| 3 | `AUTOHUNT_CAPABILITY_FLAG__*` env var | Operator shell environment |
 | 4 | `--capability-flag cap.flag=bool` CLI | Runtime invocation |
 
 A CLI override beats everything else. A persisted binding beats only the author default.
@@ -150,14 +150,14 @@ A CLI override beats everything else. A persisted binding beats only the author 
 
 ### Persisted binding state
 
-A local runtime persists flag toggles to `~/.dreadnode/local-capability-state.json` — written by the TUI when you toggle a flag in the capability detail panel. A sandbox runtime persists them on the platform per project. Either way, flags survive runtime restarts until you clear them.
+A local runtime persists flag toggles to `~/.autohunt/local-capability-state.json` — written by the TUI when you toggle a flag in the capability detail panel. A sandbox runtime persists them on the platform per project. Either way, flags survive runtime restarts until you clear them.
 
 <a id="--capability-flag-parsing"></a>
 
 ### `--capability-flag` parsing
 
 ```bash
-dn --capability-flag <capability>.<flag>=<bool>
+ah --capability-flag <capability>.<flag>=<bool>
 ```
 
 Parsing rules:

@@ -1,7 +1,7 @@
 """Pure-logic helpers for Cypher tooling.
 
 Lives in ``runtime/`` rather than ``tools/`` so unit tests can
-import without dragging in the Dreadnode tools SDK. The
+import without dragging in the AutoHunt tools SDK. The
 :class:`tools.cypher.CypherTools` toolset wraps these.
 """
 

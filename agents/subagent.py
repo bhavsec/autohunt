@@ -11,13 +11,13 @@ from textwrap import dedent
 
 from loguru import logger
 
-from dreadnode.agents.events import AgentEnd
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.core.meta import Config
-from dreadnode.generators.message import Message
+from autohunt.agents.events import AgentEnd
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.core.meta import Config
+from autohunt.generators.message import Message
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.agents import Agent
+    from autohunt.core.agents import Agent
 
 
 # Pre-defined agent configurations

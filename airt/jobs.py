@@ -2,10 +2,10 @@
 
 The platform's AIRT run worker provisions a sandbox and launches::
 
-    python -m dreadnode.airt.jobs --run-id <uuid>
+    python -m autohunt.airt.jobs --run-id <uuid>
 
 The sandbox's environment carries a platform key scoped to the run's project.
-This fetches the run, runs its suite (`dreadnode.airt.suite.run_suite`), and
+This fetches the run, runs its suite (`autohunt.airt.suite.run_suite`), and
 reports progress back to the run, ending with ``run_completed`` or
 ``run_failed``. The worker only watches the run row, so a lost terminal report
 reads as a stall: those are retried.
@@ -20,18 +20,18 @@ import typing as t
 
 from loguru import logger
 
-from dreadnode.airt.suite import SuiteAttackOutcome, SuiteObserver, run_suite
-from dreadnode.core.redaction import redact_values
+from autohunt.airt.suite import SuiteAttackOutcome, SuiteObserver, run_suite
+from autohunt.core.redaction import redact_values
 
 if t.TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.app.api.client import ApiClient
 
 _TERMINAL_EVENTS = frozenset({"run_completed", "run_failed"})
 _TERMINAL_REPORT_ATTEMPTS = 5
 _TERMINAL_REPORT_BACKOFF_SEC = 2.0
-_SECRET_ENV_NAMES = frozenset({"DREADNODE_API_KEY", "DREADNODE_LLM_API_KEY"})
+_SECRET_ENV_NAMES = frozenset({"AUTOHUNT_API_KEY", "AUTOHUNT_LLM_API_KEY"})
 _SECRET_ENV_SUFFIXES = ("_API_KEY", "_TOKEN", "_SECRET", "_PASSWORD")
 _MAX_ERROR_CHARS = 4000
 
@@ -40,11 +40,11 @@ def _sandbox_secrets() -> list[str]:
     """The sandbox's credential values.
 
     The platform keys, the user secrets the platform injected (named in
-    ``DREADNODE_SECRET_ENV_NAMES``), and any var named like a credential.
+    ``AUTOHUNT_SECRET_ENV_NAMES``), and any var named like a credential.
     """
     injected = {
         name.strip().upper()
-        for name in os.environ.get("DREADNODE_SECRET_ENV_NAMES", "").split(",")
+        for name in os.environ.get("AUTOHUNT_SECRET_ENV_NAMES", "").split(",")
         if name.strip()
     }
     return [
@@ -140,16 +140,16 @@ class _ProgressObserver(SuiteObserver):
 
 def _configure_platform() -> tuple[ApiClient, str, str]:
     """Point the SDK at the platform with the sandbox's own key."""
-    from dreadnode.app.main import DEFAULT_INSTANCE
+    from autohunt.app.main import DEFAULT_INSTANCE
 
-    org = os.environ["DREADNODE_ORGANIZATION"]
-    workspace = os.environ["DREADNODE_WORKSPACE"]
+    org = os.environ["AUTOHUNT_ORGANIZATION"]
+    workspace = os.environ["AUTOHUNT_WORKSPACE"]
     DEFAULT_INSTANCE.configure(
-        server=os.environ["DREADNODE_SERVER"],
-        api_key=os.environ["DREADNODE_API_KEY"],
+        server=os.environ["AUTOHUNT_SERVER"],
+        api_key=os.environ["AUTOHUNT_API_KEY"],
         organization=org,
         workspace=workspace,
-        project=os.environ.get("DREADNODE_PROJECT") or None,
+        project=os.environ.get("AUTOHUNT_PROJECT") or None,
     )
     return DEFAULT_INSTANCE.api, org, workspace
 

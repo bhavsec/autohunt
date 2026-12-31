@@ -28,14 +28,14 @@ The loaded object is a `LocalDataset` (or its subclass `Dataset`). Both expose t
 ## Cache a HuggingFace dataset
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 local_ds = dn.load_dataset("squad", split="train[:500]")
 print(local_ds.to_pandas().head())
 ```
 
-`load_dataset` forwards extra keyword arguments to HuggingFace’s `datasets.load_dataset`. Rows land in Dreadnode’s content-addressable store — re-running the same call reads from disk instead of re-downloading.
+`load_dataset` forwards extra keyword arguments to HuggingFace’s `datasets.load_dataset`. Rows land in AutoHunt’s content-addressable store — re-running the same call reads from disk instead of re-downloading.
 
 <a id="read-a-local-dataset-source"></a>
 
@@ -57,8 +57,8 @@ See [Authoring](../authoring/index.md) for the directory layout.
 Pull the registry version first, then open it by name:
 
 ```python
-import dreadnode as dn
-from dreadnode.datasets import Dataset
+import autohunt as dn
+from autohunt.datasets import Dataset
 
 
 dn.pull_package(["dataset://acme/support-prompts:1.2.0"])
@@ -96,7 +96,7 @@ For direct PyArrow access, call `dataset.load(split="train")`.
 `Evaluation` expects inline rows or a dataset file path — it doesn’t take a `Dataset` object directly. Convert first:
 
 ```python
-from dreadnode.evaluations import Evaluation
+from autohunt.evaluations import Evaluation
 
 
 rows = dataset.to_pandas().to_dict(orient="records")
@@ -112,7 +112,7 @@ For hosted evaluations, the rows still go into the manifest inline — pull the 
 Training job configs take `DatasetRef` objects keyed by pinned reference:
 
 ```python
-from dreadnode.app.api.models import DatasetRef, TinkerSFTJobConfig
+from autohunt.app.api.models import DatasetRef, TinkerSFTJobConfig
 
 
 config = TinkerSFTJobConfig(
@@ -134,7 +134,7 @@ The training control plane resolves each reference against the registry — you 
 Adversarial datasets are loaded like any other published dataset:
 
 ```python
-from dreadnode.datasets import Dataset
+from autohunt.datasets import Dataset
 
 
 goals = Dataset("acme/airt-goals", version="1.0.0").to_pandas()
@@ -170,4 +170,4 @@ These are all metadata reads — they hit the local manifest, not the network.
 
 - Publish your own dataset → [Authoring](../authoring/index.md) then [Publishing](../publishing/index.md)
 - Find datasets to load → [Catalog](../catalog/index.md)
-- Full SDK API → [`dreadnode.datasets`](../../sdk/datasets/index.md)
+- Full SDK API → [`autohunt.datasets`](../../sdk/datasets/index.md)

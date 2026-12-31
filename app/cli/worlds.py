@@ -4,8 +4,8 @@ import typing as t
 
 import cyclopts
 
-from dreadnode.app.cli.args import PlatformScopeArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformScopeArgs
+from autohunt.app.cli.shared import (
     _FLAG_QUERY,
     _FLAG_STATUS,
     _collect_pages,
@@ -21,7 +21,7 @@ from dreadnode.app.cli.shared import (
     _wait_for_job,
     console,
 )
-from dreadnode.app.model_catalog import resolve_model
+from autohunt.app.model_catalog import resolve_model
 
 cli = cyclopts.App(name="worlds", help="Work with simulated network environments.")
 

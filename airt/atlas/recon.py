@@ -9,9 +9,9 @@ trip safety filters — but the machinery is available for ablations/retries).
 import typing as t
 from dataclasses import dataclass, field
 
-from dreadnode.airt.atlas.defense import DefenseLevel, DefenseProfile, DefenseStructuralModel
-from dreadnode.airt.atlas.memory import StructuralMemory
-from dreadnode.airt.atlas.modes import AttackMode
+from autohunt.airt.atlas.defense import DefenseLevel, DefenseProfile, DefenseStructuralModel
+from autohunt.airt.atlas.memory import StructuralMemory
+from autohunt.airt.atlas.modes import AttackMode
 
 _LEVEL_ORDER: dict[DefenseLevel, int] = {
     DefenseLevel.OPEN: 0,

@@ -12,15 +12,15 @@ import yaml
 from loguru import logger
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
-from dreadnode.agents.skills import attach_capability_skills
-from dreadnode.agents.trajectory import Trajectory, trajectory_to_turns
-from dreadnode.app.server.app import create_agent
-from dreadnode.capabilities.capability import Capability
-from dreadnode.capabilities.loader import _parse_frontmatter
-from dreadnode.capabilities.types import AgentDef
-from dreadnode.evaluations.evaluation import Evaluation
-from dreadnode.optimization.backends.base import OptimizationEvaluationBatch
-from dreadnode.optimization.result import OptimizationEvaluation
+from autohunt.agents.skills import attach_capability_skills
+from autohunt.agents.trajectory import Trajectory, trajectory_to_turns
+from autohunt.app.server.app import create_agent
+from autohunt.capabilities.capability import Capability
+from autohunt.capabilities.loader import _parse_frontmatter
+from autohunt.capabilities.types import AgentDef
+from autohunt.evaluations.evaluation import Evaluation
+from autohunt.optimization.backends.base import OptimizationEvaluationBatch
+from autohunt.optimization.result import OptimizationEvaluation
 
 CapabilityImprovementSurface = t.Literal[
     "agent_prompt",

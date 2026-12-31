@@ -12,8 +12,8 @@ import types
 import typing as t
 from uuid import uuid4
 
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.app.client.runtime_client import RuntimeClient
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.app.client.runtime_client import RuntimeClient
 
 REQUEST_EVENT = "netops.engagement.requested"
 PROGRESS_EVENT = "netops.engagement.progress"
@@ -101,7 +101,7 @@ class NetopsPipelineTools(Toolset):
         normalization, network discovery, AD enumeration, exploitation,
         credential harvesting, and report synthesis.
         """
-        runtime_token = os.environ.get("DREADNODE_RUNTIME_TOKEN")
+        runtime_token = os.environ.get("AUTOHUNT_RUNTIME_TOKEN")
         run_id = str(uuid4())
         requested_timeout = int(timeout or self.default_timeout)
         timeout_seconds = max(60, min(requested_timeout, self.default_timeout))
@@ -158,7 +158,7 @@ class NetopsPipelineTools(Toolset):
         timeout_seconds: int,
     ) -> str:
         """Try runtime candidates in order: direct in-process first, then event-based."""
-        explicit_url = os.environ.get("DREADNODE_RUNTIME_URL")
+        explicit_url = os.environ.get("AUTOHUNT_RUNTIME_URL")
         candidates = (
             [explicit_url] if explicit_url else list(LOCAL_RUNTIME_CANDIDATES)
         )
@@ -302,7 +302,7 @@ def _coerce_string_list(value: t.Any) -> list[str]:
 def _load_coordinator_module() -> t.Any:
     """Import the coordinator worker module with stubbed runtime dependencies.
 
-    The coordinator imports ``dreadnode.capabilities.worker`` and ``loguru``
+    The coordinator imports ``autohunt.capabilities.worker`` and ``loguru``
     which may not be installed in the tool process.  This loader injects
     lightweight stubs so the module can be imported and its pure-Python
     pipeline functions called directly.
@@ -317,7 +317,7 @@ def _load_coordinator_module() -> t.Any:
             f"Unable to load network-ops coordinator from {path}"
         )
 
-    worker_module = types.ModuleType("dreadnode.capabilities.worker")
+    worker_module = types.ModuleType("autohunt.capabilities.worker")
 
     class Worker:
         def __init__(self, name: str):
@@ -335,8 +335,8 @@ def _load_coordinator_module() -> t.Any:
     worker_module.EventEnvelope = object  # type: ignore[attr-defined]
     worker_module.RuntimeClient = object  # type: ignore[attr-defined]
     worker_module.Worker = Worker  # type: ignore[attr-defined]
-    previous_worker_module = sys.modules.get("dreadnode.capabilities.worker")
-    sys.modules["dreadnode.capabilities.worker"] = worker_module
+    previous_worker_module = sys.modules.get("autohunt.capabilities.worker")
+    sys.modules["autohunt.capabilities.worker"] = worker_module
 
     # Stub loguru so the coordinator can be imported without the package.
     previous_loguru = sys.modules.get("loguru")
@@ -356,9 +356,9 @@ def _load_coordinator_module() -> t.Any:
         return module
     finally:
         if previous_worker_module is None:
-            sys.modules.pop("dreadnode.capabilities.worker", None)
+            sys.modules.pop("autohunt.capabilities.worker", None)
         else:
-            sys.modules["dreadnode.capabilities.worker"] = (
+            sys.modules["autohunt.capabilities.worker"] = (
                 previous_worker_module
             )
         if previous_loguru is None:

@@ -4,10 +4,10 @@ Source: [https://docs.dreadnode.io/self-hosting/configuration/](https://docs.dre
 
 <a id="_top"></a>
 
-> Choose how to configure networking, data stores, sandboxes, authentication, and advanced settings for self-hosted Dreadnode.
+> Choose how to configure networking, data stores, sandboxes, authentication, and advanced settings for self-hosted AutoHunt.
 
 Everything in the Configure group is **chart configuration**. It is declarative, it is applied
-by a redeploy, and it rolls pods. Dreadnode exposes the same chart settings through three
+by a redeploy, and it rolls pods. AutoHunt exposes the same chart settings through three
 configuration interfaces:
 
 | Interface | Use it for | Configuration shape |
@@ -51,7 +51,7 @@ verification.
 
 ## Domain and scheme
 
-The domain appears in every URL Dreadnode generates, including OAuth redirects,
+The domain appears in every URL AutoHunt generates, including OAuth redirects,
 presigned S3 URLs, and password reset links.
 
 <a id="tab-panel-0-0"></a>
@@ -62,7 +62,7 @@ Set both values in your Helm overlay:
 
 ```yaml
 global:
-  domain: dreadnode.example.com
+  domain: autohunt.example.com
   scheme: https # http (default) or https
 ```
 
@@ -70,7 +70,7 @@ global:
 
 **Admin Console**
 
-Open **Config → Dreadnode Identity**. Set **Domain** to `dreadnode.example.com` and **URL
+Open **Config → AutoHunt Identity**. Set **Domain** to `autohunt.example.com` and **URL
 Scheme** to **HTTPS**.
 
 <a id="tab-panel-0-2"></a>
@@ -86,13 +86,13 @@ kind: ConfigValues
 spec:
   values:
     domain:
-      value: dreadnode.example.com
+      value: autohunt.example.com
     scheme:
       value: http
 ```
 
 Set both values correctly before first use. When you change either value, redeploy the release and
-access Dreadnode through the newly configured URL. Before changing an Embedded Cluster install
+access AutoHunt through the newly configured URL. Before changing an Embedded Cluster install
 from HTTP to HTTPS, create the TLS Secret and follow [TLS certificates](../tls/index.md).
 
 The domain also seeds the OpenSandbox runtime authority: leaving the sandbox domain empty derives
@@ -161,7 +161,7 @@ Global annotations cascade to the API, frontend, docs, and MinIO Ingress resourc
 Use subchart-specific annotations only when one route needs different
 controller behavior.
 
-Choosing `https` decides what URLs Dreadnode generates. It does not by itself
+Choosing `https` decides what URLs AutoHunt generates. It does not by itself
 stop the ingress controller answering on port 80, so a bookmarked `http://`
 link still loads a working UI whose API calls travel in cleartext. The
 `httpsRedirect` setting is what closes that:
@@ -204,21 +204,21 @@ global:
         namespace: gateway-system
 
 
-dreadnode-api:
+autohunt-api:
   ingress:
     enabled: false
   httproute:
     enabled: true
 
 
-dreadnode-frontend:
+autohunt-frontend:
   ingress:
     enabled: false
   httproute:
     enabled: true
 
 
-dreadnode-base:
+autohunt-base:
   minio:
     apiIngress:
       enabled: false
@@ -226,7 +226,7 @@ dreadnode-base:
       enabled: true
 
 
-dreadnode-sandbox-server:
+autohunt-sandbox-server:
   gateway:
     ingress:
       enabled: false
@@ -234,7 +234,7 @@ dreadnode-sandbox-server:
       enabled: true
 ```
 
-If the LiteLLM proxy is enabled, switch `dreadnode-litellm` the same way.
+If the LiteLLM proxy is enabled, switch `autohunt-litellm` the same way.
 Each service accepts its own `httproute.parentRefs`, `hostnames`, `matches`,
 and `filters` when the shared cascade is not enough — see the chart README
 for the full key reference.
@@ -295,11 +295,11 @@ After deploying, confirm the routes attached:
 ```bash
 kubectl -n <namespace> get httproute
 # NAME                 HOSTNAMES                     AGE
-# dreadnode-api        ["dreadnode.example.com"]     1m
-# dreadnode-frontend   ["dreadnode.example.com"]     1m
-# dreadnode-docs       ["dreadnode.example.com"]     1m
-# dreadnode-minio      ["storage.dreadnode.example.com"]   1m
-# dreadnode-sandbox-server-gateway   ["*.sandbox.dreadnode.example.com"]   1m
+# autohunt-api        ["autohunt.example.com"]     1m
+# autohunt-frontend   ["autohunt.example.com"]     1m
+# autohunt-docs       ["autohunt.example.com"]     1m
+# autohunt-minio      ["storage.autohunt.example.com"]   1m
+# autohunt-sandbox-server-gateway   ["*.sandbox.autohunt.example.com"]   1m
 ```
 
 A route that never becomes `Accepted` in its status conditions usually means no
@@ -329,9 +329,9 @@ install a client.
 **Helm**
 
 ```yaml
-dreadnode-docs:
+autohunt-docs:
   enabled: false
-dreadnode-api:
+autohunt-api:
   config:
     docsUrl: https://docs.internal.example.com/
     installUrl: https://dreadnode.io
@@ -345,9 +345,9 @@ There is no dedicated field. Set both keys under **Advanced Helm Values**; this 
 dedicated fields.
 
 ```yaml
-dreadnode-docs:
+autohunt-docs:
   enabled: false
-dreadnode-api:
+autohunt-api:
   config:
     docsUrl: https://docs.internal.example.com/
     installUrl: https://dreadnode.io
@@ -364,15 +364,15 @@ spec:
   values:
     advanced_helm_values:
       value: |
-        dreadnode-docs:
+        autohunt-docs:
           enabled: false
-        dreadnode-api:
+        autohunt-api:
           config:
             docsUrl: https://docs.internal.example.com/
             installUrl: https://dreadnode.io
 ```
 
-If you run your own ingress with the chart’s disabled, route `/docs` to the `dreadnode-docs`
+If you run your own ingress with the chart’s disabled, route `/docs` to the `autohunt-docs`
 Service the way you already route `/api`. In Gateway API mode the route is created for you.
 What the bundled copy leaves out on an isolated network is described under
 [Air-gapped installation](../air-gap/index.md#documentation).
@@ -386,7 +386,7 @@ What the bundled copy leaves out on an isolated network is described under
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     network:
       trustedProxyHops: 1
@@ -411,7 +411,7 @@ spec:
       value: "1"
 ```
 
-Dreadnode reads the client address this many hops from the right of
+AutoHunt reads the client address this many hops from the right of
 `X-Forwarded-For`. The default of `1` is correct when your ingress controller
 is the only thing in front of the platform. Add one for each additional load
 balancer or CDN. Setting it too low attributes activity to your load balancer
@@ -431,7 +431,7 @@ must not leave your network:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     integrations:
       enabled: false
@@ -445,7 +445,7 @@ There is no dedicated field. Open **Config → Advanced → Advanced Helm
 Values** and add:
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     integrations:
       enabled: false
@@ -462,7 +462,7 @@ spec:
   values:
     advanced_helm_values:
       value: |
-        dreadnode-api:
+        autohunt-api:
           config:
             integrations:
               enabled: false
@@ -482,7 +482,7 @@ is unreachable through the product while the switch is off.
 
 ## Agents in Slack
 
-Set `dreadnode-api.config.slack.enabled: false` to disable Slack for the deployment.
+Set `autohunt-api.config.slack.enabled: false` to disable Slack for the deployment.
 This chart setting takes effect after redeploying the API pods. For Embedded Cluster,
 use **Config → Advanced → Advanced Helm Values**; there is no dedicated Slack field.
 Advanced Helm Values overrides dedicated fields when they overlap.
@@ -492,7 +492,7 @@ Advanced Helm Values overrides dedicated fields when they overlap.
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     slack:
       enabled: false
@@ -505,7 +505,7 @@ dreadnode-api:
 Add to **Config → Advanced → Advanced Helm Values**:
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     slack:
       enabled: false
@@ -522,7 +522,7 @@ spec:
   values:
     advanced_helm_values:
       value: |
-        dreadnode-api:
+        autohunt-api:
           config:
             slack:
               enabled: false
@@ -530,7 +530,7 @@ spec:
 
 Slack defaults to enabled, independently of `config.integrations.enabled`.
 The API subchart accepts `config.slack.enabled`; the umbrella prefixes it with
-`dreadnode-api`. Both render the API environment variable `SLACK_ENABLED`.
+`autohunt-api`. Both render the API environment variable `SLACK_ENABLED`.
 Disabling Slack closes its connections and refuses Slack integration API requests.
 Saved credentials and sessions remain, so re-enabling it lets saved connections resume.
 
@@ -551,7 +551,7 @@ from **Org Settings → Integrations**.
 
 Agent Policies is under construction and its pages are hidden by default. To
 preview them, set `config.agentPolicies.enabled: true` on the API subchart
-(`dreadnode-api.config.agentPolicies.enabled` on the umbrella). Both render the
+(`autohunt-api.config.agentPolicies.enabled` on the umbrella). Both render the
 API environment variable `AGENT_POLICIES_ENABLED`.
 
 <a id="storage-volumes"></a>
@@ -565,7 +565,7 @@ Bundled PostgreSQL, ClickHouse, and object storage each get their own volume:
 **Helm**
 
 ```yaml
-dreadnode-base:
+autohunt-base:
   postgresql:
     primary:
       persistence:
@@ -669,7 +669,7 @@ pods](../sandbox-runtime/index.md#size-opensandbox-pods).
 Keep your overlay in source control and apply it with `helm upgrade`:
 
 ```bash
-helm upgrade dreadnode oci://registry.replicated.com/dreadnode/dreadnode \
+helm upgrade autohunt oci://registry.replicated.com/dreadnode/dreadnode \
     --version <version> \
     --namespace <namespace> \
     -f values.yaml
@@ -689,9 +689,9 @@ deploying does not update the running application.
 Pass the complete ConfigValues document during the initial Embedded Cluster installation:
 
 ```bash
-sudo ./dreadnode install \
+sudo ./autohunt install \
     --license license.yaml \
-    --config-values dreadnode-config.yaml \
+    --config-values autohunt-config.yaml \
     --admin-console-password '<admin-console-password>'
 ```
 

@@ -4,8 +4,8 @@ Every mark is seconds since the process started, so the timeline a platform
 reads off ``/api/health`` covers interpreter start and the import chain, not
 just the part that runs after the server module loaded. On Linux the kernel's
 own process start time is used, which also covers the console script shim.
-Elsewhere the anchor is the moment the ``dreadnode`` package began importing,
-which is why ``dreadnode/__init__`` imports this module before anything that
+Elsewhere the anchor is the moment the ``autohunt`` package began importing,
+which is why ``autohunt/__init__`` imports this module before anything that
 costs time.
 
 The store is module-level so code that runs before the server exists, or that

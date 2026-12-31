@@ -16,10 +16,10 @@ from pydantic._internal._model_construction import ModelMetaclass
 from pydantic_core import PydanticUndefined
 from typing_extensions import ParamSpec
 
-from dreadnode.core.exceptions import safe_issubclass, warn_at_user_stacklevel
-from dreadnode.core.meta.context import Context
-from dreadnode.core.types.common import UNSET, AnyDict, Unset
-from dreadnode.core.util import clean_str, get_callable_name
+from autohunt.core.exceptions import safe_issubclass, warn_at_user_stacklevel
+from autohunt.core.meta.context import Context
+from autohunt.core.types.common import UNSET, AnyDict, Unset
+from autohunt.core.util import clean_str, get_callable_name
 
 P = ParamSpec("P")
 R = t.TypeVar("R")

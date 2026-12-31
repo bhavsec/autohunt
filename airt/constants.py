@@ -1,4 +1,4 @@
-"""Constants for Dreadnode SDK."""
+"""Constants for AutoHunt SDK."""
 
 from pathlib import Path
 

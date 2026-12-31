@@ -12,7 +12,7 @@ reserved in the schema for future use; current submissions land in `queued` dire
 commands are how you inspect, wait on, cancel, or retry that record without dropping into the
 App.
 
-Hosted Tinker jobs use a prebuilt training sandbox with the Dreadnode SDK and Tinker
+Hosted Tinker jobs use a prebuilt training sandbox with the AutoHunt SDK and Tinker
 installed together. The template build preserves the SDK’s locked dependency versions
 and checks that the SDK still imports after installing Tinker. You do not need to install
 Tinker in the hosted sandbox yourself.
@@ -22,22 +22,22 @@ Tinker in the hosted sandbox yourself.
 ## CLI lifecycle
 
 ```bash
-dn train list                         # in-flight and recent jobs
-dn train get <job-id>                 # resolved refs + status + metrics
-dn train wait <job-id>                # block until terminal state
-dn train logs <job-id>                # structured worker log entries
-dn train artifacts <job-id>           # outputs produced by the run
-dn train cancel <job-id>              # stop a queued or running job
+ah train list                         # in-flight and recent jobs
+ah train get <job-id>                 # resolved refs + status + metrics
+ah train wait <job-id>                # block until terminal state
+ah train logs <job-id>                # structured worker log entries
+ah train artifacts <job-id>           # outputs produced by the run
+ah train cancel <job-id>              # stop a queued or running job
 ```
 
 All subcommands accept `--json` to dump the raw response payload instead of a rendered summary.
-Full flag surface: [`dn train`](../../cli/train/index.md).
+Full flag surface: [`ah train`](../../cli/train/index.md).
 
 <a id="waiting"></a>
 
 ## Waiting
 
-`dn train wait <job-id>` polls until the job reaches a terminal state. Two flags bound the wait:
+`ah train wait <job-id>` polls until the job reaches a terminal state. Two flags bound the wait:
 
 - `--poll-interval-sec <float>` (default `5.0`) — how often to refresh.
 - `--timeout-sec <float>` (optional) — give up after this many wall-clock seconds.
@@ -46,14 +46,14 @@ The command exits non-zero when the final status is **anything other than `compl
 just `failed` or `cancelled`. If a timeout fires before the job is terminal, that too is a
 non-zero exit. Use this in CI to fail the step on anything that isn’t a clean finish.
 
-The same `--wait` flag on `dn train sft` and `dn train rl` submits and then enters the same poll
+The same `--wait` flag on `ah train sft` and `ah train rl` submits and then enters the same poll
 loop in one shot.
 
 <a id="logs"></a>
 
 ## Logs
 
-`dn train logs <job-id>` returns structured log entries — each line carries an ISO-8601
+`ah train logs <job-id>` returns structured log entries — each line carries an ISO-8601
 timestamp, a level (`debug`, `info`, `warning`, `error`), a message, and an optional `data`
 object. Pass `--json` for the raw payload. Logs persist on the job record and stay available
 after the job finishes.
@@ -66,7 +66,7 @@ This is the fastest path to a failure root cause. A job that settles to `failed`
 ## Cancellation
 
 ```bash
-dn train cancel <job-id>
+ah train cancel <job-id>
 ```
 
 Behavior depends on the job state:
@@ -86,7 +86,7 @@ Retry keeps the saved job config but clears metrics, artifact refs, and worker s
 re-queuing. It only applies to terminal jobs (`completed`, `failed`, `cancelled`).
 
 ```python
-from dreadnode.app.api.client import ApiClient
+from autohunt.app.api.client import ApiClient
 
 
 client = ApiClient("https://app.dreadnode.io", api_key="dn_...")
@@ -97,7 +97,7 @@ Retry is also available as a button on the App’s [Training view](../monitoring
 
 > **Note**
 >
-> `dn train retry` is not currently exposed on the CLI. Use the SDK or the App until it lands.
+> `ah train retry` is not currently exposed on the CLI. Use the SDK or the App until it lands.
 
 <a id="from-the-sdk"></a>
 
@@ -117,7 +117,7 @@ client.retry_training_job("acme", "research", job_id)
 `list_training_jobs` supports `page`, `page_size`, `status`, `backend`, `trainer_type`, and
 `project_ref` filters. `page_size` is capped at `100` — page through the list rather than
 asking for a larger window. The SDK does not ship a built-in `wait` helper; loop on
-`get_training_job` with a backoff if you need async SDK waiting, or lean on `dn train wait`.
+`get_training_job` with a backoff if you need async SDK waiting, or lean on `ah train wait`.
 
 <a id="from-the-app"></a>
 

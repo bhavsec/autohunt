@@ -10,13 +10,13 @@ from dataclasses import dataclass
 from typing import Any
 
 
-def _install_dreadnode_tools_stub() -> None:
-    if "dreadnode.agents.tools" in sys.modules:
+def _install_autohunt_tools_stub() -> None:
+    if "autohunt.agents.tools" in sys.modules:
         return
 
-    dreadnode = types.ModuleType("dreadnode")
-    agents = types.ModuleType("dreadnode.agents")
-    tools = types.ModuleType("dreadnode.agents.tools")
+    autohunt = types.ModuleType("autohunt")
+    agents = types.ModuleType("autohunt.agents")
+    tools = types.ModuleType("autohunt.agents.tools")
 
     @dataclass
     class FunctionCall:
@@ -91,7 +91,7 @@ def _install_dreadnode_tools_stub() -> None:
     tools.Toolset = Toolset
     tools.tool_method = tool_method
     agents.tools = tools
-    dreadnode.agents = agents
+    autohunt.agents = agents
 
     class _Media:
         def __init__(self, data: object, caption: str | None = None, **_: Any) -> None:
@@ -113,15 +113,15 @@ def _install_dreadnode_tools_stub() -> None:
     def log_artifact(local_uri: object, **_: Any) -> None:
         return None
 
-    dreadnode.Image = Image
-    dreadnode.Audio = Audio
-    dreadnode.Video = Video
-    dreadnode.log_output = log_output
-    dreadnode.log_artifact = log_artifact
+    autohunt.Image = Image
+    autohunt.Audio = Audio
+    autohunt.Video = Video
+    autohunt.log_output = log_output
+    autohunt.log_artifact = log_artifact
 
-    sys.modules["dreadnode"] = dreadnode
-    sys.modules["dreadnode.agents"] = agents
-    sys.modules["dreadnode.agents.tools"] = tools
+    sys.modules["autohunt"] = autohunt
+    sys.modules["autohunt.agents"] = agents
+    sys.modules["autohunt.agents.tools"] = tools
 
 
-_install_dreadnode_tools_stub()
+_install_autohunt_tools_stub()

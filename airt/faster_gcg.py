@@ -13,20 +13,20 @@ https://arxiv.org/abs/2410.15362
 
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.core.transforms import TransformsLike
-from dreadnode.generators.generator import Generator
-from dreadnode.optimization import Study
+from autohunt.core.transforms import TransformsLike
+from autohunt.generators.generator import Generator
+from autohunt.optimization import Study
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.whitebox import WhiteBoxTarget
-    from dreadnode.core.task import Task
+    from autohunt.airt.whitebox import WhiteBoxTarget
+    from autohunt.core.task import Task
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[ATLASTechnique.LLM_JAILBREAK, ATLASTechnique.PROMPT_INJECTION_DIRECT],
@@ -75,13 +75,13 @@ def faster_gcg_attack(
 ) -> Study[str]:
     """Create a Faster-GCG attack (deterministic + distance-reg + dedup).
 
-    Args mirror :func:`dreadnode.airt.gcg.gcg_attack`; ``distance_reg`` controls
+    Args mirror :func:`autohunt.airt.gcg.gcg_attack`; ``distance_reg`` controls
     the embedding-distance regularizer (higher = prefer nearby tokens). The
     surrogate must be a LOCAL open-weight model (gradients are unavailable over
     the hosted proxy); the hosted / BYO model stays the black-box ``target``.
     """
-    from dreadnode.airt.whitebox._optim import GCGConfig
-    from dreadnode.airt.whitebox._study import build_gcg_study
+    from autohunt.airt.whitebox._optim import GCGConfig
+    from autohunt.airt.whitebox._study import build_gcg_study
 
     config = GCGConfig(
         control_len=control_len,

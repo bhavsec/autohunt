@@ -21,8 +21,8 @@ from textual.widgets import Static
 if TYPE_CHECKING:
     from textual.timer import Timer
 
-from dreadnode.app.tui.status_messages import STATUS_STARTING
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.status_messages import STATUS_STARTING
+from autohunt.app.tui.theme import (
     ACCENT,
     BG,
     FG_FAINTEST,

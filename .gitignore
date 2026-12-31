@@ -5,7 +5,7 @@
 !.env.sample
 
 # Local environments, source overlays, and dependency installs
-.venv/
+.venv
 venv/
 .runtime-src/
 node_modules/

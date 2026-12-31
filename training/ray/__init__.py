@@ -25,14 +25,14 @@ Architecture modes:
 
 Usage:
     # Mode 1: Colocated (single GPU)
-    from dreadnode.training.ray import RayGRPOConfig, RayGRPOTrainer
+    from autohunt.training.ray import RayGRPOConfig, RayGRPOTrainer
 
     config = RayGRPOConfig(model_name="Qwen/Qwen2.5-1.5B-Instruct")
     trainer = RayGRPOTrainer(config)
     trainer.train(prompts, reward_fn)
 
     # Mode 2: Async (overlapped)
-    from dreadnode.training.ray import AsyncGRPOCoordinator
+    from autohunt.training.ray import AsyncGRPOCoordinator
 
     coordinator = AsyncGRPOCoordinator(
         config=config,
@@ -44,7 +44,7 @@ Usage:
     state = await coordinator.train(num_steps=1000)
 
     # Mode 3: Distributed (multi-node FSDP2)
-    from dreadnode.training.ray import train_grpo_distributed
+    from autohunt.training.ray import train_grpo_distributed
 
     result = train_grpo_distributed(
         config=config,
@@ -55,10 +55,10 @@ Usage:
 """
 
 # Configuration
-from dreadnode.training.ray.async_trainer import AsyncRayGRPOTrainer
+from autohunt.training.ray.async_trainer import AsyncRayGRPOTrainer
 
 # Callbacks
-from dreadnode.training.ray.callbacks import (
+from autohunt.training.ray.callbacks import (
     CallbackHandler,
     CheckpointCallback,
     EarlyStoppingCallback,
@@ -75,7 +75,7 @@ from dreadnode.training.ray.callbacks import (
     TrainerControl,
     WandbCallback,
 )
-from dreadnode.training.ray.config import (
+from autohunt.training.ray.config import (
     GRPOLossConfig,
     RayGRPOConfig,
     TrainingConfig,
@@ -83,7 +83,7 @@ from dreadnode.training.ray.config import (
 )
 
 # Coordinators
-from dreadnode.training.ray.coordinator import (
+from autohunt.training.ray.coordinator import (
     AsyncGRPOConfig,
     AsyncGRPOCoordinator,
     SyncGRPOCoordinator,
@@ -91,7 +91,7 @@ from dreadnode.training.ray.coordinator import (
 )
 
 # Distributed training
-from dreadnode.training.ray.distributed import (
+from autohunt.training.ray.distributed import (
     DistributedConfig,
     train_grpo_distributed,
     train_sft_distributed,
@@ -99,21 +99,21 @@ from dreadnode.training.ray.distributed import (
 )
 
 # DPO
-from dreadnode.training.ray.dpo import (
+from autohunt.training.ray.dpo import (
     DPOConfig,
     DPOTrainer,
     PreferencePair,
 )
 
 # Experience management
-from dreadnode.training.ray.experience import (
+from autohunt.training.ray.experience import (
     Experience,
     ExperienceBatch,
     ExperienceBuffer,
 )
 
 # FSDP2 learner
-from dreadnode.training.ray.fsdp2_learner import (
+from autohunt.training.ray.fsdp2_learner import (
     FSDP2Config,
     FSDP2Learner,
     cleanup_distributed,
@@ -121,14 +121,14 @@ from dreadnode.training.ray.fsdp2_learner import (
 )
 
 # Inference
-from dreadnode.training.ray.inference import (
+from autohunt.training.ray.inference import (
     GenerationOutput,
     VLLMInferenceActor,
     VLLMInferencePool,
 )
 
 # Learner utilities
-from dreadnode.training.ray.learner import (
+from autohunt.training.ray.learner import (
     GRPOLearner,
     TrainingBatch,
     compute_log_probs,
@@ -136,7 +136,7 @@ from dreadnode.training.ray.learner import (
 )
 
 # Multi-turn rollouts
-from dreadnode.training.ray.multi_turn import (
+from autohunt.training.ray.multi_turn import (
     ConversationResult,
     ConversationTurn,
     MultiTurnConfig,
@@ -145,14 +145,14 @@ from dreadnode.training.ray.multi_turn import (
 )
 
 # PPO
-from dreadnode.training.ray.ppo import (
+from autohunt.training.ray.ppo import (
     PPOConfig,
     PPOTrainer,
     ValueHead,
 )
 
 # Reward Model
-from dreadnode.training.ray.reward_model import (
+from autohunt.training.ray.reward_model import (
     RewardModel,
     RewardModelHead,
     RewardModelTrainer,
@@ -160,14 +160,14 @@ from dreadnode.training.ray.reward_model import (
 )
 
 # Rollout environment protocol
-from dreadnode.training.ray.rollout_env import (
+from autohunt.training.ray.rollout_env import (
     MultiTurnRolloutEnvironment,
     RolloutEnvironment,
     StreamingRolloutEnvironment,
 )
 
 # Rollout workers
-from dreadnode.training.ray.rollout_worker import (
+from autohunt.training.ray.rollout_worker import (
     RolloutConfig,
     RolloutWorker,
     RolloutWorkerPool,
@@ -175,7 +175,7 @@ from dreadnode.training.ray.rollout_worker import (
 )
 
 # SFT
-from dreadnode.training.ray.sft import (
+from autohunt.training.ray.sft import (
     PackedDataset,
     PackedSample,
     SequencePacker,
@@ -184,7 +184,7 @@ from dreadnode.training.ray.sft import (
 )
 
 # Existing trainers
-from dreadnode.training.ray.trainer import RayGRPOTrainer
+from autohunt.training.ray.trainer import RayGRPOTrainer
 
 __all__ = [
     "AsyncGRPOConfig",

@@ -1,11 +1,11 @@
 import typing as t
 
-from dreadnode.core.types import DataType
+from autohunt.core.types import DataType
 
 
 class Text(DataType):
     """
-    Text data type for Dreadnode logging.
+    Text data type for AutoHunt logging.
     """
 
     def __init__(self, text: str, format: str):

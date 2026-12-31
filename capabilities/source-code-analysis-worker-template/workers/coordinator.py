@@ -51,7 +51,7 @@ import typing as t
 from pathlib import Path
 from uuid import uuid4
 
-from dreadnode.capabilities.worker import EventEnvelope, RuntimeClient, Worker
+from autohunt.capabilities.worker import EventEnvelope, RuntimeClient, Worker
 from loguru import logger
 
 # ── Configuration ────────────────────────────────────────────────────────

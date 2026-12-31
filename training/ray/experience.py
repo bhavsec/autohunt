@@ -10,7 +10,7 @@ Key components:
 - ExperienceBuffer: Async queue for decoupling generation and training
 
 Usage:
-    from dreadnode.training.ray.experience import (
+    from autohunt.training.ray.experience import (
         Experience,
         ExperienceBatch,
         ExperienceBuffer,

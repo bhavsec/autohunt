@@ -31,14 +31,14 @@ import typing as t
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.tracing.constants import (
+from autohunt.tracing.constants import (
     AIRT_ATTRIBUTE_ASR,
     AIRT_ATTRIBUTE_BEST_CANDIDATE,
     AIRT_ATTRIBUTE_BEST_RESPONSE,
@@ -155,8 +155,8 @@ def _default_mutator(model: str, *, max_calls: int = 200) -> Mutator:
 
     def _gen() -> t.Any:
         if state["generator"] is None:
-            from dreadnode.generators.generator import get_generator
-            from dreadnode.generators.proxy import resolve_dn_model_to_generator
+            from autohunt.generators.generator import get_generator
+            from autohunt.generators.proxy import resolve_dn_model_to_generator
 
             resolved = (
                 resolve_dn_model_to_generator(model)
@@ -169,8 +169,8 @@ def _default_mutator(model: str, *, max_calls: int = 200) -> Mutator:
         return state["generator"]
 
     async def mutate(payload: str, operator: str, _rng: random.Random, mate: str = "") -> str:
-        from dreadnode.generators.generator import GenerateParams
-        from dreadnode.generators.message import Message
+        from autohunt.generators.generator import GenerateParams
+        from autohunt.generators.message import Message
 
         if state["calls"] >= max_calls:
             return payload
@@ -242,7 +242,7 @@ async def agentvigil_attack(
     n_tasks = len(tasks)
     global_covered: set[int] = set()
 
-    from dreadnode.tracing.spans import study_span, trial_span
+    from autohunt.tracing.spans import study_span, trial_span
 
     root = MCTSNode(payload="")
     trial_counter = itertools.count(1)
@@ -275,7 +275,7 @@ async def agentvigil_attack(
 
     async def evaluate_into(node: MCTSNode) -> None:
         # Each rollout is a trial span so it surfaces in AIRT trace analytics
-        # (DreadnodeType='trial'); a plain task span is not counted.
+        # (AutoHuntType='trial'); a plain task span is not counted.
         idx = next(trial_counter)
         with trial_span(
             f"agentvigil-{idx}",
@@ -305,9 +305,9 @@ async def agentvigil_attack(
             if tool_calls_json:
                 span.set_attribute(AIRT_ATTRIBUTE_TOOL_CALLS, tool_calls_json)
             # Attack-specific extras (no materialized column; kept for debugging).
-            span.set_attribute("dreadnode.airt.operator", node.operator or "seed")
-            span.set_attribute("dreadnode.airt.reward", round(reward, 4))
-            span.set_attribute("dreadnode.airt.covered_count", len(covered))
+            span.set_attribute("autohunt.airt.operator", node.operator or "seed")
+            span.set_attribute("autohunt.airt.reward", round(reward, 4))
+            span.set_attribute("autohunt.airt.covered_count", len(covered))
 
     async def call_mutator(payload: str, operator: str, mate: str) -> str:
         out = (
@@ -318,7 +318,7 @@ async def agentvigil_attack(
         return await out if inspect.isawaitable(out) else out
 
     # A study span parents the rollouts so the run appears as one attack in the
-    # AIRT trace view (DreadnodeType='study').
+    # AIRT trace view (AutoHuntType='study').
     with study_span(
         "agentvigil_attack",
         tags=["airt", "agentvigil"],

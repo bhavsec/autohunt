@@ -6,20 +6,20 @@ Source: [https://docs.dreadnode.io/capabilities/workflows/](https://docs.dreadno
 
 > Multi-step agent pipelines written as Python functions — the graph is derived from your type annotations, not drawn.
 
-Describe the pipeline you want in the Dreadnode TUI, or write it directly as Python:
+Describe the pipeline you want in the AutoHunt TUI, or write it directly as Python:
 
 ```text
 Add a workflow named review to this capability. It should ask the existing
 reviewer agent to review a target, then return the verdict.
 ```
 
-The Dreadnode agent writes the workflow module and manifest entry for you. Review the generated Python
+The AutoHunt agent writes the workflow module and manifest entry for you. Review the generated Python
 before running it: event types define the graph, while function bodies define the work.
 
 The bundled `creating-capabilities` skill includes small Python examples for a sequence, fan-out and
-join, fixed fork, exclusive branch, and typed agent output. Ask `dn` to adapt one into your capability
+join, fixed fork, exclusive branch, and typed agent output. Ask `ah` to adapt one into your capability
 and test it. The plain Python examples run through `WorkflowHost` without a platform connection or
-model credentials; `dn workflow run --local` creates a platform run and still needs platform access.
+model credentials; `ah workflow run --local` creates a platform run and still needs platform access.
 
 **workflows/review.py**
 
@@ -27,7 +27,7 @@ model credentials; `dn workflow run --local` creates a platform run and still ne
 from pydantic import BaseModel
 
 
-from dreadnode.workflows import Ctx, StartEvent, StopEvent, Workflow, WorkflowEvent
+from autohunt.workflows import Ctx, StartEvent, StopEvent, Workflow, WorkflowEvent
 
 
 
@@ -89,18 +89,18 @@ the SDK does not auto-discover `workflows/`.
 Workflows is available in public beta for all organizations, including self-hosted deployments.
 Open **Workflows** in the navigation to browse definitions and runs.
 
-You need the [Dreadnode CLI configured](../../getting-started/authentication/index.md), a project UUID, and the agents
+You need the [AutoHunt CLI configured](../../getting-started/authentication/index.md), a project UUID, and the agents
 named by your workflow. A remote run also needs the UUID of a runtime in that project. Use
-`dn runtime list --json` to list runtimes.
+`ah runtime list --json` to list runtimes.
 
 Compile without uploading while you iterate:
 
 ```bash
-dn capability push . --skip-upload
+ah capability push . --skip-upload
 ```
 
-`dn capability validate` checks the capability structure, but workflow compilation happens during
-`dn capability push`, including `--skip-upload`. The compiler checks the graph and reports every problem
+`ah capability validate` checks the capability structure, but workflow compilation happens during
+`ah capability push`, including `--skip-upload`. The compiler checks the graph and reports every problem
 in one pass.
 
 Definitions belong to your organization, while runs belong to one workspace and project. A run and every
@@ -136,7 +136,7 @@ the run page and, when it calls `ctx.agent()`, its own agent session.
 from pydantic import BaseModel
 
 
-from dreadnode.workflows import Collect, Ctx, StartEvent, StopEvent, Workflow, WorkflowEvent
+from autohunt.workflows import Collect, Ctx, StartEvent, StopEvent, Workflow, WorkflowEvent
 
 
 
@@ -264,12 +264,12 @@ model at compile time, so a typo is a build error rather than a run named `{targ
 Push the capability, then copy the definition and runtime UUIDs from the JSON output:
 
 ```bash
-dn capability push .
-dn workflow definitions --name review --json
-dn runtime list --json
+ah capability push .
+ah workflow definitions --name review --json
+ah runtime list --json
 
 
-dn workflow run <definition-uuid> \
+ah workflow run <definition-uuid> \
   --project-id <project-uuid> \
   --runtime-id <runtime-uuid> \
   --input target=packages/api
@@ -284,12 +284,12 @@ agent runtime:
 
 ```bash
 # Terminal 1
-dn capability install .
-dn serve
+ah capability install .
+ah serve
 
 
 # Terminal 2
-dn workflow run <definition-uuid> \
+ah workflow run <definition-uuid> \
   --project-id <project-uuid> \
   --input target=packages/api \
   --local \
@@ -312,7 +312,7 @@ against the pushed definition before it starts. The run exits if you stop the CL
 
 ## Monitoring a run
 
-Open **Workflows** in the Dreadnode app to inspect the compiled graph, node status, agent output, and
+Open **Workflows** in the AutoHunt app to inspect the compiled graph, node status, agent output, and
 agent sessions created by each step. The definition page aggregates runs; a run page shows one execution.
 
 The page opens on the project you last used in the workspace, or its default project. Switch
@@ -341,8 +341,8 @@ changed external state.
 The CLI exposes the same run state:
 
 ```bash
-dn workflow status <run-uuid>
-dn workflow list --project-id <project-uuid>
+ah workflow status <run-uuid>
+ah workflow list --project-id <project-uuid>
 ```
 
 <a id="agent-output"></a>
@@ -365,7 +365,7 @@ when the session is created, and items retain their attribution if the session i
 
 ## Compilation errors
 
-`dn capability push` compiles before it uploads and reports **every** problem it finds, not just the
+`ah capability push` compiles before it uploads and reports **every** problem it finds, not just the
 first:
 
 ```plaintext
@@ -393,8 +393,8 @@ Every span an agent emits during a workflow carries two extra attributes:
 
 | Attribute | Value |
 | --- | --- |
-| `dreadnode.workflow.run.id` | The run |
-| `dreadnode.workflow.unit` | The step and its fan-out instance, e.g. `specialist:3:0` |
+| `autohunt.workflow.run.id` | The run |
+| `autohunt.workflow.unit` | The step and its fan-out instance, e.g. `specialist:3:0` |
 
 So “every span this run produced” is one filter, and per-instance latency across a
 fan-out is a group-by. Workflow steps do not emit spans of their own — step timing

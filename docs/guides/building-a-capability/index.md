@@ -21,9 +21,9 @@ Tell the platform agent what you’d like packaged. It runs a short research pas
 
 ·web\_searchOWASP MASVS MASTG Android app security testing static analysis
 
-·readbuiltin\_capabilities/dreadnode/capability.yaml
+·readbuiltin\_capabilities/autohunt/capability.yaml
 
-Got it — you want a reusable Dreadnode capability for Android APK vulnerability hunting at scale, not just one-off APK reversing. I treated this as a ship-it capability request, so I did **Phase 1: Gather & Propose only** and did not write files yet.
+Got it — you want a reusable AutoHunt capability for Android APK vulnerability hunting at scale, not just one-off APK reversing. I treated this as a ship-it capability request, so I did **Phase 1: Gather & Propose only** and did not write files yet.
 
 **PREMISE:** build an `android-apk-vuln-hunter` capability that batch-triages APKs with OWASP MASVS/MASTG groundings, surfaces semantic logic bugs that rule-based scanners miss, and ships skills for corpus prep, targeted assessment, and scanner baselines.
 
@@ -35,7 +35,7 @@ Got it — you want a reusable Dreadnode capability for Android APK vulnerabilit
 
 That **changes the center of gravity** a lot. I would not make MobSF/APKHunt-style scanner aggregation the main capability anymore. For your goal, the capability should be an agentic semantic vulnerability discovery pipeline — corpus-scale APK inventory, targeted assessment with `jadx`/`apktool`/`semgrep`, and triage skills that grade findings by impact, not by signature count.
 
-@dreadnode · dreadnode sessionOpus 4 (Medium)
+@autohunt · autohunt sessionOpus 4 (Medium)
 
 ^A agent^O show more^K model^⇧K reasoning
 
@@ -47,7 +47,7 @@ That **changes the center of gravity** a lot. I would not make MobSF/APKHunt-sty
 
 > **What you're trading**
 >
-> You’re spending a few minutes of conversation in exchange for an installable artifact your whole team can `dn capability install <org>/<name>`. The agent does the manifest, the skills, the checks, the validation, and the push — you steer the brief.
+> You’re spending a few minutes of conversation in exchange for an installable artifact your whole team can `ah capability install <org>/<name>`. The agent does the manifest, the skills, the checks, the validation, and the push — you steer the brief.
 
 The hero above walks the first phase end to end; here’s what happens behind each beat and how to steer it.
 
@@ -63,7 +63,7 @@ If the framing matches your intent, approve. If not, redirect with one sentence.
 
 > **Sometimes the answer is install, not build**
 >
-> If the catalog check surfaces a public capability that already does your job, the agent will say so. Don’t build parallel infrastructure when `dn capability install <org>/<name>` is one command away.
+> If the catalog check surfaces a public capability that already does your job, the agent will say so. Don’t build parallel infrastructure when `ah capability install <org>/<name>` is one command away.
 
 <a id="approve"></a>
 
@@ -99,7 +99,7 @@ A short approval is enough. The agent re-opens the capability skill’s own refe
 
 ·bashdn capability install ./android-apk-research
 
-Built, validated, and installed `android-apk-research` at `~/.dreadnode/capabilities/android-apk-research` → `./android-apk-research`. Manifest checks pass, scripts compile, the tool answers `--help`. Ready to load.
+Built, validated, and installed `android-apk-research` at `~/.autohunt/capabilities/android-apk-research` → `./android-apk-research`. Manifest checks pass, scripts compile, the tool answers `--help`. Ready to load.
 
 What lands on disk is a single self-contained directory:
 
@@ -115,7 +115,7 @@ android-apk-research/
 
 └── tools/Python functions, exposed to the agent
 
-“Installed” means more than “files exist.” Before the agent stops, it runs the validation chain on what it wrote — `python3 -m py_compile` on the scripts, `dn capability validate ./<name> --strict` on the manifest, and a quick `--help` execution on at least one tool against a fixture. The final `dn capability install ./<name>` symlinks the source directory into `~/.dreadnode/capabilities/` so the runtime discovers it on the next load — and so your edits to the source pick up live, no re-install needed.
+“Installed” means more than “files exist.” Before the agent stops, it runs the validation chain on what it wrote — `python3 -m py_compile` on the scripts, `ah capability validate ./<name> --strict` on the manifest, and a quick `--help` execution on at least one tool against a fixture. The final `ah capability install ./<name>` symlinks the source directory into `~/.autohunt/capabilities/` so the runtime discovers it on the next load — and so your edits to the source pick up live, no re-install needed.
 
 Most of the time the agent runs install as the last step on its own. If it stops at “built and validated” without installing, ask it to — *install it* is enough.
 
@@ -203,20 +203,20 @@ Once the capability is doing what you want, push it to the registry so teammates
 
 ·bashdn capability push ./android-apk-research
 
-Pushed `acme/[email protected]` (sha256:8c2a…). Visibility is **org-only** — anyone in `acme` can `dn capability install acme/[email protected]`. Add `--publish` if you want it in the public catalog.
+Pushed `acme/[email protected]` (sha256:8c2a…). Visibility is **org-only** — anyone in `acme` can `ah capability install acme/[email protected]`. Add `--publish` if you want it in the public catalog.
 
 Three things to know about what just happened:
 
 - **Versions are immutable.** Once `0.2.0` is on the registry, that bundle never changes. Iterating after a push means bumping to `0.2.1` and pushing again — the old version stays installable for anyone pinned to it.
-- **Visibility is per name, not per version.** Private to your org by default. `--publish` flips the whole capability family into the public Dreadnode catalog; `dn capability unpublish <name>` flips it back. There is no per-team or per-workspace scope — it’s org-only or public.
-- **Anyone pulling from the registry gets a validated, frozen snapshot.** The push runs the same `dn capability validate` your agent did locally, and the manifest paths it references must exist on disk or the push fails.
+- **Visibility is per name, not per version.** Private to your org by default. `--publish` flips the whole capability family into the public AutoHunt catalog; `ah capability unpublish <name>` flips it back. There is no per-team or per-workspace scope — it’s org-only or public.
+- **Anyone pulling from the registry gets a validated, frozen snapshot.** The push runs the same `ah capability validate` your agent did locally, and the manifest paths it references must exist on disk or the push fails.
 
 If you prefer the keyboard:
 
 ```bash
-dn capability push ./android-apk-research              # private to your org
-dn capability push ./android-apk-research --publish    # public catalog
-dn capability install acme/[email protected]
+ah capability push ./android-apk-research              # private to your org
+ah capability push ./android-apk-research --publish    # public catalog
+ah capability install acme/[email protected]
 ```
 
 See [Publishing](../../capabilities/publishing/index.md) for the full visibility model, `--force` rules, and SDK push, and [Installing](../../capabilities/installing/index.md) for the three install paths (local symlink, frozen copy, registry pull).

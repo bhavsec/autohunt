@@ -82,7 +82,7 @@ accuracy, reward, and learning rate, so you can scrub through the full run.
 
 ## Actions
 
-**Cancel** — same behavior as [`dn train cancel`](../running/index.md#cancellation). Queued jobs
+**Cancel** — same behavior as [`ah train cancel`](../running/index.md#cancellation). Queued jobs
 flip to `cancelled` immediately; running jobs enter a cancel-requested state until the worker
 finishes cleanup.
 

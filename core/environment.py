@@ -1,7 +1,7 @@
 """Agent execution environments.
 
 ``Environment`` is the abstract base class; ``TaskEnvironment`` is the
-platform-backed implementation for running hosted Dreadnode tasks, and
+platform-backed implementation for running hosted AutoHunt tasks, and
 ``LocalComposeEnvironment`` is the self-hosted variant for users who
 already have a ``docker-compose.yaml`` describing the services their
 agent needs to reach.
@@ -16,10 +16,10 @@ import typing as t
 from abc import ABC, abstractmethod
 from pathlib import Path
 
-from dreadnode.core.templating import render_task_instruction
+from autohunt.core.templating import render_task_instruction
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.app.api.client import ApiClient
 
 T = t.TypeVar("T")
 
@@ -138,10 +138,10 @@ class TaskEnvironment(Environment):
         model_overrides: dict[str, str] | None = None,
         timeout_sec: int | None = None,
     ) -> None:
-        # Accept either an ApiClient or a configured Dreadnode instance. `dn.configure()`
-        # returns a Dreadnode (whose `.api` is the ApiClient); the environment endpoints
+        # Accept either an ApiClient or a configured AutoHunt instance. `dn.configure()`
+        # returns a AutoHunt (whose `.api` is the ApiClient); the environment endpoints
         # (create_environment, ...) live on the ApiClient, so resolve `.api` when a
-        # Dreadnode-like object is passed. This is what the cookbook notebooks do
+        # AutoHunt-like object is passed. This is what the cookbook notebooks do
         # (`api = dn.configure(...); TaskEnvironment(api, ...)`).
         if not hasattr(api_client, "create_environment") and hasattr(api_client, "api"):
             api_client = api_client.api
@@ -230,7 +230,7 @@ class TaskEnvironment(Environment):
         yet. Treat that 404 as "still provisioning" and keep polling until the
         deadline instead of aborting a provision that will succeed.
         """
-        from dreadnode.app.api.client import NotFoundError
+        from autohunt.app.api.client import NotFoundError
 
         interval = 1.0
         deadline = asyncio.get_event_loop().time() + deadline_sec

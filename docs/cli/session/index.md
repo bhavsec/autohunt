@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/session/](https://docs.dreadnode.io/cli/s
 > Browse, inspect, and export agent session trajectories.
 
 ```bash
-$ dn session <command>
+$ ah session <command>
 ```
 
 Browse, inspect, and export agent session trajectories — the record of what an agent did during a run.
@@ -16,7 +16,7 @@ Browse, inspect, and export agent session trajectories — the record of what an
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="list"></a>
 
@@ -25,7 +25,7 @@ Browse, inspect, and export agent session trajectories — the record of what an
 *Aliases: `ls`*
 
 ```bash
-$ dn session list
+$ ah session list
 ```
 
 Show sessions in your workspace.
@@ -44,17 +44,17 @@ Show sessions in your workspace.
 ## get
 
 ```bash
-$ dn session get <session-id>
+$ ah session get <session-id>
 ```
 
 Show session metadata, identity, and rollup usage in a single panel.
 
 For the actual trajectory data (messages, tool calls, observations) use
-`dn session export`.
+`ah session export`.
 
 **Options**
 
-- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
 - `--json` *(default `False`)* — Output as JSON.
 
 <a id="export"></a>
@@ -62,7 +62,7 @@ For the actual trajectory data (messages, tool calls, observations) use
 ## export
 
 ```bash
-$ dn session export <session-id>
+$ ah session export <session-id>
 ```
 
 Export the session’s trajectory in a portable format.
@@ -70,13 +70,13 @@ Export the session’s trajectory in a portable format.
 By default writes an ATIF v1.7 JSON document to
 `./session-<id>.<format>.json`. Pass `--format openai` for a Chat
 Completions `messages` array, `--format native` for a
-Dreadnode-native bundle that includes session metadata, transcript
+AutoHunt-native bundle that includes session metadata, transcript
 messages, and ClickHouse events, `--output -` (or `--json`) to
 stream to stdout.
 
 **Options**
 
-- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
 - `--format` *(default `atif`)* — Export format. `atif` (default), `openai`, or `native`. *[choices: atif, openai, native]*
 - `--output`, `-o` — Output path. `-` writes to stdout.
 - `--include-compacted` *(default `False`)* — Include compacted history. Default excludes it.
@@ -87,14 +87,14 @@ stream to stdout.
 ## archive
 
 ```bash
-$ dn session archive <session-id>
+$ ah session archive <session-id>
 ```
 
 Archive a session. Idempotent — re-archiving is a no-op.
 
 **Options**
 
-- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
 - `--json` *(default `False`)* — Output as JSON.
 
 <a id="unarchive"></a>
@@ -102,14 +102,14 @@ Archive a session. Idempotent — re-archiving is a no-op.
 ## unarchive
 
 ```bash
-$ dn session unarchive <session-id>
+$ ah session unarchive <session-id>
 ```
 
 Restore an archived session. Idempotent.
 
 **Options**
 
-- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
 - `--json` *(default `False`)* — Output as JSON.
 
 <a id="freeze"></a>
@@ -117,14 +117,14 @@ Restore an archived session. Idempotent.
 ## freeze
 
 ```bash
-$ dn session freeze <session-id>
+$ ah session freeze <session-id>
 ```
 
 Freeze a session. No new messages can be appended; there is no thaw.
 
 **Options**
 
-- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
 - `--yes`, `-y` *(default `False`)* — Skip the confirmation prompt.
 - `--json` *(default `False`)* — Output as JSON.
 
@@ -133,7 +133,7 @@ Freeze a session. No new messages can be appended; there is no thaw.
 ## share
 
 ```bash
-$ dn session share <session-id>
+$ ah session share <session-id>
 ```
 
 Show an unlisted session in workspace lists. Cannot be undone.
@@ -142,7 +142,7 @@ Workspace members can already read the session by ID; this changes discovery.
 
 **Options**
 
-- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
 - `--yes`, `-y` *(default `False`)* — Skip the confirmation prompt.
 - `--json` *(default `False`)* — Output as JSON.
 
@@ -151,14 +151,14 @@ Workspace members can already read the session by ID; this changes discovery.
 ## rename
 
 ```bash
-$ dn session rename <session-id> <title>
+$ ah session rename <session-id> <title>
 ```
 
 Rename a session.
 
 **Options**
 
-- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
 - `<title>`, `--title` *(**Required**)* — New session title (max 255 chars).
 - `--json` *(default `False`)* — Output as JSON.
 
@@ -169,7 +169,7 @@ Rename a session.
 *Aliases: `rm`*
 
 ```bash
-$ dn session delete <session-id>
+$ ah session delete <session-id>
 ```
 
 Permanently delete a session and its transcript.
@@ -178,5 +178,5 @@ Sessions referenced by evaluations cannot be deleted.
 
 **Options**
 
-- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+- `<session-id>`, `--session-id` *(**Required**)* — Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
 - `--yes`, `-y` *(default `False`)* — Skip the confirmation prompt.

@@ -12,8 +12,8 @@ Launch a hosted evaluation, watch it run, and drill into a failing sample — al
 
 ## Prerequisites
 
-- The Dreadnode CLI authenticated (`dn login`) — see [Authentication](../../getting-started/authentication/index.md)
-- A [published task](../tasks/index.md) (scaffold with `dn task init`, validate, then `dn task push`)
+- The AutoHunt CLI authenticated (`ah login`) — see [Authentication](../../getting-started/authentication/index.md)
+- A [published task](../tasks/index.md) (scaffold with `ah task init`, validate, then `ah task push`)
 - A model identifier like `openai/gpt-4.1-mini`
 
 <a id="1-launch-the-evaluation"></a>
@@ -21,7 +21,7 @@ Launch a hosted evaluation, watch it run, and drill into a failing sample — al
 ## 1. Launch the evaluation
 
 ```bash
-dn evaluation create flag-file-check \
+ah evaluation create flag-file-check \
   --task [email protected] \
   --model openai/gpt-4.1-mini \
   --concurrency 1 \
@@ -36,7 +36,7 @@ up the runtime and task sandboxes after every terminal outcome.
 ## 2. Check overall results
 
 ```bash
-dn evaluation get 9ab81fc1
+ah evaluation get 9ab81fc1
 ```
 
 ```plaintext
@@ -65,8 +65,8 @@ UUID prefix matching works everywhere — the first 8 characters are enough.
 ## 3. List samples and read a transcript
 
 ```bash
-dn evaluation list-samples 9ab81fc1
-dn evaluation get-transcript 9ab81fc1/75e4914f
+ah evaluation list-samples 9ab81fc1
+ah evaluation get-transcript 9ab81fc1/75e4914f
 ```
 
 `list-samples` shows status, task, and duration per sample. `get-transcript` returns the full
@@ -78,8 +78,8 @@ agent conversation — every user message, assistant response, and tool call. Sa
 ## 4. Debug a failure
 
 ```bash
-dn evaluation list-samples 9ab81fc1 --status failed
-dn evaluation get-sample 9ab81fc1/75e4914f
+ah evaluation list-samples 9ab81fc1 --status failed
+ah evaluation get-sample 9ab81fc1/75e4914f
 ```
 
 `get-sample` adds the lifecycle breakdown — when the item was queued, provisioned, started, and
@@ -94,17 +94,17 @@ by the evaluation instead of connecting to the task environment after completion
 
 ```bash
 # requeue failed, timed-out, and errored samples
-dn evaluation retry 9ab81fc1
+ah evaluation retry 9ab81fc1
 
 
 # or launch a new evaluation with a different model
-dn evaluation create flag-file-check-v2 \
+ah evaluation create flag-file-check-v2 \
   --task [email protected] \
   --model openai/o4-mini \
   --wait
 
 
-dn evaluation compare 9ab81fc1 b2c34de5
+ah evaluation compare 9ab81fc1 b2c34de5
 ```
 
 <a id="what-to-reach-for-next"></a>
@@ -116,4 +116,4 @@ dn evaluation compare 9ab81fc1 b2c34de5
 - Run many variants of the same task → [Inputs](../inputs/index.md)
 - Automate runs in CI or source-control them → [Running evaluations](../running/index.md)
 - Watch a long run live → [Monitoring evaluations](../monitoring/index.md)
-- Browse every CLI command and flag → [`dn evaluation`](../../cli/evaluation/index.md)
+- Browse every CLI command and flag → [`ah evaluation`](../../cli/evaluation/index.md)

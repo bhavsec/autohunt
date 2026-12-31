@@ -9,8 +9,8 @@ Provides:
 - Server config types aligned with the capability spec
 """
 
-from dreadnode.agents.mcp.client import MCPClient, mcp
-from dreadnode.agents.mcp.config import (
+from autohunt.agents.mcp.client import MCPClient, mcp
+from autohunt.agents.mcp.config import (
     DEFAULT_HTTP_TIMEOUT,
     DEFAULT_INIT_TIMEOUT,
     DEFAULT_SSE_READ_TIMEOUT,
@@ -24,7 +24,7 @@ from dreadnode.agents.mcp.config import (
     StdioServerConfig,
     Transport,
 )
-from dreadnode.agents.mcp.server import as_mcp
+from autohunt.agents.mcp.server import as_mcp
 
 __all__ = [
     "DEFAULT_HTTP_TIMEOUT",
@@ -50,11 +50,11 @@ __all__ = [
 def __getattr__(name: str) -> object:
     """Lazy import for optional components."""
     if name == "FileTokenStorage":
-        from dreadnode.agents.mcp.auth import FileTokenStorage
+        from autohunt.agents.mcp.auth import FileTokenStorage
 
         return FileTokenStorage
     if name == "create_oauth_provider":
-        from dreadnode.agents.mcp.auth import create_oauth_provider
+        from autohunt.agents.mcp.auth import create_oauth_provider
 
         return create_oauth_provider
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

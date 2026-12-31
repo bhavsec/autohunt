@@ -1,8 +1,8 @@
 """Secret discovery commands.
 
 Read-only wrapper around the user-secrets API so agents can enumerate
-candidate values for ``--secret`` on commands like ``dn evaluation create``
-and ``dn runtime start``. Mutation (create/delete/rotate) lives in the TUI
+candidate values for ``--secret`` on commands like ``ah evaluation create``
+and ``ah runtime start``. Mutation (create/delete/rotate) lives in the TUI
 secrets screen and the platform web app — keeping the CLI surface narrow
 avoids exposing raw secret values via prompts.
 """
@@ -11,8 +11,8 @@ import typing as t
 
 import cyclopts
 
-from dreadnode.app.cli.args import PlatformArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformArgs
+from autohunt.app.cli.shared import (
     _fmt_timestamp,
     _jsonable,
     _print_json,

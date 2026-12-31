@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/capabilities/engines/](https://docs.dreadnode
 
 > Delegate an agent loop to a foreign harness like Claude Code while keeping sessions, evaluation, optimization, and governance.
 
-An **engine** owns an agent’s loop — the part that turns a goal into generation and tool calls. The default engine is `native` (the in-process Dreadnode loop). Setting `engine: claude-code` delegates the loop to [Claude Code](https://docs.claude.com/en/docs/claude-code) while everything above the loop — sessions, the chat UI, evaluation, optimization, policy, and telemetry — keeps working, because the agent is still a first-class agent.
+An **engine** owns an agent’s loop — the part that turns a goal into generation and tool calls. The default engine is `native` (the in-process AutoHunt loop). Setting `engine: claude-code` delegates the loop to [Claude Code](https://docs.claude.com/en/docs/claude-code) while everything above the loop — sessions, the chat UI, evaluation, optimization, policy, and telemetry — keeps working, because the agent is still a first-class agent.
 
 The throughline: bring a harness you already like onto the platform and make it evaluable, optimizable, session-backed, and governed — not a one-off integration.
 
@@ -26,7 +26,7 @@ That one line is the whole change. The capability, its skills, and the way you p
 
 > **Note**
 >
-> `claude-code` needs the Claude Agent SDK and the `claude` CLI on PATH in the runtime: `pip install "dreadnode[claude-code]"`. The platform’s runtime image already includes both.
+> `claude-code` needs the Claude Agent SDK and the `claude` CLI on PATH in the runtime: `pip install "autohunt[claude-code]"`. The platform’s runtime image already includes both.
 
 <a id="two-ways-to-run-a-foreign-harness"></a>
 
@@ -99,7 +99,7 @@ If a policy needs something the engine can’t enforce, the runtime **refuses** 
 A `claude-code` agent is evaluated with the **same** tooling as a native agent. If your capability’s agent declares `engine: claude-code`, a managed evaluation already runs it on that engine. To override the engine at evaluation time (or to evaluate a model without a capability), pass `--engine`:
 
 ```bash
-dn evaluation create my-eval \
+ah evaluation create my-eval \
   --capability [email protected] --agent-name coder \
   --model claude-sonnet-4-5 \
   --engine claude-code \

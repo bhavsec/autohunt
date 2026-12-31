@@ -8,9 +8,9 @@ awareness.  Falls back to pathlib.glob when rg is not installed.
 import typing as t
 from pathlib import Path
 
-from dreadnode.agents.tools import tool
-from dreadnode.app.paths import resolve_local_path
-from dreadnode.tools._ripgrep import find_rg, run_rg
+from autohunt.agents.tools import tool
+from autohunt.app.paths import resolve_local_path
+from autohunt.tools._ripgrep import find_rg, run_rg
 
 MAX_RESULTS = 100
 """Hard cap on returned file paths."""

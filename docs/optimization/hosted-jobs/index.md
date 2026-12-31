@@ -12,7 +12,7 @@ after you review them. The CLI is the primary surface; the App exposes the same 
 and promotion.
 
 ```bash
-dn optimize submit \
+ah optimize submit \
   --model openai/gpt-4o-mini \
   --capability [email protected] \
   --agent-name assistant \
@@ -62,8 +62,8 @@ compromised job payload cannot escalate out of the optimization surface.
 
 ## Inputs
 
-The flags below are the ones most jobs pin. `dn optimize submit --help` and the
-[`dn optimize` reference](../../cli/optimize/index.md) cover the rest (naming, tagging, trace capture,
+The flags below are the ones most jobs pin. `ah optimize submit --help` and the
+[`ah optimize` reference](../../cli/optimize/index.md) cover the rest (naming, tagging, trace capture,
 reflection controls, polling).
 
 | Input | What it pins |
@@ -115,7 +115,7 @@ Three flags bound the search in different ways; the job stops at whichever hits 
 `--max-trials-without-improvement` is usually the most useful brake: it stops jobs that are
 circling without producing anything new.
 
-The full flag list lives on the auto-generated [`dn optimize` reference](../../cli/optimize/index.md).
+The full flag list lives on the auto-generated [`ah optimize` reference](../../cli/optimize/index.md).
 
 <a id="monitoring-a-running-job"></a>
 
@@ -124,13 +124,13 @@ The full flag list lives on the auto-generated [`dn optimize` reference](../../c
 Once a job exists, control-plane commands inspect different layers:
 
 ```bash
-dn optimize list                      # in-flight and recent jobs
-dn optimize get <job-id>              # saved config + status
-dn optimize wait <job-id>             # block until terminal
-dn optimize logs <job-id>             # what the loop is doing right now
-dn optimize artifacts <job-id>        # outputs worth reusing
-dn optimize cancel <job-id>
-dn optimize retry <job-id>            # rerun the same config, cleared state
+ah optimize list                      # in-flight and recent jobs
+ah optimize get <job-id>              # saved config + status
+ah optimize wait <job-id>             # block until terminal
+ah optimize logs <job-id>             # what the loop is doing right now
+ah optimize artifacts <job-id>        # outputs worth reusing
+ah optimize cancel <job-id>
+ah optimize retry <job-id>            # rerun the same config, cleared state
 ```
 
 `wait` exits non-zero when the job ends in `failed` or `cancelled`, which is what you want in CI.
@@ -151,7 +151,7 @@ A completed job says “the loop finished.” Before you do anything with it, ch
 - **Validation behavior** — if you passed `--val-dataset`, does the win hold on held-out data?
 - **Candidate summary** — is the new instruction block something you’d ship, or overfit noise?
 
-The App’s job detail view and `dn optimize artifacts` both expose the best candidate. The job
+The App’s job detail view and `ah optimize artifacts` both expose the best candidate. The job
 record also carries the saved config, which is what `retry` reruns against.
 
 <a id="promotion"></a>
@@ -164,7 +164,7 @@ in the best candidate can promote.
 
 Promotion lives in the App today — open the job, review the diff, publish. The same action is
 exposed on the platform API as `POST /org/{org}/ws/{workspace}/optimization/jobs/{job_id}/promote`,
-which you can call directly when you need scripted promotion. There is no `dn optimize promote`
+which you can call directly when you need scripted promotion. There is no `ah optimize promote`
 subcommand yet.
 
 Once promoted, the capability has a new pinned version. Rerun the relevant evaluations against
@@ -178,8 +178,8 @@ When the CLI isn’t the right place (notebooks, in-process pipelines), the `Api
 same endpoints:
 
 ```python
-from dreadnode.app.api import create_api_client
-from dreadnode.app.api.models import (
+from autohunt.app.api import create_api_client
+from autohunt.app.api.models import (
     CapabilityRef,
     CreateGEPAOptimizationJobRequest,
     DatasetRef,
@@ -187,7 +187,7 @@ from dreadnode.app.api.models import (
 )
 
 
-api = create_api_client()  # reads the profile from `dn login`
+api = create_api_client()  # reads the profile from `ah login`
 
 
 job = api.create_optimization_job(
@@ -209,7 +209,7 @@ print(job.id, job.status)
 ```
 
 `create_api_client()` returns the same platform API client the CLI uses — it reads the logged-in
-profile from `dn login` and picks up `--profile` if you pass one. `create_optimization_job`,
+profile from `ah login` and picks up `--profile` if you pass one. `create_optimization_job`,
 `get_optimization_job`, `list_optimization_jobs`, `list_optimization_job_logs`,
 `get_optimization_job_artifacts`, `cancel_optimization_job`, and `retry_optimization_job` all
 mirror their CLI counterparts. Prefer the CLI for interactive runs and CI; drop to the SDK when
@@ -219,14 +219,14 @@ you need the job to live inside a larger Python workflow.
 
 ### Submitting a `capability_env` job
 
-`dn optimize submit` handles both target kinds. The CLI infers `target_kind` from which
+`ah optimize submit` handles both target kinds. The CLI infers `target_kind` from which
 training-surface flag you pass: `--task` or `--task-dataset` make the job `capability_env`;
 `--dataset` makes it `capability_agent`. Exactly one is required.
 
 ```bash
-dn optimize submit \
+ah optimize submit \
   --model anthropic/claude-sonnet-4-6 \
-  --capability dreadnode/[email protected] \
+  --capability autohunt/[email protected] \
   --agent-name web-security \
   --task-dataset xbow-train@1 \
   --val-dataset xbow-val@1 \
@@ -259,7 +259,7 @@ job = api.create_optimization_job(
         "backend": "gepa",
         "target_kind": "capability_env",
         "model": "anthropic/claude-sonnet-4-6",
-        "capability_ref": {"name": "dreadnode/web-security", "version": "1.0.2"},
+        "capability_ref": {"name": "autohunt/web-security", "version": "1.0.2"},
         "agent_name": "web-security",
         "dataset_ref": {"name": "xbow-train", "version": "1"},
         "val_dataset_ref": {"name": "xbow-val", "version": "1"},

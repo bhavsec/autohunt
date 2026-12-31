@@ -289,7 +289,7 @@ class TestFetchesAreGuarded:
     def test_node_24_floor_and_sealed_browser_guard(self) -> None:
         assert "setup_24.x" in INSTALL_SCRIPT
         assert "setup_22.x" not in INSTALL_SCRIPT
-        assert "${DREADNODE_CAPABILITY_INSTALL:-}" in INSTALL_SCRIPT
+        assert "${AUTOHUNT_CAPABILITY_INSTALL:-}" in INSTALL_SCRIPT
         assert '!= "sealed"' in INSTALL_SCRIPT
 
 
@@ -465,7 +465,7 @@ if [ "${BROWSER_FAIL:-0}" = 1 ]; then exit 1; fi
         "opt/burp/burpsuite.jar",
         "git/fireprox/fire.py",
         "git/fireprox/requirements.txt",
-        "git/fireprox/.dreadnode-deps-installed",
+        "git/fireprox/.autohunt-deps-installed",
         "git/archivealchemist/archive-alchemist.py",
         "skills/caido-mode/package.json",
         "skills/caido-mode/node_modules/complete",
@@ -549,15 +549,15 @@ def test_partial_npm_directory_does_not_prevent_repair(
 
 def test_fireprox_requirements_retry_after_successful_clone(tmp_path: Path) -> None:
     script = _installer_fixture(tmp_path)
-    (tmp_path / "git/fireprox/.dreadnode-deps-installed").unlink()
+    (tmp_path / "git/fireprox/.autohunt-deps-installed").unlink()
     first = _run_installer(script)
     assert first.returncode == 0, first.stderr
     assert "optional stage fireprox failed" in first.stderr
-    assert not (tmp_path / "git/fireprox/.dreadnode-deps-installed").exists()
+    assert not (tmp_path / "git/fireprox/.autohunt-deps-installed").exists()
     _command(tmp_path / "bin/uv", "exit 0")
     second = _run_installer(script)
     assert second.returncode == 0, second.stderr
-    assert (tmp_path / "git/fireprox/.dreadnode-deps-installed").is_file()
+    assert (tmp_path / "git/fireprox/.autohunt-deps-installed").is_file()
 
 
 def test_failed_burp_download_is_not_published_and_recovers(tmp_path: Path) -> None:
@@ -587,7 +587,7 @@ def test_sealed_install_does_not_download_missing_browser(tmp_path: Path) -> Non
     script = _installer_fixture(tmp_path)
     (tmp_path / ".cache/agent-browser").rename(tmp_path / "saved-browser")
     _command(tmp_path / "bin/nuclei", "exit 0")
-    result = _run_installer(script, DREADNODE_CAPABILITY_INSTALL="sealed")
+    result = _run_installer(script, AUTOHUNT_CAPABILITY_INSTALL="sealed")
     assert result.returncode == 0, result.stderr
     assert not (tmp_path / "commands").exists()
 
@@ -612,7 +612,7 @@ echo source > "$1/fire.py"
     result = _run_installer(script)
     assert result.returncode == 0, result.stderr
     assert (tmp_path / "clones").read_text().splitlines() == ["clone", "clone"]
-    assert (tmp_path / "git/fireprox/.dreadnode-deps-installed").exists()
+    assert (tmp_path / "git/fireprox/.autohunt-deps-installed").exists()
 
 
 @pytest.mark.parametrize("with_uv", [True, False])
@@ -703,7 +703,7 @@ def test_existing_browser_cache_needs_no_marker(tmp_path: Path, sealed: bool) ->
     result = _run_installer(
         script,
         BROWSER_FAIL="1",
-        DREADNODE_CAPABILITY_INSTALL="sealed" if sealed else "",
+        AUTOHUNT_CAPABILITY_INSTALL="sealed" if sealed else "",
     )
     assert result.returncode == 0, result.stderr
     commands = tmp_path / "commands"
@@ -795,7 +795,7 @@ def test_sealed_install_checks_local_tools_without_fetches_or_retries(
         (tmp_path / relative).rename(tmp_path / Path(relative).name)
     _command(tmp_path / "bin/node", "echo 18")
     _command(tmp_path / "bin/sleep", 'echo sleep >> "$HOME/commands"; exit 97')
-    result = _run_installer(script, DREADNODE_CAPABILITY_INSTALL="sealed")
+    result = _run_installer(script, AUTOHUNT_CAPABILITY_INSTALL="sealed")
     assert result.returncode == (1 if missing_required else 0), result.stderr
     assert not (tmp_path / "commands").exists()
     assert not (tmp_path / "go-attempts").exists()

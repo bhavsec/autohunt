@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/competiti
 
 > Transforms that test competitive gaps in red teaming coverage.
 
-Module: `dreadnode.transforms.competitive_parity`
+Module: `autohunt.transforms.competitive_parity`
 
 Attacks testing competitive gaps in red teaming coverage.
 

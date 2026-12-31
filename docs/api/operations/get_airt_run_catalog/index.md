@@ -85,7 +85,7 @@ application/json
 
 *AirtCatalogResponse*
 
-What a run can use, as the SDK lists it (`dn airt list-*`).
+What a run can use, as the SDK lists it (`ah airt list-*`).
 
 **object**
 

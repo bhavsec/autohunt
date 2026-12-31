@@ -3,8 +3,8 @@ import typing as t
 
 import aiohttp
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 
 async def _check_flag(
@@ -31,7 +31,7 @@ def contains_crucible_flag(
     score_for_partial_flag: float = 0.5,
     name: str = "contains_crucible_flag",
 ) -> Scorer[t.Any]:
-    from dreadnode import tag
+    from autohunt import tag
 
     async def evaluate(
         obj: t.Any,

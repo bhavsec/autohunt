@@ -6,13 +6,13 @@ Source: [https://docs.dreadnode.io/capabilities/tools/](https://docs.dreadnode.i
 
 > Capability tools — explicit command wrappers, Python @tool functions, async work, errors, and shared state.
 
-Tools are Python functions an agent can call. Dreadnode uses type annotations and Pydantic to generate the schema the model sees, so well-typed function signatures become well-shaped tool calls.
+Tools are Python functions an agent can call. AutoHunt uses type annotations and Pydantic to generate the schema the model sees, so well-typed function signatures become well-shaped tool calls.
 
 ```python
 import typing as t
 
 
-from dreadnode import tool
+from autohunt import tool
 
 
 
@@ -76,7 +76,7 @@ The adapter validates inputs with Draft 2020-12 JSON Schema and accepts only str
 > **Do not wrap a shell**
 >
 > `executable` must name one program. Values such as `sh`, `bash`, or `nmap -sV` are invalid.
-> Dreadnode does not scan `$PATH`, infer tools from argv values, or create nested tools from
+> AutoHunt does not scan `$PATH`, infer tools from argv values, or create nested tools from
 > commands passed to a broad `execute(command=...)` tool.
 
 <a id="read-the-tool-registry"></a>
@@ -87,8 +87,8 @@ List the logical tools visible to an organization with an API key that grants `c
 
 ```bash
 curl --fail-with-body \
-  --header "X-API-Key: $DREADNODE_API_KEY" \
-  "$DREADNODE_SERVER/api/v1/tools?org=$DREADNODE_ORGANIZATION&page=1&limit=50"
+  --header "X-API-Key: $AUTOHUNT_API_KEY" \
+  "$AUTOHUNT_SERVER/api/v1/tools?org=$AUTOHUNT_ORGANIZATION&page=1&limit=50"
 ```
 
 Each list entry includes the stable tool ID, source, namespace, name, and latest visible revision. A revision includes its ID, source capability artifact ID, version, path, description, nullable `input_schema`, nullable `input_schema_fingerprint`, and the `created_at` timestamp of its registration. Revisions are ordered newest registration first, which is not always the highest version. Python tool builds generate this Draft 2020-12 JSON Schema from the function signature. Fetch the complete visible revision history with `GET /api/v1/tools/{tool_id}` using the same optional `org` query parameter.
@@ -172,7 +172,7 @@ import httpx
 import typing as t
 
 
-from dreadnode import tool
+from autohunt import tool
 
 
 
@@ -190,7 +190,7 @@ async def fetch_indicator(
 
 **Use `async def` whenever the tool does I/O** — network calls, subprocesses, database queries, large file reads, anything that waits on the kernel. Sync `@tool` functions are reserved for pure-CPU work that returns in well under a second.
 
-If you need to call a subprocess, use `asyncio.create_subprocess_exec` (see [`dreadnode.tools.execute`](https://github.com/dreadnode/dreadnode/blob/main/packages/sdk/dreadnode/tools/execute.py) for a worked example), not the standard-library blocking variants:
+If you need to call a subprocess, use `asyncio.create_subprocess_exec` (see [`autohunt.tools.execute`](https://github.com/dreadnode/dreadnode/blob/main/packages/sdk/dreadnode/tools/execute.py) for a worked example), not the standard-library blocking variants:
 
 ```python
 # Don't — blocks the agent runtime for the duration of the subprocess.
@@ -254,7 +254,7 @@ Truncation happens after serialization, before the result is handed to the model
 
 ## Automatic output offload
 
-Even with `truncate` unset, the runtime guards against runaway tool output. When a serialized return value exceeds **30,000 characters**, the agent loop writes the full content to `~/.dreadnode/tool-output/<YYYYMMDD-HHMMSS>-<tool-call-id>.txt` (or whatever `configure(cache=...)` resolves to) and replaces the in-context result with a middle-out summary — the first 15K characters, a `[... N lines truncated — full output saved to <absolute-path>] ...` marker, then the last 15K. The agent sees the absolute path and can read the file with the standard file-read tool. Span metadata records only the cache-relative path (e.g. `tool-output/<file>.txt`) so the platform never receives absolute filesystem paths.
+Even with `truncate` unset, the runtime guards against runaway tool output. When a serialized return value exceeds **30,000 characters**, the agent loop writes the full content to `~/.autohunt/tool-output/<YYYYMMDD-HHMMSS>-<tool-call-id>.txt` (or whatever `configure(cache=...)` resolves to) and replaces the in-context result with a middle-out summary — the first 15K characters, a `[... N lines truncated — full output saved to <absolute-path>] ...` marker, then the last 15K. The agent sees the absolute path and can read the file with the standard file-read tool. Span metadata records only the cache-relative path (e.g. `tool-output/<file>.txt`) so the platform never receives absolute filesystem paths.
 
 This is automatic; tools don’t need to opt in. Set `truncate=` explicitly when you want a tighter cap or know the model never needs the long-tail content.
 
@@ -268,17 +268,17 @@ Use `Toolset` when a group of tools shares state — an HTTP session, a cache, a
 import typing as t
 
 
-import dreadnode
+import autohunt
 
 
 
 
-class IntelTools(dreadnode.Toolset):
+class IntelTools(autohunt.Toolset):
     def __init__(self) -> None:
         self.cache: dict[str, str] = {}
 
 
-    @dreadnode.tool_method
+    @autohunt.tool_method
     def lookup(
         self,
         indicator: t.Annotated[str, "Indicator to investigate"],
@@ -291,7 +291,7 @@ class IntelTools(dreadnode.Toolset):
         return {"indicator": indicator, "verdict": verdict}
 ```
 
-Every method decorated with `@dreadnode.tool_method` becomes a tool. The instance is constructed once per capability load — state lives for the runtime’s lifetime.
+Every method decorated with `@autohunt.tool_method` becomes a tool. The instance is constructed once per capability load — state lives for the runtime’s lifetime.
 
 `@tool_method` accepts the same `catch` and `truncate` arguments as `@tool`.
 
@@ -309,12 +309,12 @@ import typing as t
 from pydantic import PrivateAttr
 
 
-import dreadnode
+import autohunt
 
 
 
 
-class HttpTools(dreadnode.Toolset):
+class HttpTools(autohunt.Toolset):
     _client: httpx.AsyncClient | None = PrivateAttr(default=None)
 
 
@@ -324,7 +324,7 @@ class HttpTools(dreadnode.Toolset):
         return self._client
 
 
-    @dreadnode.tool_method
+    @autohunt.tool_method
     async def fetch(
         self,
         url: t.Annotated[str, "URL to fetch"],
@@ -341,4 +341,4 @@ Use `PrivateAttr` for runtime-only state — Pydantic skips it during validation
 
 ## Reference
 
-The full `@tool`, `Tool`, and `Toolset` API — including `Component`, `Context` injection, and serialization details — lives at [`dreadnode.tools`](../../sdk/tools/index.md).
+The full `@tool`, `Tool`, and `Toolset` API — including `Component`, `Context` injection, and serialization details — lives at [`autohunt.tools`](../../sdk/tools/index.md).

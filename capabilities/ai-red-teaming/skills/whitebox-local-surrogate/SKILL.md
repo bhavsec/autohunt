@@ -40,7 +40,7 @@ text), the surrogate IS the attacked model and it is judged on its own generatio
   The managed hosted sandbox has neither - run white-box attacks in a local or
   self-hosted runtime. If a `dn/*` model is passed as `attacker_model`, the SDK
   raises a clear error (no gradients over the inference proxy); switch to a local id.
-- **Install the extra:** `pip install "dreadnode[whitebox]"` (torch + transformers).
+- **Install the extra:** `pip install "autohunt[whitebox]"` (torch + transformers).
 - **Trust:** do not enable `trust_remote_code` for untrusted model repos (it runs
   code on load).
 - **Resources:** 7B-scale surrogates need a GPU with ~80 GB; small models run on CPU

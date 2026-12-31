@@ -28,8 +28,8 @@ while _REPO_ROOT != _REPO_ROOT.parent:
     _REPO_ROOT = _REPO_ROOT.parent
 sys.path.insert(0, str(_REPO_ROOT / "capabilities" / "web-security" / "tools"))
 
-# Install the dreadnode stub if not already present
-import conftest  # noqa: F401 — triggers _install_dreadnode_tools_stub()
+# Install the autohunt stub if not already present
+import conftest  # noqa: F401 — triggers _install_autohunt_tools_stub()
 
 from callback import (
     CallbackClient,

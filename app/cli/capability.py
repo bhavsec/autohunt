@@ -12,8 +12,8 @@ from pathlib import Path
 
 import cyclopts
 
-from dreadnode.app.cli.args import PlatformArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformArgs
+from autohunt.app.cli.shared import (
     _FLAG_SEARCH,
     ArtifactRef,
     _collect_pages,
@@ -23,7 +23,7 @@ from dreadnode.app.cli.shared import (
     _sync_progress,
     _visibility_markup,
     classify_sync_operands,
-    configured_dreadnode,
+    configured_autohunt,
     confirm_destructive,
     connect_for_sync,
     console,
@@ -172,7 +172,7 @@ def install(
     """Install a capability so agents can use it.
 
     If the argument is a path to a directory on disk, the capability
-    is validated and symlinked into ~/.dreadnode/capabilities/ so edits
+    is validated and symlinked into ~/.autohunt/capabilities/ so edits
     are live. Use --copy to create a frozen snapshot instead.
 
     Otherwise the argument is treated as a registry reference and the
@@ -189,10 +189,10 @@ def install(
     if candidate.is_dir():
         _install_from_path(candidate, force=force, copy=copy)
     else:
-        from dreadnode.app.local_model import local_mode_enabled
+        from autohunt.app.local_model import local_mode_enabled
 
         if local_mode_enabled():
-            from dreadnode.app.cli.local_backend import LocalApiClient
+            from autohunt.app.cli.local_backend import LocalApiClient
 
             parsed = ArtifactRef.parse(ref, "local")
             artifact = LocalApiClient().artifact("capabilities", parsed.name, parsed.version)
@@ -212,7 +212,7 @@ def _handle_already_installed(*, name: str, state_path: Path, version: str | Non
     a no-op message. Returns ``True`` when the situation was handled and
     the caller should not proceed to a fresh install.
     """
-    from dreadnode.capabilities.capability import (
+    from autohunt.capabilities.capability import (
         read_local_capability_records,
         write_local_capability_records,
     )
@@ -244,9 +244,9 @@ def _handle_already_installed(*, name: str, state_path: Path, version: str | Non
 
 def _install_from_path(source: Path, *, force: bool, copy: bool) -> None:
     """Install a capability from a local directory."""
-    from dreadnode.capabilities.capability import Capability
-    from dreadnode.capabilities.sync import install_local
-    from dreadnode.storage.storage import Storage
+    from autohunt.capabilities.capability import Capability
+    from autohunt.capabilities.sync import install_local
+    from autohunt.storage.storage import Storage
 
     # Validate before touching anything
     cap = Capability(source)
@@ -278,8 +278,8 @@ def _install_from_path(source: Path, *, force: bool, copy: bool) -> None:
 
 def _install_from_registry(raw_ref: str, *, force: bool, platform: PlatformArgs) -> None:
     """Install a capability from the platform registry."""
-    from dreadnode.capabilities.sync import LocalInstallClient, bare_capability_name
-    from dreadnode.storage.storage import Storage
+    from autohunt.capabilities.sync import LocalInstallClient, bare_capability_name
+    from autohunt.storage.storage import Storage
 
     api, profile = platform.connect()
     ref = ensure_version(api, "capability", ArtifactRef.parse(raw_ref, profile.org_key))
@@ -330,8 +330,8 @@ def uninstall(name: str) -> None:
         name: Bare or org-qualified capability name (e.g. ``my-cap`` or
             ``acme/my-cap``).
     """
-    from dreadnode.capabilities.sync import uninstall_local
-    from dreadnode.storage.storage import Storage
+    from autohunt.capabilities.sync import uninstall_local
+    from autohunt.storage.storage import Storage
 
     storage = Storage()
     result = uninstall_local(
@@ -402,7 +402,7 @@ def _download_capability_files(
     """Download capability files to *dest*, trying bundle then file-by-file."""
     from loguru import logger
 
-    from dreadnode.capabilities.sync import _extract_tar_to_dir
+    from autohunt.capabilities.sync import _extract_tar_to_dir
 
     # Fast path: single tar.gz bundle download
     bundle_ok = False
@@ -492,8 +492,8 @@ def push(
         publish: Ensure the capability is publicly discoverable after publishing.
     """
     publish = resolve_publish_flag(publish, public_compat)
-    dn = configured_dreadnode(platform)
-    result = dn.push_capability(
+    ah = configured_autohunt(platform)
+    result = ah.push_capability(
         path,
         name=name,
         skip_upload=skip_upload,
@@ -518,10 +518,10 @@ def publish(
     platform: PlatformArgs = PlatformArgs(),
 ) -> None:
     """Make one or more capability families visible to other organizations."""
-    dn = configured_dreadnode(platform)
-    parsed_refs = ensure_name_only_refs(refs, dn.profile.org_key)
+    ah = configured_autohunt(platform)
+    parsed_refs = ensure_name_only_refs(refs, ah.profile.org_key)
     for ref in parsed_refs:
-        dn.set_capability_visibility(ref.org, ref.name, is_public=True)
+        ah.set_capability_visibility(ref.org, ref.name, is_public=True)
         print_success(f"Published {ref.qualified_name}")
 
 
@@ -532,10 +532,10 @@ def unpublish(
     platform: PlatformArgs = PlatformArgs(),
 ) -> None:
     """Make one or more capability families private."""
-    dn = configured_dreadnode(platform)
-    parsed_refs = ensure_name_only_refs(refs, dn.profile.org_key)
+    ah = configured_autohunt(platform)
+    parsed_refs = ensure_name_only_refs(refs, ah.profile.org_key)
     for ref in parsed_refs:
-        dn.set_capability_visibility(ref.org, ref.name, is_public=False)
+        ah.set_capability_visibility(ref.org, ref.name, is_public=False)
         print_success(f"Unpublished {ref.qualified_name}")
 
 
@@ -583,7 +583,7 @@ def list_(
     )
     if not as_json and items:
         example = items[0].get("name", "<name>")
-        _hint(f"dn capability info {example}")
+        _hint(f"ah capability info {example}")
 
 
 # ---------------------------------------------------------------------------
@@ -608,15 +608,15 @@ def status(
 ) -> None:
     """Show capabilities installed locally and whether they're enabled.
 
-    Reads the local install state (``~/.dreadnode/capabilities/`` plus the
+    Reads the local install state (``~/.autohunt/capabilities/`` plus the
     state file) so agents and humans can see at a glance what the running
     runtime will pick up on the next reload.
 
     Args:
         as_json: Output raw JSON instead of a summary.
     """
-    from dreadnode.capabilities.capability import read_local_capability_records
-    from dreadnode.storage.storage import Storage
+    from autohunt.capabilities.capability import read_local_capability_records
+    from autohunt.storage.storage import Storage
 
     storage = Storage()
     records = read_local_capability_records(storage.local_capability_state_path)
@@ -671,7 +671,7 @@ def info(
     vref = ensure_version(api, "capability", ArtifactRef.parse(ref, profile.org_key))
 
     if readme:
-        from dreadnode.app.api.client import NotFoundError
+        from autohunt.app.api.client import NotFoundError
 
         try:
             payload = api.get_capability_readme(vref.org, vref.name, vref.version)
@@ -699,8 +699,8 @@ def info(
     version_items = versions_payload.get("versions", [])
     if version_items:
         console.print(f"  [dim]versions:[/dim] {', '.join(str(v) for v in version_items)}")
-    _hint(f"dn capability install {vref.qualified_name}")
-    _hint(f"dn capability info {vref.qualified_name} --readme")
+    _hint(f"ah capability install {vref.qualified_name}")
+    _hint(f"ah capability info {vref.qualified_name} --readme")
 
 
 # ---------------------------------------------------------------------------
@@ -861,7 +861,7 @@ def sync(
       air-gapped instance.
 
     The platform URL resolves to a profile you have logged in to; if none
-    matches, the command tells you to ``dn login --server <url>`` first.
+    matches, the command tells you to ``ah login --server <url>`` first.
 
     Args:
         src: A platform URL to pull from, or a directory to push from.
@@ -872,7 +872,7 @@ def sync(
     """
     publish = resolve_publish_flag(publish, public_compat)
     plan = classify_sync_operands(src, dst)
-    api, dn, profile = connect_for_sync(plan, platform)
+    api, ah, profile = connect_for_sync(plan, platform)
 
     if plan.direction == "pull":
         if publish:
@@ -895,7 +895,7 @@ def sync(
             raise SystemExit(1)
         return
 
-    result = dn.sync_capabilities(
+    result = ah.sync_capabilities(
         plan.directory,
         force=force,
         publish=publish,
@@ -938,7 +938,7 @@ def _resolve_improvement_model(
     model: str | None,
 ) -> tuple[t.Any, str]:
     """Resolve the concrete execution model for local capability improvement."""
-    from dreadnode.app.model_catalog import resolve_model
+    from autohunt.app.model_catalog import resolve_model
 
     agent_def = _resolve_capability_agent(capability, agent_name)
     selected_model = model or agent_def.model
@@ -946,14 +946,14 @@ def _resolve_improvement_model(
         raise ValueError(
             f"Agent {agent_def.name!r} in capability {capability.name!r} declares "
             "`model: inherit` and has no concrete model to fall back on. "
-            "Pass --model. See `dn inference-model list` for available models."
+            "Pass --model. See `ah inference-model list` for available models."
         )
     return agent_def, resolve_model(selected_model)
 
 
-_DEFAULT_PROPOSER_CAPABILITY = "dreadnode/capability-improver"
-_LEGACY_CAPABILITY_ROOT_ENV = "DREADNODE_CAPABILITIES_DIR"
-_CAPABILITY_ROOTS_ENV = "DREADNODE_CAPABILITY_DIRS"
+_DEFAULT_PROPOSER_CAPABILITY = "autohunt/capability-improver"
+_LEGACY_CAPABILITY_ROOT_ENV = "AUTOHUNT_CAPABILITIES_DIR"
+_CAPABILITY_ROOTS_ENV = "AUTOHUNT_CAPABILITY_DIRS"
 
 
 def _env_capability_roots() -> list[Path]:
@@ -1020,8 +1020,8 @@ def _build_capability_agent(
     model: str | None,
 ) -> tuple[t.Any, t.Any, str]:
     """Build one agent from a capability using the normal runtime assembly path."""
-    from dreadnode.agents.skills import attach_capability_skills
-    from dreadnode.app.server.app import create_agent
+    from autohunt.agents.skills import attach_capability_skills
+    from autohunt.app.server.app import create_agent
 
     agent_def, resolved_model = _resolve_improvement_model(
         capability,
@@ -1045,7 +1045,7 @@ def _load_proposer_agent(
     proposer_model: str | None,
 ) -> tuple[t.Any | None, str | None]:
     """Load the optional proposer capability agent for local improvement."""
-    from dreadnode.capabilities.capability import Capability
+    from autohunt.capabilities.capability import Capability
 
     selected_ref = proposer_capability or _DEFAULT_PROPOSER_CAPABILITY
     roots = _candidate_capability_roots()
@@ -1069,8 +1069,8 @@ def _load_proposer_agent(
 
 def _load_improvement_rows(path: Path) -> list[dict[str, t.Any]]:
     """Load a local dataset file or dataset directory into evaluation rows."""
-    from dreadnode.datasets.local import load_dataset as load_local_dataset
-    from dreadnode.datasets.local import load_file
+    from autohunt.datasets.local import load_dataset as load_local_dataset
+    from autohunt.datasets.local import load_file
 
     resolved = path.expanduser().resolve()
     if not resolved.exists():
@@ -1089,8 +1089,8 @@ def _load_improvement_rows(path: Path) -> list[dict[str, t.Any]]:
 
 def _resolve_scorers(identifiers: list[str]) -> list[t.Any]:
     """Resolve scorer identifiers into Scorer instances."""
-    from dreadnode.core.discovery import find
-    from dreadnode.core.scorer import Scorer
+    from autohunt.core.discovery import find
+    from autohunt.core.scorer import Scorer
 
     scorers = [find(Scorer, identifier) for identifier in identifiers]
     if not scorers:
@@ -1151,7 +1151,7 @@ def _score_candidate(adapter: t.Any, candidate: dict[str, str]) -> dict[str, t.A
 def _default_improvement_output_dir(capability_path: Path) -> Path:
     """Return the default artifact directory for a local capability improvement run."""
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    return capability_path / ".dreadnode" / "improve" / stamp
+    return capability_path / ".autohunt" / "improve" / stamp
 
 
 def _select_improvement_winner(
@@ -1221,7 +1221,7 @@ def improve(
         cyclopts.Parameter(
             help=(
                 "Optional capability path or ref used to propose candidate text updates. "
-                "Defaults to dreadnode/capability-improver when available from local capability roots."
+                "Defaults to autohunt/capability-improver when available from local capability roots."
             ),
         ),
     ] = None,
@@ -1288,18 +1288,18 @@ def improve(
     as_json: t.Annotated[bool, cyclopts.Parameter(name="--json", negative=())] = False,
 ) -> None:
     """Improve a local capability against a local dataset with stack-aware optimization."""
-    from dreadnode.capabilities.capability import Capability
-    from dreadnode.optimization import (
+    from autohunt.capabilities.capability import Capability
+    from autohunt.optimization import (
         EngineConfig,
         OptimizationConfig,
         ReflectionConfig,
         optimize_anything,
     )
-    from dreadnode.optimization.adapters.stack import (
+    from autohunt.optimization.adapters.stack import (
         DEFAULT_SURFACES,
         StackAwareCapabilityAdapter,
     )
-    from dreadnode.optimization.stopping import best_score_not_improved, trial_count
+    from autohunt.optimization.stopping import best_score_not_improved, trial_count
 
     resolved_capability_path = path.expanduser().resolve()
     capability = Capability(resolved_capability_path)
@@ -1536,7 +1536,7 @@ def validate(
             multiple capabilities.
         strict: Treat warnings as failures (exit code 1).
     """
-    from dreadnode.capabilities.capability import Capability
+    from autohunt.capabilities.capability import Capability
 
     resolved = path.resolve()
     if not resolved.exists():

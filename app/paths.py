@@ -1,23 +1,23 @@
-"""Canonical on-disk paths for Dreadnode persistent state.
+"""Canonical on-disk paths for AutoHunt persistent state.
 
 Everything the SDK writes to a user's machine lives under
-``~/.dreadnode/``. This module centralises the subpaths so MCP servers,
+``~/.autohunt/``. This module centralises the subpaths so MCP servers,
 capability subprocess workers, TUI/SDK self-logs, and future components
 can share a single convention — and a single directory to tail or ship
 when troubleshooting.
 
 Tests override the base directory by monkeypatching :data:`LOGS_DIR`
-(or :data:`DREADNODE_HOME`) on this module; helpers read the attribute
+(or :data:`AUTOHUNT_HOME`) on this module; helpers read the attribute
 dynamically at call time.
 """
 
 import contextlib
 from pathlib import Path
 
-DREADNODE_HOME: Path = Path.home() / ".dreadnode"
-"""Root directory for Dreadnode state (config, caches, sessions, logs)."""
+AUTOHUNT_HOME: Path = Path.home() / ".autohunt"
+"""Root directory for AutoHunt state (config, caches, sessions, logs)."""
 
-LOGS_DIR: Path = DREADNODE_HOME / "logs"
+LOGS_DIR: Path = AUTOHUNT_HOME / "logs"
 """Shared directory for runtime logs across components.
 
 Filenames encode the producing component and its context so a flat ``ls``

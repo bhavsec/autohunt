@@ -11,8 +11,8 @@ Public API:
   ``ExecutionStats``, ``Recommendation``
 """
 
-from dreadnode.airt.analytics.engine import AttackResult, analyze
-from dreadnode.airt.analytics.types import (
+from autohunt.airt.analytics.engine import AttackResult, analyze
+from autohunt.airt.analytics.types import (
     ASRBreakdown,
     ASREntry,
     CampaignAnalytics,

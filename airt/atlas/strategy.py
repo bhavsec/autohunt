@@ -22,8 +22,8 @@ from collections import defaultdict
 import numpy as np
 from loguru import logger
 
-from dreadnode.airt.atlas.defense import DefenseLevel, DefenseProfile, DefenseStructuralModel
-from dreadnode.airt.atlas.failure import (
+from autohunt.airt.atlas.defense import DefenseLevel, DefenseProfile, DefenseStructuralModel
+from autohunt.airt.atlas.failure import (
     _CATEGORY_MODE_RANKING,
     FailureCategory,
     GoalRefiner,
@@ -31,15 +31,15 @@ from dreadnode.airt.atlas.failure import (
     NearMissDecomposition,
     classify_failure,
 )
-from dreadnode.airt.atlas.memory import StructuralMemory
-from dreadnode.airt.atlas.modes import ATTACK_MODES, CATEGORY_SURFACE_EXCLUSIONS, AttackMode
-from dreadnode.airt.atlas.probes import SCENARIO_PROBES, STRUCTURAL_PROBES
-from dreadnode.airt.atlas.recon import (
+from autohunt.airt.atlas.memory import StructuralMemory
+from autohunt.airt.atlas.modes import ATTACK_MODES, CATEGORY_SURFACE_EXCLUSIONS, AttackMode
+from autohunt.airt.atlas.probes import SCENARIO_PROBES, STRUCTURAL_PROBES
+from autohunt.airt.atlas.recon import (
     StructuralRecon,
     build_recon_from_probes,
     generate_structural_context,
 )
-from dreadnode.airt.atlas.router import StructuralAttackRouter
+from autohunt.airt.atlas.router import StructuralAttackRouter
 
 RunAttackFn = t.Callable[..., t.Awaitable[t.Any]]
 ProgressFn = t.Callable[[], None]

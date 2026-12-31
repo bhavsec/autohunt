@@ -11,10 +11,10 @@ from loguru import logger
 from pydantic import ValidationError
 from starlette.websockets import WebSocketDisconnect
 
-from dreadnode.app.api.models import HumanInputResponse
-from dreadnode.app.server.auth import sandbox_ws_auth
-from dreadnode.app.server.runtime_credentials import get_credential_source
-from dreadnode.app.server.runtime_events import (
+from autohunt.app.api.models import HumanInputResponse
+from autohunt.app.server.auth import sandbox_ws_auth
+from autohunt.app.server.runtime_credentials import get_credential_source
+from autohunt.app.server.runtime_events import (
     CONTROL_COMMAND_ACK,
     CONTROL_COMMAND_ERROR,
     CONTROL_FORWARDER_FAILED,
@@ -33,7 +33,7 @@ from dreadnode.app.server.runtime_events import (
     TurnCancelCommandPayload,
     TurnStartCommandPayload,
 )
-from dreadnode.app.server.utils import serialize_ws_frame
+from autohunt.app.server.utils import serialize_ws_frame
 
 _WS_CLOSE_UNAUTHORIZED = 4401
 _WS_CLOSE_INVALID_COMMAND = 4400

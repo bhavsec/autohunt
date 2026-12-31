@@ -4,16 +4,16 @@ Source: [https://docs.dreadnode.io/self-hosting/troubleshooting/](https://docs.d
 
 <a id="_top"></a>
 
-> Diagnose common issues with self-hosted Dreadnode installations.
+> Diagnose common issues with self-hosted AutoHunt installations.
 
 Start here when something isn’t working. Sections are organized by what you see, not
 what’s broken — pick the symptom that matches.
 
-Commands use `$NAMESPACE`. For Helm, run `export NAMESPACE=dreadnode`, replacing
-`dreadnode` if you chose another namespace. For Embedded Cluster, run:
+Commands use `$NAMESPACE`. For Helm, run `export NAMESPACE=autohunt`, replacing
+`autohunt` if you chose another namespace. For Embedded Cluster, run:
 
 ```bash
-sudo ./dreadnode shell
+sudo ./autohunt shell
 export NAMESPACE=kotsadm
 ```
 
@@ -25,12 +25,12 @@ tries to connect to `127.0.0.1:8080`.
 
 ## Diagnostic commands
 
-These are useful regardless of the problem. Assume `dreadnode` as the release name
+These are useful regardless of the problem. Assume `autohunt` as the release name
 throughout — substitute yours if different.
 
 ```bash
 # All pods for the release
-kubectl -n "$NAMESPACE" get pods -l app.kubernetes.io/instance=dreadnode
+kubectl -n "$NAMESPACE" get pods -l app.kubernetes.io/instance=autohunt
 
 
 # Events (scheduling failures, image pull errors, probe failures)
@@ -38,11 +38,11 @@ kubectl -n "$NAMESPACE" get events --sort-by='.lastTimestamp'
 
 
 # API logs
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-api
+kubectl -n "$NAMESPACE" logs deploy/autohunt-api
 
 
 # API init container logs (migrations run here)
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-api -c migrations
+kubectl -n "$NAMESPACE" logs deploy/autohunt-api -c migrations
 
 
 # Health check (use http:// if the configured scheme is HTTP)
@@ -82,7 +82,7 @@ failure. The server removes the failed sandbox workload after its readiness time
 and owned events may disappear quickly:
 
 ```bash
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-sandbox-server --since=10m
+kubectl -n "$NAMESPACE" logs deploy/autohunt-sandbox-server --since=10m
 kubectl -n "$NAMESPACE" get events --sort-by='.lastTimestamp' | tail -50
 kubectl describe node
 ```
@@ -90,7 +90,7 @@ kubectl describe node
 If events report `Insufficient cpu` or `Insufficient memory`, add node capacity, reduce concurrent
 sandboxes, or lower the OpenSandbox pod requests after measuring the workload. In the Admin
 Console, open **Config → Sandbox Runtime → Set OpenSandbox pod requests**. For Helm, set
-`dreadnode-api.config.opensandbox.resources.requests`. The runtime’s configured resources remain
+`autohunt-api.config.opensandbox.resources.requests`. The runtime’s configured resources remain
 pod limits, so lowering a request changes scheduling guarantees rather than the maximum burst.
 
 Older releases can fail first with a bare `ReadTimeout` or `Failed to provision sandbox`. Upgrade
@@ -101,11 +101,11 @@ before diagnosing those messages; they discard the server’s readiness response
 ## Runtime pods never become ready and write no log
 
 When a runtime pod is reclaimed after its readiness budget and
-`/tmp/dreadnode.log` does not exist, the runtime process never started. Check the sandbox
+`/tmp/autohunt.log` does not exist, the runtime process never started. Check the sandbox
 server’s log for the exit status of the start command:
 
 ```bash
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-sandbox-server --since=10m | grep CommandExecError
+kubectl -n "$NAMESPACE" logs deploy/autohunt-sandbox-server --since=10m | grep CommandExecError
 ```
 
 `exit status 127` is the shell reporting **command not found**, before any Python runs. The
@@ -121,7 +121,7 @@ log to explain why.
 Confirm by running the image under the UID your policy assigns:
 
 ```bash
-docker run --rm --user 65534 "$RUNTIME_IMAGE" bash -lc 'command -v dreadnode || echo NOT_ON_PATH'
+docker run --rm --user 65534 "$RUNTIME_IMAGE" bash -lc 'command -v autohunt || echo NOT_ON_PATH'
 ```
 
 Releases from 0.2.55 onward relax the home directory so the image runs under an arbitrary
@@ -145,16 +145,16 @@ resolves to a real entry gets that entry’s group instead — `65534` (`nobody`
 Start with the wildcard Ingress, gateway pods, and exact runtime hostname returned by the API:
 
 ```bash
-kubectl -n "$NAMESPACE" get ingress dreadnode-sandbox-server-gateway
+kubectl -n "$NAMESPACE" get ingress autohunt-sandbox-server-gateway
 kubectl -n "$NAMESPACE" get pods -l app.kubernetes.io/component=sandbox-gateway
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-sandbox-server-gateway --since=10m
+kubectl -n "$NAMESPACE" logs deploy/autohunt-sandbox-server-gateway --since=10m
 
 
-export SANDBOX_HOST='<sandbox-id>-8787.sandbox.dreadnode.example.com'
+export SANDBOX_HOST='<sandbox-id>-8787.sandbox.autohunt.example.com'
 curl -i "https://${SANDBOX_HOST}/api/health?probe=runtime-routing"
 ```
 
-The wildcard DNS record must resolve `*.sandbox.dreadnode.example.com` to the ingress endpoint,
+The wildcard DNS record must resolve `*.sandbox.autohunt.example.com` to the ingress endpoint,
 and the selected TLS Secret must cover that wildcard. The gateway preserves the original HTTP or
 WebSocket path and query while routing the first DNS label to the sandbox and port.
 
@@ -169,7 +169,7 @@ WebSocket path and query while routing the first DNS label to the sandbox and po
 
 `/api/health` is public. Other runtime HTTP endpoints require the bearer token returned when the
 runtime starts; browsers exchange that token at `/api/ws/ticket` for a short-lived, single-use
-WebSocket ticket. Do not expose the authenticated `dreadnode-sandbox-server` lifecycle Service to
+WebSocket ticket. Do not expose the authenticated `autohunt-sandbox-server` lifecycle Service to
 fix a gateway problem.
 
 **“pod has unbound immediate PersistentVolumeClaims”** — No StorageClass can provision the
@@ -180,14 +180,14 @@ kubectl get storageclass
 ```
 
 If empty, install a storage provisioner (local-path, EBS CSI, Rook, etc.) before
-deploying Dreadnode. The preflight checks catch this, but only if you ran them.
+deploying AutoHunt. The preflight checks catch this, but only if you ran them.
 
 <a id="the-platform-works-but-every-runtime-fails-to-connect"></a>
 
 ## The platform works but every runtime fails to connect
 
 The runtime starts, the pod is `Running`, and the client still reports
-`Could not connect to Dreadnode runtime server at https://<sandbox-id>-8787.sandbox.<your-domain>`.
+`Could not connect to AutoHunt runtime server at https://<sandbox-id>-8787.sandbox.<your-domain>`.
 The message names the underlying cause in parentheses — read that first, then match it below.
 
 Runtimes are reached at a *different* authority than the platform, so a deployment whose platform
@@ -204,7 +204,7 @@ connection is healthy can still fail on every runtime.
 Confirm the same two facts from the workstation, using the hostname from the error:
 
 ```bash
-export SANDBOX_HOST='<sandbox-id>-8787.sandbox.dreadnode.example.com'
+export SANDBOX_HOST='<sandbox-id>-8787.sandbox.autohunt.example.com'
 
 
 # 1. Does the wildcard authority resolve?
@@ -232,16 +232,16 @@ The `migrations` init container runs `alembic upgrade head` before the API start
 If it fails, the pod shows `Init:CrashLoopBackOff` and the API never boots.
 
 ```bash
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-api -c migrations
+kubectl -n "$NAMESPACE" logs deploy/autohunt-api -c migrations
 ```
 
 **`connection refused` or `could not translate host name`** — The API can’t reach
-PostgreSQL. If using in-cluster Postgres, check that the `dreadnode-postgresql`
+PostgreSQL. If using in-cluster Postgres, check that the `autohunt-postgresql`
 StatefulSet has a Ready pod. If using an external database, verify the host, port, and
 network connectivity from inside the cluster.
 
 **`password authentication failed` or `FATAL: role "..." does not exist`** — Wrong
-credentials. For in-cluster Postgres, the password lives in the `dreadnode-postgresql`
+credentials. For in-cluster Postgres, the password lives in the `autohunt-postgresql`
 Secret. If you deleted and recreated the Secret without deleting the PVC, the password
 on disk no longer matches. Delete the PVC and let both regenerate together.
 
@@ -256,7 +256,7 @@ message names the exact field. Check the ConfigMap and Secrets for the API pod.
 If the init container succeeds but the main container crashes:
 
 ```bash
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-api
+kubectl -n "$NAMESPACE" logs deploy/autohunt-api
 ```
 
 Look for Python tracebacks. The most common cause is a config value that passes
@@ -268,9 +268,9 @@ connections, an S3 endpoint that times out, etc.
 ### StatefulSet pods (PostgreSQL, ClickHouse, MinIO)
 
 ```bash
-kubectl -n "$NAMESPACE" logs sts/dreadnode-postgresql
-kubectl -n "$NAMESPACE" logs sts/dreadnode-clickhouse
-kubectl -n "$NAMESPACE" logs sts/dreadnode-minio
+kubectl -n "$NAMESPACE" logs sts/autohunt-postgresql
+kubectl -n "$NAMESPACE" logs sts/autohunt-clickhouse
+kubectl -n "$NAMESPACE" logs sts/autohunt-minio
 ```
 
 The chart keeps bundled data-store Secrets across uninstall and reinstall, so a normal reinstall
@@ -314,10 +314,10 @@ kubectl -n "$NAMESPACE" get pod <pod-name> \
 OpenSandbox creates sandbox pods dynamically, so credentials on the server or controller
 Deployment do not automatically reach them. A sandbox pod that pulls from
 `proxy.enterprise.dreadnode.io` must list `enterprise-pull-secret`. If it does not, upgrade or
-redeploy Dreadnode so the OpenSandbox BatchSandbox template carries the registry credential.
+redeploy AutoHunt so the OpenSandbox BatchSandbox template carries the registry credential.
 
 A `dockerRuntimeImage` pointed at your own registry needs its own credential in
-`global.imagePullSecrets` — `enterprise-pull-secret` authenticates to the Dreadnode proxy and
+`global.imagePullSecrets` — `enterprise-pull-secret` authenticates to the AutoHunt proxy and
 nothing else. See [Trust a private CA in
 OpenSandbox](../sandbox-runtime/index.md#trust-a-private-ca-in-opensandbox).
 
@@ -329,7 +329,7 @@ you’re installing a version that was promoted to your channel.
 
 ## UI loads but API calls fail
 
-You can see the Dreadnode login page, but interactions fail (login doesn’t work, pages
+You can see the AutoHunt login page, but interactions fail (login doesn’t work, pages
 show errors, network tab shows 404 or 502 on `/api/*` requests).
 
 **Check ingress routing.** The frontend and API share a single hostname
@@ -346,7 +346,7 @@ Verify the API ingress has the correct host and paths configured.
 controller won’t route traffic to it:
 
 ```bash
-kubectl -n "$NAMESPACE" get pods -l app.kubernetes.io/name=dreadnode-api
+kubectl -n "$NAMESPACE" get pods -l app.kubernetes.io/name=autohunt-api
 ```
 
 <a id="login-fails-silently"></a>
@@ -371,7 +371,7 @@ Set `global.scheme: http` in the values overlay and run `helm upgrade`.
 
 **Admin Console**
 
-Set **Config → Dreadnode Identity → URL Scheme** to **HTTP**, then select **Save config** and
+Set **Config → AutoHunt Identity → URL Scheme** to **HTTP**, then select **Save config** and
 **Deploy**.
 
 <a id="tab-panel-0-2"></a>
@@ -407,7 +407,7 @@ The response names both URLs. The API log carries the same detail, so you can co
 server-side without reproducing in a browser:
 
 ```bash
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-api | grep "CSRF origin check failed"
+kubectl -n "$NAMESPACE" logs deploy/autohunt-api | grep "CSRF origin check failed"
 # CSRF origin check failed: method=POST path=/api/v1/... origin_source=Origin
 # observed_origin=http://dreadnode.example.com allowed_origins=[https://dreadnode.example.com]
 ```
@@ -454,9 +454,9 @@ the proxy and API integration:
 **Helm**
 
 ```yaml
-dreadnode-litellm:
+autohunt-litellm:
   enabled: true
-dreadnode-api:
+autohunt-api:
   config:
     litellm:
       enabled: true
@@ -497,12 +497,12 @@ export RUNTIME_POD='<runtime-pod>'
 
 kubectl -n "$NAMESPACE" exec "$RUNTIME_POD" -c sandbox -- bash -lc '
   set -eu
-  printf "DREADNODE_LLM_BASE=%s\n" "$DREADNODE_LLM_BASE"
+  printf "AUTOHUNT_LLM_BASE=%s\n" "$AUTOHUNT_LLM_BASE"
   curl -sS -o /tmp/models.json -w "HTTP %{http_code}\n" \
-    -H "Authorization: Bearer $DREADNODE_LLM_API_KEY" \
-    "$DREADNODE_LLM_BASE/models"
+    -H "Authorization: Bearer $AUTOHUNT_LLM_API_KEY" \
+    "$AUTOHUNT_LLM_BASE/models"
 '
-# DREADNODE_LLM_BASE=http://dreadnode-litellm:4000/v1
+# AUTOHUNT_LLM_BASE=http://dreadnode-litellm:4000/v1
 # HTTP 200
 ```
 
@@ -516,7 +516,7 @@ Use the response to isolate the failure:
   runtime cluster. Check the Service name or set a remote URL as described in [Sandbox
   runtime](../sandbox-runtime/index.md#route-model-calls-from-opensandbox).
 - **Connection timeout or refused** — inspect the LiteLLM Service, endpoints, and runtime egress
-  policy with `kubectl -n "$NAMESPACE" get svc,endpoints dreadnode-litellm`.
+  policy with `kubectl -n "$NAMESPACE" get svc,endpoints autohunt-litellm`.
 - **HTTP 401 or 403** — the runtime received a credential that the proxy does not accept. Check the
   API and LiteLLM logs before rotating secrets.
 - **HTTP 200, but generation still fails** — the sandbox-to-proxy route and credential work. Test
@@ -529,7 +529,7 @@ route from the same pod:
 kubectl -n "$NAMESPACE" exec "$RUNTIME_POD" -c sandbox -- bash -lc '
   curl -sv --connect-timeout 5 --max-time 10 \
     "https://dreadnode.example.com/llm/v1/models" \
-    -H "Authorization: Bearer $DREADNODE_LLM_API_KEY" \
+    -H "Authorization: Bearer $AUTOHUNT_LLM_API_KEY" \
     -o /dev/null
 '
 ```
@@ -542,9 +542,9 @@ change the public URL, because E2B and external clients still need it.
 
 ## TLS issues
 
-Start with the exact URL that fails: scheme, hostname, and port. Dreadnode application TLS uses
+Start with the exact URL that fails: scheme, hostname, and port. AutoHunt application TLS uses
 `https://<domain>` on port 443. The Embedded Cluster Admin Console uses port 30000 and owns a
-separate certificate; changing the Dreadnode TLS Secret does not change the Admin Console
+separate certificate; changing the AutoHunt TLS Secret does not change the Admin Console
 certificate.
 
 The application request path is:
@@ -565,26 +565,26 @@ configuration](../tls/index.md#tls-terminated-outside-the-cluster).
 For Embedded Cluster, enter the cluster shell from the directory that contains the installer:
 
 ```bash
-sudo ./dreadnode shell
+sudo ./autohunt shell
 export NAMESPACE=kotsadm
 ```
 
 Run `kubectl` without `sudo` inside this shell. For Helm, set `NAMESPACE` to the release namespace:
 
 ```bash
-export NAMESPACE=dreadnode
+export NAMESPACE=autohunt
 ```
 
 Set the application hostname, TLS Secret resource name, and ingress IP:
 
 ```bash
-export DOMAIN=dreadnode.example.com
-export TLS_SECRET=dreadnode-tls
+export DOMAIN=autohunt.example.com
+export TLS_SECRET=autohunt-tls
 export INGRESS_IP=192.0.2.10
 ```
 
 In the Embedded Cluster Admin Console, **TLS Certificate Secret Name** means the Kubernetes Secret
-resource name, such as `dreadnode-tls`. It is not a domain, certificate subject, filename, or AWS
+resource name, such as `autohunt-tls`. It is not a domain, certificate subject, filename, or AWS
 ARN.
 
 <a id="verify-the-ingress-and-secret-wiring"></a>
@@ -606,7 +606,7 @@ Expect the configured ingress class, exact `$DOMAIN` and `storage.$DOMAIN` hosts
 on each relevant Ingress, and this Secret result:
 
 ```text
-dreadnode-tls kubernetes.io/tls
+autohunt-tls kubernetes.io/tls
 ```
 
 A missing or different reference means the ingress controller cannot select the intended
@@ -651,7 +651,7 @@ echo | openssl s_client \
 Matching stored and served SHA-256 fingerprints prove that the ingress controller serves the
 configured certificate. A browser warning can remain because certificate selection, chain
 validation, and client trust are separate checks. If the DNS and direct-IP results differ, inspect
-DNS A and AAAA records, load balancers, CloudFront, proxies, and other Dreadnode instances on the
+DNS A and AAAA records, load balancers, CloudFront, proxies, and other AutoHunt instances on the
 request path.
 
 <a id="validate-the-served-chain"></a>
@@ -757,8 +757,8 @@ exact hostname and that its stored and served fingerprints match.
 | Hostname mismatch | Replace the leaf with one whose SAN covers exact `$DOMAIN` and `storage.$DOMAIN` names. See [Use an existing certificate](../tls/index.md#use-an-existing-certificate). |
 | Certificate expired or not yet valid | Compare the displayed validity dates with the client clock, then renew the certificate or correct the clock. |
 | Browser still says **Not secure** after OpenSSL succeeds | Confirm `https://` rather than `http://`, port 443 rather than Admin Console port 30000, the browser’s certificate identity and trust store, cached state, and mixed-content console warnings. |
-| Browser succeeds but CLI fails | Install the CA in the OS trust store used by the Dreadnode process, then restart `dn`; managed browsers can use a separate trust policy. |
-| API succeeds but trace or model traffic fails | Restart `dn` so each transport creates a fresh trust context. Configure OpenSandbox with [`global.caBundle`](../sandbox-runtime/index.md#trust-a-private-ca-in-opensandbox). |
+| Browser succeeds but CLI fails | Install the CA in the OS trust store used by the AutoHunt process, then restart `ah`; managed browsers can use a separate trust policy. |
+| API succeeds but trace or model traffic fails | Restart `ah` so each transport creates a fresh trust context. Configure OpenSandbox with [`global.caBundle`](../sandbox-runtime/index.md#trust-a-private-ca-in-opensandbox). |
 
 Keep certificate verification enabled while diagnosing TLS failures.
 
@@ -777,7 +777,7 @@ URLs point at the external S3 endpoint, not the internal one.
 OpenSandbox runtimes use the `cluster` network context by default. Their capability,
 dataset, model, trace-artifact, export, and report download URLs use the internal S3
 endpoint, avoiding the external load balancer. Verify that
-`dreadnode-api.endpoints.s3.internal` resolves and is reachable from sandbox pods;
+`autohunt-api.endpoints.s3.internal` resolves and is reachable from sandbox pods;
 with bundled MinIO this is the in-cluster MinIO service. A `localhost` endpoint points
 back at the sandbox itself and will fail.
 
@@ -785,26 +785,26 @@ Docker and E2B runtimes default to `public`, as do workstation clients. If the r
 runs on a different network than that default assumes, configure `SANDBOX_NETWORK` on
 the API; see [External data stores](../external-data-stores/index.md). Changing it
 affects newly provisioned sandboxes. A client can explicitly select `cluster` or `public`
-through `DREADNODE_NETWORK`; see [Connect clients](../connect-clients/index.md#network-context).
+through `AUTOHUNT_NETWORK`; see [Connect clients](../connect-clients/index.md#network-context).
 The hostname is part of the signature, so request a fresh URL after changing endpoints;
 do not rewrite the hostname in an existing URL.
 
 For in-cluster MinIO, verify the MinIO ingress exists and routes correctly:
 
 ```bash
-kubectl -n "$NAMESPACE" get ingress dreadnode-minio
+kubectl -n "$NAMESPACE" get ingress autohunt-minio
 ```
 
 <a id="access-denied-or-nosuchbucket"></a>
 
 ### “Access Denied” or “NoSuchBucket”
 
-The `dreadnode-minio-bootstrap` Helm hook creates `python-packages`, `org-data`, and
+The `autohunt-minio-bootstrap` Helm hook creates `python-packages`, `org-data`, and
 `user-data-logs` after install and upgrade. If the hook failed while MinIO was unhealthy, inspect
 its logs:
 
 ```bash
-kubectl -n "$NAMESPACE" logs job/dreadnode-minio-bootstrap
+kubectl -n "$NAMESPACE" logs job/autohunt-minio-bootstrap
 ```
 
 After MinIO is Ready, run the Helm upgrade again or redeploy through the Admin Console. The hook is
@@ -824,7 +824,7 @@ archive you can share with us for debugging.
 outside the Embedded Cluster shell:
 
 ```bash
-sudo ./dreadnode support-bundle
+sudo ./autohunt support-bundle
 ```
 
 **From the CLI** (Helm installs):

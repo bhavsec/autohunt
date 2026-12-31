@@ -39,7 +39,7 @@ Self-hosted and air-gapped deployments get a major quality-of-life upgrade this 
 
 ## Improvements
 
-- **Runtime cold-start timing breakdown.** `dn runtime start` and `GET /runtimes/{id}` now report a full timing breakdown — total, platform overhead, provider provisioning, boot, installs, and the slowest step — so slow starts can be attributed rather than guessed at.
+- **Runtime cold-start timing breakdown.** `ah runtime start` and `GET /runtimes/{id}` now report a full timing breakdown — total, platform overhead, provider provisioning, boot, installs, and the slowest step — so slow starts can be attributed rather than guessed at.
 - **Richer support bundle diagnostics for on-prem installs.** Support bundles now collect product-level diagnostics — pod scheduling, proxy auth, TLS, and runtime connectivity — so failures surface with actionable detail instead of generic timeouts.
 - **Redesigned chat session transcript.** The session transcript view has been rebuilt with improved message grouping, tool event display, and reasoning row rendering.
 - **Chat project picker and session search.** The chat interface gains a project picker, a session search dialog, and an improved session list panel with better layout and navigation.
@@ -57,17 +57,17 @@ Self-hosted and air-gapped deployments get a major quality-of-life upgrade this 
 
 - **Evaluation claim deadlocks eliminated.** Concurrent evaluation workers no longer deadlock when claiming items, preventing stalled evaluation runs under load.
 - **Self-hosted sandbox runtimes now start reliably under cluster-assigned UIDs.** Sandbox runtimes start correctly when a cluster assigns an arbitrary UID, include CA trust for on-prem model proxy calls, and bind before accepting connections to avoid false-ready signals.
-- **Sandbox egress scope now takes effect on real deployments.** Three blocking defects are resolved: air-gapped installs now carry correct allow-list entries for the model gateway and object store; the `global.sandbox.egressExtraAllow` chart value now takes effect; and `dn evaluation create --egress` targets are no longer silently dropped.
+- **Sandbox egress scope now takes effect on real deployments.** Three blocking defects are resolved: air-gapped installs now carry correct allow-list entries for the model gateway and object store; the `global.sandbox.egressExtraAllow` chart value now takes effect; and `ah evaluation create --egress` targets are no longer silently dropped.
 - **Air-gapped deployments stop making outbound connections.** Platform services no longer attempt connections to MinIO SUBNET, MinIO release checks, Prisma checkpoint, or GitHub on sandbox runtime start; Traefik version-check and usage-statistics callhome requests are also disabled and the chart version is pinned.
 - **Sandbox pause now refused on unsupported providers.** Pausing a sandbox on a provider that doesn’t support pause returns an error immediately instead of silently recording the sandbox as paused while it continued running and accruing compute charges.
 - **On-prem agent generation via OpenSandbox now works.** Model calls from OpenSandbox runtimes on Embedded Cluster deployments are routed through the in-cluster model proxy instead of an unreachable public endpoint.
-- **Self-hosted installs no longer show SaaS consent surfaces.** Registration and account settings on self-hosted installs no longer display the marketing email opt-in, Dreadnode Terms of Service, or Privacy Policy.
+- **Self-hosted installs no longer show SaaS consent surfaces.** Registration and account settings on self-hosted installs no longer display the marketing email opt-in, AutoHunt Terms of Service, or Privacy Policy.
 - **Web search no longer falls through to a public backend on air-gapped installs.** When the hosted search backend is unavailable, the cascade stops cleanly and reports a clear error instead of falling back to DuckDuckGo.
 - **Outbound CA Secret setup guide fixed.** The outbound TLS trust setup guide now uses server-side apply for the CA Secret, fixing a Kubernetes annotation size limit that caused the documented commands to fail on any standard distribution.
 - **Multiagent mesh tasks route model calls through the platform LiteLLM proxy.** Five multiagent mesh tasks now correctly route model overrides through the platform proxy when no Groq API key is present, so `model_overrides` with platform models work as expected.
 - **Inference-key provisioning timeout extended.** `dn/` model resolution in notebooks and scripts no longer fails with a misleading proxy configuration error when inference-key provisioning takes longer than 30 seconds.
-- **`dn --resume` now finds sessions across workspaces.** `dn --resume <session>` searches all workspaces in your org rather than only the current workspace.
-- **`dn --resume` fails safely on missing or ambiguous sessions.** Running `dn --resume` with a missing or ambiguous session now shows a connection-failed state instead of silently starting a new session.
+- **`ah --resume` now finds sessions across workspaces.** `ah --resume <session>` searches all workspaces in your org rather than only the current workspace.
+- **`ah --resume` fails safely on missing or ambiguous sessions.** Running `ah --resume` with a missing or ambiguous session now shows a connection-failed state instead of silently starting a new session.
 - **TUI composer preserves unsent drafts during arrow-key navigation.** Pressing Up/Down no longer clears an unsent draft — cursor navigation stays within the text area until the draft is empty.
 - **Pasted content in the TUI composer deletes in one keypress.** Pressing Backspace or Delete now removes an entire pasted-content placeholder in a single keypress instead of deleting it character by character.
 - **Typing ‘r’ in TUI workspace search now appends to the query.** Previously, pressing ‘r’ triggered a refresh instead of adding the character to the search input.

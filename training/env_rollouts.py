@@ -3,7 +3,7 @@
 This module is used by both hosted training jobs (running inside the training
 sandbox) and SDK-direct training (running in the user's own Python process).
 It mirrors the shape ``CapabilityEnvAdapter.evaluate()`` already ships for
-optimization (``packages/sdk/dreadnode/optimization/adapters/env.py``), minus
+optimization (``packages/sdk/autohunt/optimization/adapters/env.py``), minus
 optimization-specific candidate bookkeeping.
 
 Exports:
@@ -17,7 +17,7 @@ Exports:
   returned by ``verify_env_state``.
 
 The ``trajectory_to_tinker_datums`` helper planned in TRAINING.MD lives in
-:mod:`dreadnode.training.jobs` today (alongside the Worlds rollout path) and
+:mod:`autohunt.training.jobs` today (alongside the Worlds rollout path) and
 will be extracted into this module in a follow-up refactor.
 """
 
@@ -29,12 +29,12 @@ from dataclasses import dataclass, field
 
 from loguru import logger
 
-from dreadnode.core.environment import TaskEnvironment
+from autohunt.core.environment import TaskEnvironment
 
 if t.TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
-    from dreadnode.agents.trajectory import Trajectory
+    from autohunt.agents.trajectory import Trajectory
 
 
 # ---------------------------------------------------------------------------
@@ -146,7 +146,7 @@ async def verify_env_state(
       sha256 hash (``hash``) or plaintext ``expected`` value.
     - ``env_script`` — execute a script inside the env; pass iff the exit
       code matches ``expected_exit_code`` (default 0).
-    - ``llm_judge`` — score ``trajectory`` with :class:`~dreadnode.agents.AgentJudge`
+    - ``llm_judge`` — score ``trajectory`` with :class:`~autohunt.agents.AgentJudge`
       against a rubric; pass iff score clears ``passing_threshold``.
 
     Args:
@@ -318,7 +318,7 @@ async def _verify_llm_judge(
 
     # Lazy import — AgentJudge pulls in scorers + yaml; keep env_rollouts
     # cheap to import from code paths that don't need llm_judge verification.
-    from dreadnode.agents.judge import AgentJudge
+    from autohunt.agents.judge import AgentJudge
 
     judge = AgentJudge(
         model=model,

@@ -4,12 +4,12 @@ from dataclasses import dataclass, field, replace
 
 from loguru import logger
 
-from dreadnode.app.tui import wire_events as we
-from dreadnode.app.tui.turn_state_phase import TurnStatePhase, phase_for_human_prompt
-from dreadnode.tools.report_items import classify_report_item_outcome
+from autohunt.app.tui import wire_events as we
+from autohunt.app.tui.turn_state_phase import TurnStatePhase, phase_for_human_prompt
+from autohunt.tools.report_items import classify_report_item_outcome
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.api.models import HumanPrompt
+    from autohunt.app.api.models import HumanPrompt
 
 ToolStatus = t.Literal["running", "completed", "denied", "errored"]
 

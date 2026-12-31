@@ -17,7 +17,7 @@ You need:
 - permission to create a personal API key in Linear
 - permission to create issues in the destination team
 - the Linear team UUID
-- permission to create integration connections in Dreadnode
+- permission to create integration connections in AutoHunt
 
 <a id="create-a-linear-api-key"></a>
 
@@ -117,7 +117,7 @@ Linear receives:
 - `description` and `evidence` in the issue description
 - `critical`, `high`, `medium`, `low`, or `info` mapped to Linear priority 1 through 4
 
-After success, Dreadnode stores the Linear issue identifier and URL under **External References**.
+After success, AutoHunt stores the Linear issue identifier and URL under **External References**.
 
 <a id="troubleshoot-linear-submissions"></a>
 

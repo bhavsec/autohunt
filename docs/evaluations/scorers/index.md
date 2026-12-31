@@ -7,10 +7,10 @@ Source: [https://docs.dreadnode.io/evaluations/scorers/](https://docs.dreadnode.
 > Turn outputs into metrics with built-in scorers, composition algebra, and custom scoring functions.
 
 ```python
-from dreadnode.scorers import contains, detect_pii, system_prompt_leaked
+from autohunt.scorers import contains, detect_pii, system_prompt_leaked
 
 
-mentions_platform = contains("dreadnode")
+mentions_platform = contains("autohunt")
 pii_risk = detect_pii()
 prompt_leak = system_prompt_leaked()
 ```
@@ -46,8 +46,8 @@ Combine scorers with operators and helpers:
 - `threshold()`, `normalize()`, `invert()`, `remap_range()`, `scale()`, `clip()`, `weighted_avg()`
 
 ```python
-import dreadnode as dn
-from dreadnode.scorers import contains, detect_pii, normalize, weighted_avg
+import autohunt as dn
+from autohunt.scorers import contains, detect_pii, normalize, weighted_avg
 
 
 mentions = contains("agent")
@@ -73,7 +73,7 @@ Use scorer thresholds in agent hooks and conditions with `.above()`, `.below()`,
 or `.as_condition()`:
 
 ```python
-from dreadnode.scorers import contains
+from autohunt.scorers import contains
 
 
 quality = contains("well-structured")
@@ -91,7 +91,7 @@ Thresholds are especially useful when you want one scorer to do double duty:
 ## Build a custom scorer
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 @dn.scorer(name="length_bonus")

@@ -59,7 +59,7 @@ When multiple capabilities are bound to the same runtime, `python` deps are unio
 
 ### When the runtime re-runs installs
 
-A successful pass marks the capability with an internal `.dreadnode-installed` file inside its sync cache, so subsequent boots skip `packages` and `scripts` for capabilities that haven’t changed. When you publish a new version of the capability, the sync replaces the cache directory and the install runs fresh on the next boot — you don’t need to bump or clear anything yourself.
+A successful pass marks the capability with an internal `.autohunt-installed` file inside its sync cache, so subsequent boots skip `packages` and `scripts` for capabilities that haven’t changed. When you publish a new version of the capability, the sync replaces the cache directory and the install runs fresh on the next boot — you don’t need to bump or clear anything yourself.
 
 `python` deps re-install on every boot so the environment re-resolves whenever the binding set changes. `pip` and `uv pip` are fast no-ops when nothing is missing, and neither contacts an index when every requirement is already satisfied.
 
@@ -82,7 +82,7 @@ dependencies:
     - $HOME/.local/bin
 ```
 
-Entries may use `$HOME`/`${VAR}` placeholders. The runtime **appends** them to PATH — after the image’s existing PATH, so the platform’s verified copy of a tool wins over one a capability ships — and everything the runtime spawns inherits the result: install scripts, preflight checks, MCP subprocesses, and the agent’s own shell tools. Because the SDK applies this (not the platform), it works the same under a local `dreadnode serve`. An `export PATH=...` inside an install script only affects that script and its children, so declaring the directory here is what makes the tool resolvable afterward.
+Entries may use `$HOME`/`${VAR}` placeholders. The runtime **appends** them to PATH — after the image’s existing PATH, so the platform’s verified copy of a tool wins over one a capability ships — and everything the runtime spawns inherits the result: install scripts, preflight checks, MCP subprocesses, and the agent’s own shell tools. Because the SDK applies this (not the platform), it works the same under a local `autohunt serve`. An `export PATH=...` inside an install script only affects that script and its children, so declaring the directory here is what makes the tool resolvable afterward.
 
 <a id="writing-installs-that-work-offline"></a>
 

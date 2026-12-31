@@ -149,9 +149,9 @@ class TestTools:
         )
 
         with patch.object(MODULE._github, "get", return_value=mock_client):
-            result = await MODULE.github_list_labels("dreadnode", "example")
+            result = await MODULE.github_list_labels("autohunt", "example")
 
-        assert "Labels for dreadnode/example" in result
+        assert "Labels for autohunt/example" in result
         assert "security\tSecurity issue" in result
         assert "high" in result
 
@@ -164,7 +164,7 @@ class TestTools:
 
         with patch.object(MODULE._github, "get", return_value=mock_client):
             result = await MODULE.github_create_issue(
-                owner="dreadnode",
+                owner="autohunt",
                 repo="example",
                 title="Stored XSS",
                 body="Validated report",
@@ -175,7 +175,7 @@ class TestTools:
 
         assert "Created GitHub issue #123\topen\tStored XSS" in result
         mock_client.post.assert_called_once_with(
-            "/repos/dreadnode/example/issues",
+            "/repos/autohunt/example/issues",
             json={
                 "title": "Stored XSS",
                 "body": "Validated report",
@@ -191,7 +191,7 @@ class TestTools:
         mock_client.get.return_value = _mock_response(json_data=_issue())
 
         with patch.object(MODULE._github, "get", return_value=mock_client):
-            result = await MODULE.github_get_issue("dreadnode", "example", 123)
+            result = await MODULE.github_get_issue("autohunt", "example", 123)
 
         assert "#123\topen\tStored XSS" in result
         assert "Author: security-bot" in result
@@ -211,7 +211,7 @@ class TestTools:
 
         with patch.object(MODULE._github, "get", return_value=mock_client):
             result = await MODULE.github_add_comment(
-                "dreadnode",
+                "autohunt",
                 "example",
                 123,
                 "new evidence",
@@ -219,6 +219,6 @@ class TestTools:
 
         assert "Added GitHub comment 99" in result
         mock_client.post.assert_called_once_with(
-            "/repos/dreadnode/example/issues/123/comments",
+            "/repos/autohunt/example/issues/123/comments",
             json={"body": "new evidence"},
         )

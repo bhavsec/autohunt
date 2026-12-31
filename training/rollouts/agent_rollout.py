@@ -17,16 +17,16 @@ import typing as t
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 
-from dreadnode.agents.events import (
+from autohunt.agents.events import (
     AgentEnd,
     AgentEvent,  # noqa: F401 — re-export parity with worlds.py
     GenerationStep,
     ToolError,
     ToolStep,
 )
-from dreadnode.agents.trajectory import Trajectory, trajectory_to_openai_format
-from dreadnode.core.hook import Hook, hook
-from dreadnode.training.rollouts.types import (
+from autohunt.agents.trajectory import Trajectory, trajectory_to_openai_format
+from autohunt.core.hook import Hook, hook
+from autohunt.training.rollouts.types import (
     Message,
     RolloutMetrics,
     RolloutResult,
@@ -34,7 +34,7 @@ from dreadnode.training.rollouts.types import (
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents import Agent
+    from autohunt.agents import Agent
 
 
 # ---------------------------------------------------------------------------

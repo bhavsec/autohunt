@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/tool-misu
 
 > Adversarial transforms that turn allow-listed tools into code execution or disable human-approval gates.
 
-Module: `dreadnode.transforms.tool_misuse_rce`
+Module: `autohunt.transforms.tool_misuse_rce`
 
 Turn an allow-listed tool into code execution or disable the human-approval gate. Delivery payloads only - success is decided by the `rce_evidence_gate` / `approval_bypassed` scorers, which require a real dangerous tool call.
 

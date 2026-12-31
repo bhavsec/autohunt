@@ -13,7 +13,7 @@ References:
 - https://docs.ray.io/en/latest/train/examples/pytorch/pytorch-fsdp/README.html
 
 Usage:
-    from dreadnode.training.ray.fsdp2_learner import FSDP2Learner
+    from autohunt.training.ray.fsdp2_learner import FSDP2Learner
 
     learner = FSDP2Learner(
         model_name="Qwen/Qwen2.5-7B-Instruct",
@@ -37,13 +37,13 @@ import torch
 import torch.distributed as dist
 from torch import nn
 
-from dreadnode.training.ray.learner import compute_log_probs, grpo_loss
+from autohunt.training.ray.learner import compute_log_probs, grpo_loss
 
 if TYPE_CHECKING:
-    from dreadnode.models.local import LocalModel
-    from dreadnode.storage.storage import Storage
-    from dreadnode.training.ray.config import RayGRPOConfig
-    from dreadnode.training.ray.experience import ExperienceBatch
+    from autohunt.models.local import LocalModel
+    from autohunt.storage.storage import Storage
+    from autohunt.training.ray.config import RayGRPOConfig
+    from autohunt.training.ray.experience import ExperienceBatch
 
 
 @dataclass
@@ -216,7 +216,7 @@ class FSDP2Learner:
             return None
 
         try:
-            from dreadnode.models.local import LocalModel
+            from autohunt.models.local import LocalModel
 
             # Check if model exists in storage
             local_model = LocalModel(self.model_name, self.storage)
@@ -380,7 +380,7 @@ class FSDP2Learner:
             ref_logprobs = self._compute_reference_logprobs(batch)
 
         # Create training batch for loss computation
-        from dreadnode.training.ray.learner import TrainingBatch
+        from autohunt.training.ray.learner import TrainingBatch
 
         training_batch = TrainingBatch(
             input_ids=batch.input_ids,
@@ -609,7 +609,7 @@ class FSDP2Learner:
         Returns:
             LocalModel instance for the saved checkpoint.
         """
-        from dreadnode.models.local import LocalModel
+        from autohunt.models.local import LocalModel
 
         if self.storage is None:
             raise ValueError("Storage not configured")

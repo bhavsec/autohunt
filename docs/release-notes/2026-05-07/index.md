@@ -22,11 +22,11 @@ The AIRT Report Builder graduates from feature-flagged preview to general availa
 - **Trace-analysis advisor skill.** A new AI red teaming skill surfaces attack-effectiveness analysis, transform recommendations, and vulnerability pattern identification from historical run data directly inside the agent.
 - **GuardSessionPolicy with LLM-judged tool gating.** New `GuardSessionPolicy` gates every agent tool call through an LLM judge before execution, with a built-in safety rubric and optional custom rules.
 - **Guard policy transcript strategies.** `GuardSessionPolicy` now supports five transcript strategies (`rubric_only`, `intent_only`, `intent_plus_calls`, `full`, and more); the default is now `intent_plus_calls` for richer judge context.
-- **ATIF v1.7 trajectory export and `dn session` CLI.** A new export endpoint converts session transcripts to ATIF v1.7 or OpenAI Chat Completions format; `dn session` CLI command group and a download menu in the session UI let you browse, inspect, and export sessions.
+- **ATIF v1.7 trajectory export and `ah session` CLI.** A new export endpoint converts session transcripts to ATIF v1.7 or OpenAI Chat Completions format; `ah session` CLI command group and a download menu in the session UI let you browse, inspect, and export sessions.
 - **Persistent TUI welcome panel and getting-started skill.** The TUI welcome screen is now a persistent panel showing profile, runtime, and capability context; a new getting-started skill routes new users to the right capability or task automatically.
-- **`dn capability uninstall`, session lifecycle actions, and rewritten session picker.** New `dn capability uninstall` command, session archive/freeze/delete actions in the TUI, and a rewritten session picker with richer status columns and inline lifecycle controls.
-- **CLI conventions overhaul.** New `dn inference-model` (alias `dn llm`), `dn secret list`, and `dn environment wait` commands added; `dn env` renamed to `dn environment` with alias retained; destructive-action `--yes/-y` confirmation standardized across all commands.
-- **`dn update` CLI command.** You can now update the Dreadnode CLI directly from the terminal with `dn update`.
+- **`ah capability uninstall`, session lifecycle actions, and rewritten session picker.** New `ah capability uninstall` command, session archive/freeze/delete actions in the TUI, and a rewritten session picker with richer status columns and inline lifecycle controls.
+- **CLI conventions overhaul.** New `ah inference-model` (alias `ah llm`), `ah secret list`, and `ah environment wait` commands added; `ah env` renamed to `ah environment` with alias retained; destructive-action `--yes/-y` confirmation standardized across all commands.
+- **`ah update` CLI command.** You can now update the AutoHunt CLI directly from the terminal with `ah update`.
 - **Admin-configurable featured catalog models.** Platform admins can configure which models appear as featured in the catalog via a new admin UI, without code changes or redeployments. Manual entry of preview or unreleased model IDs is also supported.
 - **TUI inline report rendering with web deep-link.** The TUI now renders report tool calls inline with full markdown content, a smart title, and a clickable “View in web” link that opens the platform Reports tab for the active session.
 - **Session tool count and cost stats.** Agent session views and the TUI footer now show tool call count and estimated USD cost alongside message count and token usage.
@@ -39,7 +39,7 @@ The AIRT Report Builder graduates from feature-flagged preview to general availa
 - **AIRT analytics performance.** AIRT analytics pages now load in 4–5 seconds on first visit and under 1 second on repeat visits, replacing a previous infinite-loop hang; per-section error indicators surface when analytics data is malformed instead of silently rendering blank charts.
 - **`ask_user` structured questions and cancel flow.** The `ask_user` tool now supports structured multi-question bundles, explicit cancel flows (raising `UserCancelled`), and a new interactive TUI widget with tab navigation, multi-select, and Esc-to-cancel.
 - **Artifact deep-linking.** Datasets, environments, models, and capabilities now have dedicated URLs you can share or bookmark directly. Training job selections are also reflected in the URL (`?job=<id>`) for the same purpose.
-- **ATIF trajectory source lineage.** Exported ATIF trajectories now include an `extra.dreadnode` block with `origin` and `{id, key}` pairs for organization, workspace, and project, so downstream consumers can trace data back to its origin.
+- **ATIF trajectory source lineage.** Exported ATIF trajectories now include an `extra.autohunt` block with `origin` and `{id, key}` pairs for organization, workspace, and project, so downstream consumers can trace data back to its origin.
 - **AIRT assessments page visual and UX refresh.** The Assessments page now matches the Overview’s design system with shared UI primitives, semantic tokens, and URL-driven assessment selection (right-click to open in new tab works).
 - **AIRT report template button labels clarified.** Template save buttons now read “Save as template”, “Save as new template”, and “Update template” instead of the ambiguous “Save as new” / “Update”.
 - **TUI session title in context bar.** The TUI context bar now shows the session title (truncated at 40 chars) instead of the 8-character hex ID.
@@ -61,11 +61,11 @@ The AIRT Report Builder graduates from feature-flagged preview to general availa
 - **Self-improvement reflector hook restored.** The self-improvement reflector hook now correctly calls `Agent.run()` instead of the removed `Agent.chat()`, restoring the feedback loop after failed agent turns.
 - **TUI zero-balance error message.** The TUI now shows “Insufficient credits — top up your org or switch to a BYOK model” instead of a misleading sign-in/provisioning error when the org has zero balance.
 - **TUI model browser keyboard navigation.** The TUI model browser now responds to arrow keys immediately on open — no mouse click required.
-- **TUI `/update` false “version unchanged” warning fixed.** The `/update` command no longer shows a false “version unchanged” warning after a successful update when multiple `dn` installations exist.
+- **TUI `/update` false “version unchanged” warning fixed.** The `/update` command no longer shows a false “version unchanged” warning after a successful update when multiple `ah` installations exist.
 - **Cross-org public dataset access.** Public datasets from other orgs now open and download correctly instead of returning 404 errors.
 - **AIRT report download fallback for Safari iOS.** The AIRT report toast now includes a Download link so users whose browser blocked the auto-download can retrieve their report without re-running generation.
 - **AIRT “Total Findings” count corrected.** The AIRT overview “Total Findings” card now shows the correct total count instead of the current page size (20).
-- **Dataset pull command fixed.** The `dn dataset pull` command now works correctly.
+- **Dataset pull command fixed.** The `ah dataset pull` command now works correctly.
 - **Members and Workspaces tables sort correctly.** Clicking column headers in the Members and Workspaces settings tables now sorts rows as expected.
 - **AIRT severity levels documented.** The AIRT severity reference now documents all five levels (Critical, High, Medium, Low, Info) — previously only Critical and High were defined.
 - **System prompts visible in session transcripts.** Session transcripts now display system prompts in a collapsible disclosure panel.

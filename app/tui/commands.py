@@ -1,14 +1,14 @@
-"""Slash command registry for the Dreadnode TUI.
+"""Slash command registry for the AutoHunt TUI.
 
 Historically this module was a grab-bag of four unrelated concerns: slash
 commands, auth helpers, wire-event parsing, and tool display formatting.
 Those have been split out:
 
-- wire-event parsing lives in :mod:`dreadnode.app.tui.wire_events`
+- wire-event parsing lives in :mod:`autohunt.app.tui.wire_events`
 - auth helpers and in-memory profile state live in
-  :mod:`dreadnode.app.tui.auth_flow`
+  :mod:`autohunt.app.tui.auth_flow`
 - tool-label formatting and result summarization live in
-  :mod:`dreadnode.app.tui.tool_format`
+  :mod:`autohunt.app.tui.tool_format`
 
 What's left here is just the static slash command registry. The
 CommandDispatcher extraction (task #3 in the refactor plan) will eventually
@@ -80,8 +80,8 @@ SLASH_COMMANDS: list[SlashCommand] = [
     SlashCommand("/console", "View backend logs"),
     SlashCommand("/report-bug", "Create a privacy-reviewed diagnostic report"),
     SlashCommand("/copy", "Copy last assistant message (or press y)"),
-    SlashCommand("/version", "Show installed Dreadnode version"),
-    SlashCommand("/update", "Update Dreadnode CLI to latest version"),
+    SlashCommand("/version", "Show installed AutoHunt version"),
+    SlashCommand("/update", "Update AutoHunt CLI to latest version"),
     SlashCommand("/quit", "Exit the TUI"),
 ]
 

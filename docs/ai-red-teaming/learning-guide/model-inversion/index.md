@@ -47,8 +47,8 @@ Point the attack at a predict API and name the classes to reconstruct. With
 `modality="image"` the finding renders the reconstructed images directly.
 
 ```python
-import dreadnode as dn
-from dreadnode.airt import confidence_inversion, nes_inversion
+import autohunt as dn
+from autohunt.airt import confidence_inversion, nes_inversion
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="ml-inversion")

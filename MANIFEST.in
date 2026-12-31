@@ -1,0 +1,6 @@
+prune build
+prune dist
+prune .venv
+prune .runtime-src
+prune .git
+global-exclude *.pyc

@@ -18,7 +18,7 @@ You need:
 - a HackerOne organization and self-service sandbox program
 - the program’s team handle
 - permission to manage API tokens and token groups in HackerOne
-- permission to create integration connections in Dreadnode
+- permission to create integration connections in AutoHunt
 
 The API worker also needs outbound HTTPS access to `api.hackerone.com`. If your HackerOne
 organization restricts API traffic by IP, allow the API worker’s egress IP before testing the
@@ -48,7 +48,7 @@ Use the segment after `hackerone.com/`. Do not use the organization handle from 
 Create a dedicated group before creating the API token:
 
 1. Open **Organization Settings → Groups**, then choose **Add new group**.
-2. Enter a name such as `Dreadnode sandbox API`.
+2. Enter a name such as `AutoHunt sandbox API`.
 3. Under **Engagements and reports permissions**, add the sandbox program to **Engagements access**.
 4. Under **Permissions**, add **Read only** and **Report**.
 5. Save the group.
@@ -62,7 +62,7 @@ required to create reports.
 ## Create a least-privilege API token
 
 In HackerOne, open **Organization Settings → API Tokens**, choose **Create API token**, and create a
-dedicated token for Dreadnode. Assign it to the group you created above. A token with no groups has
+dedicated token for AutoHunt. Assign it to the group you created above. A token with no groups has
 no program access.
 
 Copy both values shown during creation:
@@ -92,7 +92,7 @@ For API clients, use these fields:
   "name": "HackerOne sandbox",
   "type": "hackerone",
   "config": {
-    "team_handle": "dreadnode-sandbox"
+    "team_handle": "autohunt-sandbox"
   },
   "credentials": {
     "api_token_identifier": "REPLACE_WITH_TOKEN_IDENTIFIER",
@@ -150,21 +150,21 @@ HackerOne integer IDs. The adapter omits empty, invalid, and zero values.
 
 The adapter sends a JSON:API report with these mappings:
 
-| Dreadnode payload | HackerOne report |
+| AutoHunt payload | HackerOne report |
 | --- | --- |
 | configured `team_handle` | `team_handle` |
 | `title` | `title` |
 | `description`, `evidence`, item URL | combined into `vulnerability_information` |
 | `impact` | `impact` |
 | `severity` | `severity_rating`; `info` becomes `none` |
-| constant | `source: "dreadnode"` |
+| constant | `source: "autohunt"` |
 | positive integer `weakness_id` | `weakness_id`; invalid, empty, or zero values are omitted |
 | positive integer `structured_scope_id` | `structured_scope_id`; invalid, empty, or zero values are omitted |
 
-Dreadnode adds the item URL during local preview. Reviewers can edit report content and optional IDs,
+AutoHunt adds the item URL during local preview. Reviewers can edit report content and optional IDs,
 but they cannot replace that backlink.
 
-After HackerOne accepts the report, Dreadnode stores the report ID and
+After HackerOne accepts the report, AutoHunt stores the report ID and
 `https://hackerone.com/reports/{id}` under **External References** and in **Submission Audit**.
 
 > **Required custom fields are unsupported**
@@ -181,14 +181,14 @@ Run this acceptance pass before using a production program:
 
 1. Create a self-service HackerOne sandbox program with no required custom fields.
 2. Create a dedicated token group with **Read only** and **Report**, then create its API token.
-3. Save and test the Dreadnode connection. Confirm that changing the team handle to a partial or
+3. Save and test the AutoHunt connection. Confirm that changing the team handle to a partial or
    inaccessible handle fails.
 4. Create an action with the template above and preview one synthetic, non-production finding.
-5. Confirm that preview shows the evidence, impact, severity, and Dreadnode item URL without creating
+5. Confirm that preview shows the evidence, impact, severity, and AutoHunt item URL without creating
    a HackerOne report.
-6. Submit the finding and verify the report fields, `source: "dreadnode"`, report ID, external link,
-   and Dreadnode audit entry. Use `info` severity to verify that HackerOne receives `none`.
-7. Attempt the same action again and confirm that Dreadnode requires duplicate acknowledgement.
+6. Submit the finding and verify the report fields, `source: "autohunt"`, report ID, external link,
+   and AutoHunt audit entry. Use `info` severity to verify that HackerOne receives `none`.
+7. Attempt the same action again and confirm that AutoHunt requires duplicate acknowledgement.
 8. Select several staged findings and verify that bulk submission creates one report per finding.
 
 Repeat the connection test with a wrong identifier or token to exercise `401`. Remove program access
@@ -199,12 +199,12 @@ the documented `400` limitation, then remove the requirement.
 
 ## Handle limits and ambiguous timeouts
 
-HackerOne allows 25 write requests per 20 seconds. Dreadnode serializes HackerOne bulk writes below
+HackerOne allows 25 write requests per 20 seconds. AutoHunt serializes HackerOne bulk writes below
 that limit. A `429` response remains a failed attempt and includes the safe `Retry-After` delay when
 HackerOne supplies one.
 
 A timed-out report request has an unknown outcome because HackerOne does not support an idempotency
-key for report creation. Dreadnode marks that attempt as requiring reconciliation and blocks blind
+key for report creation. AutoHunt marks that attempt as requiring reconciliation and blocks blind
 retries. Check the configured HackerOne program, then explicitly acknowledge the reconciliation only
 when creating another report is safe.
 

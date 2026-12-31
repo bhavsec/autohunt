@@ -5,9 +5,9 @@ import typing as t
 from rich.text import Text
 from textual.widgets.option_list import Option
 
-from dreadnode.app.client.models import ToolInfo
-from dreadnode.app.tui.theme import FG, FG_FAINTEST, FG_MUTED
-from dreadnode.app.tui.widgets.overlay_mixin import OverlayMixin
+from autohunt.app.client.models import ToolInfo
+from autohunt.app.tui.theme import FG, FG_FAINTEST, FG_MUTED
+from autohunt.app.tui.widgets.overlay_mixin import OverlayMixin
 
 
 class ToolsDialog(OverlayMixin):

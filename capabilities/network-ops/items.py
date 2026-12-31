@@ -114,7 +114,7 @@ class Weakness(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     title: str = Field(description="Weakness title/name.")
-    # Values match the platform's built-in finding severity (dreadnode
+    # Values match the platform's built-in finding severity (autohunt
     # ItemSeverity). report_item flattens every declared type into one schema,
     # first definition wins, and the built-in finding owns `severity`; a narrower
     # enum here would let the agent pick an offered value (such as "info") that

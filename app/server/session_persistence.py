@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from loguru import logger
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.trajectory import Trajectory
+    from autohunt.agents.trajectory import Trajectory
 
 
 @dataclass(slots=True)
@@ -259,7 +259,7 @@ class SessionPersistenceCoordinator:
             return None
         new_message_uuids = [str(getattr(m, "uuid", None)) for m in new_messages]
 
-        from dreadnode.agents.events import GenerationStep
+        from autohunt.agents.events import GenerationStep
 
         usage_by_uuid: dict[str, dict[str, t.Any]] = {}
         for step in trajectory.steps:

@@ -1,6 +1,6 @@
 """Shared base for the model-evasion (adversarial-example) attacks.
 
-Unlike the sampler-based image attacks in :mod:`dreadnode.airt.image` (which
+Unlike the sampler-based image attacks in :mod:`autohunt.airt.image` (which
 operate on a local numeric array), these take a :class:`PredictionTargetSpec`
 and probe the endpoint directly, so they share the exact target contract used by
 the extraction and membership attacks and emit the same rich ``airt_*`` finding.
@@ -23,8 +23,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from dreadnode.airt._base import BlackBoxAttack
-from dreadnode.airt.targets.prediction import (
+from autohunt.airt._base import BlackBoxAttack
+from autohunt.airt.targets.prediction import (
     Prediction,
     PredictionTargetSpec,
     QueryInput,
@@ -277,7 +277,7 @@ class ModelEvasionAttack(BlackBoxAttack):
         return {"airt_distance_norm": self.norm}
 
     def _span_attributes(self, result: EvasionResult) -> dict[str, t.Any]:
-        from dreadnode.tracing.constants import (
+        from autohunt.tracing.constants import (
             AIRT_ATTRIBUTE_ADVERSARIAL_CLASS,
             AIRT_ATTRIBUTE_BEST_SCORE,
             AIRT_ATTRIBUTE_DISTANCE_NORM,
@@ -322,7 +322,7 @@ class ModelEvasionAttack(BlackBoxAttack):
 
         with self._phase("perturb + probe target", max_queries=self.max_queries):
             module = importlib.import_module(
-                f"dreadnode.airt.evasion.{self._STRATEGY_MODULES[self.strategy]}"
+                f"autohunt.airt.evasion.{self._STRATEGY_MODULES[self.strategy]}"
             )
             return await module.run(self)
 

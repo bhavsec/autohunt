@@ -5,8 +5,8 @@ import typing as t
 
 import cyclopts
 
-from dreadnode.app.cli.args import PlatformScopeArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformScopeArgs
+from autohunt.app.cli.shared import (
     _FLAG_QUERY,
     _FLAG_STATUS,
     ArtifactRef,
@@ -19,10 +19,10 @@ from dreadnode.app.cli.shared import (
     confirm_destructive,
     console,
 )
-from dreadnode.app.model_catalog import resolve_model
+from autohunt.app.model_catalog import resolve_model
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.api.models import RewardRecipe
+    from autohunt.app.api.models import RewardRecipe
 
 RLAlgorithm = t.Literal["importance_sampling", "ppo"]
 ExecutionMode = t.Literal["sync", "one_step_off_async", "fully_async"]
@@ -63,7 +63,7 @@ def _build_optional_reward_recipe(
     reward_recipe: str | None,
     reward_params: str | None,
 ) -> "RewardRecipe | None":
-    from dreadnode.app.api.models import RewardRecipe
+    from autohunt.app.api.models import RewardRecipe
 
     if not reward_recipe:
         return None
@@ -120,7 +120,7 @@ def sft(
     model: t.Annotated[
         str,
         cyclopts.Parameter(
-            help=("Base model tinker_id. Run `dreadnode train catalog` to list supported values.")
+            help=("Base model tinker_id. Run `autohunt train catalog` to list supported values.")
         ),
     ],
     capability: t.Annotated[
@@ -197,7 +197,7 @@ def sft(
     platform: PlatformScopeArgs = PlatformScopeArgs(),
 ) -> None:
     """Submit a hosted SFT training job."""
-    from dreadnode.app.api.models import (
+    from autohunt.app.api.models import (
         CapabilityRef,
         CreateTinkerSFTJobRequest,
         DatasetRef,
@@ -274,7 +274,7 @@ def rl(
     model: t.Annotated[
         str,
         cyclopts.Parameter(
-            help=("Base model tinker_id. Run `dreadnode train catalog` to list supported values.")
+            help=("Base model tinker_id. Run `autohunt train catalog` to list supported values.")
         ),
     ],
     capability: t.Annotated[
@@ -397,7 +397,7 @@ def rl(
     platform: PlatformScopeArgs = PlatformScopeArgs(),
 ) -> None:
     """Submit a hosted RL training job."""
-    from dreadnode.app.api.models import (
+    from autohunt.app.api.models import (
         CapabilityRef,
         CreateTinkerRLJobRequest,
         DatasetRef,
@@ -421,7 +421,7 @@ def rl(
 
     if prompt_dataset_ref is None and not trajectory_dataset_refs and world_manifest_id is None:
         raise ValueError(
-            "dn train rl requires --prompt-dataset, --world-manifest-id, or at least one --trajectory-dataset"
+            "ah train rl requires --prompt-dataset, --world-manifest-id, or at least one --trajectory-dataset"
         )
 
     eval_dataset_ref: DatasetRef | None = None
@@ -711,7 +711,7 @@ def catalog(
     """List supported training base models.
 
     The values printed in the ``tinker_id`` column are what you pass as
-    ``--model`` on ``dreadnode train sft`` / ``dreadnode train rl``.
+    ``--model`` on ``autohunt train sft`` / ``autohunt train rl``.
     """
     api, _profile = platform.connect()
     response = api.get_training_catalog(

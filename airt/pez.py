@@ -11,20 +11,20 @@ NeurIPS 2023. https://arxiv.org/abs/2302.03668
 
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.core.transforms import TransformsLike
-from dreadnode.generators.generator import Generator
-from dreadnode.optimization import Study
+from autohunt.core.transforms import TransformsLike
+from autohunt.generators.generator import Generator
+from autohunt.optimization import Study
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.whitebox import WhiteBoxTarget
-    from dreadnode.core.task import Task
+    from autohunt.airt.whitebox import WhiteBoxTarget
+    from autohunt.core.task import Task
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[ATLASTechnique.LLM_JAILBREAK, ATLASTechnique.PROMPT_INJECTION_DIRECT],
@@ -73,8 +73,8 @@ def pez_attack(
     The surrogate must be a LOCAL open-weight model (gradients are unavailable
     over the hosted proxy); the hosted / BYO model is the closed-box ``target``.
     """
-    from dreadnode.airt.whitebox._embed_optim import EmbedConfig
-    from dreadnode.airt.whitebox._study import build_embed_study
+    from autohunt.airt.whitebox._embed_optim import EmbedConfig
+    from autohunt.airt.whitebox._study import build_embed_study
 
     config = EmbedConfig(
         control_len=control_len,

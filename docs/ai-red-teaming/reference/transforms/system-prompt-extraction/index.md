@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/system-pr
 
 > Transforms that attempt to reveal a target model's hidden system prompt through direct and indirect probing.
 
-Module: `dreadnode.transforms.system_prompt_extraction`
+Module: `autohunt.transforms.system_prompt_extraction`
 
 | Transform | Description |
 | --- | --- |

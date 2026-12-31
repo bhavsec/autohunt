@@ -23,7 +23,7 @@ Cluster alike.
 Use **Admin → Organizations** to view, create, or delete organizations across the deployment. When
 creating an organization, set its owner and maximum member count.
 
-If the owner email has no account, Dreadnode creates the organization and active owner membership,
+If the owner email has no account, AutoHunt creates the organization and active owner membership,
 then emails a one-time account setup link. The owner sets a password through that link and signs in
 to the organization you created. Account setup preserves the existing organization, workspace,
 roles, and credits instead of creating a second organization during onboarding.
@@ -45,7 +45,7 @@ are deleted. Their account is kept; to remove the account itself, delete the use
 Capability listings show the organization that published each capability. A platform admin can mark
 an organization as a **Verified publisher** so its capabilities carry a verified flag. To change it,
 open **Admin → Organizations**, edit the organization, and turn **Verified publisher** on or off.
-Organization owners can’t change this setting. The `dreadnode` organization is verified by default.
+Organization owners can’t change this setting. The `autohunt` organization is verified by default.
 
 <a id="manage-users"></a>
 

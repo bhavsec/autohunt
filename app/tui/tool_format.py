@@ -1,6 +1,6 @@
 """Pre-render helpers for tool calls — NOT the tool display layer.
 
-The actual tool display layer lives in :mod:`dreadnode.app.tui.widgets.tool`
+The actual tool display layer lives in :mod:`autohunt.app.tui.widgets.tool`
 (the ``ToolCall`` Textual widget + ``render_tool_call`` Rich renderer).
 This module is the pre-render step those consumers need: given a tool
 name + args, produce a compact label (``"read(pyproject.toml)"``); given
@@ -30,7 +30,7 @@ import re
 import typing as t
 from pathlib import Path
 
-from dreadnode.tools.web_search import NO_RESULTS_WARNING
+from autohunt.tools.web_search import NO_RESULTS_WARNING
 
 _PATH_ARGS = {"file_path", "path", "filename", "url"}
 
@@ -38,7 +38,7 @@ _PATH_ARGS = {"file_path", "path", "filename", "url"}
 def _abbreviate_home_path(path: str) -> str:
     """Replace ``$HOME/...`` with ``~/...`` for display.
 
-    Cache paths land under ``~/.dreadnode/...`` by default, and the raw
+    Cache paths land under ``~/.autohunt/...`` by default, and the raw
     absolute form leaks the user's home dir / username into log captures
     and screenshots. Only abbreviates when the path actually sits under
     home — custom-cache overrides that point elsewhere render verbatim.
@@ -142,7 +142,7 @@ def derive_key_args_from_schema(schema: dict[str, t.Any] | None) -> list[str]:
 # Built-in seed data
 # =============================================================================
 #
-# These are the tools ``dreadnode.tools.default_tools()`` ships — the
+# These are the tools ``autohunt.tools.default_tools()`` ships — the
 # "built-in" capability group the runtime server always exposes. They
 # are seeded on import and re-installed by :func:`clear_tool_registry`.
 
@@ -152,7 +152,7 @@ _BUILTIN_TOOL_KEY_ARGS: dict[str, list[str]] = {
     "shell": ["command", "cmd"],
     "execute": ["cmd"],
     "python": ["code"],
-    "dreadnode_cli": ["command"],
+    "autohunt_cli": ["command"],
     # File tools
     "read": ["file_path", "path", "filename", "url"],
     "read_file": ["file_path", "path"],
@@ -324,7 +324,7 @@ _REPORT_RESULT_RE = re.compile(r"^Saved (?P<format>markdown|text) report to (?P<
 def parse_report_result(result: t.Any) -> tuple[str, str] | None:
     """Pull ``(format, absolute_path)`` out of a ``report`` tool's return string.
 
-    The contract is owned by ``dreadnode.tools.report.report`` —
+    The contract is owned by ``autohunt.tools.report.report`` —
     ``"Saved {format} report to {path}"`` where format ∈ {markdown, text}.
     Returns None if the string doesn't match (e.g. the tool errored,
     a custom report-like tool wrote a different shape, or a downstream

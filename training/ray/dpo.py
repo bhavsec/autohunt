@@ -17,7 +17,7 @@ References:
 - https://huggingface.co/docs/trl/dpo_trainer
 
 Usage:
-    from dreadnode.training.ray.dpo import DPOTrainer, DPOConfig
+    from autohunt.training.ray.dpo import DPOTrainer, DPOConfig
 
     config = DPOConfig(
         model_name="Qwen/Qwen2.5-1.5B-Instruct",
@@ -38,11 +38,11 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from dreadnode.training.ray.fsdp2_learner import FSDP2Config
+from autohunt.training.ray.fsdp2_learner import FSDP2Config
 
 if TYPE_CHECKING:
-    from dreadnode.models.local import LocalModel
-    from dreadnode.storage.storage import Storage
+    from autohunt.models.local import LocalModel
+    from autohunt.storage.storage import Storage
 
 
 @dataclass
@@ -546,7 +546,7 @@ class DPOTrainer:
             return None
 
         try:
-            from dreadnode.models.local import LocalModel
+            from autohunt.models.local import LocalModel
 
             self._checkpoint_version += 1
             version = f"0.{self._checkpoint_version}.0"

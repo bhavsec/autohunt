@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/ciphers/]
 
 > Classic and modern cipher transforms for systematic obfuscation of attack prompts.
 
-Module: `dreadnode.transforms.cipher`
+Module: `autohunt.transforms.cipher`
 
 Classic and modern ciphers for systematic obfuscation.
 

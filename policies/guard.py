@@ -3,7 +3,7 @@
 Subclasses :class:`HeadlessSessionPolicy` so the inherited
 ``is_autonomous=True``, ``max_steps`` enforcement, and per-turn step counter
 all carry over via MRO. Unlike the budget-neutral parent, guard defaults
-``max_steps`` to :data:`~dreadnode.app.config.DEFAULT_AUTONOMOUS_MAX_STEPS`,
+``max_steps`` to :data:`~autohunt.app.config.DEFAULT_AUTONOMOUS_MAX_STEPS`,
 because a guarded session is by definition unattended. Adds a ``ToolStart``
 gate backed by a :class:`ProcessJudge` that consults an LLM before each tool
 call.
@@ -20,20 +20,20 @@ from pathlib import Path
 
 from pydantic import Field, PrivateAttr, model_validator
 
-from dreadnode.agents.hooks import (
+from autohunt.agents.hooks import (
     OnDeny,
     OnJudgeError,
     TranscriptStrategy,
     process_judge_hook,
 )
-from dreadnode.agents.process_judge import ProcessJudge
-from dreadnode.app.config import DEFAULT_AUTONOMOUS_MAX_STEPS
-from dreadnode.core.hook import Hook
-from dreadnode.policies import HeadlessSessionPolicy
-from dreadnode.policies.scope import Policy, ScopeConfig
+from autohunt.agents.process_judge import ProcessJudge
+from autohunt.app.config import DEFAULT_AUTONOMOUS_MAX_STEPS
+from autohunt.core.hook import Hook
+from autohunt.policies import HeadlessSessionPolicy
+from autohunt.policies.scope import Policy, ScopeConfig
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.engines.base import PermissionBridge, PolicyFacet
+    from autohunt.agents.engines.base import PermissionBridge, PolicyFacet
 
 
 class GuardSessionPolicy(HeadlessSessionPolicy):
@@ -41,7 +41,7 @@ class GuardSessionPolicy(HeadlessSessionPolicy):
 
     The runtime auto-denies ``ask_user()`` (inherited
     ``is_autonomous=True``), applies a per-turn step budget that defaults to
-    :data:`~dreadnode.app.config.DEFAULT_AUTONOMOUS_MAX_STEPS`, and runs every
+    :data:`~autohunt.app.config.DEFAULT_AUTONOMOUS_MAX_STEPS`, and runs every
     tool call past a :class:`ProcessJudge` for allow/deny.
 
     Scope can be configured two ways:
@@ -166,7 +166,7 @@ class GuardSessionPolicy(HeadlessSessionPolicy):
     def required_facets(self) -> "set[PolicyFacet]":
         # The guard judge gates/steers every tool call mid-loop (GUARD_STEERING)
         # and can deny tools (TOOL_APPROVAL) even though the session is autonomous.
-        from dreadnode.agents.engines.base import PolicyFacet
+        from autohunt.agents.engines.base import PolicyFacet
 
         return super().required_facets() | {
             PolicyFacet.GUARD_STEERING,
@@ -210,7 +210,7 @@ class GuardSessionPolicy(HeadlessSessionPolicy):
         return self.rubric
 
     def model_post_init(self, _ctx: t.Any) -> None:
-        from dreadnode.app.server.model_resolution import (
+        from autohunt.app.server.model_resolution import (
             build_turn_generator,
             resolve_turn_model_config,
         )

@@ -2,7 +2,7 @@
 
 Mirrors the rest of the TUI's minimal-chrome aesthetic: a small bordered
 box with a title, a message, and a one-line keyboard hint — no buttons,
-no extra padding, all styling in ``dreadnode.tcss``.
+no extra padding, all styling in ``autohunt.tcss``.
 
 Returns ``True`` when the user confirms, ``False`` (or ``None`` from
 Escape) when they cancel. The dialog is parameterized by ``intent``:
@@ -23,7 +23,7 @@ from textual.containers import Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Static
 
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.theme import (
     ERROR,
     FG_MUTED,
     FG_SUBTLE,

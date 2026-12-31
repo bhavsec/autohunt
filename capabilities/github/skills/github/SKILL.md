@@ -35,7 +35,7 @@ long-lived / unattended setup mint a fine-grained PAT instead:
      `Code scanning alerts` + `Dependabot alerts` (Read) for security data.
    - **Read + write**: add `Issues`, `Pull requests`, `Contents` (Write) only where needed.
 2. Add `GITHUB_PAT` in the **secrets screen** (`/secrets` or `F7`) or the web app.
-   Confirm with `dn secret list`. Don't paste tokens into chat.
+   Confirm with `ah secret list`. Don't paste tokens into chat.
 
 Two independent read-only controls, and you want both:
 

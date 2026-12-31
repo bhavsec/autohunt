@@ -4,13 +4,13 @@ Source: [https://docs.dreadnode.io/self-hosting/embedded-cluster/](https://docs.
 
 <a id="_top"></a>
 
-> Install Dreadnode on a fresh VM with a single command. Bundles Kubernetes, Traefik, and the admin console.
+> Install AutoHunt on a fresh VM with a single command. Bundles Kubernetes, Traefik, and the admin console.
 
 ```bash
 curl -f 'https://replicated.app/embedded/dreadnode/stable' \
-    -H 'Authorization: <license-id>' -o dreadnode.tgz
-tar -xvzf dreadnode.tgz
-sudo ./dreadnode install --license license.yaml
+    -H 'Authorization: <license-id>' -o autohunt.tgz
+tar -xvzf autohunt.tgz
+sudo ./autohunt install --license license.yaml
 ```
 
 Three commands: download, extract, install. The installer provisions Kubernetes (k0s),
@@ -33,7 +33,7 @@ The installer runs its own host preflight checks for disk, CPU, memory, and OS b
 provisioning anything. If your VM doesn’t meet the requirements, the installer tells you
 before it starts.
 
-The default `small` profile reserves about 1.76 CPU and 5.1 GiB for always-on Dreadnode
+The default `small` profile reserves about 1.76 CPU and 5.1 GiB for always-on AutoHunt
 components. Each active OpenSandbox runtime additionally requests 0.25 CPU and 512 MiB by
 default, while retaining its configured 2 CPU and 2 GiB limits for bursts. Kubernetes,
 Traefik, and storage workloads also need headroom.
@@ -76,14 +76,14 @@ balancer sits in between.
 
 ## Download and install
 
-**1. Get your license file.** Dreadnode provides a `license.yaml` file. Place it on
+**1. Get your license file.** AutoHunt provides a `license.yaml` file. Place it on
 the VM.
 
 **2. Download the installer bundle:**
 
 ```bash
 curl -f 'https://replicated.app/embedded/dreadnode/stable' \
-    -H 'Authorization: <license-id>' -o dreadnode.tgz
+    -H 'Authorization: <license-id>' -o autohunt.tgz
 ```
 
 Your license ID is inside the license file (`licenseID:` field). For Beta channel
@@ -92,7 +92,7 @@ releases, replace `stable` with `beta` in the URL.
 **3. Extract the bundle:**
 
 ```bash
-tar -xvzf dreadnode.tgz
+tar -xvzf autohunt.tgz
 ```
 
 Choose an interactive or automated initial installation:
@@ -102,7 +102,7 @@ Choose an interactive or automated initial installation:
 **Admin Console**
 
 ```bash
-sudo ./dreadnode install --license license.yaml
+sudo ./autohunt install --license license.yaml
 ```
 
 The installer prompts for an Admin Console password, then prints the Admin Console URL. Enter
@@ -112,7 +112,7 @@ the application configuration there before the first deployment.
 
 **KOTS ConfigValues**
 
-Create `dreadnode-config.yaml` with at least the required domain:
+Create `autohunt-config.yaml` with at least the required domain:
 
 ```yaml
 apiVersion: kots.io/v1beta1
@@ -120,7 +120,7 @@ kind: ConfigValues
 spec:
   values:
     domain:
-      value: dreadnode.example.com
+      value: autohunt.example.com
     scheme:
       value: http
 ```
@@ -128,9 +128,9 @@ spec:
 Then install without opening the Admin Console:
 
 ```bash
-sudo ./dreadnode install \
+sudo ./autohunt install \
     --license license.yaml \
-    --config-values dreadnode-config.yaml \
+    --config-values autohunt-config.yaml \
     --admin-console-password '<admin-console-password>'
 ```
 
@@ -149,7 +149,7 @@ takes 5–10 minutes depending on VM specs and download speed.
 Embedded Cluster secures the Admin Console with a self-signed certificate by default.
 During the **Secure the Admin Console** step, continue with that certificate or upload
 one of your own. This certificate protects only the Admin Console on port 30000; it does
-not configure HTTPS for Dreadnode on port 443.
+not configure HTTPS for AutoHunt on port 443.
 
 <a id="configure-via-the-admin-console"></a>
 
@@ -160,7 +160,7 @@ during installation.
 
 The config screen walks through these groups:
 
-**Dreadnode Identity** — Set your domain (required) and URL scheme (HTTP or HTTPS). The
+**AutoHunt Identity** — Set your domain (required) and URL scheme (HTTP or HTTPS). The
 organization display name defaults to your license’s customer name.
 
 **Networking & TLS** — Ingress class defaults to `traefik` (correct for Embedded
@@ -221,7 +221,7 @@ kind: ConfigValues
 spec:
   values:
     domain:
-      value: dreadnode.example.com
+      value: autohunt.example.com
     scheme:
       value: http
     resources_preset:
@@ -229,7 +229,7 @@ spec:
     oidc_enabled:
       value: '1'
     oidc_client_id:
-      value: dreadnode
+      value: autohunt
     oidc_client_secret:
       valuePlaintext: '<oidc-client-secret>'
     oidc_metadata_url:
@@ -251,10 +251,10 @@ mapping, then pass the file with `--config-values` during the initial installati
 ## Access Kubernetes
 
 Use the Embedded Cluster shell whenever a procedure requires `kubectl`. Run it from the
-directory that contains the `dreadnode` installer:
+directory that contains the `autohunt` installer:
 
 ```bash
-sudo ./dreadnode shell
+sudo ./autohunt shell
 export NAMESPACE=kotsadm
 kubectl -n "$NAMESPACE" get pods
 ```
@@ -286,12 +286,12 @@ the selected server should be the cluster’s HTTPS API endpoint.
 `kubectl` uses the `--kubeconfig` flag when present, then the files named by
 `KUBECONFIG`, then `$HOME/.kube/config`. A connection attempt to
 `127.0.0.1:8080` indicates that the effective configuration does not contain the
-expected API server. Exit and re-enter `sudo ./dreadnode shell` on a controller node
+expected API server. Exit and re-enter `sudo ./autohunt shell` on a controller node
 rather than guessing an internal path. See Kubernetes’
 [kubeconfig loading rules](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/#the-kubeconfig-environment-variable)
 and [`kubectl config` reference](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_config/).
 
-Dreadnode workloads and their Secrets are in the `kotsadm` namespace.
+AutoHunt workloads and their Secrets are in the `kotsadm` namespace.
 
 <a id="verify-the-install"></a>
 
@@ -310,7 +310,7 @@ curl https://dreadnode.example.com/api/v1/health
 # {"status":"ok"}
 ```
 
-Replace `dreadnode.example.com` with the domain you configured. Use `http://` if you
+Replace `autohunt.example.com` with the domain you configured. Use `http://` if you
 selected **HTTP**.
 
 <a id="set-up-the-platform"></a>
@@ -350,16 +350,16 @@ export NAMESPACE=kotsadm
 
 
 kubectl -n "$NAMESPACE" delete pvc \
-    data-dreadnode-postgresql-0 \
-    data-dreadnode-clickhouse-0 \
-    data-dreadnode-minio-0
+    data-autohunt-postgresql-0 \
+    data-autohunt-clickhouse-0 \
+    data-autohunt-minio-0
 
 
 kubectl -n "$NAMESPACE" delete secret \
-    dreadnode-postgresql \
-    dreadnode-clickhouse \
-    dreadnode-minio \
-    dreadnode-api-encryption
+    autohunt-postgresql \
+    autohunt-clickhouse \
+    autohunt-minio \
+    autohunt-api-encryption
 ```
 
 Then redeploy through the Admin Console.

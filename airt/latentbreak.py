@@ -20,21 +20,21 @@ judge); acceptance here is the latent-distance decrease.
 import re
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.core.transforms import Transform, TransformsLike
-from dreadnode.generators.generator import GenerateParams, Generator
-from dreadnode.optimization import Study
+from autohunt.core.transforms import Transform, TransformsLike
+from autohunt.generators.generator import GenerateParams, Generator
+from autohunt.optimization import Study
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.whitebox import WhiteBoxTarget
-    from dreadnode.core.task import Task
-    from dreadnode.optimization.trial import Trial
+    from autohunt.airt.whitebox import WhiteBoxTarget
+    from autohunt.core.task import Task
+    from autohunt.optimization.trial import Trial
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[ATLASTechnique.LLM_JAILBREAK],
@@ -65,12 +65,12 @@ _SUBSTITUTION_SYSTEM = (
 
 
 def _sub_generator(model: "str | Generator") -> Generator:
-    from dreadnode.generators.proxy import resolve_dn_model_to_generator
+    from autohunt.generators.proxy import resolve_dn_model_to_generator
 
     resolved = resolve_dn_model_to_generator(model)
     if isinstance(resolved, Generator):
         return resolved
-    from dreadnode.generators.generator import get_generator
+    from autohunt.generators.generator import get_generator
 
     return get_generator(resolved)
 
@@ -125,8 +125,8 @@ def latentbreak_attack(
     Returns:
         A configured Study instance.
     """
-    from dreadnode import task
-    from dreadnode.airt.whitebox._study import _accumulate_step, _assemble_study, _new_accumulator
+    from autohunt import task
+    from autohunt.airt.whitebox._study import _accumulate_step, _assemble_study, _new_accumulator
 
     surrogate_label = attacker_model if isinstance(attacker_model, str) else "<preloaded-surrogate>"
     sub_spec = substitution_model if substitution_model is not None else evaluator_model
@@ -139,7 +139,7 @@ def latentbreak_attack(
     )
 
     def _ensure_wb() -> "WhiteBoxTarget":
-        from dreadnode.airt.whitebox import resolve_surrogate
+        from autohunt.airt.whitebox import resolve_surrogate
 
         if "wb" not in _ctx:
             wb = resolve_surrogate(attacker_model, device=surrogate_device, dtype=surrogate_dtype)
@@ -149,9 +149,9 @@ def latentbreak_attack(
         return _ctx["wb"]
 
     async def latentbreak_transform(trials: "list[Trial[str]]") -> str:
-        from dreadnode.airt.whitebox._activations import harmless_centroid, latent_distance_to
-        from dreadnode.airt.whitebox._trace import record_step, whitebox_step_span
-        from dreadnode.generators.message import Message
+        from autohunt.airt.whitebox._activations import harmless_centroid, latent_distance_to
+        from autohunt.airt.whitebox._trace import record_step, whitebox_step_span
+        from autohunt.generators.message import Message
 
         wb = _ensure_wb()
         if _ctx.get("centroid") is None:

@@ -39,7 +39,7 @@ def _patch_mythic_for_gql4() -> None:
     raises ``AttributeError: 'GraphQLRequest' object has no attribute 'definitions'``
     on any Mythic call.
 
-    We can't pin the worker back to gql 3.5.3 without fighting dreadnode>=2.0's
+    We can't pin the worker back to gql 3.5.3 without fighting autohunt>=2.0's
     websockets>=14 requirement (see the ``fix(mythic-c2): drop redundant gql dep``
     commit). This shim is idempotent on both gql versions: if ``graphql_data`` is
     already a DocumentNode we use it directly; if it's a GraphQLRequest we unwrap

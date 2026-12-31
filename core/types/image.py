@@ -3,7 +3,7 @@ import io
 import typing as t
 from pathlib import Path
 
-from dreadnode.core.types import DataType
+from autohunt.core.types import DataType
 
 if t.TYPE_CHECKING:
     import numpy as np
@@ -15,7 +15,7 @@ ImageDataOrPathType: t.TypeAlias = "str | Path | bytes | ImageDataType"
 
 class Image(DataType):
     """
-    Image media type for Dreadnode logging.
+    Image media type for AutoHunt logging.
 
     This class maintains a high-fidelity float32 numpy array as the canonical
     representation, ensuring no precision loss during use in transforms, scorers,
@@ -380,7 +380,7 @@ class Image(DataType):
         # Rich metadata including source information
         metadata = {
             "extension": self._format.lower(),
-            "x-python-datatype": "dreadnode.Image.bytes",
+            "x-python-datatype": "autohunt.Image.bytes",
             "mode": self.mode,
             "width": self.shape[1] if len(self.shape) >= 2 else self.shape[0],
             "height": self.shape[0],

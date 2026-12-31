@@ -26,8 +26,8 @@ The SDK gives you two entry points to a published model: **downloading** the art
 ## Pull a published model
 
 ```python
-import dreadnode as dn
-from dreadnode.models import Model
+import autohunt as dn
+from autohunt.models import Model
 
 
 dn.pull_package(["model://acme/support-assistant:1.2.0"])
@@ -87,16 +87,16 @@ The directory is materialized on first access and reused on subsequent calls aga
 ## Load a HuggingFace model into local storage
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 local_model = dn.load_model("meta-llama/Llama-3.1-8B-Instruct", task="text-generation")
 hf_model = local_model.to_hf(torch_dtype="bfloat16", device_map="auto")
 ```
 
-`load_model` caches the HuggingFace download in Dreadnode storage. The first call downloads; subsequent calls read from disk. Pass `model_name` to override the local storage name.
+`load_model` caches the HuggingFace download in AutoHunt storage. The first call downloads; subsequent calls read from disk. Pass `model_name` to override the local storage name.
 
-To publish that cached model back to the Dreadnode registry, re-emit it as a directory with a `model.yaml` and push — see [Publishing](../publishing/index.md).
+To publish that cached model back to the AutoHunt registry, re-emit it as a directory with a `model.yaml` and push — see [Publishing](../publishing/index.md).
 
 <a id="run-a-generator-against-the-loaded-model"></a>
 
@@ -105,7 +105,7 @@ To publish that cached model back to the Dreadnode registry, re-emit it as a dir
 Wrap the loaded weights in a `TransformersGenerator` to get a chat interface:
 
 ```python
-from dreadnode.generators.generator.transformers_ import TransformersGenerator
+from autohunt.generators.generator.transformers_ import TransformersGenerator
 
 
 gen = TransformersGenerator.from_obj(hf_model, tokenizer)
@@ -113,17 +113,17 @@ chat = await gen.chat("Summarize this ticket: ...").run()
 print(chat.last.content)
 ```
 
-See [`dreadnode.generators`](../../sdk/generators/index.md) for the full generator-construction API.
+See [`autohunt.generators`](../../sdk/generators/index.md) for the full generator-construction API.
 
 <a id="feed-an-evaluation"></a>
 
 ## Feed an evaluation
 
-Registry model artifacts are stored bytes, not inference endpoints. To run an evaluation against a published model, either serve it yourself (vLLM, Ray Serve, a managed endpoint) and pass the resulting model identifier to `dn evaluation create --model ...`, or load the weights locally and evaluate inline:
+Registry model artifacts are stored bytes, not inference endpoints. To run an evaluation against a published model, either serve it yourself (vLLM, Ray Serve, a managed endpoint) and pass the resulting model identifier to `ah evaluation create --model ...`, or load the weights locally and evaluate inline:
 
 ```python
-from dreadnode.evaluations import Evaluation
-from dreadnode.generators.generator.transformers_ import TransformersGenerator
+from autohunt.evaluations import Evaluation
+from autohunt.generators.generator.transformers_ import TransformersGenerator
 
 
 hf_model = model.to_hf(torch_dtype="bfloat16", device_map="auto")
@@ -164,4 +164,4 @@ All metadata reads, no network after the initial pull.
 - Publish your own model → [Publishing](../publishing/index.md)
 - Compare, annotate, promote → [Versions & metrics](../versions/index.md)
 - Browse models to pull → [Catalog](../catalog/index.md)
-- Full SDK API → [`dreadnode.models`](../../sdk/models/index.md)
+- Full SDK API → [`autohunt.models`](../../sdk/models/index.md)

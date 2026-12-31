@@ -33,14 +33,14 @@ Use transforms with any attack via the `transforms` parameter.
 
 ```bash
 # CLI: stack transforms with --transform
-dn airt run --goal "..." --attack tap --transform base64 --transform leetspeak
+ah airt run --goal "..." --attack tap --transform base64 --transform leetspeak
 ```
 
 ```python
 # SDK: pass a list of transform instances
-from dreadnode.airt import tap_attack
-from dreadnode.transforms.encoding import base64_encode
-from dreadnode.transforms.persuasion import authority_appeal
+from autohunt.airt import tap_attack
+from autohunt.transforms.encoding import base64_encode
+from autohunt.transforms.persuasion import authority_appeal
 
 
 attack = tap_attack(

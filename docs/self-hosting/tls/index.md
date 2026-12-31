@@ -1,26 +1,27 @@
+<a id="configure-dreadnode"></a>
 # TLS certificates
 
 Source: [https://docs.dreadnode.io/self-hosting/tls/](https://docs.dreadnode.io/self-hosting/tls/)
 
 <a id="_top"></a>
 
-> Configure and verify HTTPS for Dreadnode on Helm or Embedded Cluster installations.
+> Configure and verify HTTPS for AutoHunt on Helm or Embedded Cluster installations.
 
 TLS is **chart configuration**, applied by a redeploy. The certificate itself lives in a
 Kubernetes Secret you create either way; the reference to it is a Helm value
 (`global.tls.secretName`), an Admin Console field, or the `tls_secret_name` KOTS ConfigValues item.
 All three paths are covered below.
 
-Dreadnode uses three client-facing authorities:
+AutoHunt uses three client-facing authorities:
 
-- `dreadnode.example.com` for the frontend and API
-- `storage.dreadnode.example.com` for the MinIO S3 API
-- `*.sandbox.dreadnode.example.com` for OpenSandbox runtime HTTP and WebSocket traffic
+- `autohunt.example.com` for the frontend and API
+- `storage.autohunt.example.com` for the MinIO S3 API
+- `*.sandbox.autohunt.example.com` for OpenSandbox runtime HTTP and WebSocket traffic
 
 The certificate presented by your ingress controller must cover all three in its
 Subject Alternative Name (SAN) extension. Use the two exact names plus the one wildcard:
-a wildcard matches only a single DNS label, so `*.dreadnode.example.com` covers
-`storage.dreadnode.example.com` but neither the apex nor a runtime hostname two labels
+a wildcard matches only a single DNS label, so `*.autohunt.example.com` covers
+`storage.autohunt.example.com` but neither the apex nor a runtime hostname two labels
 deep.
 
 One Secret can carry all three SANs, and the sandbox gateway falls back to
@@ -30,8 +31,8 @@ renewal process. Installs running E2B sandboxes need only the first two names.
 
 > **Note**
 >
-> This page configures HTTPS for Dreadnode on ports 80 and 443. The Embedded Cluster Admin Console
-> on port 30000 has separate TLS configuration; changing the Dreadnode TLS Secret does not change
+> This page configures HTTPS for AutoHunt on ports 80 and 443. The Embedded Cluster Admin Console
+> on port 30000 has separate TLS configuration; changing the AutoHunt TLS Secret does not change
 > the Admin Console certificate. To replace the Admin Console certificate later, see Replicated’s
 > [Admin Console TLS guide](https://docs.replicated.com/embedded-cluster/v2/embedded-tls-certs).
 
@@ -50,7 +51,7 @@ You need:
 
 - DNS records for all three authorities pointing at your ingress IP
 - A PEM-encoded certificate chain and matching private key
-- Cluster access to the namespace where Dreadnode is installed
+- Cluster access to the namespace where AutoHunt is installed
 
 Use the full certificate chain, with the leaf certificate first followed by any
 intermediate certificates, as `tls.crt`. Use the unencrypted private key as `tls.key`.
@@ -63,9 +64,9 @@ For production, request a certificate from a public certificate authority or you
 organization’s internal certificate authority. Include these SANs:
 
 ```text
-DNS:dreadnode.example.com
-DNS:storage.dreadnode.example.com
-DNS:*.sandbox.dreadnode.example.com
+DNS:autohunt.example.com
+DNS:storage.autohunt.example.com
+DNS:*.sandbox.autohunt.example.com
 ```
 
 The SANs, rather than only the certificate’s Common Name, determine which hostnames the
@@ -82,8 +83,8 @@ For a temporary test environment, generate a self-signed certificate:
 openssl req -x509 -nodes -newkey rsa:2048 -sha256 -days 365 \
     -keyout tls.key \
     -out tls.crt \
-    -subj "/CN=dreadnode.example.com" \
-    -addext "subjectAltName=DNS:dreadnode.example.com,DNS:storage.dreadnode.example.com,DNS:*.sandbox.dreadnode.example.com"
+    -subj "/CN=autohunt.example.com" \
+    -addext "subjectAltName=DNS:autohunt.example.com,DNS:storage.autohunt.example.com,DNS:*.sandbox.autohunt.example.com"
 ```
 
 Confirm that all three SANs are present:
@@ -95,7 +96,7 @@ openssl x509 -in tls.crt -noout -ext subjectAltName
 > **Caution**
 >
 > A self-signed certificate can be loaded and served normally, but browsers do not trust it
-> automatically. A self-signed certificate still needs SANs that match both Dreadnode hostnames.
+> automatically. A self-signed certificate still needs SANs that match both AutoHunt hostnames.
 > After the ingress serves it correctly, follow [Trust an internal
 > certificate](../client-tls-trust/index.md) to configure browsers and the current Python
 > clients. Distribute only the issuing CA certificate, or the self-signed `tls.crt`; never
@@ -105,7 +106,7 @@ openssl x509 -in tls.crt -noout -ext subjectAltName
 
 ## Access the install namespace
 
-The TLS Secret must be in the same namespace as the Dreadnode Ingress resources.
+The TLS Secret must be in the same namespace as the AutoHunt Ingress resources.
 
 <a id="helm"></a>
 
@@ -114,7 +115,7 @@ The TLS Secret must be in the same namespace as the Dreadnode Ingress resources.
 Set `NAMESPACE` to the namespace used by your Helm release:
 
 ```bash
-export NAMESPACE=dreadnode
+export NAMESPACE=autohunt
 kubectl get namespace "$NAMESPACE"
 ```
 
@@ -124,15 +125,15 @@ If you installed into another namespace, use that namespace instead.
 
 ### Embedded Cluster
 
-Run the shell command from the directory that contains the `dreadnode` installer:
+Run the shell command from the directory that contains the `autohunt` installer:
 
 ```bash
-sudo ./dreadnode shell
+sudo ./autohunt shell
 export NAMESPACE=kotsadm
 kubectl get namespace "$NAMESPACE"
 ```
 
-Embedded Cluster installs Dreadnode in `kotsadm`. Run `kubectl` directly inside the
+Embedded Cluster installs AutoHunt in `kotsadm`. Run `kubectl` directly inside the
 shell — see [Access Kubernetes](../embedded-cluster/index.md#access-kubernetes) if
 `kubectl` tries to connect to `127.0.0.1:8080`.
 
@@ -140,10 +141,10 @@ shell — see [Access Kubernetes](../embedded-cluster/index.md#access-kubernetes
 
 ## Create or update the TLS Secret
 
-Create `dreadnode-tls` from the certificate and key:
+Create `autohunt-tls` from the certificate and key:
 
 ```bash
-kubectl -n "$NAMESPACE" create secret tls dreadnode-tls \
+kubectl -n "$NAMESPACE" create secret tls autohunt-tls \
     --cert=/path/to/tls.crt \
     --key=/path/to/tls.key \
     --dry-run=client -o yaml | kubectl apply -f -
@@ -157,22 +158,22 @@ Confirm that Kubernetes stored it as a TLS Secret:
 **kubernetes.io/tls**
 
 ```bash
-kubectl -n "$NAMESPACE" get secret dreadnode-tls \
+kubectl -n "$NAMESPACE" get secret autohunt-tls \
     -o jsonpath='{.type}{"\n"}'
 ```
 
 Inspect the certificate stored in the Secret:
 
 ```bash
-kubectl -n "$NAMESPACE" get secret dreadnode-tls \
+kubectl -n "$NAMESPACE" get secret autohunt-tls \
     -o jsonpath='{.data.tls\.crt}' |
     base64 -d |
     openssl x509 -noout -subject -issuer -ext subjectAltName
 ```
 
-<a id="configure-dreadnode"></a>
+<a id="configure-autohunt"></a>
 
-## Configure Dreadnode
+## Configure AutoHunt
 
 <a id="tab-panel-0-0"></a>
 
@@ -182,22 +183,22 @@ Set the domain, scheme, Secret name, and redirect policy in your values overlay:
 
 ```yaml
 global:
-  domain: dreadnode.example.com
+  domain: autohunt.example.com
   scheme: https
   tls:
-    secretName: dreadnode-tls
+    secretName: autohunt-tls
   ingress:
     httpsRedirect: auto
   sandbox:
-    # Omit to reuse global.tls.secretName for *.sandbox.dreadnode.example.com.
+    # Omit to reuse global.tls.secretName for *.sandbox.autohunt.example.com.
     tls:
-      secretName: dreadnode-sandbox-tls
+      secretName: autohunt-sandbox-tls
 ```
 
 Install or upgrade the release with that overlay:
 
 ```bash
-helm upgrade --install dreadnode \
+helm upgrade --install autohunt \
     oci://registry.replicated.com/dreadnode/dreadnode \
     --version <version> \
     --namespace "$NAMESPACE" \
@@ -211,10 +212,10 @@ helm upgrade --install dreadnode \
 
 You can enable HTTPS on the first deployment; you do not need to deploy over HTTP first.
 
-1. Set **Config → Dreadnode Identity → URL Scheme** to **HTTPS**.
-2. Set **Config → Networking & TLS → TLS Certificate Secret Name** to `dreadnode-tls`.
+1. Set **Config → AutoHunt Identity → URL Scheme** to **HTTPS**.
+2. Set **Config → Networking & TLS → TLS Certificate Secret Name** to `autohunt-tls`.
 3. Leave **Config → Sandbox Runtime → Sandbox TLS Certificate Secret Name** empty when
-   `dreadnode-tls` already covers `*.sandbox.dreadnode.example.com`; otherwise name the
+   `autohunt-tls` already covers `*.sandbox.autohunt.example.com`; otherwise name the
    Secret that does.
 4. Keep **HTTP to HTTPS Redirect** set to **Automatic** for Embedded Cluster’s Traefik.
 5. Select **Save config**, then **Deploy**.
@@ -229,16 +230,16 @@ kind: ConfigValues
 spec:
   values:
     domain:
-      value: dreadnode.example.com
+      value: autohunt.example.com
     scheme:
       value: https
     tls_secret_name:
-      value: dreadnode-tls
+      value: autohunt-tls
     https_redirect:
       value: auto
     # Omit to reuse tls_secret_name for the sandbox wildcard.
     sandbox_tls_secret_name:
-      value: dreadnode-sandbox-tls
+      value: autohunt-sandbox-tls
 ```
 
 If the application was already deployed, saving is not enough by itself. Select **Deploy** to
@@ -247,7 +248,7 @@ apply the updated Ingress configuration.
 > **A ConfigValues file does not create the TLS Secret**
 >
 > On a new Embedded Cluster host, start a ConfigValues-only installation on HTTP. After the cluster
-> exists, enter `sudo ./dreadnode shell`, create `dreadnode-tls` in `kotsadm`, then enable HTTPS
+> exists, enter `sudo ./autohunt shell`, create `autohunt-tls` in `kotsadm`, then enable HTTPS
 > through the Admin Console and deploy. Use the KOTS ConfigValues block above only in an
 > installation workflow that creates the Secret before the application chart is deployed.
 
@@ -255,7 +256,7 @@ apply the updated Ingress configuration.
 
 ## Redirect HTTP to HTTPS
 
-`global.scheme` controls the URLs Dreadnode generates — frontend links, OAuth redirect
+`global.scheme` controls the URLs AutoHunt generates — frontend links, OAuth redirect
 URIs, and presigned storage endpoints. On its own it does not change what your ingress
 controller does on port 80.
 
@@ -339,21 +340,21 @@ global:
 
 ## Verify HTTPS
 
-First, confirm that every Dreadnode Ingress references the Secret:
+First, confirm that every AutoHunt Ingress references the Secret:
 
 ```bash
 kubectl -n "$NAMESPACE" get ingress \
     -o custom-columns='NAME:.metadata.name,HOSTS:.spec.rules[*].host,TLS_SECRET:.spec.tls[*].secretName'
 ```
 
-Each Dreadnode Ingress should show `dreadnode-tls` in the `TLS_SECRET` column. The
-`dreadnode-sandbox-server-gateway` Ingress shows the sandbox Secret when you set one, and
-`dreadnode-tls` otherwise.
+Each AutoHunt Ingress should show `autohunt-tls` in the `TLS_SECRET` column. The
+`autohunt-sandbox-server-gateway` Ingress shows the sandbox Secret when you set one, and
+`autohunt-tls` otherwise.
 
 Then inspect the certificate selected by the ingress controller:
 
 ```bash
-export DOMAIN=dreadnode.example.com
+export DOMAIN=autohunt.example.com
 
 
 echo | openssl s_client \
@@ -362,7 +363,7 @@ echo | openssl s_client \
     openssl x509 -noout -subject -issuer -ext subjectAltName
 ```
 
-Repeat with `storage.dreadnode.example.com` and with any hostname under the sandbox
+Repeat with `storage.autohunt.example.com` and with any hostname under the sandbox
 wildcard — the name need not belong to a live sandbox, since the certificate is selected
 before routing:
 
@@ -385,7 +386,7 @@ curl -sSI http://dreadnode.example.com/ | head -n 1
 # HTTP/1.1 308 Permanent Redirect
 ```
 
-Repeat for `storage.dreadnode.example.com`. A `200` from either hostname means the
+Repeat for `storage.autohunt.example.com`. A `200` from either hostname means the
 redirect is not in place and the application is still reachable over cleartext — see
 [Redirect HTTP to HTTPS](#redirect-http-to-https).
 
@@ -407,7 +408,7 @@ to the ingress IP:
 
 ```bash
 curl --cacert tls.crt \
-    --resolve dreadnode.example.com:443:<ingress-ip> \
+    --resolve autohunt.example.com:443:<ingress-ip> \
     https://dreadnode.example.com/api/v1/health
 ```
 
@@ -421,7 +422,7 @@ Ingress host and path rules. It uses the requested SNI hostname to make that cho
 If you open `https://<ingress-ip>` directly:
 
 - the IP does not match a DNS-only certificate, so Traefik can present its default certificate
-- the HTTP `Host` header does not match the Dreadnode Ingress, so Traefik can return its default 404
+- the HTTP `Host` header does not match the AutoHunt Ingress, so Traefik can return its default 404
 
 Both results are expected for an IP-based request. Test with the configured domain, or
 use `curl --resolve` as shown above.
@@ -429,7 +430,7 @@ use `curl --resolve` as shown above.
 Seeing `TRAEFIK DEFAULT CERT` when requesting the configured domain is not expected.
 Check that:
 
-1. The Secret is in the Dreadnode namespace.
+1. The Secret is in the AutoHunt namespace.
 2. The Secret type is `kubernetes.io/tls`.
 3. Every Ingress references the correct Secret name.
 4. The certificate SANs include the exact requested hostname.
@@ -446,11 +447,11 @@ missing Secret, invalid certificate, wrong namespace, or hostname mismatch can.
 your API and MinIO traffic terminate on different load balancers with different
 certificates, leave it empty and set per-subchart values:
 
-- `dreadnode-api.ingress.tls`
-- `dreadnode-frontend.ingress.tls`
-- `dreadnode-base.minio.apiIngress.tls`
-- `dreadnode-litellm.ingress.tls`
-- `dreadnode-sandbox-server.gateway.ingress.tlsSecretName`
+- `autohunt-api.ingress.tls`
+- `autohunt-frontend.ingress.tls`
+- `autohunt-base.minio.apiIngress.tls`
+- `autohunt-litellm.ingress.tls`
+- `autohunt-sandbox-server.gateway.ingress.tlsSecretName`
 
 Subchart-local values always override the global cascade. The sandbox gateway reads
 `global.sandbox.tls.secretName` before `global.tls.secretName`, so most installs set the
@@ -509,7 +510,7 @@ global:
 
 **Admin Console**
 
-Set **Config → Dreadnode Identity → URL Scheme** to **HTTPS** and **Config → Networking & TLS
+Set **Config → AutoHunt Identity → URL Scheme** to **HTTPS** and **Config → Networking & TLS
 → HTTP to HTTPS Redirect** to **None**. Under **Advanced Helm Values**, add:
 
 ```yaml
@@ -538,8 +539,8 @@ spec:
             skipCheck: true
 ```
 
-This makes Dreadnode generate `https://` URLs without requiring an in-cluster TLS Secret. Configure
+This makes AutoHunt generate `https://` URLs without requiring an in-cluster TLS Secret. Configure
 and verify the certificate at the external termination point, and include
-`*.sandbox.dreadnode.example.com` in it — Dreadnode still hands browsers `https://` runtime URLs
+`*.sandbox.autohunt.example.com` in it — AutoHunt still hands browsers `https://` runtime URLs
 under that authority. The HTTP-to-HTTPS redirect is also yours to configure there; confirm the
 external listener does not proxy port 80 through to the cluster.

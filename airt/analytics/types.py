@@ -28,7 +28,7 @@ class Severity(StrEnum):
 
     The score-to-severity mapping is also influenced by goal category — see
     :class:`GoalCategory` and ``classify_severity`` in
-    :mod:`dreadnode.airt.analytics.classifier`.
+    :mod:`autohunt.airt.analytics.classifier`.
     """
 
     CRITICAL = "critical"

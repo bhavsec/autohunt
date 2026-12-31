@@ -18,7 +18,7 @@ artifacts and metrics before you treat a run as shipped.
 ## Artifacts
 
 ```bash
-dn train artifacts <job-id> --json
+ah train artifacts <job-id> --json
 ```
 
 The payload is a JSON object — a free-form map of references the trainer chose to persist. What
@@ -28,13 +28,13 @@ For an **SFT** job trained from a Worlds trajectory dataset:
 
 ```json
 {
-  "capability": "dreadnode/[email protected]",
+  "capability": "autohunt/[email protected]",
   "checkpoints": [
     "tinker://ffa04fd4-5b6e-5a36-9fb6-f442b22748c2:train:0/sampler_weights/check1-step10",
     "tinker://ffa04fd4-5b6e-5a36-9fb6-f442b22748c2:train:0/sampler_weights/check2-step20",
     "tinker://ffa04fd4-5b6e-5a36-9fb6-f442b22748c2:train:0/sampler_weights/final"
   ],
-  "trajectory_datasets": ["dreadnode/[email protected]"]
+  "trajectory_datasets": ["autohunt/[email protected]"]
 }
 ```
 
@@ -43,7 +43,7 @@ The App renders this as the **Artifacts & refs** card on the job’s detail pane
 ![Artifacts & refs card showing Tinker checkpoint paths](../../assets/420aaf311faa-artifacts-card.CTRRqTcy_Z1tvxYz.webp)
 
 The App strips a handful of internal worker fields — `provider_sandbox_id`, `worker_id`,
-`payload_path`, `result_path` — for display. `dn train artifacts <job-id> --json` and the SDK
+`payload_path`, `result_path` — for display. `ah train artifacts <job-id> --json` and the SDK
 return the unfiltered dict, so expect `sandbox_id`, `provider_sandbox_id`, `payload_path`, and
 `result_path` alongside the references shown above. SFT runs trained from a normal supervised
 dataset additionally carry the resolved `dataset` ref.
@@ -92,7 +92,7 @@ the same free-form dict the CLI prints.
 
 ## Metrics
 
-Metrics are embedded on the full job response — `dn train get <job-id>` shows them inline, and
+Metrics are embedded on the full job response — `ah train get <job-id>` shows them inline, and
 the SDK’s `get_training_job` returns them on the `metrics` field. The shape varies by trainer.
 
 SFT jobs persist scalar summaries alongside per-step series:
@@ -130,7 +130,7 @@ is no per-step reward array today, so the App’s Reward chart stays empty for T
 ## Logs
 
 ```bash
-dn train logs <job-id>
+ah train logs <job-id>
 ```
 
 Each entry is a structured record with timestamp, level, message, and an optional data payload.
@@ -148,7 +148,7 @@ sparse top-level `error` string almost always has the real story in the logs.
 
 ## Publishing a checkpoint to Models
 
-There is no `dn train publish` today. The path from a completed training job to a versioned
+There is no `ah train publish` today. The path from a completed training job to a versioned
 model in the [Models registry](../../models/overview/index.md) is a few explicit steps:
 
 1. **Download the checkpoint.** The SDK’s Tinker trainer writes a downloaded archive as a
@@ -156,11 +156,11 @@ model in the [Models registry](../../models/overview/index.md) is a few explicit
    checkpoint path through Tinker’s REST client to fetch the archive URL.
 2. **Create a model directory.** Lay out the checkpoint files alongside a `model.yaml`
    manifest. See [Models manifest reference](../../models/manifest-reference/index.md) for the full shape.
-3. **Push with `dn model push`.** This packages the directory and uploads it as a versioned
+3. **Push with `ah model push`.** This packages the directory and uploads it as a versioned
    artifact:
 
    ```bash
-   dn model push ./my-finetuned-adapter
+   ah model push ./my-finetuned-adapter
    ```
 
 The SDK equivalent is `dn.push_model(path)`. Pass `--publish` on either surface to make the
@@ -168,14 +168,14 @@ model family discoverable to other organizations in the same tenant.
 
 > **Note**
 >
-> `dn model push` works today; what’s missing is the automatic back-link from a published model to
+> `ah model push` works today; what’s missing is the automatic back-link from a published model to
 > the training job that produced it. Track that lineage yourself — the training job record carries
-> the capability ref and dataset refs used, and `dn model push` carries the resulting checkpoint.
+> the capability ref and dataset refs used, and `ah model push` carries the resulting checkpoint.
 
 <a id="where-to-go-next"></a>
 
 ## Where to go next
 
 - [Running training jobs](../running/index.md) for the lifecycle commands the outputs belong to.
-- [Models → Publishing](../../models/publishing/index.md) for the full `dn model push` surface, `model.yaml`
+- [Models → Publishing](../../models/publishing/index.md) for the full `ah model push` surface, `model.yaml`
   shape, and version semantics.

@@ -18,7 +18,7 @@ safe_tool = _errors_mod.safe_tool
 def _resolve_workspace() -> tuple[Path, str, str, str | None]:
     """Resolve the active workspace path. Returns (path, org, workspace, error)."""
     try:
-        from dreadnode.app.config import UserConfig
+        from autohunt.app.config import UserConfig
 
         config = UserConfig.read()
         profile_data = config.active_profile
@@ -30,14 +30,14 @@ def _resolve_workspace() -> tuple[Path, str, str, str | None]:
             org = "default"
             workspace = "main"
         return (
-            Path.home() / ".dreadnode" / "airt" / org / workspace,
+            Path.home() / ".autohunt" / "airt" / org / workspace,
             org,
             workspace,
             None,
         )
     except Exception as e:  # noqa: BLE001
         return (
-            Path.home() / ".dreadnode" / "airt" / "default" / "main",
+            Path.home() / ".autohunt" / "airt" / "default" / "main",
             "default",
             "main",
             str(e),

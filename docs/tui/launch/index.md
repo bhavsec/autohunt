@@ -6,20 +6,20 @@ Source: [https://docs.dreadnode.io/tui/launch/](https://docs.dreadnode.io/tui/la
 
 > Run the TUI with a prompt, a specific agent, a step budget, or fully headless — every flag that shapes a session at startup.
 
-Running `dn` with no flags opens a fresh session. Every flag below is a shortcut for something you’d otherwise do after launch — pick an agent, send a prompt, cap autonomy, or run headlessly for a script.
+Running `ah` with no flags opens a fresh session. Every flag below is a shortcut for something you’d otherwise do after launch — pick an agent, send a prompt, cap autonomy, or run headlessly for a script.
 
 ```bash
 # Start with an agent, a model, and an initial prompt
-dn --agent web-pentester --model anthropic/claude-opus-4-7 \
+ah --agent web-pentester --model anthropic/claude-opus-4-7 \
    --prompt "audit https://example.com for injection surfaces"
 
 
 # Headless: run the prompt, print to stdout, exit
-dn --print --prompt "summarize this week's sandbox audit findings"
+ah --print --prompt "summarize this week's sandbox audit findings"
 
 
 # Autonomous with a 100-step budget, resuming a prior thread
-dn --auto --max-steps 100 --resume 7f2a3b
+ah --auto --max-steps 100 --resume 7f2a3b
 ```
 
 <a id="platform-and-identity"></a>
@@ -35,19 +35,19 @@ dn --auto --max-steps 100 --resume 7f2a3b
 | `--workspace <key>` | Workspace override |
 | `--project <slug>` | Project override |
 
-The matching `DREADNODE_*` environment variables apply when the flags aren’t set. [Connect clients](../../self-hosting/connect-clients/index.md) covers the resolution order and the mutually exclusive combinations; [Environment variables](../env-vars/index.md) lists everything else the TUI reads.
+The matching `AUTOHUNT_*` environment variables apply when the flags aren’t set. [Connect clients](../../self-hosting/connect-clients/index.md) covers the resolution order and the mutually exclusive combinations; [Environment variables](../env-vars/index.md) lists everything else the TUI reads.
 
 <a id="appearance"></a>
 
 ## Appearance
 
-The TUI uses its dark theme by default. Set `DREADNODE_TUI_THEME=light` before launching `dn` to use the light theme:
+The TUI uses its dark theme by default. Set `AUTOHUNT_TUI_THEME=light` before launching `ah` to use the light theme:
 
 ```bash
-DREADNODE_TUI_THEME=light dn
+AUTOHUNT_TUI_THEME=light dn
 ```
 
-Supported values are `dark` and `light`. Unknown values fall back to dark. The setting is read when the process starts; restart `dn` after changing it.
+Supported values are `dark` and `light`. Unknown values fall back to dark. The setting is read when the process starts; restart `ah` after changing it.
 
 > **Note**
 >
@@ -95,7 +95,7 @@ When the session belongs to another workspace or project, the TUI switches to th
 `--print` skips the TUI entirely: the prompt runs, response text streams to stdout, progress goes to stderr, and the process exits when the turn finishes. Designed for scripts, CI, and pipelines.
 
 ```bash
-dn --print --prompt "list CVEs in requirements.txt" > report.md
+ah --print --prompt "list CVEs in requirements.txt" > report.md
 ```
 
 Print mode stops after 100 steps by default. Pass `--max-steps <n>` to choose a different budget.
@@ -117,9 +117,9 @@ Behavioral differences from the TUI:
 
 | Flag | Effect |
 | --- | --- |
-| `--runtime-server <url>` | Connect to an existing `dreadnode serve` runtime instead of starting a local one |
+| `--runtime-server <url>` | Connect to an existing `autohunt serve` runtime instead of starting a local one |
 
-Without the flag, `dn` starts an in-process runtime and tears it down on exit.
+Without the flag, `ah` starts an in-process runtime and tears it down on exit.
 With it, the runtime is expected to be running already—useful for sharing one
 runtime across multiple TUI sessions or keeping capabilities loaded across
 restarts.

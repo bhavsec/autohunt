@@ -29,7 +29,7 @@ a community package.
 2. Scopes: **read-only** `read_api` (+ `read_repository` for code, `read_registry`
    for the registry); **read + write** `api` (broad).
 3. Add `GITLAB_PAT` in the **secrets screen** (`/secrets` or `F7`) or the web app.
-   Confirm with `dn secret list`. Don't paste tokens into chat.
+   Confirm with `ah secret list`. Don't paste tokens into chat.
 4. Self-managed: also set `GITLAB_API_URL` (e.g.
    `https://gitlab.example.com/api/v4` — the trailing `/api/v4` is required).
 
@@ -48,11 +48,11 @@ mcp:
       url: https://gitlab.com/api/v4/mcp   # self-managed: https://<host>/api/v4/mcp
       auth:
         type: oauth
-        client_name: dreadnode
+        client_name: autohunt
       init_timeout: 60
 ```
 
-First connect opens a browser; tokens persist and refresh. `DREADNODE_HEADLESS=1`
+First connect opens a browser; tokens persist and refresh. `AUTOHUNT_HEADLESS=1`
 for SSH/headless. Read-only here is the OAuth grant / role, not the env var below.
 
 ## Read vs write — actually enforced

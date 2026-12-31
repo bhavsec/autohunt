@@ -6,7 +6,7 @@ OAuth redirects, a browser-opening redirect handler, and a factory that wires
 those defaults onto the MCP SDK's :class:`OAuthClientProvider`.
 
 Together they enable native HTTP MCP servers (e.g. Linear, Atlassian) to be
-authenticated end-to-end by the Dreadnode runtime without going through the
+authenticated end-to-end by the AutoHunt runtime without going through the
 ``npx mcp-remote`` stdio bridge.
 """
 
@@ -28,9 +28,9 @@ if t.TYPE_CHECKING:
     from mcp.client.auth.oauth2 import OAuthClientProvider, TokenStorage
     from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
 
-from dreadnode.agents.mcp.config import OAuthConfig
+from autohunt.agents.mcp.config import OAuthConfig
 
-DEFAULT_AUTH_PATH = Path.home() / ".dreadnode" / "mcp-auth.json"
+DEFAULT_AUTH_PATH = Path.home() / ".autohunt" / "mcp-auth.json"
 
 # Default time (seconds) the local callback server waits for the user to
 # complete the OAuth flow in their browser before giving up.
@@ -51,7 +51,7 @@ class MCPOAuthRequiredError(Exception):
 class FileTokenStorage:
     """Persist OAuth tokens to disk, keyed by server URL.
 
-    File format (at ~/.dreadnode/mcp-auth.json, mode 0o600):
+    File format (at ~/.autohunt/mcp-auth.json, mode 0o600):
     {
       "https://api.example.com/mcp": {
         "tokens": { ... },
@@ -163,20 +163,20 @@ class FileTokenStorage:
 
 _SUCCESS_HTML = (
     b"<!doctype html><html><head><meta charset='utf-8'>"
-    b"<title>Dreadnode \xe2\x80\x94 Authentication complete</title>"
+    b"<title>AutoHunt \xe2\x80\x94 Authentication complete</title>"
     b"<style>body{font:14px/1.5 system-ui,sans-serif;max-width:32rem;"
     b"margin:6rem auto;padding:0 1rem;color:#222;}h2{margin-bottom:.5rem}</style>"
     b"</head><body><h2>Authentication complete \xe2\x9c\x93</h2>"
-    b"<p>You can close this tab and return to the Dreadnode TUI.</p>"
+    b"<p>You can close this tab and return to the AutoHunt TUI.</p>"
     b"</body></html>"
 )
 
 _ERROR_HTML = (
     b"<!doctype html><html><head><meta charset='utf-8'>"
-    b"<title>Dreadnode \xe2\x80\x94 Authentication failed</title></head>"
+    b"<title>AutoHunt \xe2\x80\x94 Authentication failed</title></head>"
     b"<body><h2>Authentication failed</h2>"
     b"<p>The authorization server didn't return a code parameter. "
-    b"Return to the Dreadnode TUI and retry.</p></body></html>"
+    b"Return to the AutoHunt TUI and retry.</p></body></html>"
 )
 
 
@@ -325,13 +325,13 @@ class LocalCallbackServer:
 def _is_headless() -> bool:
     """Best-effort detection of environments where opening a browser fails.
 
-    Honors the ``DREADNODE_HEADLESS`` opt-out for users who'd prefer to
+    Honors the ``AUTOHUNT_HEADLESS`` opt-out for users who'd prefer to
     complete OAuth manually even on a desktop machine. On Linux,
     absence of ``DISPLAY`` and ``WAYLAND_DISPLAY`` is taken as a strong
     signal (SSH, container, headless CI). On macOS/Windows we trust
     ``webbrowser.open``'s return value instead.
     """
-    if os.environ.get("DREADNODE_HEADLESS", "").strip().lower() in ("1", "true", "yes", "on"):
+    if os.environ.get("AUTOHUNT_HEADLESS", "").strip().lower() in ("1", "true", "yes", "on"):
         return True
     if sys.platform.startswith("linux"):
         if not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
@@ -344,13 +344,13 @@ async def _browser_open_redirect_handler(url: str) -> None:
 
     The localhost callback server is the user's only way to deliver the
     OAuth code back to us, so this handler must succeed *or* surface a
-    very clear manual fallback. ``DREADNODE_HEADLESS=1`` forces the
+    very clear manual fallback. ``AUTOHUNT_HEADLESS=1`` forces the
     fallback path even on a desktop, which is useful for SSH sessions
     that forward a port but no display.
     """
     if _is_headless():
         logger.warning(
-            "MCP OAuth: browser disabled (DREADNODE_HEADLESS or no display). "
+            "MCP OAuth: browser disabled (AUTOHUNT_HEADLESS or no display). "
             "Visit this URL to authorize:\n  {}",
             url,
         )

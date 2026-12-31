@@ -88,7 +88,7 @@ def download_one(
     url = f"{API_URL}?{params}"
     try:
         req = urllib.request.Request(
-            url, headers={"User-Agent": "dreadnode-android-apk-research/0.1"}
+            url, headers={"User-Agent": "autohunt-android-apk-research/0.1"}
         )
         tmp_path = out_path.with_suffix(out_path.suffix + ".part")
         # Stream the response to disk so we never hold a 200 MB APK in RAM.

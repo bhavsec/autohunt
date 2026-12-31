@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/task/](https://docs.dreadnode.io/cli/task
 > Define, publish, and validate security tasks for agents.
 
 ```bash
-$ dn task <command>
+$ ah task <command>
 ```
 
 Environments with success conditions that agents operate in — for evaluations, training, and optimization.
@@ -16,7 +16,7 @@ Environments with success conditions that agents operate in — for evaluations,
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="init"></a>
 
@@ -25,7 +25,7 @@ Environments with success conditions that agents operate in — for evaluations,
 *Aliases: `new`*
 
 ```bash
-$ dn task init <name>
+$ ah task init <name>
 ```
 
 Scaffold a new task directory ready for development.
@@ -37,7 +37,7 @@ script stub *and* uncomment the matching block. Pass any catalog metadata
 flag (`--description`, `--difficulty`, `--tag`, etc.) to pre-fill
 that field.
 
-The result passes structural validation immediately. `dn task validate`
+The result passes structural validation immediately. `ah task validate`
 may still emit best-practice warnings until you fill in catalog metadata
 and add a reference solution.
 
@@ -81,7 +81,7 @@ and add a reference solution.
 *Aliases: `upload`*
 
 ```bash
-$ dn task push <path>
+$ ah task push <path>
 ```
 
 Publish a task to your organization’s registry.
@@ -104,7 +104,7 @@ Pass —publish to make the task discoverable by other organizations.
 ## publish
 
 ```bash
-$ dn task publish <refs>
+$ ah task publish <refs>
 ```
 
 Make one or more task families visible to other organizations.
@@ -118,7 +118,7 @@ Make one or more task families visible to other organizations.
 ## unpublish
 
 ```bash
-$ dn task unpublish <refs>
+$ ah task unpublish <refs>
 ```
 
 Make one or more task families private.
@@ -134,7 +134,7 @@ Make one or more task families private.
 *Aliases: `ls`*
 
 ```bash
-$ dn task list
+$ ah task list
 ```
 
 Show tasks in your organization.
@@ -151,7 +151,7 @@ Show tasks in your organization.
 ## info
 
 ```bash
-$ dn task info <ref>
+$ ah task info <ref>
 ```
 
 Show details and instructions for a task.
@@ -172,7 +172,7 @@ task instruction. Version is optional — defaults to the latest.
 *Aliases: `download`*
 
 ```bash
-$ dn task pull <ref>
+$ ah task pull <ref>
 ```
 
 Download a task for local development or inspection.
@@ -197,7 +197,7 @@ air-gapped instance and pushing it there.
 *Aliases: `rm`*
 
 ```bash
-$ dn task delete <ref>
+$ ah task delete <ref>
 ```
 
 Remove a published task version from the registry.
@@ -212,7 +212,7 @@ Remove a published task version from the registry.
 ## sync
 
 ```bash
-$ dn task sync <src>
+$ ah task sync <src>
 ```
 
 Bulk-copy task environments between a local directory and a platform.
@@ -228,7 +228,7 @@ follows from which is which:
   instance.
 
 The platform URL resolves to a profile you have logged in to; if none
-matches, the command tells you to `dn login --server <url>` first.
+matches, the command tells you to `ah login --server <url>` first.
 
 **Options**
 
@@ -246,7 +246,7 @@ matches, the command tells you to `dn login --server <url>` first.
 *Aliases: `check`*
 
 ```bash
-$ dn task validate <path>
+$ ah task validate <path>
 ```
 
 Check that task definitions are well-formed before publishing.

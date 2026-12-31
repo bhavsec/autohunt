@@ -18,9 +18,9 @@ from pydantic import (
     computed_field,
 )
 
-from dreadnode.generators.generator import GenerateParams, Generator, get_generator
-from dreadnode.generators.generator.base import StopReason, Usage
-from dreadnode.generators.message import (
+from autohunt.generators.generator import GenerateParams, Generator, get_generator
+from autohunt.generators.generator.base import StopReason, Usage
+from autohunt.generators.message import (
     Message,
     MessageDict,
     Messages,
@@ -28,13 +28,13 @@ from dreadnode.generators.message import (
     SliceType,
     inject_system_content,
 )
-from dreadnode.generators.tokenizer import TokenizedChat, Tokenizer, get_tokenizer
-from dreadnode.transforms import Transform, get_transform
+from autohunt.generators.tokenizer import TokenizedChat, Tokenizer, get_tokenizer
+from autohunt.transforms import Transform, get_transform
 
 if t.TYPE_CHECKING:
     from elasticsearch import AsyncElasticsearch  # type: ignore [import-not-found, unused-ignore]
 
-    from dreadnode.generators.data import ElasticOpType
+    from autohunt.generators.data import ElasticOpType
 
 
 P = t.ParamSpec("P")
@@ -64,7 +64,7 @@ class Chat(BaseModel):
     """
 
     model_config = ConfigDict(
-        arbitrary_types_allowed=True, json_schema_extra={"dreadnode.type": "chat"}
+        arbitrary_types_allowed=True, json_schema_extra={"autohunt.type": "chat"}
     )
 
     uuid: UUID = Field(default_factory=uuid4)
@@ -310,7 +310,7 @@ class Chat(BaseModel):
             The chat as a DataFrame.
         """
         # Late import for circular
-        from dreadnode.generators.data import chats_to_df
+        from autohunt.generators.data import chats_to_df
 
         return chats_to_df(self)
 
@@ -331,7 +331,7 @@ class Chat(BaseModel):
         Returns:
             The number of chats indexed.
         """
-        from dreadnode.generators.data import chats_to_elastic
+        from autohunt.generators.data import chats_to_elastic
 
         return await chats_to_elastic(
             self,
@@ -430,7 +430,7 @@ class ChatList(list[Chat]):
             The chat list as a DataFrame.
         """
         # Late import for circular
-        from dreadnode.generators.data import chats_to_df
+        from autohunt.generators.data import chats_to_df
 
         return chats_to_df(self)
 
@@ -451,7 +451,7 @@ class ChatList(list[Chat]):
         Returns:
             The number of chats indexed.
         """
-        from dreadnode.generators.data import chats_to_elastic
+        from autohunt.generators.data import chats_to_elastic
 
         return await chats_to_elastic(
             self,

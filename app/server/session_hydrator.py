@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from loguru import logger
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.server.app import SessionRuntime
-    from dreadnode.capabilities.capability import Capability
-    from dreadnode.capabilities.types import AgentDef
-    from dreadnode.storage import SessionRecord
+    from autohunt.app.server.app import SessionRuntime
+    from autohunt.capabilities.capability import Capability
+    from autohunt.capabilities.types import AgentDef
+    from autohunt.storage import SessionRecord
 
 
 @dataclass(slots=True)
@@ -189,7 +189,7 @@ class SessionHydrator:
         messages_data: list[dict[str, t.Any]],
         current_system_prompt: str | None,
     ) -> None:
-        from dreadnode.agents.trajectory import trajectory_from_openai_format
+        from autohunt.agents.trajectory import trajectory_from_openai_format
 
         trajectory = trajectory_from_openai_format(_api_messages_to_openai_format(messages_data))
         session._trajectory = trajectory

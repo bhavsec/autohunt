@@ -185,7 +185,7 @@ commands:
 
 Rules:
 
-- Command wrappers are explicit. Dreadnode never scans `$PATH` or parses commands passed to a broad execution tool.
+- Command wrappers are explicit. AutoHunt never scans `$PATH` or parses commands passed to a broad execution tool.
 - `name` uses lowercase snake case and must be unique within the capability.
 - `input_schema` must be valid JSON Schema with an object root.
 - `executable` is one executable path or name. Shell strings and shell executables are rejected.
@@ -335,7 +335,7 @@ secrets:
     required: false
 ```
 
-Declare the environment-variable names a capability expects. The catalog detail page, chat capability picker, and `dn capability` output show declared credentials before installation. `required` defaults to `true`; set it to `false` for an optional credential.
+Declare the environment-variable names a capability expects. The catalog detail page, chat capability picker, and `ah capability` output show declared credentials before installation. `required` defaults to `true`; set it to `false` for an optional credential.
 
 Names must match `^[A-Za-z_][A-Za-z0-9_]*$` and must be unique within the capability. The manifest never contains secret values. A declaration warns but does not block installation, and an omitted `secrets` field makes no claim about whether the capability needs credentials.
 
@@ -365,7 +365,7 @@ keywords: [dfir, triage, indicators]
 
 > **Note**
 >
-> `dn capability validate ./path` runs the same schema checks the runtime uses at load time. Run it
+> `ah capability validate ./path` runs the same schema checks the runtime uses at load time. Run it
 > before pushing to catch manifest errors without a full install.
 
 Common errors:

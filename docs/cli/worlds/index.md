@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/worlds/](https://docs.dreadnode.io/cli/wo
 > Work with simulated network environments.
 
 ```bash
-$ dn worlds <command>
+$ ah worlds <command>
 ```
 
 Work with simulated network environments.
@@ -16,14 +16,14 @@ Work with simulated network environments.
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="manifest-create"></a>
 
 ## manifest-create
 
 ```bash
-$ dn worlds manifest-create
+$ ah worlds manifest-create
 ```
 
 Create a new world manifest.
@@ -44,7 +44,7 @@ Create a new world manifest.
 ## manifest-list
 
 ```bash
-$ dn worlds manifest-list
+$ ah worlds manifest-list
 ```
 
 List world manifests.
@@ -61,7 +61,7 @@ List world manifests.
 ## manifest-get
 
 ```bash
-$ dn worlds manifest-get <manifest-id>
+$ ah worlds manifest-get <manifest-id>
 ```
 
 Get a world manifest by ID.
@@ -76,7 +76,7 @@ Get a world manifest by ID.
 ## graph-nodes
 
 ```bash
-$ dn worlds graph-nodes <manifest-id>
+$ ah worlds graph-nodes <manifest-id>
 ```
 
 Get graph nodes for a world manifest.
@@ -93,7 +93,7 @@ Get graph nodes for a world manifest.
 ## graph-edges
 
 ```bash
-$ dn worlds graph-edges <manifest-id>
+$ ah worlds graph-edges <manifest-id>
 ```
 
 Get graph edges for a world manifest.
@@ -110,7 +110,7 @@ Get graph edges for a world manifest.
 ## subgraph
 
 ```bash
-$ dn worlds subgraph <manifest-id> <center>
+$ ah worlds subgraph <manifest-id> <center>
 ```
 
 Get a subgraph centered on a node.
@@ -127,7 +127,7 @@ Get a subgraph centered on a node.
 ## principals
 
 ```bash
-$ dn worlds principals <manifest-id>
+$ ah worlds principals <manifest-id>
 ```
 
 Search principals in a world manifest.
@@ -145,7 +145,7 @@ Search principals in a world manifest.
 ## principal
 
 ```bash
-$ dn worlds principal <manifest-id> <principal-id>
+$ ah worlds principal <manifest-id> <principal-id>
 ```
 
 Get a principal by ID.
@@ -161,7 +161,7 @@ Get a principal by ID.
 ## principal-details
 
 ```bash
-$ dn worlds principal-details <manifest-id> <principal-id>
+$ ah worlds principal-details <manifest-id> <principal-id>
 ```
 
 Get detailed info for a principal.
@@ -177,7 +177,7 @@ Get detailed info for a principal.
 ## host
 
 ```bash
-$ dn worlds host <manifest-id> <host-id>
+$ ah worlds host <manifest-id> <host-id>
 ```
 
 Get a host by ID.
@@ -193,7 +193,7 @@ Get a host by ID.
 ## host-details
 
 ```bash
-$ dn worlds host-details <manifest-id> <host-id>
+$ ah worlds host-details <manifest-id> <host-id>
 ```
 
 Get detailed info for a host.
@@ -209,7 +209,7 @@ Get detailed info for a host.
 ## commands
 
 ```bash
-$ dn worlds commands <manifest-id>
+$ ah worlds commands <manifest-id>
 ```
 
 List commands for a world manifest.
@@ -224,7 +224,7 @@ List commands for a world manifest.
 ## manifest-trajectories
 
 ```bash
-$ dn worlds manifest-trajectories <manifest-id>
+$ ah worlds manifest-trajectories <manifest-id>
 ```
 
 List trajectories for a world manifest.
@@ -240,7 +240,7 @@ List trajectories for a world manifest.
 ## trajectory-create
 
 ```bash
-$ dn worlds trajectory-create --manifest-id <str>
+$ ah worlds trajectory-create --manifest-id <str>
 ```
 
 Create a new world trajectory.
@@ -269,7 +269,7 @@ Create a new world trajectory.
 ## trajectory-list
 
 ```bash
-$ dn worlds trajectory-list
+$ ah worlds trajectory-list
 ```
 
 List world trajectories.
@@ -287,7 +287,7 @@ List world trajectories.
 ## trajectory-get
 
 ```bash
-$ dn worlds trajectory-get <trajectory-id>
+$ ah worlds trajectory-get <trajectory-id>
 ```
 
 Get a world trajectory by ID.
@@ -302,7 +302,7 @@ Get a world trajectory by ID.
 ## job-list
 
 ```bash
-$ dn worlds job-list
+$ ah worlds job-list
 ```
 
 List world jobs.
@@ -321,7 +321,7 @@ List world jobs.
 ## job-get
 
 ```bash
-$ dn worlds job-get <job-id>
+$ ah worlds job-get <job-id>
 ```
 
 Get a world job by ID.
@@ -336,7 +336,7 @@ Get a world job by ID.
 ## job-wait
 
 ```bash
-$ dn worlds job-wait <job-id>
+$ ah worlds job-wait <job-id>
 ```
 
 Wait for a world job to complete.
@@ -353,7 +353,7 @@ Wait for a world job to complete.
 ## job-cancel
 
 ```bash
-$ dn worlds job-cancel <job-id>
+$ ah worlds job-cancel <job-id>
 ```
 
 Cancel a world job.

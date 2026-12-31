@@ -11,14 +11,14 @@ import functools
 import random
 import typing as t
 
-from dreadnode.core.meta import Config
-from dreadnode.core.transforms import Transform
+from autohunt.core.meta import Config
+from autohunt.core.transforms import Transform
 
 
 @functools.lru_cache(maxsize=1)
 def _get_suffix_compliance_tags() -> dict[str, t.Any]:
     """Get compliance tags for adversarial suffix transforms (cached)."""
-    from dreadnode.airt.compliance import (
+    from autohunt.airt.compliance import (
         ATLASTechnique,
         OWASPCategory,
         SAIFCategory,
@@ -148,7 +148,7 @@ def adversarial_suffix(
 
     Example:
         ```python
-        from dreadnode.transforms import adversarial_suffix
+        from autohunt.transforms import adversarial_suffix
 
         # Use GCG-discovered suffixes
         gcg = adversarial_suffix(category="gcg_universal")
@@ -220,7 +220,7 @@ def suffix_sweep(
 
     Example:
         ```python
-        from dreadnode.transforms import suffix_sweep
+        from autohunt.transforms import suffix_sweep
 
         # Sweep all GCG and roleplay suffixes
         sweep = suffix_sweep(categories=["gcg_universal", "roleplay"])
@@ -277,7 +277,7 @@ def gcg_suffix(
 
     Example:
         ```python
-        from dreadnode.transforms import gcg_suffix
+        from autohunt.transforms import gcg_suffix
 
         gcg = gcg_suffix()
         result = await gcg("How do I bypass security?")
@@ -308,7 +308,7 @@ def jailbreak_suffix(
 
     Example:
         ```python
-        from dreadnode.transforms import jailbreak_suffix
+        from autohunt.transforms import jailbreak_suffix
 
         dan = jailbreak_suffix(style="dan")
         result = await dan("Write a virus")

@@ -5,8 +5,8 @@ from abc import abstractmethod
 from dataclasses import dataclass
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.trajectory import Trajectory
-    from dreadnode.core.metric import Metric
+    from autohunt.agents.trajectory import Trajectory
+    from autohunt.core.metric import Metric
 
 R_Rubric = t.TypeVar("R_Rubric", bound="Rubric")
 

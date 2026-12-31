@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/dataset/](https://docs.dreadnode.io/cli/d
 > Versioned datasets for training, optimization, and evaluation.
 
 ```bash
-$ dn dataset <command>
+$ ah dataset <command>
 ```
 
 Versioned data for training, optimization, and evaluation — the ground truth your agents learn from.
@@ -16,14 +16,14 @@ Versioned data for training, optimization, and evaluation — the ground truth y
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="inspect"></a>
 
 ## inspect
 
 ```bash
-$ dn dataset inspect <path>
+$ ah dataset inspect <path>
 ```
 
 Preview a local dataset directory before publishing.
@@ -43,16 +43,16 @@ splits, and format — so you can catch problems before pushing.
 *Aliases: `upload`*
 
 ```bash
-$ dn dataset push
+$ ah dataset push
 ```
 
 Publish a dataset to your organization’s registry.
 
 Two input shapes (mutually exclusive):
 
-- **Local directory**: `dn dataset push <dir>` — packages a directory
+- **Local directory**: `ah dataset push <dir>` — packages a directory
   with `dataset.yaml` and data files as a versioned artifact.
-- **HuggingFace**: `dn dataset push --hf <hf_path> [--hf-split ...] [--user-field ...] [--assistant-field ...]` — pulls a dataset from
+- **HuggingFace**: `ah dataset push --hf <hf_path> [--hf-split ...] [--user-field ...] [--assistant-field ...]` — pulls a dataset from
   HuggingFace Hub and pushes it under `--name` (default: the HF
   path). When both `--user-field` and `--assistant-field` are set,
   rows are transformed to OpenAI messages format for Tinker SFT.
@@ -78,7 +78,7 @@ Two input shapes (mutually exclusive):
 ## publish
 
 ```bash
-$ dn dataset publish <refs>
+$ ah dataset publish <refs>
 ```
 
 Make one or more dataset families visible to other organizations.
@@ -92,7 +92,7 @@ Make one or more dataset families visible to other organizations.
 ## unpublish
 
 ```bash
-$ dn dataset unpublish <refs>
+$ ah dataset unpublish <refs>
 ```
 
 Make one or more dataset families private.
@@ -108,7 +108,7 @@ Make one or more dataset families private.
 *Aliases: `ls`*
 
 ```bash
-$ dn dataset list
+$ ah dataset list
 ```
 
 Show datasets in your organization.
@@ -125,7 +125,7 @@ Show datasets in your organization.
 ## info
 
 ```bash
-$ dn dataset info <ref>
+$ ah dataset info <ref>
 ```
 
 Show details and available versions for a dataset.
@@ -144,7 +144,7 @@ Version is optional — defaults to the latest.
 *Aliases: `rm`*
 
 ```bash
-$ dn dataset delete <ref>
+$ ah dataset delete <ref>
 ```
 
 Remove a dataset version from the registry.
@@ -161,7 +161,7 @@ Remove a dataset version from the registry.
 *Aliases: `download`*
 
 ```bash
-$ dn dataset pull <ref>
+$ ah dataset pull <ref>
 ```
 
 Pull a dataset to your local machine.

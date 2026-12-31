@@ -13,7 +13,7 @@ then pause it cleanly so credits stop accruing.
 
 ## Prerequisites
 
-- The Dreadnode CLI authenticated (`dn login`) — see [Authentication](../../getting-started/authentication/index.md)
+- The AutoHunt CLI authenticated (`ah login`) — see [Authentication](../../getting-started/authentication/index.md)
 - A workspace scope on your active profile (`dn profile show`)
 
 <a id="1-create-the-runtime"></a>
@@ -21,7 +21,7 @@ then pause it cleanly so credits stop accruing.
 ## 1. Create the runtime
 
 ```bash
-dn runtime create my-runtime --key scratch --name "Scratch Runtime"
+ah runtime create my-runtime --key scratch --name "Scratch Runtime"
 ```
 
 ```plaintext
@@ -40,7 +40,7 @@ your profile, then falls back to the workspace default project.
 ## 2. Start it
 
 ```bash
-dn runtime start my-runtime
+ah runtime start my-runtime
 ```
 
 ```plaintext
@@ -54,28 +54,28 @@ sandbox URL you can use for provider-level operations.
 
 A project ref is enough while the project holds a single runtime — the
 CLI resolves it for you. To target a specific runtime, pass its full
-UUID from the `create` output or `dn runtime list`.
+UUID from the `create` output or `ah runtime list`.
 
 <a id="3-run-a-one-shot-prompt-against-it"></a>
 
 ## 3. Run a one-shot prompt against it
 
 ```bash
-dn --print --prompt "list files in /workspace" --model openai/gpt-4.1-mini
+ah --print --prompt "list files in /workspace" --model openai/gpt-4.1-mini
 ```
 
-The default `dn` command opens the interactive app. `--print` runs one
+The default `ah` command opens the interactive app. `--print` runs one
 turn against your runtime and exits — useful for smoke tests and
 scripting.
 
-To open the full interactive app instead, just run `dn`.
+To open the full interactive app instead, just run `ah`.
 
 <a id="4-keep-it-alive-while-you-work"></a>
 
 ## 4. Keep it alive while you work
 
 ```bash
-dn sandbox list --state running
+ah sandbox list --state running
 ```
 
 Each sandbox has an expiry window — one hour by default. If you’re
@@ -104,4 +104,4 @@ identity, bindings, or project association.
 - Learn the full lifecycle (pause, resume, reset, keepalive, connect) → [Managing runtimes](../managing/index.md)
 - Install a capability bundle on the runtime → [Capabilities](../../capabilities/overview/index.md)
 - Inspect the sandbox behind the runtime → [Sandboxes](../../sandboxes/overview/index.md)
-- Browse every CLI flag → [`dn runtime`](../../cli/runtime/index.md)
+- Browse every CLI flag → [`ah runtime`](../../cli/runtime/index.md)

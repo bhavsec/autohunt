@@ -29,7 +29,7 @@ from datetime import datetime
 from urllib.parse import urlparse
 
 import httpx
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 from pydantic import PrivateAttr
 
 # ---------------------------------------------------------------------------

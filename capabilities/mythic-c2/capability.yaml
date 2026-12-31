@@ -49,7 +49,7 @@ workers:
       MYTHIC_TIMEOUT: "${MYTHIC_TIMEOUT:-}"
 
 author:
-  name: Dreadnode
+  name: AutoHunt
   url: https://dreadnode.io
 license: MIT
 repository: https://github.com/dreadnode/capabilities

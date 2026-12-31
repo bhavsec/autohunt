@@ -15,9 +15,9 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import DataTable, Static
 
-from dreadnode.app.tui.screens.base import DreadnodeScreen
-from dreadnode.app.tui.spans_reader import RawSpansReader, SpanLineSummary
-from dreadnode.app.tui.theme import FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE, SYNTAX_THEME, WARNING
+from autohunt.app.tui.screens.base import AutoHuntScreen
+from autohunt.app.tui.spans_reader import RawSpansReader, SpanLineSummary
+from autohunt.app.tui.theme import FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE, SYNTAX_THEME, WARNING
 
 if t.TYPE_CHECKING:
     from pathlib import Path
@@ -40,7 +40,7 @@ def _display_status(value: str) -> str:
     return value or "unset"
 
 
-class RawSpansScreen(DreadnodeScreen):
+class RawSpansScreen(AutoHuntScreen):
     """Inspect raw local span records from a JSONL file."""
 
     BINDINGS: t.ClassVar[list[Binding]] = [

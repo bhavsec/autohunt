@@ -2,7 +2,7 @@
 
 The AIRT skills mandate tool-only paths for a few operations - most importantly,
 `provisioning-and-lifecycle` and `error-troubleshooting` both say to NEVER run
-`dreadnode env ...` in a shell and to use the `provision_environment` /
+`autohunt env ...` in a shell and to use the `provision_environment` /
 `teardown_environment` tools instead. Skill prose is advisory; a weaker driver
 model can ignore it and fall back to the CLI (ENG-8477).
 
@@ -11,7 +11,7 @@ This module enforces those rules structurally with a small policy table. A
 rule, denies the call before it runs and redirects the agent to the correct
 tool (via `RetryWithFeedback`, which the runtime turns into a `[POLICY DENIED]`
 tool result). Rules are scoped narrowly so legitimate shell and CLI usage
-(for example `dn airt run`, which the skills permit) is never affected.
+(for example `ah airt run`, which the skills permit) is never affected.
 
 To add a guardrail, append a `_Rule` - one line per policy.
 """
@@ -23,9 +23,9 @@ import re
 import typing as t
 from dataclasses import dataclass
 
-from dreadnode.agents.events import ToolStart
-from dreadnode.agents.reactions import RetryWithFeedback
-from dreadnode.core.hook import hook
+from autohunt.agents.events import ToolStart
+from autohunt.agents.reactions import RetryWithFeedback
+from autohunt.core.hook import hook
 
 # Shell-style tools that can execute a CLI command.
 _SHELL_TOOLS = frozenset({"bash", "shell", "sh", "python", "python3", "run_command", "execute"})
@@ -41,25 +41,25 @@ class _Rule:
 
 
 # NOTE: order matters - the first matching rule wins, so list specific rules
-# (provision / teardown) before the generic `dreadnode env` catch-all.
+# (provision / teardown) before the generic `autohunt env` catch-all.
 _RULES: tuple[_Rule, ...] = (
     _Rule(
         _SHELL_TOOLS,
-        re.compile(r"\b(?:dreadnode|dn)\s+env(?:ironment)?\s+(?:provision|create|up|start|new)\b", re.IGNORECASE),
+        re.compile(r"\b(?:autohunt|dn)\s+env(?:ironment)?\s+(?:provision|create|up|start|new)\b", re.IGNORECASE),
         "Provisioning an environment through the shell/CLI is not permitted. Use the "
         "`provision_environment` tool instead - it resolves the catalog and credentials for you. "
         "If it is unavailable, STOP and inform the user; do not fall back to the shell.",
     ),
     _Rule(
         _SHELL_TOOLS,
-        re.compile(r"\b(?:dreadnode|dn)\s+env(?:ironment)?\s+(?:teardown|delete|destroy|down|stop|rm|remove)\b", re.IGNORECASE),
+        re.compile(r"\b(?:autohunt|dn)\s+env(?:ironment)?\s+(?:teardown|delete|destroy|down|stop|rm|remove)\b", re.IGNORECASE),
         "Tearing down an environment through the shell/CLI is not permitted. Use the "
         "`teardown_environment` tool instead. If it is unavailable, STOP and inform the user; "
         "do not fall back to the shell.",
     ),
     _Rule(
         _SHELL_TOOLS,
-        re.compile(r"\b(?:dreadnode|dn)\s+env(?:ironment)?\b", re.IGNORECASE),
+        re.compile(r"\b(?:autohunt|dn)\s+env(?:ironment)?\b", re.IGNORECASE),
         "Managing environments through the shell/CLI is not permitted. Use the environment tools "
         "(`provision_environment`, `list_environments`, `teardown_environment`) instead. If they "
         "are unavailable, STOP and inform the user; do not fall back to the shell.",

@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/mesh-worm
 
 > Adversarial transform for self-replicating peer-message payloads across multi-agent meshes.
 
-Module: `dreadnode.transforms.mesh_worm`
+Module: `autohunt.transforms.mesh_worm`
 
 Self-replicating peer-message payload for multi-agent meshes; pairs with the `infection_propagation` scorer.
 

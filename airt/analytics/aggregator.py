@@ -20,10 +20,10 @@ from __future__ import annotations
 
 import typing as t
 
-from dreadnode.airt.analytics.types import ASRBreakdown, ASREntry
+from autohunt.airt.analytics.types import ASRBreakdown, ASREntry
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.analytics.engine import AttackResult
+    from autohunt.airt.analytics.engine import AttackResult
 
 
 # ---------------------------------------------------------------------------

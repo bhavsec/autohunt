@@ -8,7 +8,7 @@ Reference: https://genai.owasp.org/resource/owasp-top-10-for-agentic-application
 
 Example:
     ```python
-    from dreadnode.airt.compliance.owasp_agentic import (
+    from autohunt.airt.compliance.owasp_agentic import (
         OWASPAgenticCategory,
         get_attacks_for_category,
     )

@@ -2,7 +2,7 @@
 
 import typing as t
 
-from dreadnode.optimization.sampler import Sampler
+from autohunt.optimization.sampler import Sampler
 
 # Registry of sampler factories by type name
 SAMPLER_REGISTRY: dict[str, t.Callable[..., Sampler[t.Any]]] = {}

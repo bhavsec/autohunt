@@ -8,7 +8,7 @@ can keep strong types without duplicating the list.
 Why no hardcoded ``TINKER_MODELS`` here: mirrors drift. The API is the single
 source of truth for which models Tinker actually accepts and what curatorial
 metadata (pricing, context, algorithm support) the platform advertises.
-``dn train catalog`` fetches it on demand; there is no offline cache here.
+``ah train catalog`` fetches it on demand; there is no offline cache here.
 """
 
 import typing as t

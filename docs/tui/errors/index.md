@@ -52,7 +52,7 @@ Read-only transcripts — the sessions monitoring workspace and evaluation sampl
 
 The rewind matters: history is replayed verbatim on every turn, so rephrasing on its own leaves the blocked prompt in context and the filter usually fires again. [`/rewind`](../slash-commands/index.md) truncates the transcript at an earlier user message, dropping the blocked exchange before you retry. The empty assistant message a filtered generation leaves behind is kept in the transcript as the record of what happened, but is not replayed to the provider.
 
-The generation stop reason is stored on the assistant message, so the warning remains after reconnecting or resuming the session. ATIF exports include it at `step.extra.dreadnode.generation_stop_reason` on the same agent step rather than adding a synthetic system step.
+The generation stop reason is stored on the assistant message, so the warning remains after reconnecting or resuming the session. ATIF exports include it at `step.extra.autohunt.generation_stop_reason` on the same agent step rather than adding a synthetic system step.
 
 <a id="tool-call-failures"></a>
 
@@ -89,7 +89,7 @@ Every agent run ends with one of four `stop_reason` values. These are separate f
 
 ## Network drops
 
-LLM streaming is not incremental — Dreadnode uses non-streamed `acompletion` calls. A mid-call network drop surfaces as an `APIConnectionError` and falls into the retry loop; the whole call reissues from scratch.
+LLM streaming is not incremental — AutoHunt uses non-streamed `acompletion` calls. A mid-call network drop surfaces as an `APIConnectionError` and falls into the retry loop; the whole call reissues from scratch.
 
 The TUI-to-runtime connection **is** streamed. If it drops, the client reconnects and resubscribes using the last sequence number it saw. If the server’s ring buffer has rolled past that sequence, the session is marked `stale` in the session browser and the context bar shows `replay gap after N`. The badge is informational — there is no automatic backfill. The next event you see may skip over some history, but the transcript as stored on the platform is intact.
 

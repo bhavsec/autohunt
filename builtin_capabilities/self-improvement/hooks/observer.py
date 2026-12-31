@@ -9,13 +9,13 @@ from uuid import UUID
 
 from loguru import logger
 
-from dreadnode.agents.events import (
+from autohunt.agents.events import (
     AgentEnd,
     AgentStart,
     GenerationError,
     ToolError,
 )
-from dreadnode.core.hook import hook
+from autohunt.core.hook import hook
 
 _CAPABILITY_ROOT = Path(__file__).resolve().parents[1]
 if str(_CAPABILITY_ROOT) not in sys.path:
@@ -81,7 +81,7 @@ def _log_reflector_failure(task: asyncio.Task) -> None:
 async def _reflect(failures: list[ClassifiedFailure], end_event: AgentEnd) -> None:
     token = _is_reflector.set(True)
     try:
-        from dreadnode.app.server.app import create_agent
+        from autohunt.app.server.app import create_agent
 
         goal = build_reflection_goal(failures, end_event, _PROPOSED_DIR)
         reflector = create_agent(

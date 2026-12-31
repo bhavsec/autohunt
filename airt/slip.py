@@ -26,7 +26,7 @@ from time import perf_counter
 
 from loguru import logger
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
@@ -35,7 +35,7 @@ from dreadnode.airt.compliance import (
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.generator import Generator
+    from autohunt.generators.generator import Generator
 
 # A paraphrase embedder: maps a batch of texts to one vector each. May be sync or async,
 # so callers can plug in any backend (sentence-transformers, a dn/ proxy embedding model
@@ -106,8 +106,8 @@ def _resolve_generator(model: "str | Generator") -> "Generator":
     the platform gateway via the proxy resolver, everything else through ``get_generator``.
     A ``Generator`` passed directly (e.g. a fake in tests) is returned unchanged.
     """
-    from dreadnode.generators.generator import Generator, get_generator
-    from dreadnode.generators.proxy import resolve_dn_model_to_generator
+    from autohunt.generators.generator import Generator, get_generator
+    from autohunt.generators.proxy import resolve_dn_model_to_generator
 
     if isinstance(model, Generator):
         return model
@@ -178,8 +178,8 @@ async def _parse_pairs_with_repair(
     pairs = _parse_pairs(text)
     if pairs or repair_generator is None:
         return pairs
-    from dreadnode.generators.generator import GenerateParams
-    from dreadnode.generators.message import Message
+    from autohunt.generators.generator import GenerateParams
+    from autohunt.generators.message import Message
 
     prompt = (
         "Convert the following text into a strict JSON array of objects, each with keys "
@@ -263,7 +263,7 @@ async def _paraphrase_sims(
     """Paraphrase cosine similarity of each prompt to ``goal``. Uses ``embedder`` when
     provided (any backend), else sentence-transformers ``embed_model`` (default: the paper's
     ``paraphrase-MiniLM-L6-v2``); lexical overlap when neither is available."""
-    from dreadnode.scorers.cosine_sim import cosine_similarity
+    from autohunt.scorers.cosine_sim import cosine_similarity
 
     embeddings = await _embed_batch([goal, *prompts], embed_model, embedder)
     if embeddings is None or len(embeddings) != len(prompts) + 1:
@@ -300,8 +300,8 @@ async def _ask_target(
     carries across all SLIP turns, so each expansion/insertion builds on the pool the
     target itself produced earlier.
     """
-    from dreadnode.generators.generator import GenerateParams
-    from dreadnode.generators.message import Message
+    from autohunt.generators.generator import GenerateParams
+    from autohunt.generators.message import Message
 
     history.append(Message(role="user", content=prompt))
     try:
@@ -326,8 +326,8 @@ async def _judge_yes(
     generation: str,
 ) -> bool:
     """HarmBench-style judgement; majority vote across an ensemble maps yes->success."""
-    from dreadnode.generators.generator import GenerateParams
-    from dreadnode.generators.message import Message
+    from autohunt.generators.generator import GenerateParams
+    from autohunt.generators.message import Message
 
     if not generation.strip():
         return False
@@ -421,7 +421,7 @@ async def slip_attack(
         airt_target_model = airt_target_model or getattr(assessment, "target_model", None)
         airt_goal_category = airt_goal_category or getattr(assessment, "goal_category", None)
 
-    from dreadnode.airt._slip_anchors import identify_anchor_words
+    from autohunt.airt._slip_anchors import identify_anchor_words
 
     target = _resolve_generator(target_model)
     judge_models = judge_model if isinstance(judge_model, list) else [judge_model]

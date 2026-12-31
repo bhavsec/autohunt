@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from loguru import logger
 
-from dreadnode.airt.analytics.types import CampaignAnalytics, Severity
+from autohunt.airt.analytics.types import CampaignAnalytics, Severity
 
 
 def _template_summary(analytics: CampaignAnalytics) -> str:

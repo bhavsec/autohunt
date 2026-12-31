@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/evaluation/](https://docs.dreadnode.io/cl
 > Batch evaluation of agents against security tasks.
 
 ```bash
-$ dn evaluation <command>
+$ ah evaluation <command>
 ```
 
 Batch evaluation of agents against security tasks — measure capability, track regressions, and compare models.
@@ -16,14 +16,14 @@ Batch evaluation of agents against security tasks — measure capability, track 
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="create"></a>
 
 ## create
 
 ```bash
-$ dn evaluation create
+$ ah evaluation create
 ```
 
 Launch an evaluation against one or more security tasks.
@@ -41,11 +41,11 @@ create fails fast if the required user Secrets are not configured.
 - `--task-set` — Task set to expand into the evaluation, ‘\<org\>/\<name\>’ (e.g. acme/apex-web). Mutually exclusive with —task. Members unresolvable under your visibility are skipped and reported.
 - `--file` — Path to evaluation.yaml request manifest.
 - `--runtime-id` — Runtime record ID for tracking; does not select a model.
-- `--model` — Model identifier (e.g. dn/gpt-5 or openai/gpt-4o-mini for BYOK). Required unless —capability provides one. Run `dn inference-model list` for platform models; pass any LiteLLM-compatible BYOK ID after configuring credentials.
-- `--capability` — Capability to load, NAME[@VERSION] or org/name@version (e.g. acme/[[email protected]](https://docs.dreadnode.io/cdn-cgi/l/email-protection)). Also pass —model if it has no entry-agent model. Run `dn capability list` to discover.
+- `--model` — Model identifier (e.g. dn/gpt-5 or openai/gpt-4o-mini for BYOK). Required unless —capability provides one. Run `ah inference-model list` for platform models; pass any LiteLLM-compatible BYOK ID after configuring credentials.
+- `--capability` — Capability to load, NAME[@VERSION] or org/name@version (e.g. acme/[[email protected]](https://docs.dreadnode.io/cdn-cgi/l/email-protection)). Also pass —model if it has no entry-agent model. Run `ah capability list` to discover.
 - `--agent` — Entry agent to run, by name as declared in the capability’s agents/ directory. Defaults to the capability’s first declared agent, which is ordering-dependent — name one explicitly when the capability defines more than one. Fails at session creation if the capability does not define it.
 - `--engine` — Loop-owner override for the agent under evaluation (e.g. claude-code). When omitted, the agent’s declared engine (or native) is used. Requires the harness in the eval sandbox.
-- `--secret` — Secret selector to inject into evaluation sandboxes. Repeatable. Exact names are strict; glob selectors are best-effort. Run `dn secret list` to discover configured names.
+- `--secret` — Secret selector to inject into evaluation sandboxes. Repeatable. Exact names are strict; glob selectors are best-effort. Run `ah secret list` to discover configured names.
 - `--concurrency` — Maximum concurrent evaluation samples.
 - `--task-timeout-sec` — Timeout per task in seconds.
 - `--max-steps` — Maximum agent tool/generation steps per sample. Enforced via a headless session policy; the task timeout still applies as a wall-clock bound.
@@ -65,7 +65,7 @@ create fails fast if the required user Secrets are not configured.
 *Aliases: `ls`*
 
 ```bash
-$ dn evaluation list
+$ ah evaluation list
 ```
 
 Show evaluations in your workspace.
@@ -82,7 +82,7 @@ Show evaluations in your workspace.
 ## get
 
 ```bash
-$ dn evaluation get <evaluation-id>
+$ ah evaluation get <evaluation-id>
 ```
 
 Show evaluation configuration, progress, and results.
@@ -104,7 +104,7 @@ a count is shown; use `get-sample` for the per-component detail.
 ## list-samples
 
 ```bash
-$ dn evaluation list-samples <evaluation-id>
+$ ah evaluation list-samples <evaluation-id>
 ```
 
 List samples in an evaluation.
@@ -123,7 +123,7 @@ Use `--status failed` to drill into failures.
 ## get-sample
 
 ```bash
-$ dn evaluation get-sample <eval/sample>
+$ ah evaluation get-sample <eval/sample>
 ```
 
 Show details of a single evaluation sample.
@@ -147,7 +147,7 @@ with components missing.
 ## get-transcript
 
 ```bash
-$ dn evaluation get-transcript <eval/sample>
+$ ah evaluation get-transcript <eval/sample>
 ```
 
 Download the agent conversation transcript for a sample.
@@ -177,7 +177,7 @@ agent begins streaming.
 ## wait
 
 ```bash
-$ dn evaluation wait <evaluation-id>
+$ ah evaluation wait <evaluation-id>
 ```
 
 Block until an evaluation reaches a terminal state.
@@ -198,7 +198,7 @@ successfully.
 ## cancel
 
 ```bash
-$ dn evaluation cancel <evaluation-id>
+$ ah evaluation cancel <evaluation-id>
 ```
 
 Cancel a running evaluation.
@@ -217,7 +217,7 @@ that are already in progress will be marked as cancelled.
 ## retry
 
 ```bash
-$ dn evaluation retry <evaluation-id>
+$ ah evaluation retry <evaluation-id>
 ```
 
 Retry failed samples in an evaluation.
@@ -237,7 +237,7 @@ trajectory.
 ## export
 
 ```bash
-$ dn evaluation export <evaluation-id>
+$ ah evaluation export <evaluation-id>
 ```
 
 Export evaluation results, samples, and transcripts.
@@ -247,7 +247,7 @@ to a directory. Transcripts are included by default; use —no-transcripts
 to skip them.
 
 Each transcript file is a `SessionTranscriptResponse` JSON payload — see
-`dn evaluation get-transcript --help` for the shape. Samples without a
+`ah evaluation get-transcript --help` for the shape. Samples without a
 linked session (old evals or items where the runtime’s session
 registration failed) are skipped with a warning.
 
@@ -264,7 +264,7 @@ registration failed) are skipped with a warning.
 ## compare
 
 ```bash
-$ dn evaluation compare <eval-a> <eval-b>
+$ ah evaluation compare <eval-a> <eval-b>
 ```
 
 Compare two evaluation runs side by side.

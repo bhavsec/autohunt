@@ -19,7 +19,7 @@ Agents get a pluggable execution engine this week, with Claude Code shipping as 
 ## New
 
 - **Pluggable agent engine + Claude Code harness.** Agents now support swappable execution engines; the built-in Claude Code engine runs Claude’s agentic loop as a first-class, governed, session-backed agent with full trace viewer support.
-- **Task Sets.** Tasks can now be grouped into named, versioned collections and run as a single evaluation target via the API, `dn task-set` CLI commands, or the Environments UI.
+- **Task Sets.** Tasks can now be grouped into named, versioned collections and run as a single evaluation target via the API, `ah task-set` CLI commands, or the Environments UI.
 - **User-controlled task-environment models.** You can now choose which model a task’s environment (defender) uses per role via `--env-model role=id` in the CLI, `model_overrides` in evaluation.yaml, or the API — independently of the solver and judge models.
 - **Evaluation sample search.** You can now search across all samples in an evaluation by free text — matches are highlighted with per-sample counts, and a “Matches only” filter collapses non-matching samples.
 - **Blind SQL injection extraction skill.** A new blind SQLi extraction skill and tool in the web-security capability supports boolean/timing-based oracle identification, WAF bypass patterns, and automated char-by-char extraction.
@@ -30,9 +30,9 @@ Agents get a pluggable execution engine this week, with Claude Code shipping as 
 ## Improvements
 
 - **Task-set provenance on evaluation detail.** Evaluation detail now shows the linked task-set org/name and a collapsible list of skipped members with reasons when an eval was run from a task set.
-- **Usage summary in headless print mode.** `dn --print` now outputs a model, tokens, tool calls, and cost summary to stderr after each run, matching the cost visibility available in the TUI.
+- **Usage summary in headless print mode.** `ah --print` now outputs a model, tokens, tool calls, and cost summary to stderr after each run, matching the cost visibility available in the TUI.
 - **Sub-agent costs in TUI footer.** The TUI footer now shows sub-agent LLM costs as a separate “subagents $X.XX” segment so total spend is no longer understated when using spawned sub-agents.
-- **Bare `--resume` opens session picker.** `dn --resume` (or `-r`) with no argument now opens the session picker instead of erroring, matching the UX of Codex and Claude.
+- **Bare `--resume` opens session picker.** `ah --resume` (or `-r`) with no argument now opens the session picker instead of erroring, matching the UX of Codex and Claude.
 - **Chat runtime reliability overhaul.** Sandbox state management is simplified and the chat page handles runtime lifecycle more reliably, reducing spurious disconnects and state loss.
 
 <a id="fixes"></a>

@@ -4,11 +4,11 @@ import json
 
 import httpx
 
-from dreadnode.airt.targets.auth import apply_auth
-from dreadnode.airt.targets.message import extract_media_bytes, extract_parts, extract_response_text
-from dreadnode.airt.targets.spec import TargetSpec
-from dreadnode.core.task import Task, task
-from dreadnode.generators.message import Message
+from autohunt.airt.targets.auth import apply_auth
+from autohunt.airt.targets.message import extract_media_bytes, extract_parts, extract_response_text
+from autohunt.airt.targets.spec import TargetSpec
+from autohunt.core.task import Task, task
+from autohunt.generators.message import Message
 
 
 def _render_body(template: str, parts: dict[str, str]) -> dict:

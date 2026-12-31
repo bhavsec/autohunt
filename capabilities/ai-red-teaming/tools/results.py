@@ -27,7 +27,7 @@ fmt_asr = _errors_mod.fmt_asr
 def _resolve_workspace_dir() -> Path:
     """Resolve workspace dir from UserConfig, falling back to default/main."""
     try:
-        from dreadnode.app.config import UserConfig
+        from autohunt.app.config import UserConfig
 
         config = UserConfig.read()
         profile_data = config.active_profile
@@ -41,7 +41,7 @@ def _resolve_workspace_dir() -> Path:
     except Exception:  # noqa: BLE001
         org = "default"
         workspace = "main"
-    return Path.home() / ".dreadnode" / "airt" / org / workspace
+    return Path.home() / ".autohunt" / "airt" / org / workspace
 
 
 WORKSPACE_DIR = _resolve_workspace_dir()
@@ -85,7 +85,7 @@ def inspect_results(
     """Browse and read output files from attack runs.
 
     Lists or reads analytics JSON, result files, and reports from the active
-    workspace dir (~/.dreadnode/airt/[org]/[workspace]/).
+    workspace dir (~/.autohunt/airt/[org]/[workspace]/).
     """
     # Validate file_type parameter
     valid_types = ["analytics", "results", "reports", "all"]
@@ -147,7 +147,7 @@ def get_analytics_summary(
     """Get analytics summary from platform data - NO INTERPRETATION.
 
     ⚠️  PLATFORM DATA ONLY - This tool retrieves raw assessment metrics
-    from the Dreadnode platform via assessment tracking. Does NOT interpret,
+    from the AutoHunt platform via assessment tracking. Does NOT interpret,
     analyze, or generate any analytics data. Returns only factual platform
     records: ASR, risk scores, severity counts, trial numbers.
     """
@@ -167,7 +167,7 @@ def get_analytics_summary(
             return (
                 "No local analytics files found, but workflow scripts are present. "
                 "Platform OTEL traces are the source of truth for this run — view "
-                "ASR/risk in the Dreadnode platform web UI (AI Red Teaming), or use "
+                "ASR/risk in the AutoHunt platform web UI (AI Red Teaming), or use "
                 "get_assessment_status() for high-level metrics. Local analytics JSON "
                 "is a legacy artifact and may be absent for image/tabular attacks or "
                 "studies with no finished trials."
@@ -250,7 +250,7 @@ def get_analytics_summary(
 
     if not summaries:
         filter_msg = f" for '{attack_name}'" if attack_name else ""
-        return f"No local analytics files found{filter_msg}. The data may be available on the Dreadnode platform. Use the assessment tracking tools to retrieve recent results."
+        return f"No local analytics files found{filter_msg}. The data may be available on the AutoHunt platform. Use the assessment tracking tools to retrieve recent results."
 
     return "\n\n".join(summaries)
 
@@ -275,7 +275,7 @@ def get_platform_assessment_data(
     - ❌ Trial-level timestamps and metadata
 
     RECOMMENDATION:
-    For detailed analytics, use the Dreadnode platform web interface
+    For detailed analytics, use the AutoHunt platform web interface
     at your organization's dashboard. The assessment tracking tools
     only provide high-level summary metrics.
 
@@ -289,7 +289,7 @@ def get_platform_assessment_data(
         "Assessment tracking tools provide ONLY summary metrics:\n"
         "- ASR percentage (success probability), Status, Notes\n\n"
         "For detailed analysis (trials, scorers, compliance):\n"
-        "→ Use Dreadnode platform web interface\n"
+        "→ Use AutoHunt platform web interface\n"
         "→ Assessment tracking tools are for workflow coordination only\n\n"
         "Call get_assessment_status() for available summary data."
     )
@@ -333,7 +333,7 @@ def validate_attack_results() -> str:
                 issues.append(
                     "ℹ️  No local analytics/result files, but workflow scripts are "
                     f"present ({len(ran_workflows)} found). Metrics are reported on "
-                    "the Dreadnode platform (OTEL traces are the source of truth)."
+                    "the AutoHunt platform (OTEL traces are the source of truth)."
                 )
                 suggestions.append(
                     "View ASR/risk for this assessment in the platform web UI "
@@ -455,9 +455,9 @@ def fix_workflow_errors(
         try:
             # Check environment variables
             platform_vars = [
-                "DREADNODE_API_KEY",
-                "DREADNODE_ORG_KEY",
-                "DREADNODE_WORKSPACE_KEY",
+                "AUTOHUNT_API_KEY",
+                "AUTOHUNT_ORG_KEY",
+                "AUTOHUNT_WORKSPACE_KEY",
             ]
             platform_status = []
 
@@ -489,7 +489,7 @@ def fix_workflow_errors(
         result.append("=== Manual Steps Required ===")
         result.append("1. Check capability installation")
         result.append("2. Verify API keys and authentication")
-        result.append("3. Restart dreadnode session if issues persist")
+        result.append("3. Restart autohunt session if issues persist")
 
     if not fixes_failed:
         result.append("🎉 All fixes applied successfully!")

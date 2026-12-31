@@ -5,9 +5,9 @@ import typing as t
 
 import httpx
 
-from dreadnode.agents.tools import tool
-from dreadnode.tools.fetch import FetchResponse
-from dreadnode.tools.fetch import _fetch_single_url as _fetch_single_url_impl
+from autohunt.agents.tools import tool
+from autohunt.tools.fetch import FetchResponse
+from autohunt.tools.fetch import _fetch_single_url as _fetch_single_url_impl
 
 MAX_URLS = 5
 

@@ -1,7 +1,7 @@
 """Per-session behavioral policies — agent-control hooks bound to a session.
 
 A :class:`SessionPolicy` is a Pydantic-modelled class with hook methods,
-mirroring the :class:`~dreadnode.agents.tools.Toolset` pattern: subclass,
+mirroring the :class:`~autohunt.agents.tools.Toolset` pattern: subclass,
 declare config as fields, decorate methods with ``@hook(EventType)``,
 and the runtime collects them via :meth:`SessionPolicy.get_hooks` at
 turn start.
@@ -35,13 +35,13 @@ import typing as t
 from loguru import logger
 from pydantic import ConfigDict, Field, PrivateAttr
 
-from dreadnode.agents.events import AgentStart, GenerationStep
-from dreadnode.agents.reactions import Finish
-from dreadnode.core.hook import Hook, hook
-from dreadnode.core.meta.config import Model
+from autohunt.agents.events import AgentStart, GenerationStep
+from autohunt.agents.reactions import Finish
+from autohunt.core.hook import Hook, hook
+from autohunt.core.meta.config import Model
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.engines.base import PolicyFacet
+    from autohunt.agents.engines.base import PolicyFacet
 
 
 class SessionPolicy(Model):
@@ -64,7 +64,7 @@ class SessionPolicy(Model):
     typos in ``resolve_policy`` payloads fail loudly. ``Hook`` is in
     ``ignored_types`` so the metaclass leaves ``@hook``-decorated
     methods alone instead of trying to interpret them as fields —
-    same trick :class:`~dreadnode.agents.tools.Toolset` uses for
+    same trick :class:`~autohunt.agents.tools.Toolset` uses for
     ``ToolMethod`` (which sidesteps it by inheriting from
     ``property``).
     """
@@ -79,11 +79,11 @@ class SessionPolicy(Model):
         """Policy facets this policy needs the engine to honor.
 
         Mirrors an engine's :meth:`describe_enforcement`; the runtime reconciles
-        the two (see ``dreadnode.policies.reconciliation`` and CAP-EGOV-*). The
+        the two (see ``autohunt.policies.reconciliation`` and CAP-EGOV-*). The
         base requires autonomy handling and — when a human is in the loop —
         tool-approval HITL. Subclasses extend.
         """
-        from dreadnode.agents.engines.base import PolicyFacet
+        from autohunt.agents.engines.base import PolicyFacet
 
         facets = {PolicyFacet.AUTONOMY}
         if not self.is_autonomous:
@@ -108,7 +108,7 @@ class SessionPolicy(Model):
         descriptor, bound via :meth:`Hook.__get__`. Inherited hooks
         are included; subclass attributes of the same name shadow
         superclass ones (first occurrence in MRO order wins,
-        mirroring :meth:`~dreadnode.agents.tools.Toolset.get_tools`).
+        mirroring :meth:`~autohunt.agents.tools.Toolset.get_tools`).
         """
         hooks: list[Hook] = []
         seen: set[str] = set()
@@ -149,7 +149,7 @@ class HeadlessSessionPolicy(SessionPolicy):
 
     Product surfaces that run unattended (``--auto``, ``--print``, ``/auto``,
     background sessions, runtime optimization trials) pass an explicit budget
-    of :data:`~dreadnode.app.config.DEFAULT_AUTONOMOUS_MAX_STEPS`; the policy
+    of :data:`~autohunt.app.config.DEFAULT_AUTONOMOUS_MAX_STEPS`; the policy
     type itself stays budget-neutral so library callers opt in deliberately.
     """
 
@@ -162,7 +162,7 @@ class HeadlessSessionPolicy(SessionPolicy):
     _count: int = PrivateAttr(default=0)
 
     def required_facets(self) -> "set[PolicyFacet]":
-        from dreadnode.agents.engines.base import PolicyFacet
+        from autohunt.agents.engines.base import PolicyFacet
 
         facets = super().required_facets()
         if self.max_steps is not None:
@@ -255,10 +255,10 @@ def resolve_policy(spec: _PolicySpec) -> SessionPolicy:
     return cls(**params)
 
 
-# Bottom-of-file registration so ``guard`` can ``from dreadnode.policies
+# Bottom-of-file registration so ``guard`` can ``from autohunt.policies
 # import HeadlessSessionPolicy`` — by this point the parent class is already
 # bound on the package module.
-from dreadnode.policies.guard import GuardSessionPolicy  # noqa: E402
+from autohunt.policies.guard import GuardSessionPolicy  # noqa: E402
 
 _REGISTRY[GuardSessionPolicy.name] = GuardSessionPolicy
 

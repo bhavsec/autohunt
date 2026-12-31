@@ -2,7 +2,7 @@ import io
 import typing as t
 from pathlib import Path
 
-from dreadnode.core.types import DataType
+from autohunt.core.types import DataType
 
 if t.TYPE_CHECKING:
     import numpy as np
@@ -12,7 +12,7 @@ AudioDataType: t.TypeAlias = "str | Path | np.ndarray[t.Any, t.Any] | bytes"
 
 class Audio(DataType):
     """
-    Audio media type for Dreadnode logging.
+    Audio media type for AutoHunt logging.
 
     Supports:
     - Local file paths (str or Path)
@@ -138,7 +138,7 @@ class Audio(DataType):
 
         metadata: dict[str, str | int | float | None] = {
             "extension": format_name.lower(),
-            "x-python-datatype": "dreadnode.Audio.bytes",
+            "x-python-datatype": "autohunt.Audio.bytes",
         }
 
         if isinstance(self._data, str | Path):

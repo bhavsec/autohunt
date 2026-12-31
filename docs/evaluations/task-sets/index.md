@@ -11,12 +11,12 @@ twenty `--task` flags, you curate the suite once, then point an evaluation at it
 
 ```bash
 # Author once
-dn task-set init apex-web          # scaffold task-set.yaml
-dn task-set push ./task-set.yaml   # upload
+ah task-set init apex-web          # scaffold task-set.yaml
+ah task-set push ./task-set.yaml   # upload
 
 
 # Run the whole suite
-dn evaluation create apex-baseline --task-set my-org/apex-web --model openai/gpt-4.1-mini --wait
+ah evaluation create apex-baseline --task-set my-org/apex-web --model openai/gpt-4.1-mini --wait
 ```
 
 A set is a **bookmark, not a bundle**. It points at existing [tasks](../tasks/index.md) by
@@ -42,7 +42,7 @@ rather than quietly staging the first 1,000. **Paste** takes a newline- or comma
 references and reports which are valid, duplicate, or malformed before you add them.
 
 You can also create or replace a set from a `task-set.yaml` manifest. Scaffold one with
-`dn task-set init`, edit the members, and push:
+`ah task-set init`, edit the members, and push:
 
 **task-set.yaml**
 
@@ -56,7 +56,7 @@ source: apex
 members:
   - my-org/apex-sqli-basic # bare — latest version you can see
   - my-org/[email protected] # pinned to an exact version
-  - dreadnode/portswigger-cors-01 # cross-org, must be public
+  - autohunt/portswigger-cors-01 # cross-org, must be public
   - task_name: my-org/apex-csrf # object form carries notes
     notes: 'Added for the Q2 regression suite'
 ```
@@ -69,7 +69,7 @@ can share one list.
 Member existence is **not** checked at push time. A set can name a task that doesn’t exist yet, or
 a private task in another org — the reference is evaluated when someone reads or runs the set, not
 when you save it. For the full field list, caps, and validator rules, see
-[`dn task-set`](../../cli/task-set/index.md).
+[`ah task-set`](../../cli/task-set/index.md).
 
 <a id="resolution-what-actually-runs"></a>
 
@@ -104,14 +104,14 @@ Pass a set in place of `--task`. The platform resolves it under your visibility 
 evaluation row per resolvable member:
 
 ```bash
-dn evaluation create apex-baseline \
+ah evaluation create apex-baseline \
   --task-set my-org/apex-web \
   --model openai/gpt-4.1-mini \
   --wait
 
 
 # Skipped 1 member not resolvable under your visibility:
-#   dreadnode/portswigger-cors-01  (not_found)
+#   autohunt/portswigger-cors-01  (not_found)
 ```
 
 `--task-set` is mutually exclusive with `--task` and with a file-backed `dataset`. Members you
@@ -132,8 +132,8 @@ A set carries a single visibility flag. Publishing makes the **listing** visible
 does not change who can run the member tasks, and it never redacts member names:
 
 ```bash
-dn task-set publish my-org/apex-web
-dn task-set unpublish my-org/apex-web
+ah task-set publish my-org/apex-web
+ah task-set unpublish my-org/apex-web
 ```
 
 Publishing is ungated: it always succeeds, even if some members aren’t publicly runnable. When a
@@ -142,7 +142,7 @@ verifier — publishing returns a `warnings` list naming those members so you kn
 viewers can’t run. The warning is informational and never blocks the write.
 
 Visibility is owned solely by publish and unpublish. Editing a set’s fields or members with
-`dn task-set push` replaces the record but never flips its publish state.
+`ah task-set push` replaces the record but never flips its publish state.
 
 > **Public sets disclose member names**
 >
@@ -154,9 +154,9 @@ Visibility is owned solely by publish and unpublish. Editing a set’s fields or
 
 ## What’s next
 
-- [`dn task-set`](../../cli/task-set/index.md) — every subcommand and flag, including `list`, `info`, `add`,
+- [`ah task-set`](../../cli/task-set/index.md) — every subcommand and flag, including `list`, `info`, `add`,
   `remove`, `pull`, and `clone`.
 - [Tasks](../tasks/index.md) — author the tasks a set references.
 - [Running evaluations](../running/index.md) — manifests, secrets, CI blocking, and comparison.
 - [Loading Hub content](../../self-hosting/loading-hub-content/index.md) — carry a set and its member tasks to
-  another platform with `dn task-set pull --with-members`.
+  another platform with `ah task-set pull --with-members`.

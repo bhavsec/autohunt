@@ -53,7 +53,7 @@ or array, the edited value must be valid JSON.
 ### Confirm duplicate submissions
 
 A submission warns when the output has already succeeded through the same action. To create another
-report, issue, submission, or webhook call, confirm the duplicate before Dreadnode sends the
+report, issue, submission, or webhook call, confirm the duplicate before AutoHunt sends the
 payload.
 
 Failed attempts do not require duplicate confirmation. If you only need to update an existing
@@ -93,7 +93,7 @@ accepting additional rows when the selection reaches the limit.
 5. Choose **Submit N findings** to create one submission attempt per selected stage.
 
 Edits in the bulk JSON editor apply to adapter-approved fields. The confirmation step shows the
-exact payload snapshot Dreadnode sends and records for each selected stage.
+exact payload snapshot AutoHunt sends and records for each selected stage.
 
 The result panel shows each success and failure. Successful stages move to **Submitted**. Failed
 stages stay **Staged**, so **Retry failed** can preview and submit only those rows again. Each
@@ -114,7 +114,7 @@ each destination call has a 10-second timeout. HackerOne bulk writes run seriall
 
 > **Check the destination after a timeout**
 >
-> A destination can accept a request before Dreadnode observes the timeout. Every timeout is marked
+> A destination can accept a request before AutoHunt observes the timeout. Every timeout is marked
 > as requiring reconciliation. Check HackerOne, Linear, or your webhook receiver, then explicitly
 > acknowledge the uncertain attempt before retrying.
 

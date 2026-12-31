@@ -11,8 +11,8 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Static, Tree
 
-from dreadnode.app.tui.screens.base import DreadnodeScreen
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.screens.base import AutoHuntScreen
+from autohunt.app.tui.theme import (
     BRAND,
     ERROR,
     FG,
@@ -30,7 +30,7 @@ if t.TYPE_CHECKING:
     from textual.app import ComposeResult
     from textual.widgets.tree import TreeNode
 
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.app.api.client import ApiClient
 
 # -- Status dot helper -------------------------------------------------------
 
@@ -109,7 +109,7 @@ def _duration_bar(span_ms: float, total_ms: float, max_width: int = 20) -> str:
 # ============================================================================
 
 
-class TracesScreen(DreadnodeScreen):
+class TracesScreen(AutoHuntScreen):
     """Two-mode traces browser: list view and waterfall drill-down."""
 
     BINDINGS: t.ClassVar[list[Binding]] = [

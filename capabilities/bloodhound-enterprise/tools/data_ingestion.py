@@ -19,7 +19,7 @@ import json
 import typing as t
 from pathlib import Path
 
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 
 from runtime.client import BHEAPIError, get_client
 

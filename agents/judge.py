@@ -1,23 +1,23 @@
 """Agent.Judge — specialized agent for evaluating trajectories against a rubric.
 
-Thin wrapper over ``dreadnode.scorers.judge.llm_judge`` that adapts the scorer
+Thin wrapper over ``autohunt.scorers.judge.llm_judge`` that adapts the scorer
 to consume a full :class:`Trajectory` (multi-turn message log) rather than a
 single output string. Used by the hosted training ``llm_judge`` verification
 method and by anyone grading rollouts in a notebook.
 
 Exposed as ``Agent.Judge(...)`` (class attribute) and as ``AgentJudge`` directly
-from ``dreadnode.agents``.
+from ``autohunt.agents``.
 """
 
 import typing as t
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from dreadnode.core.metric import Metric
+from autohunt.core.metric import Metric
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.trajectory import Trajectory
-    from dreadnode.core.scorer import Scorer
+    from autohunt.agents.trajectory import Trajectory
+    from autohunt.core.scorer import Scorer
 
 
 @dataclass(slots=True)
@@ -43,7 +43,7 @@ class AgentJudge:
 
     Example::
 
-        from dreadnode.agents import Agent
+        from autohunt.agents import Agent
 
         judge = Agent.Judge(
             model="openai/gpt-4o",
@@ -54,7 +54,7 @@ class AgentJudge:
         if result.passed:
             print("win!", result.score, result.reason)
 
-    Reuses the production :func:`dreadnode.scorers.judge.llm_judge` scorer
+    Reuses the production :func:`autohunt.scorers.judge.llm_judge` scorer
     (rubric YAML loading, XML response parsing, fallback regex, etc.) — this
     class only adapts the transcript shape and surfaces a :class:`JudgeResult`.
     """
@@ -75,7 +75,7 @@ class AgentJudge:
 
         # Lazy import keeps agents/__init__ import graph cheap — scorers.judge
         # pulls in yaml + the rubrics dir.
-        from dreadnode.scorers.judge import llm_judge
+        from autohunt.scorers.judge import llm_judge
 
         self._model = model
         self._rubric = rubric

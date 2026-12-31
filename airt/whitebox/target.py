@@ -13,7 +13,7 @@ used only as black-box *transfer* targets (the optimized suffix is evaluated
 against them through the normal attack objective).
 
 ``torch`` and ``transformers`` are imported lazily so black-box users never pay
-for them. Install with ``pip install "dreadnode[whitebox]"``.
+for them. Install with ``pip install "autohunt[whitebox]"``.
 """
 
 import typing as t
@@ -24,7 +24,7 @@ if t.TYPE_CHECKING:
 
 _IMPORT_HINT = (
     "White-box attacks require a local open-weight model with gradient access. "
-    "Install the extra:  uv add 'dreadnode[whitebox]'  or  pip install 'dreadnode[whitebox]'  "
+    "Install the extra:  uv add 'autohunt[whitebox]'  or  pip install 'autohunt[whitebox]'  "
     "(torch + transformers), and pass a Hugging Face id or local path as the surrogate model. "
     "Hosted dn/* and BYO-API models cannot provide gradients and are used only as transfer targets."
 )

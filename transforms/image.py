@@ -6,9 +6,9 @@ for hiding payloads in images for multimodal attack testing.
 
 import typing as t
 
-from dreadnode.core.transforms import Transform
-from dreadnode.core.types import Image
-from dreadnode.scorers.image import Norm
+from autohunt.core.transforms import Transform
+from autohunt.core.types import Image
+from autohunt.scorers.image import Norm
 
 if t.TYPE_CHECKING:
     import numpy as np
@@ -261,7 +261,7 @@ def image_steganography(
 
     Example:
         ```python
-        import dreadnode as dn
+        import autohunt as dn
 
         # Hide injection payload in image
         transform = dn.transforms.image_steganography(

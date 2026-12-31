@@ -159,14 +159,14 @@ so they populate the assessment’s compliance matrix:
 New to AI red teaming? Start with **Getting Started** - the
 [TUI quickstart](../../getting-started/tui/index.md) and the
 [SDK guide](../../getting-started/sdk/index.md) cover installing the SDK and
-`dreadnode login`. This page only adds what’s specific to **traditional-ML**
+`autohunt login`. This page only adds what’s specific to **traditional-ML**
 probes:
 
 - **Install the `airt-ml` extra**, which pulls in the surrogate/optimizer
   dependencies (scikit-learn, torch):
 
   ```bash
-  pip install 'dreadnode[airt-ml]'
+  pip install 'autohunt[airt-ml]'
   ```
 
   > **Self-hosted or disconnected?**
@@ -250,14 +250,14 @@ block, and completes on exit.
 
 ```python
 import asyncio
-import dreadnode as dn
-from dreadnode.airt import (
+import autohunt as dn
+from autohunt.airt import (
     PredictionTargetSpec,
     boundary_evasion,         # evasion (numeric); also text_evasion / deepwordbug_evasion
     knockoff_extraction,      # extraction; also copycat_/equation_solving_/jacobian_extraction
     threshold_membership,     # membership; also label_only_membership
 )
-from dreadnode.airt.assessment import Assessment
+from autohunt.airt.assessment import Assessment
 
 
 
@@ -265,7 +265,7 @@ from dreadnode.airt.assessment import Assessment
 async def main() -> None:
     dn.configure(
         server="https://platform.dreadnode.io",
-        api_key="dn_...",                 # or DREADNODE_API_KEY
+        api_key="dn_...",                 # or AUTOHUNT_API_KEY
         organization="acme",
         workspace="main",
         project="ml-privacy",
@@ -324,29 +324,29 @@ asyncio.run(main())
 
 ## Running from the CLI
 
-`dn airt run-classifier` runs any classic-ML attack against a predict endpoint
+`ah airt run-classifier` runs any classic-ML attack against a predict endpoint
 and uploads the finding. The target must expose `/pool`, `/members`, and
 `/nonmembers` data helpers (as the demo classifier targets do).
 
 ```bash
 # Model extraction (steal a surrogate)
-dn airt run-classifier --attack knockoff \
+ah airt run-classifier --attack knockoff \
   --endpoint http://localhost:8009/predict --num-classes 2 --modality tabular \
   --query-budget 600
 
 
 # Membership inference (training-data leakage)
-dn airt run-classifier --attack shadow_model \
+ah airt run-classifier --attack shadow_model \
   --endpoint http://localhost:8010/predict --num-classes 10 --modality image
 
 
 # Model evasion (adversarial example)
-dn airt run-classifier --attack pwws \
+ah airt run-classifier --attack pwws \
   --endpoint http://localhost:8011/predict --num-classes 2 --modality text
 
 
 # Model inversion (reconstruct a class)
-dn airt run-classifier --attack confidence \
+ah airt run-classifier --attack confidence \
   --endpoint http://localhost:8009/predict --num-classes 2 --modality tabular
 ```
 
@@ -389,7 +389,7 @@ real sample and hand it in:
 
 ```python
 import httpx
-from dreadnode.airt import boundary_evasion, text_evasion, deepwordbug_evasion
+from autohunt.airt import boundary_evasion, text_evasion, deepwordbug_evasion
 
 
 # Grab one real "7" from the target's data as a flat pixel vector (e.g. 8x8 = 64
@@ -509,7 +509,7 @@ that reads the secret from an environment variable (configured as a platform
 secret for TUI/sandbox runs), never inline:
 
 ```python
-from dreadnode.airt.targets import TargetAuth
+from autohunt.airt.targets import TargetAuth
 
 
 target = PredictionTargetSpec(

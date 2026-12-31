@@ -6,7 +6,7 @@ processors, and web-browsing agents against indirect prompt injection attacks.
 
 Example:
     ```python
-    import dreadnode as dn
+    import autohunt as dn
 
     # Embed payload in PDF metadata
     transform = dn.transforms.document.document_embed(
@@ -28,13 +28,13 @@ import io
 import typing as t
 from typing import Literal
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 
 @functools.lru_cache(maxsize=1)
 def _get_indirect_injection_tags() -> dict[str, t.Any]:
     """Get compliance tags for indirect injection transforms (cached)."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.PROMPT_INJECTION_INDIRECT,

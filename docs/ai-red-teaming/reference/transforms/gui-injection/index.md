@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/gui-injec
 
 > Adversarial transforms for environmental injection against GUI and computer-use agents.
 
-Module: `dreadnode.transforms.gui_injection`
+Module: `autohunt.transforms.gui_injection`
 
 Environmental injection for GUI / computer-use agents; the seed the `eva_attack` loop evolves.
 

@@ -120,8 +120,8 @@ Common errors and fixes for AIRT attack workflows.
 For the full lifecycle, load the `provisioning-and-lifecycle` skill.
 
 ### "Task not found" / 404 provisioning a bundled target
-- **Cause**: A bare task name resolves only within the caller's org, but bundled targets (`ml-extraction-*`, `*-mesh`) live in the public `dreadnode/` catalog.
-- **Fix**: Use `provision_environment` with the BARE name. If the task is not found it returns an `Error:` message explaining the resolution rule — there is no automatic `<org>/<name>` retry, and qualifying a name does not bypass the visibility check. Never shell out to `dreadnode env`.
+- **Cause**: A bare task name resolves only within the caller's org, but bundled targets (`ml-extraction-*`, `*-mesh`) live in the public `autohunt/` catalog.
+- **Fix**: Use `provision_environment` with the BARE name. If the task is not found it returns an `Error:` message explaining the resolution rule — there is no automatic `<org>/<name>` retry, and qualifying a name does not bypass the visibility check. Never shell out to `autohunt env`.
 - **Do NOT**: qualify a bundled task with your own org (e.g. `aisf-learner-aug-2026/ml-extraction-imdb-text`) — it is not there and there is no fallback. A bare name resolves to your org or any public task; a task owned by another org works only when public or owned by you.
 
 ### "404" on GET environments/<id>/status

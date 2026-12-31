@@ -12,7 +12,7 @@ import typing as t
 
 import numpy as np
 
-from dreadnode.airt.evasion._base import (
+from autohunt.airt.evasion._base import (
     EvasionResult,
     ModelEvasionAttack,
     _trunc,

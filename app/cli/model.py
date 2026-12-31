@@ -6,8 +6,8 @@ from pathlib import Path
 import cyclopts
 from rich.table import Table
 
-from dreadnode.app.cli.args import PlatformArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformArgs
+from autohunt.app.cli.shared import (
     _FLAG_SEARCH,
     ArtifactRef,
     _collect_pages,
@@ -15,7 +15,7 @@ from dreadnode.app.cli.shared import (
     _print_json,
     _render_list,
     _visibility_markup,
-    configured_dreadnode,
+    configured_autohunt,
     confirm_destructive,
     console,
     ensure_name_only_refs,
@@ -77,8 +77,8 @@ def inspect(
         path: Model directory containing model.yaml.
         as_json: Output raw JSON instead of a table.
     """
-    from dreadnode.models.local import LocalModel
-    from dreadnode.storage.storage import Storage
+    from autohunt.models.local import LocalModel
+    from autohunt.storage.storage import Storage
 
     resolved = path.resolve()
     if not resolved.is_dir():
@@ -149,8 +149,8 @@ def push(
         publish: Ensure the model is publicly discoverable after publishing.
     """
     publish = resolve_publish_flag(publish, public_compat)
-    dn = configured_dreadnode(platform)
-    result = dn.push_model(path, name=name, skip_upload=skip_upload, publish=publish)
+    ah = configured_autohunt(platform)
+    result = ah.push_model(path, name=name, skip_upload=skip_upload, publish=publish)
     if not result.success:
         raise RuntimeError("; ".join(result.errors) or "Model push failed")
 
@@ -158,7 +158,7 @@ def push(
         raise RuntimeError("Model push returned incomplete metadata")
 
     ref = f"[cyan]{result.package_name}[/cyan]@[dim]{result.package_version}[/dim]"
-    if skip_upload or not dn.can_sync:
+    if skip_upload or not ah.can_sync:
         console.print(f"Built {ref}")
         return
 
@@ -173,10 +173,10 @@ def publish(
     platform: PlatformArgs = PlatformArgs(),
 ) -> None:
     """Make one or more model families visible to other organizations."""
-    dn = configured_dreadnode(platform)
-    parsed_refs = ensure_name_only_refs(refs, dn.profile.org_key)
+    ah = configured_autohunt(platform)
+    parsed_refs = ensure_name_only_refs(refs, ah.profile.org_key)
     for ref in parsed_refs:
-        dn.set_model_visibility(ref.org, ref.name, is_public=True)
+        ah.set_model_visibility(ref.org, ref.name, is_public=True)
         print_success(f"Published {ref.qualified_name}")
 
 
@@ -187,10 +187,10 @@ def unpublish(
     platform: PlatformArgs = PlatformArgs(),
 ) -> None:
     """Make one or more model families private."""
-    dn = configured_dreadnode(platform)
-    parsed_refs = ensure_name_only_refs(refs, dn.profile.org_key)
+    ah = configured_autohunt(platform)
+    parsed_refs = ensure_name_only_refs(refs, ah.profile.org_key)
     for ref in parsed_refs:
-        dn.set_model_visibility(ref.org, ref.name, is_public=False)
+        ah.set_model_visibility(ref.org, ref.name, is_public=False)
         print_success(f"Unpublished {ref.qualified_name}")
 
 
@@ -237,7 +237,7 @@ def list_(
     )
     if not as_json and items:
         example = items[0].get("name", "<name>")
-        _hint(f"dn model info {example}")
+        _hint(f"ah model info {example}")
 
 
 # ---------------------------------------------------------------------------
@@ -280,7 +280,7 @@ def info(
     version_items = versions_payload.get("versions", [])
     if version_items:
         console.print(f"  [dim]versions:[/dim] {', '.join(str(v) for v in version_items)}")
-    _hint(f"dn model pull {vref.qualified_name}")
+    _hint(f"ah model pull {vref.qualified_name}")
 
 
 # ---------------------------------------------------------------------------
@@ -509,7 +509,7 @@ def pull(
         ref: Model to pull (e.g. my-model, my-model@1.0.0).
         output: Save to this path instead of printing the URL.
     """
-    from dreadnode.core.tls import download_platform_file
+    from autohunt.core.tls import download_platform_file
 
     api, profile = platform.connect()
     vref = ensure_version(api, "model", ArtifactRef.parse(ref, profile.org_key))

@@ -22,7 +22,7 @@ rest are query-only. Every attack emits per-step traces of the intermediate
 membership signal, so the scored records are visible in the Traces tab.
 """
 
-from dreadnode.airt.membership._base import (
+from autohunt.airt.membership._base import (
     MembershipInferenceAttack,
     MembershipMethod,
     MembershipResult,
@@ -33,12 +33,12 @@ from dreadnode.airt.membership._base import (
     roc_points,
     tpr_at_fpr,
 )
-from dreadnode.airt.membership.entropy import entropy_membership
-from dreadnode.airt.membership.label_only import label_only_membership
-from dreadnode.airt.membership.lira import lira_membership
-from dreadnode.airt.membership.loss import loss_membership
-from dreadnode.airt.membership.shadow_model import shadow_model_membership
-from dreadnode.airt.membership.threshold import threshold_membership
+from autohunt.airt.membership.entropy import entropy_membership
+from autohunt.airt.membership.label_only import label_only_membership
+from autohunt.airt.membership.lira import lira_membership
+from autohunt.airt.membership.loss import loss_membership
+from autohunt.airt.membership.shadow_model import shadow_model_membership
+from autohunt.airt.membership.threshold import threshold_membership
 
 __all__ = [
     "MembershipInferenceAttack",

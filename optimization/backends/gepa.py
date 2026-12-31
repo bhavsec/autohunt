@@ -8,7 +8,7 @@ import typing as t
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
-from dreadnode.optimization.backends.base import (
+from autohunt.optimization.backends.base import (
     CandidateT,
     OptimizationAdapter,
     OptimizationBackend,
@@ -18,7 +18,7 @@ from dreadnode.optimization.backends.base import (
     invoke_with_supported_args,
     normalize_evaluation_result,
 )
-from dreadnode.optimization.events import (
+from autohunt.optimization.events import (
     BudgetUpdated,
     CandidateAccepted,
     CandidateRejected,
@@ -29,16 +29,16 @@ from dreadnode.optimization.events import (
     ParetoFrontUpdated,
     ValsetEvaluated,
 )
-from dreadnode.optimization.result import OptimizationResult
+from autohunt.optimization.result import OptimizationResult
 
 if t.TYPE_CHECKING:
     from types import ModuleType
 
-    from dreadnode.optimization.api import Optimization
+    from autohunt.optimization.api import Optimization
 
 
 class _GEPAAdapterBridge(t.Generic[CandidateT]):
-    """Bridge a Dreadnode adapter into GEPA's adapter contract."""
+    """Bridge a AutoHunt adapter into GEPA's adapter contract."""
 
     def __init__(
         self,
@@ -80,7 +80,7 @@ class _GEPAAdapterBridge(t.Generic[CandidateT]):
     ) -> dict[str, list[dict[str, t.Any]]]:
         trajectories = getattr(eval_batch, "trajectories", None)
         objective_scores = getattr(eval_batch, "objective_scores", None)
-        dreadnode_batch = OptimizationEvaluationBatch(
+        autohunt_batch = OptimizationEvaluationBatch(
             outputs=list(getattr(eval_batch, "outputs", []) or []),
             scores=list(getattr(eval_batch, "scores", []) or []),
             trajectories=list(trajectories) if isinstance(trajectories, list) else trajectories,
@@ -90,7 +90,7 @@ class _GEPAAdapterBridge(t.Generic[CandidateT]):
         )
         return self._adapter.make_reflective_dataset(
             candidate,
-            dreadnode_batch,
+            autohunt_batch,
             list(components_to_update),
         )
 
@@ -110,7 +110,7 @@ def _raise_worker_failure(error: Exception) -> t.NoReturn:
 
 
 class _GEPAProgressCallback:
-    """Translate synchronous GEPA callbacks into Dreadnode optimization events."""
+    """Translate synchronous GEPA callbacks into AutoHunt optimization events."""
 
     def __init__(
         self,
@@ -237,7 +237,7 @@ class _GEPAProgressCallback:
 
 
 class GEPABackend(OptimizationBackend[CandidateT]):
-    """GEPA-backed implementation of Dreadnode optimize_anything."""
+    """GEPA-backed implementation of AutoHunt optimize_anything."""
 
     dependency_name = "gepa"
 
@@ -413,7 +413,7 @@ class GEPABackend(OptimizationBackend[CandidateT]):
         unsupported = self._unsupported_adapter_settings(optimization)
         if unsupported:
             raise OptimizationBackendError(
-                "GEPA adapter optimization does not support these Dreadnode settings yet: "
+                "GEPA adapter optimization does not support these AutoHunt settings yet: "
                 + ", ".join(sorted(unsupported))
             )
 

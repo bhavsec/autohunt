@@ -7,7 +7,7 @@ Design: Clear visual hierarchy with breathing room between messages.
   · system info (dim)
 
 The conversation is a ``list[Message]`` — the SDK's canonical message
-shape from :mod:`dreadnode.generators.message`. The TUI-only row kinds
+shape from :mod:`autohunt.generators.message`. The TUI-only row kinds
 (thinking blocks, inline error notices, compaction dividers) ride on
 ``Message.metadata`` flags so the transcript stays a real message list
 from the LLM's perspective while still supporting the view-layer
@@ -28,7 +28,7 @@ from textual.message import Message as TextualMessage
 from textual.widget import Widget
 from textual.widgets import Markdown, Static
 
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.theme import (
     ACCENT,
     ERROR,
     FG,
@@ -37,9 +37,9 @@ from dreadnode.app.tui.theme import (
     FG_SUBTLE,
     WARNING,
 )
-from dreadnode.app.tui.widgets.selection import COPY_CHROME, SelectableStatic
-from dreadnode.app.tui.widgets.tool import ThemedMarkdown, ToolCall
-from dreadnode.generators.message import Message
+from autohunt.app.tui.widgets.selection import COPY_CHROME, SelectableStatic
+from autohunt.app.tui.widgets.tool import ThemedMarkdown, ToolCall
+from autohunt.generators.message import Message
 
 if t.TYPE_CHECKING:
     from textual.timer import Timer
@@ -320,7 +320,7 @@ def _render_message(message: Message) -> list[t.Any]:
     if message.role == "tool":
         # Tool label is computed at render time from (name, args) so we
         # don't duplicate formatted state on the message itself.
-        from dreadnode.app.tui.tool_format import _format_tool_label
+        from autohunt.app.tui.tool_format import _format_tool_label
 
         tool_name = _meta(message, "tool_name") or "tool"
         tool_args = _meta(message, "tool_args") or {}

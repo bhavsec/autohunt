@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/self-hosting/advanced-configuration/](https:/
 
 <a id="_top"></a>
 
-> Configure logging, worker concurrency, API environment variables, restricted security contexts, pod disruption budgets, and extra manifests for self-hosted Dreadnode.
+> Configure logging, worker concurrency, API environment variables, restricted security contexts, pod disruption budgets, and extra manifests for self-hosted AutoHunt.
 
 Everything on this page is **chart configuration**, applied by a redeploy. Helm operators set
 values in an overlay. Embedded Cluster operators use dedicated Admin Console fields or their
@@ -24,7 +24,7 @@ The same umbrella-chart values document works on all three configuration paths:
 Put the values in your Helm overlay:
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     workers:
       concurrency:
@@ -38,7 +38,7 @@ dreadnode-api:
 Open **Config → Advanced Helm Values → Helm Values** and paste the umbrella-chart document:
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     workers:
       concurrency:
@@ -62,7 +62,7 @@ spec:
   values:
     advanced_helm_values:
       value: |
-        dreadnode-api:
+        autohunt-api:
           config:
             workers:
               concurrency:
@@ -73,7 +73,7 @@ The values persist across configuration changes and upgrades. Paste the values d
 leading `---` separator; Embedded Cluster indents it into a larger document during deployment.
 
 Chart schemas validate the settings they cover. For example, a misspelled
-`dreadnode-api.config.loging` key is rejected, and an unsupported logging level is rejected with
+`autohunt-api.config.loging` key is rejected, and an unsupported logging level is rejected with
 the allowed values. Not every subchart has a complete schema, so preflight success does not prove
 every advanced key is valid. Verify the rendered workload after changing an advanced setting.
 
@@ -90,10 +90,10 @@ every advanced key is valid. Verify the rendered workload after changing an adva
 SSH to an Embedded Cluster controller node, then start the shell shipped with the installer:
 
 ```bash
-sudo ./dreadnode shell
+sudo ./autohunt shell
 ```
 
-The shell puts `kubectl` and `helm` on `PATH` and configures access to the cluster. Dreadnode runs
+The shell puts `kubectl` and `helm` on `PATH` and configures access to the cluster. AutoHunt runs
 in the `kotsadm` namespace. Use it for Kubernetes resources such as Secrets that the values document
 references, not for chart-value overrides. Run commands inside this shell without `sudo`, then type
 `exit` when you finish.
@@ -107,7 +107,7 @@ references, not for chart-value overrides. Run commands inside this shell withou
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     logging:
       level: info
@@ -141,7 +141,7 @@ and `critical`. Use `debug` while investigating an incident. `trace` is much
 more verbose and is intended for framework-level diagnosis.
 
 The Admin Console offers the four common levels. To use `trace`, `success`, or `critical` on
-Embedded Cluster, set `dreadnode-api.config.logging.level` through
+Embedded Cluster, set `autohunt-api.config.logging.level` through
 [Advanced Helm Values](#use-the-full-helm-values-surface).
 
 <a id="worker-concurrency"></a>
@@ -156,7 +156,7 @@ optimization. The default concurrency is one worker of each type per API pod.
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   replicaCount: 2
   config:
     workers:
@@ -215,7 +215,7 @@ first-class chart value:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   extraEnv:
     - name: SOME_FEATURE_FLAG
       value: 'true'
@@ -242,7 +242,7 @@ spec:
   values:
     advanced_helm_values:
       value: |
-        dreadnode-api:
+        autohunt-api:
           extraEnv:
             - name: SOME_FEATURE_FLAG
               value: "true"
@@ -265,11 +265,11 @@ Deploy the configuration, then inspect the effective Deployment if you need to v
 rendered environment:
 
 ```bash
-kubectl -n kotsadm get deployment dreadnode-api -o yaml
+kubectl -n kotsadm get deployment autohunt-api -o yaml
 ```
 
 For supported chart settings and defaults, pull the chart’s values file — API
-settings live under the `dreadnode-api` key:
+settings live under the `autohunt-api` key:
 
 ```bash
 helm show values oci://registry.replicated.com/dreadnode/dreadnode --version <version>
@@ -279,14 +279,14 @@ helm show values oci://registry.replicated.com/dreadnode/dreadnode --version <ve
 
 ## Restrict container security contexts
 
-Clusters with a restrictive admission policy (Pod Security Admission `restricted`, Kyverno, Gatekeeper) often reject containers that don’t declare `allowPrivilegeEscalation: false`, a capability drop and a seccomp profile. Dreadnode’s own service containers already disallow privilege escalation and drop all capabilities. The rest is off by default, so upgrades leave running workloads unchanged: the bundled data stores, the API’s wait-for init containers, the sandbox pod’s init container and egress sidecar, and a seccomp profile on the API, frontend and docs pods. Turn them on together:
+Clusters with a restrictive admission policy (Pod Security Admission `restricted`, Kyverno, Gatekeeper) often reject containers that don’t declare `allowPrivilegeEscalation: false`, a capability drop and a seccomp profile. AutoHunt’s own service containers already disallow privilege escalation and drop all capabilities. The rest is off by default, so upgrades leave running workloads unchanged: the bundled data stores, the API’s wait-for init containers, the sandbox pod’s init container and egress sidecar, and a seccomp profile on the API, frontend and docs pods. Turn them on together:
 
 <a id="tab-panel-4-0"></a>
 
 **Helm**
 
 ```yaml
-dreadnode-base:
+autohunt-base:
   postgresql:
     containerSecurityContext: &restricted
       allowPrivilegeEscalation: false
@@ -299,7 +299,7 @@ dreadnode-base:
     containerSecurityContext: *restricted
   minio:
     containerSecurityContext: *restricted
-dreadnode-api:
+autohunt-api:
   podSecurityContext:
     seccompProfile:
       type: RuntimeDefault
@@ -309,15 +309,15 @@ dreadnode-api:
         allowPrivilegeEscalation: false
         capabilities:
           drop: [ALL]
-dreadnode-frontend:
+autohunt-frontend:
   podSecurityContext:
     seccompProfile:
       type: RuntimeDefault
-dreadnode-docs:
+autohunt-docs:
   podSecurityContext:
     seccompProfile:
       type: RuntimeDefault
-dreadnode-sandbox-server:
+autohunt-sandbox-server:
   execdInstallerSecurityContext: *restricted
   egress:
     securityContext:
@@ -358,10 +358,10 @@ Each `containerSecurityContext` replaces the container’s securityContext as a 
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   podDisruptionBudget:
     enabled: true
-dreadnode-base:
+autohunt-base:
   postgresql:
     podDisruptionBudget:
       enabled: true
@@ -386,7 +386,7 @@ spec:
       value: '1'
 ```
 
-On the Helm path each workload has its own `podDisruptionBudget` block, all off by default: `dreadnode-api`, `dreadnode-frontend`, `dreadnode-docs`, `dreadnode-litellm`, `dreadnode-sandbox-controller`, `dreadnode-sandbox-server` and `dreadnode-sandbox-server.gateway`, plus `postgresql`, `clickhouse` and `minio` under `dreadnode-base`. A budget defaults to `maxUnavailable: 1`, so a single-replica workload can still be drained from its node. Set `minAvailable` instead (an integer or a percentage) to hold pods up during a drain; it takes precedence over `maxUnavailable`.
+On the Helm path each workload has its own `podDisruptionBudget` block, all off by default: `autohunt-api`, `autohunt-frontend`, `autohunt-docs`, `autohunt-litellm`, `autohunt-sandbox-controller`, `autohunt-sandbox-server` and `autohunt-sandbox-server.gateway`, plus `postgresql`, `clickhouse` and `minio` under `autohunt-base`. A budget defaults to `maxUnavailable: 1`, so a single-replica workload can still be drained from its node. Set `minAvailable` instead (an integer or a percentage) to hold pods up during a drain; it takes precedence over `maxUnavailable`.
 
 <a id="add-extra-manifests"></a>
 

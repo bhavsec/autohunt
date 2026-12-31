@@ -3,7 +3,7 @@ import tempfile
 import typing as t
 from pathlib import Path
 
-from dreadnode.core.types import DataType
+from autohunt.core.types import DataType
 
 if t.TYPE_CHECKING:
     from numpy.typing import NDArray
@@ -12,7 +12,7 @@ VideoDataType: t.TypeAlias = "str | Path | NDArray[t.Any] | bytes | list[NDArray
 
 _MOVIEPY_INSTALL_MESSAGE = (
     "MoviePy is required to serialize numpy-frame videos or MoviePy VideoClip objects. "
-    "Install it with `pip install 'dreadnode[video]'`."
+    "Install it with `pip install 'autohunt[video]'`."
 )
 
 
@@ -34,7 +34,7 @@ def _get_image_sequence_clip_type() -> type[t.Any]:
 
 class Video(DataType):
     """
-    Video media type for Dreadnode logging.
+    Video media type for AutoHunt logging.
 
     Supports:
     - Local file paths (str or Path)
@@ -270,7 +270,7 @@ class Video(DataType):
         """
         metadata: dict[str, t.Any] = {
             "extension": format_name.lower(),
-            "x-python-datatype": "dreadnode.Video.bytes",
+            "x-python-datatype": "autohunt.Video.bytes",
         }
 
         if self._fps:

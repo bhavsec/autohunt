@@ -12,11 +12,11 @@ sites render the same diff and hard-fail.
 import typing as t
 from dataclasses import dataclass, field
 
-from dreadnode.agents.engines.base import AgentEngine, CapabilityComponent, PolicyFacet
+from autohunt.agents.engines.base import AgentEngine, CapabilityComponent, PolicyFacet
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.agent import Agent
-    from dreadnode.policies import SessionPolicy
+    from autohunt.agents.agent import Agent
+    from autohunt.policies import SessionPolicy
 
 # Facets with no native harness mechanism but a degraded-but-bounded fallback
 # (kill the run via the inference gateway). Required → warning, not refusal.

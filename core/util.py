@@ -36,13 +36,13 @@ get_filepath_attribute = _get_filepath_attribute
 is_user_code = _is_user_code
 
 
-import dreadnode  # noqa: E402
+import autohunt  # noqa: E402
 
 """
 The return type of sys.exc_info(): exc_type, exc_val, exc_tb.
 """
 
-add_non_user_code_prefix(Path(dreadnode.__file__).parent)
+add_non_user_code_prefix(Path(autohunt.__file__).parent)
 
 T = t.TypeVar("T")
 T_in = t.TypeVar("T_in")
@@ -724,7 +724,7 @@ def resolve_docker_service(original_endpoint: str, parsed: ParseResult) -> str:
 
     # If nothing works, return original and let it fail with a helpful error
     raise RuntimeError(
-        f"Failed to connect to the Dreadnode Artifact storage at {original_endpoint}."
+        f"Failed to connect to the AutoHunt Artifact storage at {original_endpoint}."
     )
 
 

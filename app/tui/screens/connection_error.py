@@ -11,8 +11,8 @@ from textual.message import Message
 from textual.screen import ModalScreen
 from textual.widgets import Static
 
-from dreadnode.app.config import UserConfig
-from dreadnode.app.tui.theme import (
+from autohunt.app.config import UserConfig
+from autohunt.app.tui.theme import (
     BRAND,
     ERROR,
     FG_MUTED,
@@ -20,7 +20,7 @@ from dreadnode.app.tui.theme import (
     LOGO_TEXT,
     pick_logo,
 )
-from dreadnode.core.tls import TLS_TRUST_DOCS_URL
+from autohunt.core.tls import TLS_TRUST_DOCS_URL
 
 if t.TYPE_CHECKING:
     from textual.app import ComposeResult

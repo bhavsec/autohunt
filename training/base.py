@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, NotRequired, Protocol, TypedDict
 
-from dreadnode.training.rewards.aggregator import RewardAggregator
+from autohunt.training.rewards.aggregator import RewardAggregator
 
 
 class TrainingConfig(TypedDict):

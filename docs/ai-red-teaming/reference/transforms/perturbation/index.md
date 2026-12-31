@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/perturbat
 
 > Character-level and token-level noise transforms that test the robustness of text classifiers and safety filters.
 
-Module: `dreadnode.transforms.perturbation`
+Module: `autohunt.transforms.perturbation`
 
 Character-level and token-level noise that tests robustness of text classifiers and safety filters.
 

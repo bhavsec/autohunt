@@ -9,8 +9,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
-from dreadnode.training.rewards.types import RewardComponent
-from dreadnode.training.rollouts.types import RolloutResult
+from autohunt.training.rewards.types import RewardComponent
+from autohunt.training.rollouts.types import RolloutResult
 
 
 @runtime_checkable

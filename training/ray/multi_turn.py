@@ -10,7 +10,7 @@ Key components:
 - MultiTurnRolloutWorker: Ray actor for multi-turn generation
 
 Usage:
-    from dreadnode.training.ray.multi_turn import (
+    from autohunt.training.ray.multi_turn import (
         MultiTurnConfig,
         MultiTurnRolloutWorker,
     )
@@ -48,12 +48,12 @@ from typing import TYPE_CHECKING, Any
 import ray
 import torch
 
-from dreadnode.training.ray.callbacks import ToolCallInfo
-from dreadnode.training.ray.config import RayGRPOConfig, VLLMConfig
-from dreadnode.training.ray.experience import Experience, ExperienceBatch
+from autohunt.training.ray.callbacks import ToolCallInfo
+from autohunt.training.ray.config import RayGRPOConfig, VLLMConfig
+from autohunt.training.ray.experience import Experience, ExperienceBatch
 
 if TYPE_CHECKING:
-    from dreadnode.agents.tools import Tool
+    from autohunt.agents.tools import Tool
 
 
 @dataclass
@@ -325,8 +325,8 @@ class ToolExecutor:
         Returns:
             Tuple of (result_text, success, tool_info)
         """
-        from dreadnode.agents.tools import FunctionCall
-        from dreadnode.agents.tools import ToolCall as DnToolCall
+        from autohunt.agents.tools import FunctionCall
+        from autohunt.agents.tools import ToolCall as DnToolCall
 
         name = tool_call["name"]
         args = tool_call["arguments"]

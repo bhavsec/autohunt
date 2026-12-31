@@ -4,30 +4,30 @@ Source: [https://docs.dreadnode.io/self-hosting/operations/](https://docs.dreadn
 
 <a id="_top"></a>
 
-> Day-2 operations for self-hosted Dreadnode — restarts, scaling, database access, backups, and secret rotation.
+> Day-2 operations for self-hosted AutoHunt — restarts, scaling, database access, backups, and secret rotation.
 
-Day-2 reference for running Dreadnode after the initial install — inspecting, backing up,
+Day-2 reference for running AutoHunt after the initial install — inspecting, backing up,
 rotating, scaling, and upgrading a deployment that is already configured correctly. To change
 what the deployment *is*, see [Configure](../configuration/index.md); to change who can use
 it and what models it serves, see [Users and organizations](../users-and-organizations/index.md)
 and [Model deployments](../model-deployments/index.md).
 
-Examples use `dreadnode` as the release name and `$NAMESPACE` as the install namespace.
+Examples use `autohunt` as the release name and `$NAMESPACE` as the install namespace.
 
 For Helm, set the namespace used by your release:
 
 ```bash
-export NAMESPACE=dreadnode
+export NAMESPACE=autohunt
 ```
 
 For Embedded Cluster, enter its Kubernetes shell first:
 
 ```bash
-sudo ./dreadnode shell
+sudo ./autohunt shell
 export NAMESPACE=kotsadm
 ```
 
-Run `sudo` only on `./dreadnode shell`, not on `kubectl` commands inside the shell.
+Run `sudo` only on `./autohunt shell`, not on `kubectl` commands inside the shell.
 See [Access Kubernetes](../embedded-cluster/index.md#access-kubernetes) if
 `kubectl` tries to connect to `127.0.0.1:8080`.
 
@@ -37,7 +37,7 @@ See [Access Kubernetes](../embedded-cluster/index.md#access-kubernetes) if
 
 ```bash
 # All pods
-kubectl -n "$NAMESPACE" get pods -l app.kubernetes.io/instance=dreadnode
+kubectl -n "$NAMESPACE" get pods -l app.kubernetes.io/instance=autohunt
 
 
 # API health (use http:// if global.scheme is http)
@@ -45,7 +45,7 @@ curl https://dreadnode.example.com/api/v1/health
 
 
 # Resource usage (requires metrics-server)
-kubectl -n "$NAMESPACE" top pods -l app.kubernetes.io/instance=dreadnode
+kubectl -n "$NAMESPACE" top pods -l app.kubernetes.io/instance=autohunt
 ```
 
 The API’s `/api/v1/health` endpoint checks Postgres connectivity. A `503` with
@@ -60,27 +60,27 @@ Rolling restart — no downtime if replicas > 1:
 
 ```bash
 # API
-kubectl -n "$NAMESPACE" rollout restart deploy/dreadnode-api
+kubectl -n "$NAMESPACE" rollout restart deploy/autohunt-api
 
 
 # Frontend
-kubectl -n "$NAMESPACE" rollout restart deploy/dreadnode-frontend
+kubectl -n "$NAMESPACE" rollout restart deploy/autohunt-frontend
 
 
 # Documentation
-kubectl -n "$NAMESPACE" rollout restart deploy/dreadnode-docs
+kubectl -n "$NAMESPACE" rollout restart deploy/autohunt-docs
 
 
 # StatefulSets (use with care — causes brief data-store unavailability)
-kubectl -n "$NAMESPACE" rollout restart sts/dreadnode-postgresql
-kubectl -n "$NAMESPACE" rollout restart sts/dreadnode-clickhouse
-kubectl -n "$NAMESPACE" rollout restart sts/dreadnode-minio
+kubectl -n "$NAMESPACE" rollout restart sts/autohunt-postgresql
+kubectl -n "$NAMESPACE" rollout restart sts/autohunt-clickhouse
+kubectl -n "$NAMESPACE" rollout restart sts/autohunt-minio
 ```
 
 Watch the rollout:
 
 ```bash
-kubectl -n "$NAMESPACE" rollout status deploy/dreadnode-api
+kubectl -n "$NAMESPACE" rollout status deploy/autohunt-api
 ```
 
 <a id="view-applied-configuration"></a>
@@ -89,11 +89,11 @@ kubectl -n "$NAMESPACE" rollout status deploy/dreadnode-api
 
 ```bash
 # ConfigMap (non-secret env vars)
-kubectl -n "$NAMESPACE" get cm dreadnode-api -o yaml
+kubectl -n "$NAMESPACE" get cm autohunt-api -o yaml
 
 
 # Current resource state
-kubectl -n "$NAMESPACE" get deploy,sts,ingress -l app.kubernetes.io/instance=dreadnode
+kubectl -n "$NAMESPACE" get deploy,sts,ingress -l app.kubernetes.io/instance=autohunt
 ```
 
 <a id="database-access"></a>
@@ -106,11 +106,11 @@ kubectl -n "$NAMESPACE" get deploy,sts,ingress -l app.kubernetes.io/instance=dre
 
 ```bash
 # Port-forward
-kubectl -n "$NAMESPACE" port-forward sts/dreadnode-postgresql 5432:5432
+kubectl -n "$NAMESPACE" port-forward sts/autohunt-postgresql 5432:5432
 
 
 # Connect (in another terminal)
-PGPASSWORD=$(kubectl -n "$NAMESPACE" get secret dreadnode-postgresql \
+PGPASSWORD=$(kubectl -n "$NAMESPACE" get secret autohunt-postgresql \
     -o jsonpath='{.data.password}' | base64 -d) \
     psql -h localhost -U admin -d platform
 ```
@@ -118,7 +118,7 @@ PGPASSWORD=$(kubectl -n "$NAMESPACE" get secret dreadnode-postgresql \
 Or exec directly into the pod:
 
 ```bash
-kubectl -n "$NAMESPACE" exec -it dreadnode-postgresql-0 -- psql -U admin -d platform
+kubectl -n "$NAMESPACE" exec -it autohunt-postgresql-0 -- psql -U admin -d platform
 ```
 
 <a id="clickhouse"></a>
@@ -127,7 +127,7 @@ kubectl -n "$NAMESPACE" exec -it dreadnode-postgresql-0 -- psql -U admin -d plat
 
 ```bash
 # Port-forward the HTTP interface
-kubectl -n "$NAMESPACE" port-forward sts/dreadnode-clickhouse 8123:8123
+kubectl -n "$NAMESPACE" port-forward sts/autohunt-clickhouse 8123:8123
 
 
 # Query
@@ -137,7 +137,7 @@ curl 'http://localhost:8123/?query=SELECT+1'
 Or use the CLI inside the pod:
 
 ```bash
-kubectl -n "$NAMESPACE" exec -it dreadnode-clickhouse-0 -- clickhouse-client
+kubectl -n "$NAMESPACE" exec -it autohunt-clickhouse-0 -- clickhouse-client
 ```
 
 <a id="minio"></a>
@@ -154,9 +154,9 @@ readable by the previous release, so roll MinIO forward only.
 Read the root credentials first — you need them either way:
 
 ```bash
-ROOT_USER=$(kubectl -n "$NAMESPACE" get secret dreadnode-minio \
+ROOT_USER=$(kubectl -n "$NAMESPACE" get secret autohunt-minio \
     -o jsonpath='{.data.rootUser}' | base64 -d)
-ROOT_PASSWORD=$(kubectl -n "$NAMESPACE" get secret dreadnode-minio \
+ROOT_PASSWORD=$(kubectl -n "$NAMESPACE" get secret autohunt-minio \
     -o jsonpath='{.data.rootPassword}' | base64 -d)
 ```
 
@@ -168,7 +168,7 @@ that fails noisily on a disconnected install.
 To inspect buckets without enabling it, use `mc` against the S3 API:
 
 ```bash
-kubectl -n "$NAMESPACE" port-forward sts/dreadnode-minio 9000:9000
+kubectl -n "$NAMESPACE" port-forward sts/autohunt-minio 9000:9000
 
 
 mc alias set dn http://localhost:9000 "$ROOT_USER" "$ROOT_PASSWORD"
@@ -185,7 +185,7 @@ minio:
 ```
 
 ```bash
-kubectl -n "$NAMESPACE" port-forward sts/dreadnode-minio 9001:9001
+kubectl -n "$NAMESPACE" port-forward sts/autohunt-minio 9001:9001
 ```
 
 Open `http://localhost:9001` and log in with the same root credentials.
@@ -204,29 +204,29 @@ export data logically from inside the pods.
 
 ```bash
 # Dump to a local file
-kubectl -n "$NAMESPACE" exec dreadnode-postgresql-0 -- \
-    pg_dump -U admin platform > dreadnode-pg-$(date +%Y%m%d).sql
+kubectl -n "$NAMESPACE" exec autohunt-postgresql-0 -- \
+    pg_dump -U admin platform > autohunt-pg-$(date +%Y%m%d).sql
 ```
 
 Restore (destroys existing data):
 
 ```bash
 # Drop and recreate
-kubectl -n "$NAMESPACE" exec dreadnode-postgresql-0 -- \
+kubectl -n "$NAMESPACE" exec autohunt-postgresql-0 -- \
     psql -U admin -d postgres -c "DROP DATABASE platform"
-kubectl -n "$NAMESPACE" exec dreadnode-postgresql-0 -- \
+kubectl -n "$NAMESPACE" exec autohunt-postgresql-0 -- \
     psql -U admin -d postgres -c "CREATE DATABASE platform"
 
 
 # Restore
-cat dreadnode-pg-20260416.sql | \
-    kubectl -n "$NAMESPACE" exec -i dreadnode-postgresql-0 -- \
+cat autohunt-pg-20260416.sql | \
+    kubectl -n "$NAMESPACE" exec -i autohunt-postgresql-0 -- \
     psql -U admin -d platform
 ```
 
 > **Caution**
 >
-> After restoring Postgres, restart the API so Alembic detects the current schema state: `kubectl -n "$NAMESPACE" rollout restart deploy/dreadnode-api`
+> After restoring Postgres, restart the API so Alembic detects the current schema state: `kubectl -n "$NAMESPACE" rollout restart deploy/autohunt-api`
 
 <a id="pvc-snapshots"></a>
 
@@ -239,20 +239,20 @@ apiVersion: snapshot.storage.k8s.io/v1
 kind: VolumeSnapshot
 metadata:
   name: pg-snapshot
-  namespace: dreadnode # use kotsadm for Embedded Cluster
+  namespace: autohunt # use kotsadm for Embedded Cluster
 spec:
   volumeSnapshotClassName: <your-snapshot-class>
   source:
-    persistentVolumeClaimName: data-dreadnode-postgresql-0
+    persistentVolumeClaimName: data-autohunt-postgresql-0
 ```
 
-Repeat for `data-dreadnode-clickhouse-0` and `data-dreadnode-minio-0`.
+Repeat for `data-autohunt-clickhouse-0` and `data-autohunt-minio-0`.
 
 <a id="external-data-stores"></a>
 
 ### External data stores
 
-If you pointed Dreadnode at external services (RDS, managed ClickHouse, S3), use those
+If you pointed AutoHunt at external services (RDS, managed ClickHouse, S3), use those
 services’ native backup tools. The chart doesn’t manage backups for external stores.
 
 <a id="secret-rotation"></a>
@@ -285,11 +285,11 @@ in place.
 
 ### API security keys
 
-The `dreadnode-api-security` Secret holds `secretKey`, `jwtSecretKey`, and
+The `autohunt-api-security` Secret holds `secretKey`, `jwtSecretKey`, and
 `refreshSecretKey`. Rotating these invalidates all active sessions and issued tokens —
 every logged-in user gets logged out.
 
-The `dreadnode-api-encryption` Secret holds the Fernet key for encrypting user secrets
+The `autohunt-api-encryption` Secret holds the Fernet key for encrypting user secrets
 stored in Postgres. **Do not rotate this key** unless you’re prepared to lose all
 encrypted user secrets. There is no re-encryption migration.
 
@@ -297,25 +297,25 @@ encrypted user secrets. There is no re-encryption migration.
 
 ### OpenSandbox API key
 
-The `dreadnode-sandbox-server-api-key` Secret authenticates the API to the OpenSandbox
+The `autohunt-sandbox-server-api-key` Secret authenticates the API to the OpenSandbox
 lifecycle server. The chart generates it on first install and preserves the existing value on
 every upgrade, so a redeploy never rotates it silently.
 
 Both sides read the same Secret, so rotate it in one step and restart both:
 
 ```bash
-kubectl -n "$NAMESPACE" patch secret dreadnode-sandbox-server-api-key \
+kubectl -n "$NAMESPACE" patch secret autohunt-sandbox-server-api-key \
     -p "{\"stringData\":{\"api-key\":\"$(openssl rand -hex 32)\"}}"
 
 
 kubectl -n "$NAMESPACE" rollout restart \
-    deploy/dreadnode-sandbox-server deploy/dreadnode-api
+    deploy/autohunt-sandbox-server deploy/autohunt-api
 ```
 
 Sandboxes already running keep working; lifecycle calls in flight during the restart fail and
 the caller retries. To manage the key outside the chart, create your own Secret and point both
-`dreadnode-api.config.opensandbox.apiKey.existingSecret` and
-`dreadnode-sandbox-server.apiKey.existingSecret` at it — the chart rejects a one-sided
+`autohunt-api.config.opensandbox.apiKey.existingSecret` and
+`autohunt-sandbox-server.apiKey.existingSecret` at it — the chart rejects a one-sided
 override at render time.
 
 <a id="scaling"></a>
@@ -339,8 +339,8 @@ install path.
 The API and frontend Deployments can be scaled horizontally:
 
 ```bash
-kubectl -n "$NAMESPACE" scale deploy/dreadnode-api --replicas=3
-kubectl -n "$NAMESPACE" scale deploy/dreadnode-frontend --replicas=2
+kubectl -n "$NAMESPACE" scale deploy/autohunt-api --replicas=3
+kubectl -n "$NAMESPACE" scale deploy/autohunt-frontend --replicas=2
 ```
 
 This doesn’t survive `helm upgrade`. For persistent scaling, set replica counts in
@@ -351,9 +351,9 @@ chart configuration:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   replicaCount: 3
-dreadnode-frontend:
+autohunt-frontend:
   replicaCount: 2
 ```
 
@@ -363,7 +363,7 @@ dreadnode-frontend:
 
 For the API, open **Config → Scaling & Resources**, enable **Set API replicas and worker
 concurrency**, and set **API Replicas**. Frontend replicas have no dedicated field; set
-`dreadnode-frontend.replicaCount` under **Advanced Helm Values**.
+`autohunt-frontend.replicaCount` under **Advanced Helm Values**.
 
 <a id="tab-panel-0-2"></a>
 
@@ -380,7 +380,7 @@ spec:
       value: "3"
     advanced_helm_values:
       value: |
-        dreadnode-frontend:
+        autohunt-frontend:
           replicaCount: 2
 ```
 
@@ -399,7 +399,7 @@ spec:
 ### Helm CLI
 
 ```bash
-helm upgrade dreadnode oci://registry.replicated.com/dreadnode/dreadnode \
+helm upgrade autohunt oci://registry.replicated.com/dreadnode/dreadnode \
     --version <new-version> \
     --namespace "$NAMESPACE" \
     -f values.yaml
@@ -428,7 +428,7 @@ are disabled. If an upgrade fails, see
 >
 > This release upgrades the bundled ClickHouse from 24.8 to 26.8. ClickHouse cannot downgrade after
 > 26.8 writes to the data volume. Back up ClickHouse before you upgrade. For example, snapshot the
-> `data-dreadnode-clickhouse-0` PVC (see [PVC snapshots](#pvc-snapshots)).
+> `data-autohunt-clickhouse-0` PVC (see [PVC snapshots](#pvc-snapshots)).
 
 <a id="support-bundles"></a>
 
@@ -442,7 +442,7 @@ Support bundles collect logs, cluster state, and diagnostics into a single archi
 Embedded Cluster shell:
 
 ```bash
-sudo ./dreadnode support-bundle
+sudo ./autohunt support-bundle
 ```
 
 **Helm CLI:**

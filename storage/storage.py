@@ -12,15 +12,15 @@ import fsspec
 from fsspec import AbstractFileSystem
 from loguru import logger
 
-from dreadnode.app.api.models import StorageCredentials
-from dreadnode.app.config import Profile
-from dreadnode.core.util import resolve_endpoint
-from dreadnode.storage.providers import StorageProvider, from_provider
-from dreadnode.storage.session_store import SessionStore
+from autohunt.app.api.models import StorageCredentials
+from autohunt.app.config import Profile
+from autohunt.core.util import resolve_endpoint
+from autohunt.storage.providers import StorageProvider, from_provider
+from autohunt.storage.session_store import SessionStore
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.api.client import ApiClient
-    from dreadnode.packaging.oci import OCIRegistryClient
+    from autohunt.app.api.client import ApiClient
+    from autohunt.packaging.oci import OCIRegistryClient
 
 T = t.TypeVar("T")
 
@@ -33,7 +33,7 @@ class Storage:
     Directory structure:
 
     ```
-    ~/.dreadnode/
+    ~/.autohunt/
       packages/
         datasets/
         agents/
@@ -92,13 +92,13 @@ class Storage:
 
         Args:
             profile: Authenticated profile for RBAC context.
-            cache: Root cache directory. Defaults to ~/.dreadnode.
+            cache: Root cache directory. Defaults to ~/.autohunt.
             api: API client for remote operations (blob credentials + registry uploads).
             provider: Storage provider for remote operations (s3, r2, minio).
             default_project: Default project key.
         """
         self._profile = profile
-        self._cache = cache or Path.home() / ".dreadnode"
+        self._cache = cache or Path.home() / ".autohunt"
         self._api = api
         self._provider = provider
         self._default_project = default_project
@@ -170,7 +170,7 @@ class Storage:
     @property
     def workspace_capabilities_path(self) -> Path:
         """Path to workspace capability cache directory (CAP-LOAD-007)."""
-        override = os.environ.get("DREADNODE_WORKSPACE_CAPABILITIES_DIR")
+        override = os.environ.get("AUTOHUNT_WORKSPACE_CAPABILITIES_DIR")
         if override:
             return Path(override)
         return self._cache / "workspace-capabilities"
@@ -744,7 +744,7 @@ class Storage:
     ) -> Path:
         """Path to package directory.
 
-        Returns: ~/.dreadnode/packages/<package_type>/<name>/[version/]
+        Returns: ~/.autohunt/packages/<package_type>/<name>/[version/]
         """
         base = self.packages_path / package_type / name
         if version:
@@ -828,7 +828,7 @@ class Storage:
 
     def oci_client(self) -> "OCIRegistryClient":
         """Create an OCI registry client for push/pull operations."""
-        from dreadnode.packaging.oci import OCIRegistryClient
+        from autohunt.packaging.oci import OCIRegistryClient
 
         if self._api is None:
             raise RuntimeError("No API client configured")

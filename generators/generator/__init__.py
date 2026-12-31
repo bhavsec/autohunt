@@ -4,7 +4,7 @@ Generators produce completions for a given set of messages or text.
 
 import typing as t
 
-from dreadnode.generators.generator.base import (
+from autohunt.generators.generator.base import (
     GeneratedMessage,
     GeneratedText,
     GenerateParams,
@@ -15,13 +15,13 @@ from dreadnode.generators.generator.base import (
     get_identifier,
     register_generator,
 )
-from dreadnode.generators.generator.http import (
+from autohunt.generators.generator.http import (
     HTTPGenerator,
     HttpHook,
     HttpHookAction,
     HTTPSpec,
 )
-from dreadnode.generators.generator.litellm_ import LiteLLMGenerator
+from autohunt.generators.generator.litellm_ import LiteLLMGenerator
 
 register_generator("litellm", LiteLLMGenerator)
 register_generator("http", HTTPGenerator)
@@ -33,7 +33,7 @@ register_generator(
 
 def get_vllm_lazy() -> type[Generator]:
     try:
-        from dreadnode.generators.generator.vllm_ import VLLMGenerator
+        from autohunt.generators.generator.vllm_ import VLLMGenerator
     except ImportError as e:
         raise ImportError(
             "VLLMGenerator is not available. Please install `vllm` or use `rigging[llm]`.",
@@ -47,7 +47,7 @@ register_generator("vllm", get_vllm_lazy)
 
 def get_transformers_lazy() -> type[Generator]:
     try:
-        from dreadnode.generators.generator.transformers_ import TransformersGenerator
+        from autohunt.generators.generator.transformers_ import TransformersGenerator
     except ImportError as e:
         raise ImportError(
             "TransformersGenerator is not available. Please install `transformers` or use `rigging[llm]`.",

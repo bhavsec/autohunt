@@ -24,8 +24,8 @@ Sandbox runtime limits now resolve through a four-level hierarchy configurable b
 - **HTTP/2 WAF bypass skill.** New `h2-waf-bypass` skill in the web-security capability covers 6 bypass classes including delayed DATA frame timing, body size truncation, Extended CONNECT, ForwardAuth body stripping, path normalization, and JSON content-type gaps.
 - **GraphQL penetration testing skill.** New `graphql-pentest` skill covers endpoint discovery, introspection mining, resource abuse (CWE-400, CWE-674), content-type CSRF, and capability matrix testing.
 - **Vulnerability assessment methodology capability.** A new standalone `vuln-assessment-methodology` capability provides a reusable severity matrix, disprove-first rules, and reporting standards that any security capability can load.
-- **`--judge-model` override for evaluation creation.** New `--judge-model` flag on `dn evaluation create` lets you override the task-level judge model at eval creation time without modifying `task.yaml`.
-- **Pinned smoke solution image for `dn task validate`.** `dn task validate --smoke` now runs solution and verify scripts in a pinned container that mirrors the production agent runtime, so smoke results match production behavior.
+- **`--judge-model` override for evaluation creation.** New `--judge-model` flag on `ah evaluation create` lets you override the task-level judge model at eval creation time without modifying `task.yaml`.
+- **Pinned smoke solution image for `ah task validate`.** `ah task validate --smoke` now runs solution and verify scripts in a pinned container that mirrors the production agent runtime, so smoke results match production behavior.
 - **ProcessJudge prefix caching.** ProcessJudge now supports prefix caching (opt-in `cache` flag), cutting LLM costs on long judge sessions by billing repeated calls at cache-read rates; GuardSessionPolicy enables it by default.
 - **Automated Cloud Assessments Now Measure the Impact of Exposed AWS Credentials** Security teams can now confirm how far an exposed AWS credential or instance-metadata finding could be taken, with the platform’s agents running authorized AWS exploitation checks to validate real-world impact.
 
@@ -44,7 +44,7 @@ Sandbox runtime limits now resolve through a four-level hierarchy configurable b
 - **`/agents` TUI listing cleaned up.** The `/agents` command in the TUI now groups agents under capability headings with aligned columns, an active-agent marker, and a footer hint — and correctly displays on the home screen.
 - **‘Add Custom Secret’ button moved to top.** The ‘Add Custom Secret’ button on the Secrets settings page now appears at the top of the section, so you no longer need to scroll past existing secrets to reach it.
 - **Smoke test now validates multi-file task solutions.** Smoke test runner stages the full task directory into the agent sandbox, so multi-file solutions referencing sibling scripts or assets validate correctly.
-- **`dn task validate --smoke` covers judge-backed verification methods.** `dn task validate --smoke` now runs the mechanical verification steps (solution + verify) for `script_and_judge` and `flag_and_judge` tasks instead of silently skipping them.
+- **`ah task validate --smoke` covers judge-backed verification methods.** `ah task validate --smoke` now runs the mechanical verification steps (solution + verify) for `script_and_judge` and `flag_and_judge` tasks instead of silently skipping them.
 - **Project selector persists across navigation.** The project selector now persists across pages — navigating from agent sessions to Charts or Analytics no longer resets your selected project.
 - **Expired Verification Links Can Now Be Resent in One Click** Users whose email verification link has expired can now request a fresh one in a single click, directly from the recovery page.
 

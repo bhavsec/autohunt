@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/training/manifest-reference/](https://docs.dr
 > Every Tinker SFT and RL config field, validation rule, and default.
 
 Exhaustive reference for every training-job request and config field. CLI flags map onto these
-one-for-one — the CLI surface lives on the auto-generated [`dn train`](../../cli/train/index.md) page.
+one-for-one — the CLI surface lives on the auto-generated [`ah train`](../../cli/train/index.md) page.
 
 <a id="request-wrapper"></a>
 

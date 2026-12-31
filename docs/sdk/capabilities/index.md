@@ -1,12 +1,12 @@
-# dreadnode.capabilities
+# autohunt.capabilities
 
 Source: [https://docs.dreadnode.io/sdk/capabilities/](https://docs.dreadnode.io/sdk/capabilities/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.capabilities module.
+> API reference for the autohunt.capabilities module.
 
-Dreadnode capabilities.
+AutoHunt capabilities.
 
 Load capability directories that extend agent functionality with agents, tools,
 skills, and MCP servers.
@@ -86,7 +86,7 @@ bundled: bool
 Whether this capability is the SDK-internal bundled platform capability.
 
 Set by the loader (via `load_capability(path, bundled=True)`) for
-exactly the capability shipped in `dreadnode/builtin_capabilities`.
+exactly the capability shipped in `autohunt/builtin_capabilities`.
 Not a manifest field; not author-settable (CAP-IDENT-004/005).
 
 <a id="worker_defs"></a>
@@ -418,7 +418,7 @@ run() -> None
 
 Launch this worker as a standalone process (CAP-WTOP-002).
 
-Reads `DREADNODE_RUNTIME_*` env vars (CAP-WENV-001..003) via
+Reads `AUTOHUNT_RUNTIME_*` env vars (CAP-WENV-001..003) via
 :class:`RuntimeClient`, runs the worker until SIGTERM/SIGINT.
 Intended use::
 
@@ -513,7 +513,7 @@ load_capability(
 Load a capability from a directory.
 
 `bundled` is a loader-gated flag the SDK sets only for the built-in
-platform capability shipped in `dreadnode/builtin_capabilities`. Authors
+platform capability shipped in `autohunt/builtin_capabilities`. Authors
 cannot set it; the manifest contract has no corresponding field. Under
 CAP-IDENT-004/005, bundled capabilities are exempt from wire-name
 qualification and keep their bare tool names.
@@ -547,10 +547,10 @@ Resolve capability discovery search paths (CAP-LOAD-001).
 
 Precedence:
 
-1. Project-local .dreadnode/capabilities
-2. User-local ~/.dreadnode/capabilities
+1. Project-local .autohunt/capabilities
+2. User-local ~/.autohunt/capabilities
 3. Explicit dirs (CLI flags)
-4. DREADNODE\_CAPABILITY\_DIRS env list
+4. AUTOHUNT\_CAPABILITY\_DIRS env list
    High-level resolved capability object.
 
 <a id="capability-1"></a>
@@ -581,7 +581,7 @@ bundled: bool
 Whether this capability is the SDK-internal bundled platform capability.
 
 Set by the loader (via `load_capability(path, bundled=True)`) for
-exactly the capability shipped in `dreadnode/builtin_capabilities`.
+exactly the capability shipped in `autohunt/builtin_capabilities`.
 Not a manifest field; not author-settable (CAP-IDENT-004/005).
 
 <a id="worker_defs-1"></a>
@@ -788,7 +788,7 @@ load_capability(
 Load a capability from a directory.
 
 `bundled` is a loader-gated flag the SDK sets only for the built-in
-platform capability shipped in `dreadnode/builtin_capabilities`. Authors
+platform capability shipped in `autohunt/builtin_capabilities`. Authors
 cannot set it; the manifest contract has no corresponding field. Under
 CAP-IDENT-004/005, bundled capabilities are exempt from wire-name
 qualification and keep their bare tool names.
@@ -882,7 +882,7 @@ preload_dependency_specs(
 
 Enumerate dependency specs for capabilities synced into `workspace_dir`.
 
-Used by the install pipeline (`dreadnode.capabilities.install`) before
+Used by the install pipeline (`autohunt.capabilities.install`) before
 `Capability.discover` runs, so dependency installs land before preflight
 `checks:` execute. Parses `capability.yaml` only — does not resolve
 agents, tools, hooks, or workers.
@@ -918,10 +918,10 @@ Resolve capability discovery search paths (CAP-LOAD-001).
 
 Precedence:
 
-1. Project-local .dreadnode/capabilities
-2. User-local ~/.dreadnode/capabilities
+1. Project-local .autohunt/capabilities
+2. User-local ~/.autohunt/capabilities
 3. Explicit dirs (CLI flags)
-4. DREADNODE\_CAPABILITY\_DIRS env list
+4. AUTOHUNT\_CAPABILITY\_DIRS env list
    Capability sync — downloads capabilities from the platform.
 
 See specs/capabilities/runtime.md (CAP-LOAD-010..013).
@@ -1312,7 +1312,7 @@ Two kinds, mutually exclusive (CAP-WTOP-004):
   the module and drives the :class:`Worker` instance via `WorkerRunner`.
 - Subprocess worker — populates :attr:`command` (with optional
   :attr:`args` / :attr:`env`); the runtime spawns and supervises it,
-  injecting the `DREADNODE_RUNTIME_*` env contract (CAP-WENV-001..003).
+  injecting the `AUTOHUNT_RUNTIME_*` env contract (CAP-WENV-001..003).
 
 See CAP-WRK-001/002/007 and CAP-WTOP-004..009 in specs/capabilities/workers.md.
 
@@ -1443,7 +1443,7 @@ read_env_overrides(
 ) -> dict[str, bool]
 ```
 
-Read `DREADNODE_CAPABILITY_FLAG__*` overrides from `os.environ` (CAP-FLAG-032).
+Read `AUTOHUNT_CAPABILITY_FLAG__*` overrides from `os.environ` (CAP-FLAG-032).
 
 <a id="resolve_flags-2"></a>
 
@@ -1502,7 +1502,7 @@ the worker’s lifetime.
 Example::
 
 ```python
-from dreadnode.capabilities.worker import Worker, EventEnvelope, RuntimeClient
+from autohunt.capabilities.worker import Worker, EventEnvelope, RuntimeClient
 
 
 worker = Worker(name="bridge")
@@ -1564,11 +1564,11 @@ RuntimeClient(
 )
 ```
 
-Client for interacting with a running Dreadnode runtime server.
+Client for interacting with a running AutoHunt runtime server.
 
 Provides session management, chat streaming, event subscription,
 and runtime discovery. Assumes the server is already running —
-use :class:`~dreadnode.app.client.managed_client.ManagedRuntimeClient`
+use :class:`~autohunt.app.client.managed_client.ManagedRuntimeClient`
 when you need to start or manage the server process.
 
 <a id="is_started"></a>
@@ -1620,7 +1620,7 @@ Per-key value counts for the sidebar facets on the table view.
 
 Parallels :meth:`browse_sessions` — takes the same filter set
 (minus pagination / sort) and returns a typed
-:class:`~dreadnode.app.client.models.SessionFacets` envelope.
+:class:`~autohunt.app.client.models.SessionFacets` envelope.
 Keys with zero matches are omitted by the platform, so the result
 only carries the keys the caller can act on. Honors the same
 SES-LST-009 workload default as the list endpoint.
@@ -2423,7 +2423,7 @@ run() -> None
 
 Launch this worker as a standalone process (CAP-WTOP-002).
 
-Reads `DREADNODE_RUNTIME_*` env vars (CAP-WENV-001..003) via
+Reads `AUTOHUNT_RUNTIME_*` env vars (CAP-WENV-001..003) via
 :class:`RuntimeClient`, runs the worker until SIGTERM/SIGINT.
 Intended use::
 

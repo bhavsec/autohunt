@@ -6,12 +6,12 @@ from contextlib import asynccontextmanager, nullcontext
 
 from pydantic import ConfigDict
 
-from dreadnode.core.meta import Config, Model
+from autohunt.core.meta import Config, Model
 
 if t.TYPE_CHECKING:
     import asyncio
 
-    from dreadnode.tracing.span import TaskSpan
+    from autohunt.tracing.span import TaskSpan
 
 # Type variables for generic executor
 EventT = t.TypeVar("EventT")
@@ -103,7 +103,7 @@ class Executor(Model, ABC, t.Generic[EventT, ResultT]):
         """
         Create the tracing span for this executor.
 
-        Override to return a span factory from dreadnode.tracing.spans.
+        Override to return a span factory from autohunt.tracing.spans.
         By default, returns nullcontext() (no tracing).
 
         Returns:

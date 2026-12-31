@@ -13,7 +13,7 @@ Once a model is in the registry, anyone in the organization (and every org, for 
 ## List models in your organization
 
 ```bash
-dn model list
+ah model list
 ```
 
 ```plaintext
@@ -25,7 +25,7 @@ acme/[email protected]      public  - DistilBERT intent classifier.
 Add `--include-public` to see every organization’s public models alongside yours:
 
 ```bash
-dn model list --include-public
+ah model list --include-public
 ```
 
 `--search <text>` filters on name or description; `--limit N` caps the result count; `--json` emits the raw response for scripting.
@@ -35,7 +35,7 @@ dn model list --include-public
 ## Inspect a model
 
 ```bash
-dn model info acme/support-assistant
+ah model info acme/support-assistant
 ```
 
 ```plaintext
@@ -43,9 +43,9 @@ acme/[email protected] private - 7B assistant fine-tuned on support tickets.
   versions: 1.2.0, 1.1.0, 1.0.0, 0.1.0
 ```
 
-`info` shows the latest version’s summary and the full version history. Pass a specific version to fetch that record (`dn model info acme/[email protected]`). Use `--json` to see the full manifest payload — tags, base model, license, and the aliases attached to each version.
+`info` shows the latest version’s summary and the full version history. Pass a specific version to fetch that record (`ah model info acme/[email protected]`). Use `--json` to see the full manifest payload — tags, base model, license, and the aliases attached to each version.
 
-For a side-by-side view with metrics, aliases, and sizes across 2–5 versions, use `dn model compare` — see [Versions & metrics](../versions/index.md#compare-versions).
+For a side-by-side view with metrics, aliases, and sizes across 2–5 versions, use `ah model compare` — see [Versions & metrics](../versions/index.md#compare-versions).
 
 <a id="pinned-references"></a>
 
@@ -58,7 +58,7 @@ For a side-by-side view with metrics, aliases, and sizes across 2–5 versions, 
 | Training base model | `base_model: acme/[email protected]` in `model.yaml` |
 | SDK pull | `dn.pull_package(["model://acme/support-assistant:1.2.0"])` |
 | SDK load | `dn.load_package("model://acme/[email protected]")` |
-| CLI pull | `dn model pull acme/[email protected]` |
+| CLI pull | `ah model pull acme/[email protected]` |
 
 Omit `@version` for “latest visible” — handy for interactive inspection, but avoid it in automation. A moving `latest` turns reruns into moving targets. Prefer an alias (`@champion`) for human-readable promotion and a pinned version for reproducible runs.
 
@@ -71,8 +71,8 @@ When the model lives in your own organization, the `org/` prefix is optional. Th
 The SDK pulls the full directory into local storage and makes it available to `Model`:
 
 ```python
-import dreadnode as dn
-from dreadnode.models import Model
+import autohunt as dn
+from autohunt.models import Model
 
 
 dn.pull_package(["model://acme/support-assistant:1.2.0"])
@@ -81,10 +81,10 @@ model = Model("acme/support-assistant", version="1.2.0")
 
 See [Using in code](../using/index.md) for loading weights and tokenizers.
 
-The CLI’s `dn model pull` issues a pre-signed download URL — useful for an out-of-band fetch or a browser download:
+The CLI’s `ah model pull` issues a pre-signed download URL — useful for an out-of-band fetch or a browser download:
 
 ```bash
-dn model pull acme/[email protected]
+ah model pull acme/[email protected]
 # Download URL (expires 2026-04-21T18:23:00Z):
 # https://...
 ```
@@ -92,10 +92,10 @@ dn model pull acme/[email protected]
 Add `--output <path>` to save the download directly instead of printing the URL:
 
 ```bash
-dn model pull acme/[email protected] --output ./support-assistant.safetensors
+ah model pull acme/[email protected] --output ./support-assistant.safetensors
 ```
 
-The SDK path is the right choice when you plan to load the weights from Python. Reach for `dn model pull` when you want a raw artifact on disk without a Python session.
+The SDK path is the right choice when you plan to load the weights from Python. Reach for `ah model pull` when you want a raw artifact on disk without a Python session.
 
 <a id="browse-in-the-hub"></a>
 
@@ -119,7 +119,7 @@ The middle tab carries your organization’s name — `acme` in the examples abo
 
 These are independent lenses, not a hierarchy. Everything under **Mine** also sits under your organization, but your organization and **Public** overlap without either containing the other: your org’s public models appear under both, another org’s public models appear only under **Public**, and your org’s private models appear only under your organization’s tab.
 
-The CLI cuts the same data differently. `dn model list --include-public` returns your organization’s models *plus* every organization’s public ones — a superset of your org tab, and not the same set as **Public**, which excludes your org’s private models. No CLI flag reproduces the **Public** tab on its own.
+The CLI cuts the same data differently. `ah model list --include-public` returns your organization’s models *plus* every organization’s public ones — a superset of your org tab, and not the same set as **Public**, which excludes your org’s private models. No CLI flag reproduces the **Public** tab on its own.
 
 <a id="what-to-reach-for-next"></a>
 
@@ -128,4 +128,4 @@ The CLI cuts the same data differently. `dn model list --include-public` returns
 - Cut a new version or change visibility → [Publishing](../publishing/index.md)
 - Compare versions, attach metrics, or move aliases → [Versions & metrics](../versions/index.md)
 - Load the pulled model in Python → [Using in code](../using/index.md)
-- Every CLI verb → [`dn model`](../../cli/model/index.md)
+- Every CLI verb → [`ah model`](../../cli/model/index.md)

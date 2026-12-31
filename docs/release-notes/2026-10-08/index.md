@@ -41,7 +41,7 @@ You can now attach local files, folders, and pasted images directly in Web Chat.
 
 ## Fixes
 
-- **Hosted Tinker training unblocked.** Hosted `dn train sft` / `dn train rl` jobs were failing at start with “Your Tinker SDK version is no longer supported”; the training image now uses a supported client version and the model catalog reflects current Tinker offerings (Qwen3-8B, Nemotron 3 Nano/Super/Ultra).
+- **Hosted Tinker training unblocked.** Hosted `ah train sft` / `ah train rl` jobs were failing at start with “Your Tinker SDK version is no longer supported”; the training image now uses a supported client version and the model catalog reflects current Tinker offerings (Qwen3-8B, Nemotron 3 Nano/Super/Ultra).
 - **Worlds agent-mode trajectories and dead-backend errors.** Agent-mode trajectories no longer fail immediately with a silent import error, and dead-backend sandboxes now return a clear message to create a new manifest instead of a raw 502. Greedy sampling no longer OOM-kills the backend server, and agent errors now include the full traceback.
 - **Hosted optimization startup failures reported immediately.** Hosted optimization jobs that fail during startup now report the real error within seconds instead of hanging for an hour before timing out.
 - **Org-qualified task refs resolve correctly.** Refs like `org/name@version` in `--task` now resolve instead of returning 404.

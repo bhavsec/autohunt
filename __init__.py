@@ -1,19 +1,23 @@
+from ._compat import bootstrap as _bootstrap
+
+_bootstrap()
+
 import importlib
 import typing as t
 
 from loguru import logger
 
 # First so the startup anchor lands before the rest of the import chain.
-from dreadnode.core import startup_clock as _startup_clock  # noqa: F401
-from dreadnode.version import VERSION
+from autohunt.core import startup_clock as _startup_clock  # noqa: F401
+from autohunt.version import VERSION
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents import Agent
-    from dreadnode.app.main import DEFAULT_INSTANCE, Dreadnode
-    from dreadnode.core import log as logging
-    from dreadnode.core import meta
-    from dreadnode.core.log import configure_logging, configure_server_logging
-    from dreadnode.core.meta import (
+    from autohunt.agents import Agent
+    from autohunt.app.main import DEFAULT_INSTANCE, AutoHunt
+    from autohunt.core import log as logging
+    from autohunt.core import meta
+    from autohunt.core.log import configure_logging, configure_server_logging
+    from autohunt.core.meta import (
         AgentInput,
         AgentOutput,
         AgentParam,
@@ -36,44 +40,44 @@ if t.TYPE_CHECKING:
         TrialOutput,
         TrialScore,
     )
-    from dreadnode.core.metric import Metric, MetricSeries
-    from dreadnode.core.object import Object
-    from dreadnode.core.scorer import Scorer
-    from dreadnode.core.task import Task
-    from dreadnode.core.transforms import Transform
-    from dreadnode.core.types import Audio, Code, Image, Markdown, Object3D, Table, Text, Video
-    from dreadnode.datasets.dataset import Dataset
-    from dreadnode.evaluations import Evaluation
-    from dreadnode.optimization import (
-        DreadnodeAgentAdapter,
+    from autohunt.core.metric import Metric, MetricSeries
+    from autohunt.core.object import Object
+    from autohunt.core.scorer import Scorer
+    from autohunt.core.task import Task
+    from autohunt.core.transforms import Transform
+    from autohunt.core.types import Audio, Code, Image, Markdown, Object3D, Table, Text, Video
+    from autohunt.datasets.dataset import Dataset
+    from autohunt.evaluations import Evaluation
+    from autohunt.optimization import (
+        AutoHuntAgentAdapter,
         Optimization,
         OptimizationConfig,
         OptimizationResult,
     )
-    from dreadnode.tracing import convert
-    from dreadnode.tracing.exporters import TraceBackend
-    from dreadnode.tracing.span import Span, TaskSpan
-    from dreadnode.tracing.spans import (
+    from autohunt.tracing import convert
+    from autohunt.tracing.exporters import TraceBackend
+    from autohunt.tracing.span import Span, TaskSpan
+    from autohunt.tracing.spans import (
         study_span,
         trial_span,
     )
 
 
-def get_default_instance() -> "Dreadnode":
-    """Get the default Dreadnode instance (lazy import to avoid circular dependency)."""
-    from dreadnode.app.main import DEFAULT_INSTANCE
+def get_default_instance() -> "AutoHunt":
+    """Get the default AutoHunt instance (lazy import to avoid circular dependency)."""
+    from autohunt.app.main import DEFAULT_INSTANCE
 
     return DEFAULT_INSTANCE
 
 
-def _get_default_instance() -> "Dreadnode":
+def _get_default_instance() -> "AutoHunt":
     """Internal lazy getter for DEFAULT_INSTANCE."""
-    from dreadnode.app.main import DEFAULT_INSTANCE
+    from autohunt.app.main import DEFAULT_INSTANCE
 
     return DEFAULT_INSTANCE
 
 
-logger.disable("dreadnode")
+logger.disable("autohunt")
 
 __version__ = VERSION
 
@@ -91,8 +95,8 @@ __all__ = [
     "CurrentTrial",
     "Dataset",
     "DatasetField",
-    "Dreadnode",
-    "DreadnodeAgentAdapter",
+    "AutoHunt",
+    "AutoHuntAgentAdapter",
     "EnvVar",
     "EvalInput",
     "EvalOutput",
@@ -183,74 +187,74 @@ __lazy_submodules__: list[str] = ["scorers", "agents", "airt", "eval", "transfor
 
 # Lazy module imports - these return the entire module
 __lazy_modules__: dict[str, str] = {
-    "convert": "dreadnode.tracing.convert",
-    "logging": "dreadnode.core.log",
-    "meta": "dreadnode.core.meta",
+    "convert": "autohunt.tracing.convert",
+    "logging": "autohunt.core.log",
+    "meta": "autohunt.core.meta",
 }
 
 __lazy_components__: dict[str, str] = {
     # Types
-    "Audio": "dreadnode.core.types",
-    "Image": "dreadnode.core.types",
-    "Table": "dreadnode.core.types",
-    "Video": "dreadnode.core.types",
-    "Code": "dreadnode.core.types",
-    "Markdown": "dreadnode.core.types",
-    "Object3D": "dreadnode.core.types",
-    "Text": "dreadnode.core.types",
+    "Audio": "autohunt.core.types",
+    "Image": "autohunt.core.types",
+    "Table": "autohunt.core.types",
+    "Video": "autohunt.core.types",
+    "Code": "autohunt.core.types",
+    "Markdown": "autohunt.core.types",
+    "Object3D": "autohunt.core.types",
+    "Text": "autohunt.core.types",
     # Core classes
-    "Agent": "dreadnode.agents",
-    "Dataset": "dreadnode.datasets.dataset",
-    "Dreadnode": "dreadnode.app.main",
-    "DEFAULT_INSTANCE": "dreadnode.app.main",
-    "Evaluation": "dreadnode.evaluations",
-    "Metric": "dreadnode.core.metric",
-    "MetricSeries": "dreadnode.core.metric",
-    "Object": "dreadnode.core.object",
-    "DreadnodeAgentAdapter": "dreadnode.optimization",
-    "Optimization": "dreadnode.optimization",
-    "OptimizationConfig": "dreadnode.optimization",
-    "OptimizationResult": "dreadnode.optimization",
-    "Scorer": "dreadnode.core.scorer",
-    "Span": "dreadnode.tracing.span",
-    "Task": "dreadnode.core.task",
-    "TaskSpan": "dreadnode.tracing.span",
-    "TraceBackend": "dreadnode.tracing.exporters",
-    "Transform": "dreadnode.core.transforms",
+    "Agent": "autohunt.agents",
+    "Dataset": "autohunt.datasets.dataset",
+    "AutoHunt": "autohunt.app.main",
+    "DEFAULT_INSTANCE": "autohunt.app.main",
+    "Evaluation": "autohunt.evaluations",
+    "Metric": "autohunt.core.metric",
+    "MetricSeries": "autohunt.core.metric",
+    "Object": "autohunt.core.object",
+    "AutoHuntAgentAdapter": "autohunt.optimization",
+    "Optimization": "autohunt.optimization",
+    "OptimizationConfig": "autohunt.optimization",
+    "OptimizationResult": "autohunt.optimization",
+    "Scorer": "autohunt.core.scorer",
+    "Span": "autohunt.tracing.span",
+    "Task": "autohunt.core.task",
+    "TaskSpan": "autohunt.tracing.span",
+    "TraceBackend": "autohunt.tracing.exporters",
+    "Transform": "autohunt.core.transforms",
     # Meta/annotations
-    "AgentInput": "dreadnode.core.meta",
-    "AgentOutput": "dreadnode.core.meta",
-    "AgentParam": "dreadnode.core.meta",
-    "Config": "dreadnode.core.meta",
-    "CurrentRun": "dreadnode.core.meta",
-    "CurrentTask": "dreadnode.core.meta",
-    "CurrentTrial": "dreadnode.core.meta",
-    "DatasetField": "dreadnode.core.meta",
-    "EnvVar": "dreadnode.core.meta",
-    "EvalInput": "dreadnode.core.meta",
-    "EvalOutput": "dreadnode.core.meta",
-    "EvalParam": "dreadnode.core.meta",
-    "ParentTask": "dreadnode.core.meta",
-    "StudyInput": "dreadnode.core.meta",
-    "StudyOutput": "dreadnode.core.meta",
-    "StudyParam": "dreadnode.core.meta",
-    "TaskInput": "dreadnode.core.meta",
-    "TaskOutput": "dreadnode.core.meta",
-    "TrialCandidate": "dreadnode.core.meta",
-    "TrialOutput": "dreadnode.core.meta",
-    "TrialScore": "dreadnode.core.meta",
+    "AgentInput": "autohunt.core.meta",
+    "AgentOutput": "autohunt.core.meta",
+    "AgentParam": "autohunt.core.meta",
+    "Config": "autohunt.core.meta",
+    "CurrentRun": "autohunt.core.meta",
+    "CurrentTask": "autohunt.core.meta",
+    "CurrentTrial": "autohunt.core.meta",
+    "DatasetField": "autohunt.core.meta",
+    "EnvVar": "autohunt.core.meta",
+    "EvalInput": "autohunt.core.meta",
+    "EvalOutput": "autohunt.core.meta",
+    "EvalParam": "autohunt.core.meta",
+    "ParentTask": "autohunt.core.meta",
+    "StudyInput": "autohunt.core.meta",
+    "StudyOutput": "autohunt.core.meta",
+    "StudyParam": "autohunt.core.meta",
+    "TaskInput": "autohunt.core.meta",
+    "TaskOutput": "autohunt.core.meta",
+    "TrialCandidate": "autohunt.core.meta",
+    "TrialOutput": "autohunt.core.meta",
+    "TrialScore": "autohunt.core.meta",
     # Span factories
-    "study_span": "dreadnode.tracing.spans",
-    "trial_span": "dreadnode.tracing.spans",
+    "study_span": "autohunt.tracing.spans",
+    "trial_span": "autohunt.tracing.spans",
     # Tools
-    "tool": "dreadnode.core.tools",
-    "tool_method": "dreadnode.core.tools",
+    "tool": "autohunt.core.tools",
+    "tool_method": "autohunt.core.tools",
     # Functions from modules
-    "configure_logging": "dreadnode.core.log",
-    "configure_server_logging": "dreadnode.core.log",
+    "configure_logging": "autohunt.core.log",
+    "configure_server_logging": "autohunt.core.log",
 }
 
-# Dreadnode instance method/property aliases - these use lazy getters
+# AutoHunt instance method/property aliases - these use lazy getters
 __instance_methods__: list[str] = [
     "configure",
     "shutdown",
@@ -309,6 +313,11 @@ __instance_aliases__: dict[str, str] = {
 
 
 def __getattr__(name: str) -> t.Any:
+    from ._compat import canonical_attribute_name
+
+    canonical_name = canonical_attribute_name(name)
+    if canonical_name != name:
+        return __getattr__(canonical_name)
     # Lazy submodules
     if name in __lazy_submodules__:
         module = importlib.import_module(f".{name}", __name__)

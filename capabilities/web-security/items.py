@@ -371,7 +371,7 @@ class WebEndpoint(BaseModel):
 #
 # This module uses ``from __future__ import annotations`` (PEP 563), so every
 # field annotation is stored as a string and resolved lazily on first schema
-# build. The Dreadnode capability loader and OCI packager import this file by
+# build. The AutoHunt capability loader and OCI packager import this file by
 # path (``importlib.util.spec_from_file_location`` + ``exec_module``) WITHOUT
 # registering it in ``sys.modules``. In that state, Pydantic's deferred
 # forward-reference resolution cannot locate this module's namespace, so the

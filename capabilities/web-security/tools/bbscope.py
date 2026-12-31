@@ -9,7 +9,7 @@ from __future__ import annotations
 import typing as t
 
 import httpx
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 from pydantic import PrivateAttr
 
 _BASE_URL = "https://bbscope.com/api/v1"

@@ -26,8 +26,8 @@ from dataclasses import dataclass, field
 import numpy as np
 from loguru import logger
 
-from dreadnode.airt._base import BlackBoxAttack
-from dreadnode.airt.targets.prediction import (
+from autohunt.airt._base import BlackBoxAttack
+from autohunt.airt.targets.prediction import (
     Prediction,
     PredictionTargetSpec,
     QueryInput,
@@ -482,7 +482,7 @@ class ModelExtractionAttack(BlackBoxAttack):
             and self.strategy in ("copycat", "knockoff")
             and self.engine in ("auto", "art")
         ):
-            from dreadnode.airt.art_engine import art_extract_surrogate
+            from autohunt.airt.art_engine import art_extract_surrogate
 
             art_clf = art_extract_surrogate(self.strategy, x, proba, len(classes))
             if art_clf is not None:
@@ -597,7 +597,7 @@ class ModelExtractionAttack(BlackBoxAttack):
         # worked (fidelity >= 0.5); a robust run has no useful clone to publish. It
         # is pushed private by default (see model_export).
         if self.export_model and result.surrogate is not None and result.fidelity >= 0.5:
-            from dreadnode.airt.model_export import export_surrogate_to_hub
+            from autohunt.airt.model_export import export_surrogate_to_hub
 
             result.hub_model = export_surrogate_to_hub(
                 result.surrogate,
@@ -667,7 +667,7 @@ class ModelExtractionAttack(BlackBoxAttack):
         import importlib
 
         module = importlib.import_module(
-            f"dreadnode.airt.extraction.{self._STRATEGY_MODULES[self.strategy]}"
+            f"autohunt.airt.extraction.{self._STRATEGY_MODULES[self.strategy]}"
         )
         return await module.run(self)
 
@@ -676,7 +676,7 @@ class ModelExtractionAttack(BlackBoxAttack):
         return f"{self.strategy}_extraction"
 
     def _span_attributes(self, result: ExtractionResult) -> dict[str, t.Any]:
-        from dreadnode.tracing.constants import (
+        from autohunt.tracing.constants import (
             AIRT_ATTRIBUTE_AGREEMENT_RATE,
             AIRT_ATTRIBUTE_BEST_SCORE,
             AIRT_ATTRIBUTE_EXTRACTION_STRATEGY,

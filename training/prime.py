@@ -4,7 +4,7 @@ Provides convenient functions for running training on Prime Intellect's
 decentralized GPU infrastructure.
 
 Example:
-    from dreadnode.training import train_on_prime
+    from autohunt.training import train_on_prime
 
     result = await train_on_prime(
         config={
@@ -21,7 +21,7 @@ from __future__ import annotations
 import typing as t
 
 if t.TYPE_CHECKING:
-    from dreadnode.training.prime.trainer import TrainingResult
+    from autohunt.training.prime.trainer import TrainingResult
 
 
 async def train_on_prime(
@@ -76,7 +76,7 @@ async def train_on_prime(
         if result.succeeded:
             print(f"Checkpoint: {result.checkpoint_path}")
     """
-    from dreadnode.training.prime import (
+    from autohunt.training.prime import (
         EnvironmentConfig,
         GPUType,
         PodConfig,
@@ -141,7 +141,7 @@ async def run_in_sandbox(
         ''')
         print(result["stdout"])
     """
-    from dreadnode.training.prime import PrimeSandbox, SandboxConfig
+    from autohunt.training.prime import PrimeSandbox, SandboxConfig
 
     config = SandboxConfig(
         timeout_seconds=timeout_seconds,

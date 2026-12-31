@@ -87,7 +87,7 @@ Workspace slug
 
 *Format*
 
-Export format (SES-TRAJ-002). `atif` (default) emits an ATIF v1.7 document; `openai` emits an OpenAI Chat Completions `messages` array; `native` emits a Dreadnode-native bundle of session metadata, transcript messages, and ClickHouse session events (SES-TRAJ-040). Additional formats may be added without breaking existing consumers.
+Export format (SES-TRAJ-002). `atif` (default) emits an ATIF v1.7 document; `openai` emits an OpenAI Chat Completions `messages` array; `native` emits a AutoHunt-native bundle of session metadata, transcript messages, and ClickHouse session events (SES-TRAJ-040). Additional formats may be added without breaking existing consumers.
 
 string
 
@@ -95,7 +95,7 @@ default: atif
 
 Allowed values: atif openai native
 
-Export format (SES-TRAJ-002). `atif` (default) emits an ATIF v1.7 document; `openai` emits an OpenAI Chat Completions `messages` array; `native` emits a Dreadnode-native bundle of session metadata, transcript messages, and ClickHouse session events (SES-TRAJ-040). Additional formats may be added without breaking existing consumers.
+Export format (SES-TRAJ-002). `atif` (default) emits an ATIF v1.7 document; `openai` emits an OpenAI Chat Completions `messages` array; `native` emits a AutoHunt-native bundle of session metadata, transcript messages, and ClickHouse session events (SES-TRAJ-040). Additional formats may be added without breaking existing consumers.
 
 **include\_compacted**
 

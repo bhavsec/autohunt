@@ -1,4 +1,4 @@
-"""OCI Distribution client for Dreadnode packages.
+"""OCI Distribution client for AutoHunt packages.
 
 Push/pull capabilities, datasets, models, and environments as OCI artifacts.
 Uses httpx (already a dependency) — no external OCI library needed.
@@ -8,9 +8,9 @@ OCI image layout per package:
   - Layer(s): tar.gz of package directory, or individual CAS blobs
 
 Custom media types:
-  - application/vnd.dreadnode.config.v1+json   (config blob)
-  - application/vnd.dreadnode.layer.v1.tar+gzip (directory archive)
-  - application/vnd.dreadnode.blob.v1           (individual CAS blob)
+  - application/vnd.autohunt.config.v1+json   (config blob)
+  - application/vnd.autohunt.layer.v1.tar+gzip (directory archive)
+  - application/vnd.autohunt.blob.v1           (individual CAS blob)
 """
 
 from __future__ import annotations
@@ -33,25 +33,25 @@ import httpx
 import yaml
 from loguru import logger
 
-from dreadnode.core.exceptions import InsufficientCreditsError
-from dreadnode.core.tls import cached_platform_ssl_context
+from autohunt.core.exceptions import InsufficientCreditsError
+from autohunt.core.tls import cached_platform_ssl_context
 
 if t.TYPE_CHECKING:
-    from dreadnode.storage.storage import Storage
+    from autohunt.storage.storage import Storage
 
 # -- Media Types ---------------------------------------------------------------
 
 MEDIA_OCI_MANIFEST = "application/vnd.oci.image.manifest.v1+json"
-MEDIA_CONFIG = "application/vnd.dreadnode.config.v1+json"
-MEDIA_LAYER_TAR_GZ = "application/vnd.dreadnode.layer.v1.tar+gzip"
-MEDIA_BLOB = "application/vnd.dreadnode.blob.v1"
+MEDIA_CONFIG = "application/vnd.autohunt.config.v1+json"
+MEDIA_LAYER_TAR_GZ = "application/vnd.autohunt.layer.v1.tar+gzip"
+MEDIA_BLOB = "application/vnd.autohunt.blob.v1"
 
 # -- Annotation Keys ----------------------------------------------------------
 
-ANN_TYPE = "io.dreadnode.type"
-ANN_NAME = "io.dreadnode.name"
-ANN_VERSION = "io.dreadnode.version"
-ANN_PATH = "io.dreadnode.path"
+ANN_TYPE = "io.autohunt.type"
+ANN_NAME = "io.autohunt.name"
+ANN_VERSION = "io.autohunt.version"
+ANN_PATH = "io.autohunt.path"
 
 # -- Excluded paths during build -----------------------------------------------
 
@@ -264,7 +264,7 @@ class OCIRegistryClient:
     ) -> None:
         self._base_url = registry_url.rstrip("/")
 
-        headers: dict[str, str] = {"User-Agent": "dreadnode-sdk/2.0"}
+        headers: dict[str, str] = {"User-Agent": "autohunt-sdk/2.0"}
         if token:
             headers["Authorization"] = f"Bearer {token}"
 
@@ -595,9 +595,9 @@ def _resolve_workflow_topologies(
     ``compile_workflow`` reads decorators, type annotations, docstrings, and a
     narrow AST scan. It never runs a step body.
     """
-    from dreadnode.workflows import compile_workflow
-    from dreadnode.workflows.errors import WorkflowCompileError
-    from dreadnode.workflows.loader import load_workflow_file
+    from autohunt.workflows import compile_workflow
+    from autohunt.workflows.errors import WorkflowCompileError
+    from autohunt.workflows.loader import load_workflow_file
 
     resolved: list[dict[str, t.Any]] = []
     errors: list[str] = []
@@ -634,7 +634,7 @@ def build_capability(source_dir: Path, *, name: str | None = None) -> OCIImage:
     """
     import asyncio
 
-    from dreadnode.capabilities.loader import load_capability
+    from autohunt.capabilities.loader import load_capability
 
     cap = asyncio.run(load_capability(source_dir))
     skill_paths: list[str] = []
@@ -652,7 +652,7 @@ def build_capability(source_dir: Path, *, name: str | None = None) -> OCIImage:
     manifest_dict = json.loads(cap.manifest.model_dump_json())
     declared_output_fields = cap.manifest.model_fields_set & {"outputs", "produces", "items"}
     if "outputs" not in declared_output_fields and declared_output_fields:
-        from dreadnode.items.config import parse_item_produces_config
+        from autohunt.items.config import parse_item_produces_config
 
         output_config = parse_item_produces_config(cap.manifest)
         if not output_config.enabled:
@@ -708,7 +708,7 @@ def build_capability(source_dir: Path, *, name: str | None = None) -> OCIImage:
 
     # Resolve optional local `outputs` Pydantic classes → JSON Schemas at BUILD
     # time. Identifier-only platform types need no capability-local model.
-    from dreadnode.items.config import custom_item_type_refs
+    from autohunt.items.config import custom_item_type_refs
 
     item_types_list = _resolve_produced_item_types(
         capability_root,
@@ -820,7 +820,7 @@ def build_dataset(
     name: str | None = None,
 ) -> OCIImage:
     """Build a manifest-only OCI image from a dataset source directory."""
-    from dreadnode.datasets.local import LocalDataset
+    from autohunt.datasets.local import LocalDataset
 
     dataset = LocalDataset.from_dir(source_dir, storage)
     return build_manifest_image(
@@ -838,7 +838,7 @@ def build_model(
     name: str | None = None,
 ) -> OCIImage:
     """Build a manifest-only OCI image from a model source directory."""
-    from dreadnode.models.local import LocalModel
+    from autohunt.models.local import LocalModel
 
     model = LocalModel.from_dir(source_dir, storage)
     return build_manifest_image(

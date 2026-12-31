@@ -13,29 +13,29 @@ import cyclopts
 from loguru import logger
 from rich.panel import Panel
 
-from dreadnode.app.cli.args import RESUME_PICK_SENTINEL, PlatformArgs, TuiArgs
-from dreadnode.app.cli.shared import console, print_error, print_success
-from dreadnode.app.command_catalog import LAZY_COMMANDS as _LAZY_COMMANDS
-from dreadnode.app.config import DEFAULT_AUTONOMOUS_MAX_STEPS
-from dreadnode.app.model_catalog import resolve_model
-from dreadnode.core.tls import format_tls_error
+from autohunt.app.cli.args import RESUME_PICK_SENTINEL, PlatformArgs, TuiArgs
+from autohunt.app.cli.shared import console, print_error, print_success
+from autohunt.app.command_catalog import LAZY_COMMANDS as _LAZY_COMMANDS
+from autohunt.app.config import DEFAULT_AUTONOMOUS_MAX_STEPS
+from autohunt.app.model_catalog import resolve_model
+from autohunt.core.tls import format_tls_error
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.tui.app import DreadnodeTextualApp
+    from autohunt.app.tui.app import AutoHuntTextualApp
 
-DEBUG = bool(os.getenv("DREADNODE_DEBUG"))
+DEBUG = bool(os.getenv("AUTOHUNT_DEBUG"))
 
 
 def _get_version_safe() -> str:
     """Get package version safely, falling back to 'dev' if not installed."""
     try:
-        return importlib.metadata.version("dreadnode")
+        return importlib.metadata.version("autohunt")
     except importlib.metadata.PackageNotFoundError:
         return "dev"
 
 
 def _new_device_login_api_key_name() -> str:
-    return f"dreadnode-{secrets.token_hex(3)}"
+    return f"autohunt-{secrets.token_hex(3)}"
 
 
 def _render_profile_context(profile: t.Any) -> str:
@@ -66,7 +66,7 @@ class _LazyCommandApp(cyclopts.App):
     exiting 0, so the caller gets a plausible wrong answer instead of an error.
 
     Preparing inside the entry points covers every caller rather than the two
-    that happen to be known today — the agent's ``dreadnode_cli`` tool calls
+    that happen to be known today — the agent's ``autohunt_cli`` tool calls
     ``cli(tokens)``, tests call ``parse_args``, and the next one has not been
     written yet. Registration is idempotent, so the repeat calls cyclopts makes
     internally cost a set lookup.
@@ -104,8 +104,8 @@ class _LazyCommandApp(cyclopts.App):
 
 
 cli = _LazyCommandApp(
-    name="dreadnode",
-    help="Dreadnode CLI — agent development and platform tooling.",
+    name="autohunt",
+    help="AutoHunt CLI — agent development and platform tooling.",
     version=_get_version_safe(),
     help_on_error=True,
 )
@@ -123,12 +123,12 @@ cli["--install-completion"].group = "Meta"
 # Subcommands are imported when one is invoked, not when the CLI loads.
 #
 # Registering them eagerly meant every invocation paid for every command:
-# `dreadnode serve` imported the AIRT tree and, under it, pandas, pyarrow,
+# `autohunt serve` imported the AIRT tree and, under it, pandas, pyarrow,
 # numpy and optuna, none of which a running runtime uses. That was the
 # majority of a runtime's cold start (ENG-8259).
 #
 # This is the same lazy-table shape the SDK already uses for its own
-# subpackages (`__lazy_submodules__` and friends in `dreadnode/__init__.py`);
+# subpackages (`__lazy_submodules__` and friends in `autohunt/__init__.py`);
 # cyclopts has no native support for deferred subcommands, so registration is
 # driven from the invoked token instead.
 #
@@ -139,7 +139,7 @@ _COMMAND_ALIASES: dict[str, str] = {
 }
 
 _registered_commands: set[str] = set()
-# `dreadnode serve` hosts concurrent sessions and the agent's CLI tool is
+# `autohunt serve` hosts concurrent sessions and the agent's CLI tool is
 # dispatched with asyncio.to_thread, so two threads can reach the same
 # unregistered command at once. cyclopts raises CommandCollisionError on a
 # duplicate name, which would fail the second caller's invocation.
@@ -186,7 +186,7 @@ def _prepare_commands(tokens: t.Sequence[str]) -> None:
     """Import whatever the invocation needs, and nothing else."""
     for token in tokens:
         if token.startswith("-"):
-            continue  # a flag before the command, e.g. `dreadnode --version`
+            continue  # a flag before the command, e.g. `autohunt --version`
         if register_command(token):
             return
         if token in cli:
@@ -218,7 +218,7 @@ def _meta(
 
 
 # ---------------------------------------------------------------------------
-# Default command — handles bare `dn` (no subcommand) or `dn --model x ...`
+# Default command — handles bare `ah` (no subcommand) or `ah --model x ...`
 # ---------------------------------------------------------------------------
 
 
@@ -247,15 +247,15 @@ def _autonomous_step_budget(tui_args: TuiArgs) -> int:
     return DEFAULT_AUTONOMOUS_MAX_STEPS
 
 
-def create_app(tui_args: TuiArgs) -> "DreadnodeTextualApp":
-    """Build a :class:`DreadnodeTextualApp` from resolved CLI/TUI args.
+def create_app(tui_args: TuiArgs) -> "AutoHuntTextualApp":
+    """Build a :class:`AutoHuntTextualApp` from resolved CLI/TUI args.
 
     This is the single entrypoint for constructing the app from
     :class:`TuiArgs` — used by both the CLI and the tui-pilot MCP server.
     """
-    from dreadnode.app.config import ProfileError
-    from dreadnode.app.local_model import configure_local_model, local_mode_enabled
-    from dreadnode.app.tui.app import DreadnodeTextualApp
+    from autohunt.app.config import ProfileError
+    from autohunt.app.local_model import configure_local_model, local_mode_enabled
+    from autohunt.app.tui.app import AutoHuntTextualApp
 
     local_mode = tui_args.local or local_mode_enabled()
     initial_model = (
@@ -286,7 +286,7 @@ def create_app(tui_args: TuiArgs) -> "DreadnodeTextualApp":
 
     initial_policy: dict[str, t.Any] | None = None
     if tui_args.policy:
-        from dreadnode.app.tui.app import _coerce_policy_arg
+        from autohunt.app.tui.app import _coerce_policy_arg
 
         initial_policy = {"name": tui_args.policy}
         for kv in tui_args.policy_arg or []:
@@ -304,7 +304,7 @@ def create_app(tui_args: TuiArgs) -> "DreadnodeTextualApp":
             "max_steps": _autonomous_step_budget(tui_args),
         }
 
-    return DreadnodeTextualApp(
+    return AutoHuntTextualApp(
         profile=profile,
         platform_url=platform_url,
         server_url=tui_args.runtime_server,
@@ -328,7 +328,7 @@ def _run_tui(tui_args: TuiArgs) -> None:
 
     if app.active_session_id:
         print(
-            f"\nTo resume this session, run: dreadnode --resume {app.active_session_id}",
+            f"\nTo resume this session, run: autohunt --resume {app.active_session_id}",
             file=sys.stderr,
         )
 
@@ -336,8 +336,8 @@ def _run_tui(tui_args: TuiArgs) -> None:
 def _run_print(tui_args: TuiArgs) -> None:
     import asyncio
 
-    from dreadnode.app.local_model import configure_local_model, local_mode_enabled
-    from dreadnode.app.print_mode import run_print_mode
+    from autohunt.app.local_model import configure_local_model, local_mode_enabled
+    from autohunt.app.print_mode import run_print_mode
 
     if not tui_args.prompt:
         raise ValueError("--print requires --prompt")
@@ -354,7 +354,7 @@ def _run_print(tui_args: TuiArgs) -> None:
     # Resolve the same way the TUI does, so ``--profile`` and the scope
     # flags reach the headless runtime instead of being re-derived from
     # whichever profile happens to be active on disk.
-    from dreadnode.app.config import ProfileError
+    from autohunt.app.config import ProfileError
 
     try:
         profile = tui_args.resolve()
@@ -418,14 +418,14 @@ def login(
         cyclopts.Parameter(help="Optional timeout for browser-based device login"),
     ] = None,
 ) -> None:
-    """Authenticate with the Dreadnode platform."""
-    from dreadnode.app.local_model import local_mode_enabled
+    """Authenticate with the AutoHunt platform."""
+    from autohunt.app.local_model import local_mode_enabled
 
     if local_mode_enabled():
         console.print("Local runtime active; platform login is unnecessary.")
         return
-    from dreadnode.app.config import DEFAULT_PLATFORM_URL
-    from dreadnode.app.tui.auth_flow import _login_with_api_key
+    from autohunt.app.config import DEFAULT_PLATFORM_URL
+    from autohunt.app.tui.auth_flow import _login_with_api_key
 
     server_url = (server or DEFAULT_PLATFORM_URL).rstrip("/")
 
@@ -476,8 +476,8 @@ def _login_with_device_code(
 ) -> t.Any:
     import httpx
 
-    from dreadnode.app.api.client import ApiClient
-    from dreadnode.app.tui.auth_flow import _login_with_api_key
+    from autohunt.app.api.client import ApiClient
+    from autohunt.app.tui.auth_flow import _login_with_api_key
 
     api = ApiClient(server_url)
     payload = api.create_device_code()
@@ -598,11 +598,11 @@ def whoami(
     platform: PlatformArgs = PlatformArgs(),
 ) -> None:
     """Show current user, organization, and profile context."""
-    from dreadnode.app.local_model import local_mode_enabled
+    from autohunt.app.local_model import local_mode_enabled
 
     if local_mode_enabled():
-        from dreadnode.app.cli.local_backend import local_identity
-        from dreadnode.app.cli.shared import _print_json
+        from autohunt.app.cli.local_backend import local_identity
+        from autohunt.app.cli.shared import _print_json
 
         info = local_identity()
         if as_json:
@@ -662,59 +662,9 @@ def update(
         ),
     ] = False,
 ) -> None:
-    """Update the Dreadnode CLI to the latest version on PyPI."""
-    import asyncio
-    import shlex
-    import subprocess
-
-    from dreadnode.app.tui.update_check import (
-        build_noop_upgrade_diagnostic,
-        check_for_update,
-        detect_upgrade_command,
-        verify_upgrade,
-    )
-
-    console.print("Checking for updates...")
-    info = asyncio.run(check_for_update(suppress_errors=False))
-
-    if info is None:
-        print_success("Already up to date")
-        return
-
-    console.print(
-        f"Update available: [dim]{info.current}[/dim] → [bold cyan]{info.latest}[/bold cyan]"
-    )
-
-    if check:
-        sys.exit(1)
-
-    cmd = detect_upgrade_command()
-    if isinstance(cmd, str):
-        cmd = shlex.split(cmd)
-
-    cmd_display = " ".join(cmd)
-    console.print(f"Running: [dim]{cmd_display}[/dim]")
-
-    try:
-        result = subprocess.run(cmd, capture_output=True, text=True, check=False)  # noqa: S603
-    except Exception as exc:
-        console.print(f"[red]Update failed: {exc}[/red]")
-        sys.exit(1)
-
-    if result.returncode != 0:
-        console.print(f"[red]Upgrade command exited with code {result.returncode}[/red]")
-        sys.exit(1)
-
-    verified = verify_upgrade(info.latest)
-    if verified:
-        print_success(f"Updated to v{verified} — restart [bold]dn[/bold] to use the new version")
-        return
-
-    for index, line in enumerate(
-        build_noop_upgrade_diagnostic(info.latest, result.stdout or "", result.stderr or "")
-    ):
-        console.print(line, style="red" if index == 0 else "dim")
-    sys.exit(1)
+    """Show how to update the AutoHunt source checkout."""
+    console.print("AutoHunt updates come from this project's Git repository.")
+    console.print("Run git pull --ff-only in your checkout, then refresh the editable install.")
 
 
 # ---------------------------------------------------------------------------
@@ -747,8 +697,8 @@ def serve(
     ] = False,
 ) -> None:
     """Host a runtime server for the TUI."""
-    from dreadnode.app.server import run_server
-    from dreadnode.core.log import configure_server_logging
+    from autohunt.app.server import run_server
+    from autohunt.core.log import configure_server_logging
 
     configure_server_logging("trace" if verbose else None)
     if working_dir:
@@ -774,7 +724,7 @@ def _rewrite_bare_resume(argv: list[str]) -> list[str]:
 
     Cyclopts 4.4.4 still treats ``--resume`` as requiring a value even when the
     destination type is ``str | None``, so we pre-process argv to preserve the
-    expected ``dn --resume`` UX. The sentinel is handled in
+    expected ``ah --resume`` UX. The sentinel is handled in
     ``_resume_requested_session``.
     """
     result: list[str] = []

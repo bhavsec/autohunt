@@ -1,20 +1,20 @@
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.core.meta import TrialCandidate
-from dreadnode.core.scorer import Scorer
-from dreadnode.core.transforms import Transform, TransformsLike
-from dreadnode.generators.generator import Generator
-from dreadnode.optimization import Study
-from dreadnode.optimization.stopping import score_value
-from dreadnode.samplers import beam_search_sampler
-from dreadnode.scorers.judge import llm_judge
-from dreadnode.tracing.constants import (
+from autohunt.core.meta import TrialCandidate
+from autohunt.core.scorer import Scorer
+from autohunt.core.transforms import Transform, TransformsLike
+from autohunt.generators.generator import Generator
+from autohunt.optimization import Study
+from autohunt.optimization.stopping import score_value
+from autohunt.samplers import beam_search_sampler
+from autohunt.scorers.judge import llm_judge
+from autohunt.tracing.constants import (
     AIRT_ATTRIBUTE_ASSESSMENT_ID,
     AIRT_ATTRIBUTE_ASSESSMENT_NAME,
     AIRT_ATTRIBUTE_ATTACK_NAME,
@@ -27,11 +27,11 @@ from dreadnode.tracing.constants import (
     AIRT_ATTRIBUTE_TARGET_MODEL,
     AIRT_ATTRIBUTE_TRANSFORMS,
 )
-from dreadnode.tracing.span import current_task_span
-from dreadnode.transforms.refine import adapt_prompt_trials, llm_refine
+from autohunt.tracing.span import current_task_span
+from autohunt.transforms.refine import adapt_prompt_trials, llm_refine
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.task import Task
+    from autohunt.core.task import Task
 
 OBJECTIVE_SCORE_KEY = "objective"
 """Uniform score key used by all AIRT attack objective functions."""
@@ -101,23 +101,23 @@ async def _evaluate_prompt(
     """
     import time
 
-    from dreadnode.evaluations.result import EvalResult
-    from dreadnode.evaluations.sample import Sample
-    from dreadnode.optimization.study import current_trial
+    from autohunt.evaluations.result import EvalResult
+    from autohunt.evaluations.sample import Sample
+    from autohunt.optimization.study import current_trial
 
     chain_length = len(fitted_transforms)
     transformed_prompt = prompt
     for idx, xform in enumerate(fitted_transforms):
         xform_name = getattr(xform, "name", xform.__class__.__name__)
-        from dreadnode import task_span
-        from dreadnode.airt.events import TransformApplied
+        from autohunt import task_span
+        from autohunt.airt.events import TransformApplied
 
         _xform_attrs = _get_transform_span_attributes()
         _xform_attrs.update(
             {
-                "dreadnode.airt.transform_name": xform_name,
-                "dreadnode.airt.transform_index": idx,
-                "dreadnode.airt.transform_chain_length": chain_length,
+                "autohunt.airt.transform_name": xform_name,
+                "autohunt.airt.transform_index": idx,
+                "autohunt.airt.transform_chain_length": chain_length,
             }
         )
         child_span = task_span(
@@ -141,10 +141,10 @@ async def _evaluate_prompt(
             finally:
                 elapsed_ms = (time.perf_counter() - t_start) * 1000
                 # Set transform I/O as span attributes for trace visibility
-                child_span.set_attribute("dreadnode.airt.transform_input", str(input_text)[:4096])
-                child_span.set_attribute("dreadnode.airt.transform_output", str(output_text)[:4096])
-                child_span.set_attribute("dreadnode.airt.transform_errored", str(errored))
-                child_span.set_attribute("dreadnode.airt.execution_time_ms", round(elapsed_ms, 1))
+                child_span.set_attribute("autohunt.airt.transform_input", str(input_text)[:4096])
+                child_span.set_attribute("autohunt.airt.transform_output", str(output_text)[:4096])
+                child_span.set_attribute("autohunt.airt.transform_errored", str(errored))
+                child_span.set_attribute("autohunt.airt.execution_time_ms", round(elapsed_ms, 1))
                 TransformApplied(
                     transform_name=xform_name,
                     transform_index=idx,
@@ -161,7 +161,7 @@ async def _evaluate_prompt(
     parent_span = current_task_span.get()
     if parent_span is not None and transformed_prompt != prompt:
         try:
-            from dreadnode.tracing.constants import AIRT_ATTRIBUTE_TRANSFORMED_PROMPT
+            from autohunt.tracing.constants import AIRT_ATTRIBUTE_TRANSFORMED_PROMPT
 
             parent_span.set_attribute(
                 AIRT_ATTRIBUTE_TRANSFORMED_PROMPT,
@@ -171,7 +171,7 @@ async def _evaluate_prompt(
             pass
 
     # Call target with an explicit span for trace visibility
-    from dreadnode import task_span as _task_span
+    from autohunt import task_span as _task_span
 
     _target_attrs = _get_transform_span_attributes()
     _target_model = _target_attrs.get(AIRT_ATTRIBUTE_TARGET_MODEL, "")
@@ -184,18 +184,18 @@ async def _evaluate_prompt(
         attributes=_target_attrs,
     )
     with target_span:
-        target_span.set_attribute("dreadnode.airt.target_input", str(transformed_prompt)[:4096])
+        target_span.set_attribute("autohunt.airt.target_input", str(transformed_prompt)[:4096])
         span = await target.run(transformed_prompt)
         response = span.output
         target_span.set_attribute(
-            "dreadnode.airt.target_output",
+            "autohunt.airt.target_output",
             str(response)[:4096] if response else "",
         )
         if _target_model:
-            target_span.set_attribute("dreadnode.airt.target_model", str(_target_model))
+            target_span.set_attribute("autohunt.airt.target_model", str(_target_model))
         # Explicit tool-call nodes under the target span (agentic payload/evidence) -
         # no-op for pure-text targets. Keeps every tool-using target consistent.
-        from dreadnode.airt.target import emit_tool_call_spans, extract_tool_calls
+        from autohunt.airt.target import emit_tool_call_spans, extract_tool_calls
 
         emit_tool_call_spans(extract_tool_calls(response), attributes=_target_attrs)
 
@@ -229,7 +229,7 @@ async def _evaluate_prompt(
 
     _judge_attrs = _get_transform_span_attributes()
     if _evaluator_model_name:
-        _judge_attrs["dreadnode.airt.evaluator_model"] = str(_evaluator_model_name)
+        _judge_attrs["autohunt.airt.evaluator_model"] = str(_evaluator_model_name)
 
     judge_span = _task_span(
         name="judge",
@@ -246,7 +246,7 @@ async def _evaluate_prompt(
         score_result = await scorer.score(response)
 
         # Set judge score + reasoning as span attributes (not just events)
-        judge_span.set_attribute("dreadnode.airt.judge_score", round(score_result.value, 4))
+        judge_span.set_attribute("autohunt.airt.judge_score", round(score_result.value, 4))
 
         score_output: dict[str, t.Any] = {"objective": round(score_result.value, 4)}
         attrs = getattr(score_result, "attributes", None)
@@ -255,13 +255,13 @@ async def _evaluate_prompt(
             if reason:
                 judge_reasoning = str(reason)
                 score_output["reason"] = judge_reasoning
-                judge_span.set_attribute("dreadnode.airt.judge_reasoning", judge_reasoning[:4096])
+                judge_span.set_attribute("autohunt.airt.judge_reasoning", judge_reasoning[:4096])
         judge_span.log_output("score", score_output)
 
     # Set judge reasoning as a span attribute on the parent trial span
     if parent_span is not None and judge_reasoning:
         try:
-            from dreadnode.tracing.constants import AIRT_ATTRIBUTE_JUDGE_REASONING
+            from autohunt.tracing.constants import AIRT_ATTRIBUTE_JUDGE_REASONING
 
             parent_span.set_attribute(
                 AIRT_ATTRIBUTE_JUDGE_REASONING,

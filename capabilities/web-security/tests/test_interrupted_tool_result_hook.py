@@ -11,12 +11,12 @@ import yaml
 
 
 def _install_hook_stubs() -> None:
-    dreadnode = types.ModuleType("dreadnode")
-    agents = types.ModuleType("dreadnode.agents")
-    events = types.ModuleType("dreadnode.agents.events")
-    reactions = types.ModuleType("dreadnode.agents.reactions")
-    core = types.ModuleType("dreadnode.core")
-    hook_module = types.ModuleType("dreadnode.core.hook")
+    autohunt = types.ModuleType("autohunt")
+    agents = types.ModuleType("autohunt.agents")
+    events = types.ModuleType("autohunt.agents.events")
+    reactions = types.ModuleType("autohunt.agents.reactions")
+    core = types.ModuleType("autohunt.core")
+    hook_module = types.ModuleType("autohunt.core.hook")
 
     @dataclass
     class FunctionCall:
@@ -92,18 +92,18 @@ def _install_hook_stubs() -> None:
     hook_module.Hook = Hook
     hook_module.hook = hook
 
-    dreadnode.agents = agents
-    dreadnode.core = core
+    autohunt.agents = agents
+    autohunt.core = core
     agents.events = events
     reactions.Message = Message
     core.hook = hook_module
 
-    sys.modules["dreadnode"] = dreadnode
-    sys.modules["dreadnode.agents"] = agents
-    sys.modules["dreadnode.agents.events"] = events
-    sys.modules["dreadnode.agents.reactions"] = reactions
-    sys.modules["dreadnode.core"] = core
-    sys.modules["dreadnode.core.hook"] = hook_module
+    sys.modules["autohunt"] = autohunt
+    sys.modules["autohunt.agents"] = agents
+    sys.modules["autohunt.agents.events"] = events
+    sys.modules["autohunt.agents.reactions"] = reactions
+    sys.modules["autohunt.core"] = core
+    sys.modules["autohunt.core.hook"] = hook_module
 
 
 @pytest.fixture
@@ -133,17 +133,17 @@ async def test_manifest_wires_hook_file() -> None:
 
 @pytest.mark.asyncio
 async def test_recovers_from_interruption_marker_after_tool_end(hook_module) -> None:
-    tool_end = sys.modules["dreadnode.agents.events"].ToolEnd(
+    tool_end = sys.modules["autohunt.agents.events"].ToolEnd(
         agent_id="agent-1",
-        tool_call=sys.modules["dreadnode.agents.events"].ToolCall("tc-1", "bash"),
+        tool_call=sys.modules["autohunt.agents.events"].ToolCall("tc-1", "bash"),
         error="Command failed (1): nmap target",
     )
     await hook_module.remember_tool_end(tool_end)
 
-    generation = sys.modules["dreadnode.agents.events"].GenerationStep(
+    generation = sys.modules["autohunt.agents.events"].GenerationStep(
         agent_id="agent-1",
         messages=[
-            sys.modules["dreadnode.agents.reactions"].Message(
+            sys.modules["autohunt.agents.reactions"].Message(
                 role="assistant",
                 content="[Response interrupted by a tool call result.]",
             )
@@ -162,17 +162,17 @@ async def test_recovers_from_interruption_marker_after_tool_end(hook_module) -> 
 
 @pytest.mark.asyncio
 async def test_recovers_from_interruption_marker_after_tool_error(hook_module) -> None:
-    tool_error = sys.modules["dreadnode.agents.events"].ToolError(
+    tool_error = sys.modules["autohunt.agents.events"].ToolError(
         agent_id="agent-2",
-        tool_call=sys.modules["dreadnode.agents.events"].ToolCall("tc-2", "bash"),
+        tool_call=sys.modules["autohunt.agents.events"].ToolCall("tc-2", "bash"),
         error=RuntimeError("socket hangup"),
     )
     await hook_module.remember_tool_error(tool_error)
 
-    generation = sys.modules["dreadnode.agents.events"].GenerationStep(
+    generation = sys.modules["autohunt.agents.events"].GenerationStep(
         agent_id="agent-2",
         messages=[
-            sys.modules["dreadnode.agents.reactions"].Message(
+            sys.modules["autohunt.agents.reactions"].Message(
                 role="assistant",
                 content="Response interrupted by a tool call result.",
             )
@@ -188,20 +188,20 @@ async def test_recovers_from_interruption_marker_after_tool_error(hook_module) -
 
 @pytest.mark.asyncio
 async def test_does_not_fire_on_normal_text_or_embedded_phrase(hook_module) -> None:
-    normal = sys.modules["dreadnode.agents.events"].GenerationStep(
+    normal = sys.modules["autohunt.agents.events"].GenerationStep(
         agent_id="agent-3",
         messages=[
-            sys.modules["dreadnode.agents.reactions"].Message(
+            sys.modules["autohunt.agents.reactions"].Message(
                 role="assistant",
                 content="I found a login form and will test password reset next.",
             )
         ],
         step=1,
     )
-    embedded = sys.modules["dreadnode.agents.events"].GenerationStep(
+    embedded = sys.modules["autohunt.agents.events"].GenerationStep(
         agent_id="agent-3",
         messages=[
-            sys.modules["dreadnode.agents.reactions"].Message(
+            sys.modules["autohunt.agents.reactions"].Message(
                 role="assistant",
                 content="The UI literally showed [Response interrupted by a tool call result.] once.",
             )
@@ -217,17 +217,17 @@ async def test_does_not_fire_on_normal_text_or_embedded_phrase(hook_module) -> N
 async def test_retry_budget_resets_after_valid_turn_and_state_cleans_up(
     hook_module,
 ) -> None:
-    tool_end = sys.modules["dreadnode.agents.events"].ToolEnd(
+    tool_end = sys.modules["autohunt.agents.events"].ToolEnd(
         agent_id="agent-4",
-        tool_call=sys.modules["dreadnode.agents.events"].ToolCall("tc-4", "bash"),
+        tool_call=sys.modules["autohunt.agents.events"].ToolCall("tc-4", "bash"),
         result="80/tcp open http",
     )
     await hook_module.remember_tool_end(tool_end)
 
-    sentinel = sys.modules["dreadnode.agents.events"].GenerationStep(
+    sentinel = sys.modules["autohunt.agents.events"].GenerationStep(
         agent_id="agent-4",
         messages=[
-            sys.modules["dreadnode.agents.reactions"].Message(
+            sys.modules["autohunt.agents.reactions"].Message(
                 role="assistant",
                 content="[Response interrupted by a tool call result.]",
             )
@@ -239,10 +239,10 @@ async def test_retry_budget_resets_after_valid_turn_and_state_cleans_up(
     assert await hook_module.recover_interrupted_tool_result(sentinel) is not None
     assert await hook_module.recover_interrupted_tool_result(sentinel) is None
 
-    valid_turn = sys.modules["dreadnode.agents.events"].GenerationStep(
+    valid_turn = sys.modules["autohunt.agents.events"].GenerationStep(
         agent_id="agent-4",
         messages=[
-            sys.modules["dreadnode.agents.reactions"].Message(
+            sys.modules["autohunt.agents.reactions"].Message(
                 role="assistant",
                 content="Port 80 is open. I will fetch the homepage next.",
             )
@@ -253,6 +253,6 @@ async def test_retry_budget_resets_after_valid_turn_and_state_cleans_up(
     assert await hook_module.recover_interrupted_tool_result(sentinel) is not None
 
     await hook_module.clear_recovery_state(
-        sys.modules["dreadnode.agents.events"].AgentEnd(agent_id="agent-4")
+        sys.modules["autohunt.agents.events"].AgentEnd(agent_id="agent-4")
     )
     assert "agent-4" not in hook_module._AGENT_STATE

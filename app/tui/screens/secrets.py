@@ -10,20 +10,20 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Static, Tree
 
-from dreadnode.app.tui.screens.base import DreadnodeScreen
-from dreadnode.app.tui.theme import ERROR, FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE, SUCCESS, WARNING
+from autohunt.app.tui.screens.base import AutoHuntScreen
+from autohunt.app.tui.theme import ERROR, FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE, SUCCESS, WARNING
 
 if t.TYPE_CHECKING:
     from textual.app import ComposeResult
 
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.app.api.client import ApiClient
 
 
 def _state_colour(configured: bool) -> str:
     return SUCCESS if configured else WARNING
 
 
-class SecretsScreen(DreadnodeScreen):
+class SecretsScreen(AutoHuntScreen):
     """Configured secrets and provider presets."""
 
     BINDINGS: t.ClassVar[list[Binding]] = [

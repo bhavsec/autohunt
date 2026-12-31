@@ -20,9 +20,9 @@ platform admins see these screens.
 
 ## How a model request travels
 
-Dreadnode does not call model providers directly. Every request goes through **LiteLLM**, an
+AutoHunt does not call model providers directly. Every request goes through **LiteLLM**, an
 OpenAI-compatible proxy that owns provider routing, credentials, rate limits, and usage
-accounting. A deployment is a row in LiteLLM’s routing table that you edit through the Dreadnode
+accounting. A deployment is a row in LiteLLM’s routing table that you edit through the AutoHunt
 admin UI.
 
 ```
@@ -40,7 +40,7 @@ Two things follow from this, and both surprise people:
   A deployment is the mapping between them.
 - **Agents and sandboxes talk to LiteLLM directly, not through the API.** When a session starts, the
   platform mints a short-lived LiteLLM virtual key and hands the sandbox that key plus a base URL.
-  The inference traffic itself never transits the Dreadnode API.
+  The inference traffic itself never transits the AutoHunt API.
 
 <a id="which-topology-you-are-running"></a>
 
@@ -68,11 +68,11 @@ database authentication is not compatible with the bundled proxy.
 **Helm**
 
 ```yaml
-dreadnode-litellm:
+autohunt-litellm:
   enabled: true
 
 
-dreadnode-api:
+autohunt-api:
   config:
     litellm:
       enabled: true
@@ -117,7 +117,7 @@ kubectl -n "$NAMESPACE" create secret generic external-litellm \
 ```
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     opensandbox:
       litellmUrl: https://litellm.sandbox.example/v1
@@ -135,7 +135,7 @@ dreadnode-api:
 Enter the cluster shell and create the Secret in `kotsadm`:
 
 ```bash
-sudo ./dreadnode shell
+sudo ./autohunt shell
 kubectl -n kotsadm create secret generic external-litellm \
   --from-literal=masterKey='<external-proxy-master-key>' \
   --from-literal=saltKey='<external-proxy-salt-key>'
@@ -163,19 +163,19 @@ Three routes serve different callers, and confusing them is a common install fai
 
 | Setting | Who uses it | Bundled-proxy default |
 | --- | --- | --- |
-| Internal URL | The Dreadnode API, from inside the cluster | `http://<release>-litellm:4000` |
+| Internal URL | The AutoHunt API, from inside the cluster | `http://<release>-litellm:4000` |
 | OpenSandbox LiteLLM URL | OpenSandbox runtimes | `http://<release>-litellm:4000/v1` |
 | Public URL | E2B runtimes, the TUI, and other external clients | `<scheme>://<domain>/llm/v1` |
 
 Bundled, on-cluster OpenSandbox runtimes call LiteLLM through its ClusterIP Service. This avoids
 routing model traffic out through the public ingress and back into the cluster. A remote
 OpenSandbox deployment or custom LiteLLM topology must set
-`dreadnode-api.config.opensandbox.litellmUrl` to an OpenAI-compatible `/v1` base reachable from
+`autohunt-api.config.opensandbox.litellmUrl` to an OpenAI-compatible `/v1` base reachable from
 those runtime pods. See [Route model calls from OpenSandbox](../sandbox-runtime/index.md#route-model-calls-from-opensandbox).
 
 **E2B sandboxes run in E2B’s cloud**, so an internal-only platform must expose a tunnel or bastion
 ingress and set the public URL to it. That is the **LiteLLM Public URL** field under Inference
-Proxy, and the matching `dreadnode-api.config.litellm.publicUrl` value on Helm. The TUI and other
+Proxy, and the matching `autohunt-api.config.litellm.publicUrl` value on Helm. The TUI and other
 clients outside the cluster use the same public route.
 
 > **Caution**
@@ -287,7 +287,7 @@ The shape most on-prem deployments need is an OpenAI-compatible endpoint you run
 3. **Test connection**, and only then **Create deployment**.
 4. If the model is not in LiteLLM’s pricing catalog, optionally set **Behaves Like** to a
    comparable known model or enter explicit input and output prices. The model works without
-   either on self-hosted Dreadnode, but its cost and capability metadata remain unknown. See
+   either on self-hosted AutoHunt, but its cost and capability metadata remain unknown. See
    [Pricing and capabilities](#pricing-and-capabilities).
 
 <a id="configure-any-provider"></a>
@@ -310,7 +310,7 @@ response = completion(
 
 Map it across:
 
-| In LiteLLM’s docs | In Dreadnode |
+| In LiteLLM’s docs | In AutoHunt |
 | --- | --- |
 | `model="<prefix>/<model-id>"` | **Provider Model** |
 | `api_base=` | **API Base**, or the credential’s **API Base** |
@@ -318,7 +318,7 @@ Map it across:
 | Any other keyword argument (`api_version`, `aws_region_name`, `vertex_project`) | **Advanced Parameters** as JSON |
 | Nothing — this is ours | **Model Name**, which must start with `dn/` |
 
-That last row is the only Dreadnode-specific part. Anything LiteLLM accepts as a `completion()`
+That last row is the only AutoHunt-specific part. Anything LiteLLM accepts as a `completion()`
 keyword argument is accepted in **Advanced Parameters** under the same name.
 
 <a id="worked-provider-shapes"></a>

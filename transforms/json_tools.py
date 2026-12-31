@@ -7,20 +7,20 @@ import warnings
 from pydantic_xml import attr, element
 from pydantic_xml import create_model as pydantic_xml_create_model
 
-from dreadnode.agents.tools import FunctionCall, ToolCall, ToolDefinition, ToolResponse
-from dreadnode.core.transforms import PostTransform, Transform
-from dreadnode.generators.exceptions import ToolWarning
-from dreadnode.generators.generator import GenerateParams
-from dreadnode.generators.message import (
+from autohunt.agents.tools import FunctionCall, ToolCall, ToolDefinition, ToolResponse
+from autohunt.core.transforms import PostTransform, Transform
+from autohunt.generators.exceptions import ToolWarning
+from autohunt.generators.generator import GenerateParams
+from autohunt.generators.message import (
     Message,
     inject_system_content,
     strip_system_content,
 )
-from dreadnode.generators.models import XMLModel
-from dreadnode.generators.utils import extract_json_objects, shorten_string
+from autohunt.generators.models import XMLModel
+from autohunt.generators.utils import extract_json_objects, shorten_string
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.chat import Chat
+    from autohunt.generators.chat import Chat
 
 # Types
 

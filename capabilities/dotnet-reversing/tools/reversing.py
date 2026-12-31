@@ -21,7 +21,7 @@ import typing as t
 from pathlib import Path
 
 import aiohttp
-from dreadnode.agents.tools import tool
+from autohunt.agents.tools import tool
 
 # ---------------------------------------------------------------------------
 # Server lifecycle

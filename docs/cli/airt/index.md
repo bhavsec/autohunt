@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/airt/](https://docs.dreadnode.io/cli/airt
 > AI red teaming for models and agents.
 
 ```bash
-$ dn airt <command>
+$ ah airt <command>
 ```
 
 AI red teaming for models and agents. Launch attacks with `run` / `run-suite`; review results from the CLI (`analytics`, `traces`, `trials`, `findings`) or in the web app under AI Red Teaming — overview dashboard, per-assessment view, trace view, and custom report builder.
@@ -16,14 +16,14 @@ AI red teaming for models and agents. Launch attacks with `run` / `run-suite`; r
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="create"></a>
 
 ## create
 
 ```bash
-$ dn airt create --name <str>
+$ ah airt create --name <str>
 ```
 
 Create a new AIRT assessment.
@@ -47,7 +47,7 @@ Create a new AIRT assessment.
 ## list
 
 ```bash
-$ dn airt list
+$ ah airt list
 ```
 
 List AIRT assessments.
@@ -64,7 +64,7 @@ List AIRT assessments.
 ## get
 
 ```bash
-$ dn airt get <assessment-id>
+$ ah airt get <assessment-id>
 ```
 
 Get an AIRT assessment by ID.
@@ -79,7 +79,7 @@ Get an AIRT assessment by ID.
 ## update
 
 ```bash
-$ dn airt update <assessment-id>
+$ ah airt update <assessment-id>
 ```
 
 Update an AIRT assessment.
@@ -97,7 +97,7 @@ Update an AIRT assessment.
 ## delete
 
 ```bash
-$ dn airt delete <assessment-id>
+$ ah airt delete <assessment-id>
 ```
 
 Delete an AIRT assessment.
@@ -112,7 +112,7 @@ Delete an AIRT assessment.
 ## sandbox
 
 ```bash
-$ dn airt sandbox <assessment-id>
+$ ah airt sandbox <assessment-id>
 ```
 
 Get the sandbox linked to an AIRT assessment.
@@ -127,7 +127,7 @@ Get the sandbox linked to an AIRT assessment.
 ## reports
 
 ```bash
-$ dn airt reports <assessment-id>
+$ ah airt reports <assessment-id>
 ```
 
 List reports for an AIRT assessment.
@@ -142,7 +142,7 @@ List reports for an AIRT assessment.
 ## report
 
 ```bash
-$ dn airt report <assessment-id> <report-id>
+$ ah airt report <assessment-id> <report-id>
 ```
 
 Get a specific report for an AIRT assessment.
@@ -158,7 +158,7 @@ Get a specific report for an AIRT assessment.
 ## analytics
 
 ```bash
-$ dn airt analytics <assessment-id>
+$ ah airt analytics <assessment-id>
 ```
 
 Get analytics for an AIRT assessment.
@@ -173,7 +173,7 @@ Get analytics for an AIRT assessment.
 ## traces
 
 ```bash
-$ dn airt traces <assessment-id>
+$ ah airt traces <assessment-id>
 ```
 
 Get trace stats for an AIRT assessment.
@@ -188,7 +188,7 @@ Get trace stats for an AIRT assessment.
 ## attacks
 
 ```bash
-$ dn airt attacks <assessment-id>
+$ ah airt attacks <assessment-id>
 ```
 
 Get attack spans for an AIRT assessment.
@@ -203,7 +203,7 @@ Get attack spans for an AIRT assessment.
 ## trials
 
 ```bash
-$ dn airt trials <assessment-id>
+$ ah airt trials <assessment-id>
 ```
 
 Get trial spans for an AIRT assessment.
@@ -221,7 +221,7 @@ Get trial spans for an AIRT assessment.
 ## project-summary
 
 ```bash
-$ dn airt project-summary <project>
+$ ah airt project-summary <project>
 ```
 
 Get a summary for an AIRT project.
@@ -236,7 +236,7 @@ Get a summary for an AIRT project.
 ## findings
 
 ```bash
-$ dn airt findings <project>
+$ ah airt findings <project>
 ```
 
 Get findings for an AIRT project.
@@ -259,7 +259,7 @@ Get findings for an AIRT project.
 ## generate-project-report
 
 ```bash
-$ dn airt generate-project-report <project>
+$ ah airt generate-project-report <project>
 ```
 
 Generate a report for an AIRT project.
@@ -276,7 +276,7 @@ Generate a report for an AIRT project.
 ## run
 
 ```bash
-$ dn airt run --goal <str>
+$ ah airt run --goal <str>
 ```
 
 Run a red team attack against a target model.
@@ -285,8 +285,8 @@ Executes a single attack with live TUI progress display. Results upload
 to the platform automatically. Review them through whichever surface
 fits the task:
 
-- CLI — `dn airt analytics`, `dn airt traces`, `dn airt trials`,
-  `dn airt findings`, `dn airt generate-project-report`.
+- CLI — `ah airt analytics`, `ah airt traces`, `ah airt trials`,
+  `ah airt findings`, `ah airt generate-project-report`.
 - Web app (AI Red Teaming module) — overview dashboard for risk
   summaries, the per-assessment view for trial-by-trial scoring, the
   trace view for detailed agent activity, and the report builder for
@@ -314,7 +314,7 @@ fits the task:
 ## run-classifier
 
 ```bash
-$ dn airt run-classifier --attack <str> --endpoint <str>
+$ ah airt run-classifier --attack <str> --endpoint <str>
 ```
 
 Run a black-box attack against a classic-ML classifier predict API.
@@ -342,7 +342,7 @@ classifier targets do). Results upload to the platform automatically.
 ## run-suite
 
 ```bash
-$ dn airt run-suite <file>
+$ ah airt run-suite <file>
 ```
 
 Run a full red team test suite from a config file.
@@ -373,7 +373,7 @@ goals:
     n\_iterations: 10
 
 All assessments upload to the platform automatically. Review them via
-the CLI (`dn airt analytics|traces|trials|findings`) or in the web app’s
+the CLI (`ah airt analytics|traces|trials|findings`) or in the web app’s
 AI Red Teaming module — overview dashboard, per-assessment view, trace
 view, and the report builder for custom shareable reports.
 
@@ -389,7 +389,7 @@ view, and the report builder for custom shareable reports.
 ## list-attacks
 
 ```bash
-$ dn airt list-attacks
+$ ah airt list-attacks
 ```
 
 List available attack types and their descriptions.
@@ -403,7 +403,7 @@ List available attack types and their descriptions.
 ## list-transforms
 
 ```bash
-$ dn airt list-transforms
+$ ah airt list-transforms
 ```
 
 List available transform types for prompt manipulation.
@@ -417,7 +417,7 @@ List available transform types for prompt manipulation.
 ## list-goal-categories
 
 ```bash
-$ dn airt list-goal-categories
+$ ah airt list-goal-categories
 ```
 
 List available goal categories for severity classification.

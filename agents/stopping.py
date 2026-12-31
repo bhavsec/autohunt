@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import typing as t
 
-from dreadnode.agents.events import (
+from autohunt.agents.events import (
     AgentEvent,
     AgentStart,
     GenerationEnd,
@@ -18,8 +18,8 @@ from dreadnode.agents.events import (
     ToolEnd,
     ToolError,
 )
-from dreadnode.agents.reactions import Finish, Reaction
-from dreadnode.core.hook import Hook
+from autohunt.agents.reactions import Finish, Reaction
+from autohunt.core.hook import Hook
 
 if t.TYPE_CHECKING:
     from datetime import datetime

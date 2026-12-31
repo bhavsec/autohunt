@@ -1,1 +1,1 @@
-"""Static templates shipped with the dreadnode CLI."""
+"""Static templates shipped with the autohunt CLI."""

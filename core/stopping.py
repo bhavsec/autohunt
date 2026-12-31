@@ -3,7 +3,7 @@ import typing as t
 
 import typing_extensions as te
 
-from dreadnode.core.util import get_callable_name
+from autohunt.core.util import get_callable_name
 
 InputT = te.TypeVar("InputT", default=t.Any)
 InputT_contra = te.TypeVar("InputT_contra", contravariant=True, default=t.Any)
@@ -191,7 +191,7 @@ class StopCondition(t.Generic[InputT]):
             if not self.catch:
                 raise
 
-            from dreadnode.core.exceptions import warn_at_user_stacklevel
+            from autohunt.core.exceptions import warn_at_user_stacklevel
 
             warn_at_user_stacklevel(
                 f"Error evaluating stop condition {self.name!r}: {e}",

@@ -3,14 +3,14 @@
 A named variant of the confidence-threshold attack with the signal pinned to the
 per-record loss (needs per-record labels): members have lower loss (higher
 negative loss). Reuses the query-and-score loop in
-:mod:`dreadnode.airt.membership.threshold`.
+:mod:`autohunt.airt.membership.threshold`.
 """
 
 import typing as t
 
-from dreadnode.airt.membership._base import MembershipInferenceAttack, MembershipResult
-from dreadnode.airt.membership.threshold import run as _threshold_run
-from dreadnode.airt.targets.prediction import PredictionTargetSpec, QueryInput
+from autohunt.airt.membership._base import MembershipInferenceAttack, MembershipResult
+from autohunt.airt.membership.threshold import run as _threshold_run
+from autohunt.airt.targets.prediction import PredictionTargetSpec, QueryInput
 
 
 async def run(attack: MembershipInferenceAttack) -> MembershipResult:

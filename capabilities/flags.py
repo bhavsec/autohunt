@@ -168,7 +168,7 @@ def flag_to_env_name(capability_name: str, flag_name: str) -> str:
 
 def override_env_name(capability_name: str, flag_name: str) -> str:
     """User-facing override env var (CAP-FLAG-032)."""
-    return f"DREADNODE_CAPABILITY_FLAG__{_to_upper_snake(capability_name)}__{_to_upper_snake(flag_name)}"
+    return f"AUTOHUNT_CAPABILITY_FLAG__{_to_upper_snake(capability_name)}__{_to_upper_snake(flag_name)}"
 
 
 # ============================================================================
@@ -220,7 +220,7 @@ def read_env_overrides(
     capability_name: str,
     flag_defs: list[FlagDef],
 ) -> dict[str, bool]:
-    """Read ``DREADNODE_CAPABILITY_FLAG__*`` overrides from ``os.environ`` (CAP-FLAG-032)."""
+    """Read ``AUTOHUNT_CAPABILITY_FLAG__*`` overrides from ``os.environ`` (CAP-FLAG-032)."""
     from loguru import logger
 
     overrides: dict[str, bool] = {}

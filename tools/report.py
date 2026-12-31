@@ -4,9 +4,9 @@ from pathlib import Path
 
 from loguru import logger
 
-from dreadnode.agents.tools import tool
-from dreadnode.app.paths import resolve_local_path
-from dreadnode.storage.storage import write_timestamped
+from autohunt.agents.tools import tool
+from autohunt.app.paths import resolve_local_path
+from autohunt.storage.storage import write_timestamped
 
 
 def _slugify(value: str) -> str:
@@ -67,8 +67,8 @@ def report(
 
     Use this for deliverables the user should be able to retrieve later —
     findings reports, migration summaries, plans, investigation writeups.
-    The full body is persisted as an artifact on the current Dreadnode
-    run and written under the user's Dreadnode cache (``~/.dreadnode/reports/``
+    The full body is persisted as an artifact on the current AutoHunt
+    run and written under the user's AutoHunt cache (``~/.autohunt/reports/``
     by default).
 
     Provide the body one of two ways:
@@ -80,8 +80,8 @@ def report(
     pointer string means the report is effectively lost. Pass the real
     body, or use `source_path` to persist an existing file.
     """
-    from dreadnode import _get_default_instance, log_output
-    from dreadnode.core.types import Markdown, Text
+    from autohunt import _get_default_instance, log_output
+    from autohunt.core.types import Markdown, Text
 
     if (content is None) == (source_path is None):
         raise ValueError(

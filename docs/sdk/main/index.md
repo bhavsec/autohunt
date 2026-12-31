@@ -1,10 +1,12 @@
-# dreadnode
+<a id="dreadnodeagentadapter"></a>
+<a id="dreadnode"></a>
+# autohunt
 
 Source: [https://docs.dreadnode.io/sdk/main/](https://docs.dreadnode.io/sdk/main/)
 
 <a id="_top"></a>
 
-> Top-level Python API for the Dreadnode SDK.
+> Top-level Python API for the AutoHunt SDK.
 
 <a id="tracebackend"></a>
 
@@ -35,7 +37,7 @@ Audio(
 )
 ```
 
-Audio media type for Dreadnode logging.
+Audio media type for AutoHunt logging.
 
 Supports:
 
@@ -165,18 +167,18 @@ DatasetField(
 A Context marker for a value from the full dataset sample row
 for the current evaluation task.
 
-<a id="dreadnode"></a>
+<a id="autohunt"></a>
 
-## Dreadnode
+## AutoHunt
 
 ```python
-Dreadnode()
+AutoHunt()
 ```
 
-The core Dreadnode SDK class.
+The core AutoHunt SDK class.
 
-A default instance is created and can be used directly with `dreadnode.*`.
-Otherwise, create your own instance with `Dreadnode().configure()`.
+A default instance is created and can be used directly with `autohunt.*`.
+Otherwise, create your own instance with `AutoHunt().configure()`.
 
 <a id="can_sync"></a>
 
@@ -265,11 +267,11 @@ configure(
     storage_provider: StorageProvider | None = None,
     trace_backend: TraceBackend | None = None,
     console: ConsoleOptions | bool | None = None,
-    otel_scope: str = "dreadnode",
-) -> Dreadnode
+    otel_scope: str = "autohunt",
+) -> AutoHunt
 ```
 
-Configure the Dreadnode SDK.
+Configure the AutoHunt SDK.
 
 Credential resolution follows profile precedence:
 explicit args > environment variables > saved profile defaults.
@@ -291,7 +293,7 @@ explicit args > environment variables > saved profile defaults.
   `None`
   )
   –Connection network context (cluster or public). Defaults to
-  DREADNODE\_NETWORK, then public.
+  AUTOHUNT\_NETWORK, then public.
 - **`organization`**
   (`str | UUID | None`, default:
   `None`
@@ -311,7 +313,7 @@ explicit args > environment variables > saved profile defaults.
   (`Path | str | None`, default:
   `None`
   )
-  –Local cache directory (default: ~/.dreadnode).
+  –Local cache directory (default: ~/.autohunt).
 - **`storage_provider`**
   (`StorageProvider | None`, default:
   `None`
@@ -329,14 +331,14 @@ explicit args > environment variables > saved profile defaults.
   –Log span information to the console.
 - **`otel_scope`**
   (`str`, default:
-  `'dreadnode'`
+  `'autohunt'`
   )
   –The OpenTelemetry scope name.
 
 **Returns:**
 
-- `Dreadnode`
-  –Configured Dreadnode SDK instance.
+- `AutoHunt`
+  –Configured AutoHunt SDK instance.
 
 <a id="continue_task"></a>
 
@@ -474,12 +476,12 @@ prompt and the resulting output.
 Example
 
 ```python
-with dreadnode.run("my_run"):
+with autohunt.run("my_run"):
     model = SomeModel()
     data = SomeData()
 
 
-    dreadnode.link_objects(model, data)
+    autohunt.link_objects(model, data)
 ```
 
 **Parameters:**
@@ -697,7 +699,7 @@ Load a dataset from HuggingFace Hub or a local dataset source directory.
 
 Example
 
-> > > import dreadnode as dn
+> > > import autohunt as dn
 > > > dn.configure(…)
 > > > ds = dn.load\_dataset(“glue”, “cola”, split=“train[:100]”)
 
@@ -760,7 +762,7 @@ Load a model from HuggingFace Hub or a local model source directory.
 
 Example
 
-> > > import dreadnode as dn
+> > > import autohunt as dn
 > > > dn.configure(…)
 > > > model = dn.load\_model(“bert-base-uncased”, task=“classification”)
 
@@ -819,20 +821,20 @@ Artifact metadata is recorded in artifacts.jsonl for tracking.
 Log a single file:
 
 ```python
-with dreadnode.run("my_run"):
+with autohunt.run("my_run"):
     # Save a file
     with open("results.json", "w") as f:
         json.dump(results, f)
 
 
     # Log it as an artifact
-    dreadnode.log_artifact("results.json")
+    autohunt.log_artifact("results.json")
 ```
 
 Log a directory:
 
 ```python
-with dreadnode.run("my_run"):
+with autohunt.run("my_run"):
     # Create a directory with model files
     os.makedirs("model_output", exist_ok=True)
     save_model("model_output/model.pkl")
@@ -840,7 +842,7 @@ with dreadnode.run("my_run"):
 
 
     # Log the entire directory as an artifact
-    dreadnode.log_artifact("model_output")
+    autohunt.log_artifact("model_output")
 ```
 
 **Parameters:**
@@ -871,7 +873,7 @@ log_input(
 Log a single input to the current span.
 
 Inputs can be any runtime object, which are serialized, stored, and tracked
-in the Dreadnode UI.
+in the AutoHunt UI.
 
 **Parameters:**
 
@@ -895,9 +897,9 @@ in the Dreadnode UI.
 Example
 
 ```python
-@dreadnode.task
+@autohunt.task
 async def my_task(x: int) -> int:
-    dreadnode.log_input("input_name", x)
+    autohunt.log_input("input_name", x)
     return x * 2
 ```
 
@@ -963,17 +965,17 @@ They can be used to track performance, resource usage, or other quantitative dat
 With a raw value:
 
 ```python
-with dreadnode.run("my_run"):
-    dreadnode.log_metric("accuracy", 0.95, step=10)
-    dreadnode.log_metric("loss", 0.05, step=10, aggregation="min")
+with autohunt.run("my_run"):
+    autohunt.log_metric("accuracy", 0.95, step=10)
+    autohunt.log_metric("loss", 0.05, step=10, aggregation="min")
 ```
 
 With a Metric object:
 
 ```python
-with dreadnode.run("my_run"):
+with autohunt.run("my_run"):
     metric = Metric(0.95, step=10, timestamp=datetime.now(timezone.utc))
-    dreadnode.log_metric("accuracy", metric)
+    autohunt.log_metric("accuracy", metric)
 ```
 
 **Parameters:**
@@ -1070,7 +1072,7 @@ Log multiple metrics to the current task or run.
 Log metrics from a dictionary:
 
 ```python
-dreadnode.log_metrics(
+autohunt.log_metrics(
     {
         "accuracy": 0.95,
         "loss": 0.05,
@@ -1083,7 +1085,7 @@ dreadnode.log_metrics(
 Log metrics from a list of MetricDicts:
 
 ```python
-dreadnode.log_metrics(
+autohunt.log_metrics(
     [
         {"name": "accuracy", "value": 0.95},
         {"name": "loss", "value": 0.05, "aggregation": "min"}
@@ -1146,7 +1148,7 @@ log_output(
 Log a single output to the current span.
 
 Outputs can be any runtime object, which are serialized, stored, and tracked
-in the Dreadnode UI.
+in the AutoHunt UI.
 
 **Parameters:**
 
@@ -1170,10 +1172,10 @@ in the Dreadnode UI.
 Example
 
 ```python
-@dreadnode.task
+@autohunt.task
 async def my_task(x: int) -> int:
     result = x * 2
-    dreadnode.log_output("result", result)
+    autohunt.log_output("result", result)
     return result
 ```
 
@@ -1206,8 +1208,8 @@ metadata.
 Example
 
 ```python
-with dreadnode.run("my_run"):
-    dreadnode.log_param("param_name", "param_value")
+with autohunt.run("my_run"):
+    autohunt.log_param("param_name", "param_value")
 ```
 
 **Parameters:**
@@ -1236,8 +1238,8 @@ metadata.
 Example
 
 ```python
-with dreadnode.run("my_run"):
-    dreadnode.log_params(
+with autohunt.run("my_run"):
+    autohunt.log_params(
         param1="value1",
         param2="value2"
     )
@@ -1292,7 +1294,7 @@ in a single run.
 Example
 
 ```python
-dreadnode.log_samples(
+autohunt.log_samples(
     "my_samples",
     [
         (input1, output1, {"accuracy": 0.95}),
@@ -1328,19 +1330,19 @@ login(
 ) -> Organization
 ```
 
-Login to a Dreadnode server and save credentials to profile.
+Login to a AutoHunt server and save credentials to profile.
 
 Authenticates with the server, resolves the organization, and saves
-the profile to ~/.dreadnode/config.yaml for future use.
+the profile to ~/.autohunt/config.yaml for future use.
 
 **Parameters:**
 
 - **`server`**
   (`str`)
-  –The Dreadnode server URL.
+  –The AutoHunt server URL.
 - **`api_key`**
   (`str`)
-  –The Dreadnode API key.
+  –The AutoHunt API key.
 - **`organization`**
   (`str | UUID`)
   –Organization key or ID to login to.
@@ -1358,7 +1360,7 @@ the profile to ~/.dreadnode/config.yaml for future use.
   (`Path | str | None`, default:
   `None`
   )
-  –Local cache directory (default: ~/.dreadnode).
+  –Local cache directory (default: ~/.autohunt).
 - **`set_default_workspace`**
   (`bool`, default:
   `True`
@@ -1581,7 +1583,7 @@ push_hf_dataset(
 
 Pull a HuggingFace dataset, package it locally, and push to the org registry.
 
-Default format is `parquet` — matches the Dreadnode dataset-manifest
+Default format is `parquet` — matches the AutoHunt dataset-manifest
 default and keeps the raw HF shape intact. When `user_field` AND
 `assistant_field` are both set, a `messages` column is added to
 each row in the OpenAI conversation shape Tinker SFT consumes:
@@ -1692,7 +1694,7 @@ push_package(
 ) -> PushResult
 ```
 
-Build and push a local package to the Dreadnode OCI Registry.
+Build and push a local package to the AutoHunt OCI Registry.
 
 Handles artifact upload to CAS (for datasets/models) and OCI image
 push automatically.
@@ -1730,10 +1732,10 @@ you can call this method to force a push.
 Example
 
 ````plaintext
-with dreadnode.run("my\_run"):
-dreadnode.log\_params(...)
-dreadnode.log\_metric(...)
-dreadnode.push\_update()
+with autohunt.run("my\_run"):
+autohunt.log\_params(...)
+autohunt.log\_metric(...)
+autohunt.push\_update()
 
 
 ```python
@@ -1765,7 +1767,7 @@ contain agents, evaluations, studies, or other work.
 Example
 
 ```python
-with dreadnode.run("my_experiment"):
+with autohunt.run("my_experiment"):
     # Run an agent, evaluation, or other work
     await agent.run("do something")
 ```
@@ -1842,19 +1844,19 @@ for agent communication.
   (`str | None`, default:
   `None`
   )
-  –Host to bind to. Defaults to DREADNODE\_RUNTIME\_HOST (legacy:
-  DREADNODE\_SERVER\_HOST) or 127.0.0.1.
+  –Host to bind to. Defaults to AUTOHUNT\_RUNTIME\_HOST (legacy:
+  AUTOHUNT\_SERVER\_HOST) or 127.0.0.1.
 - **`port`**
   (`int | None`, default:
   `None`
   )
-  –Port to bind to. Defaults to DREADNODE\_RUNTIME\_PORT (legacy:
-  DREADNODE\_SERVER\_PORT) or 8787.
+  –Port to bind to. Defaults to AUTOHUNT\_RUNTIME\_PORT (legacy:
+  AUTOHUNT\_SERVER\_PORT) or 8787.
 
 Example
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 dn.configure()
 dn.serve(port=8787)
 ```
@@ -1945,7 +1947,7 @@ log parameters, inputs, or outputs to spans.
 Example
 
 ```python
-with dreadnode.span("my_span") as span:
+with autohunt.span("my_span") as span:
     # do some work here
     pass
 ```
@@ -2114,8 +2116,8 @@ Add one or many tags to the current span.
 Example
 
 ```python
-with dreadnode.run("my_run"):
-    dreadnode.tag("my_tag")
+with autohunt.run("my_run"):
+    autohunt.tag("my_tag")
 ```
 
 **Parameters:**
@@ -2243,7 +2245,7 @@ active profile.
 Example::
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 async with dn.task_env("acme/[email protected]", inputs={"host": "x"}) as env:
@@ -2274,7 +2276,7 @@ define a function.
 Example
 
 ```python
-async with dreadnode.task_span("my_task") as task:
+async with autohunt.task_span("my_task") as task:
     # do some work here
     pass
 ```
@@ -2324,16 +2326,16 @@ temperature: 0.7
 
 
 ```python
-# Dataset - supports dreadnode datasets, huggingface, jsonl, or inline
+# Dataset - supports autohunt datasets, huggingface, jsonl, or inline
 dataset:
-  type: dreadnode  # or huggingface, jsonl, list
-  name: my-dataset  # dreadnode dataset name
+  type: autohunt  # or huggingface, jsonl, list
+  name: my-dataset  # autohunt dataset name
   prompt_field: question
 
 
-# Reward - supports dreadnode scorers or built-in types
+# Reward - supports autohunt scorers or built-in types
 reward:
-  type: scorer  # Use dreadnode scorer
+  type: scorer  # Use autohunt scorer
   # or type: correctness, length, contains
 ````
 
@@ -2342,14 +2344,14 @@ Usage
 
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 # Train from YAML config
 result = dn.train("config/grpo.yaml")
 
 
-# Train with dreadnode dataset and scorers
+# Train with autohunt dataset and scorers
 @dn.scorer
 def correctness(completion: str) -> float:
     return 1.0 if "answer" in completion else 0.0
@@ -2389,16 +2391,16 @@ result = dn.train(
   (`ScorersLike[Any] | None`, default:
   `None`
   )
-  –Optional dreadnode Scorers to use as reward (converted to reward\_fn).
+  –Optional autohunt Scorers to use as reward (converted to reward\_fn).
 
 **Returns:**
 
 - `Any`
   –Training result (trainer-specific).
 
-<a id="dreadnodeagentadapter"></a>
+<a id="autohuntagentadapter"></a>
 
-## DreadnodeAgentAdapter
+## AutoHuntAgentAdapter
 
 Adapter that evaluates agent instruction candidates with Evaluation.
 
@@ -2584,7 +2586,7 @@ Image(
 )
 ```
 
-Image media type for Dreadnode logging.
+Image media type for AutoHunt logging.
 
 This class maintains a high-fidelity float32 numpy array as the canonical
 representation, ensuring no precision loss during use in transforms, scorers,
@@ -3021,7 +3023,7 @@ Object3D(
 )
 ```
 
-3D object media type for Dreadnode logging.
+3D object media type for AutoHunt logging.
 
 Supports:
 
@@ -3067,7 +3069,7 @@ Convert the 3D object to bytes and return with metadata.
 
 ## Optimization
 
-Dreadnode-native optimize\_anything executor.
+AutoHunt-native optimize\_anything executor.
 
 <a id="effective_dataset"></a>
 
@@ -3103,7 +3105,7 @@ Run the optimization with a live console adapter.
 
 ## OptimizationConfig
 
-Top-level configuration for Dreadnode optimize\_anything runs.
+Top-level configuration for AutoHunt optimize\_anything runs.
 
 <a id="optimizationresult"></a>
 
@@ -3126,7 +3128,7 @@ OptimizationResult(
 )
 ```
 
-Result of a Dreadnode optimize\_anything run.
+Result of a AutoHunt optimize\_anything run.
 
 <a id="frontier_size"></a>
 
@@ -3911,7 +3913,7 @@ Table(
 )
 ```
 
-Table data type for Dreadnode logging.
+Table data type for AutoHunt logging.
 
 Supports:
 
@@ -4880,7 +4882,7 @@ Log multiple parameters.
 Text(text: str, format: str)
 ```
 
-Text data type for Dreadnode logging.
+Text data type for AutoHunt logging.
 
 Initialize a Text object.
 
@@ -5129,7 +5131,7 @@ Video(
 )
 ```
 
-Video media type for Dreadnode logging.
+Video media type for AutoHunt logging.
 
 Supports:
 
@@ -5792,7 +5794,7 @@ Configure loguru with Rich console output (library/interactive mode).
   `None`
   )
   –Console log level. If omitted, defaults to the
-  `DREADNODE_LOG_LEVEL` env var or `info`.
+  `AUTOHUNT_LOG_LEVEL` env var or `info`.
 - **`log_file`**
   (`Path | None`, default:
   `None`
@@ -5824,7 +5826,7 @@ configure_server_logging(
 Configure loguru for server/serve mode (structured, timestamped, no Rich).
 
 Intercepts uvicorn and fastapi stdlib loggers into loguru.
-Also checks the `DREADNODE_LOG_FILE` env var for a file sink path.
+Also checks the `AUTOHUNT_LOG_FILE` env var for a file sink path.
 
 **Parameters:**
 
@@ -5833,13 +5835,13 @@ Also checks the `DREADNODE_LOG_FILE` env var for a file sink path.
   `None`
   )
   –Console log level. If omitted, defaults to the
-  `DREADNODE_LOG_LEVEL` env var or `info`.
+  `AUTOHUNT_LOG_LEVEL` env var or `info`.
 - **`log_file`**
   (`Path | str | None`, default:
   `None`
   )
   –Optional file path for logging. Falls back to
-  `DREADNODE_LOG_FILE` env var if not provided.
+  `AUTOHUNT_LOG_FILE` env var if not provided.
 - **`log_file_level`**
   (`LogLevel`, default:
   `'debug'`
@@ -5851,10 +5853,10 @@ Also checks the `DREADNODE_LOG_FILE` env var for a file sink path.
 ## get\_default\_instance
 
 ```python
-get_default_instance() -> Dreadnode
+get_default_instance() -> AutoHunt
 ```
 
-Get the default Dreadnode instance (lazy import to avoid circular dependency).
+Get the default AutoHunt instance (lazy import to avoid circular dependency).
 
 <a id="study_span"></a>
 

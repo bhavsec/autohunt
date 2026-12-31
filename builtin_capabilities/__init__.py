@@ -7,8 +7,8 @@ from pathlib import Path
 from loguru import logger
 
 if t.TYPE_CHECKING:
-    from dreadnode.capabilities.capability import Capability
-    from dreadnode.storage.storage import Storage
+    from autohunt.capabilities.capability import Capability
+    from autohunt.storage.storage import Storage
 
 
 def builtin_capabilities_dir() -> Path:
@@ -47,13 +47,16 @@ def load_builtin_capabilities(
     capability_dirs: list[str | Path] | None = None,
 ) -> tuple[dict[str, "Capability"], list[dict[str, t.Any]]]:
     """Load bundled capabilities from the SDK package tree."""
-    from dreadnode.capabilities.capability import Capability
+    from autohunt._compat import is_legacy_asset_alias
+    from autohunt.capabilities.capability import Capability
 
     capabilities: dict[str, Capability] = {}
     failures: list[dict[str, t.Any]] = []
     root = builtin_capabilities_dir()
 
     for entry in sorted(root.iterdir()):
+        if is_legacy_asset_alias(entry):
+            continue
         if not entry.is_dir() or not (entry / "capability.yaml").exists():
             continue
         try:

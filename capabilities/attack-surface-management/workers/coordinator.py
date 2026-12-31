@@ -34,7 +34,7 @@ import re
 import typing as t
 from uuid import uuid4
 
-from dreadnode.capabilities.worker import EventEnvelope, RuntimeClient, Worker
+from autohunt.capabilities.worker import EventEnvelope, RuntimeClient, Worker
 from loguru import logger
 
 CAPABILITY_NAME = "attack-surface-management"

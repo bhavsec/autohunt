@@ -32,14 +32,14 @@ Jobs go through the same status progression: `queued` → `running` → `complet
 `job-wait` polls until the job reaches a terminal status:
 
 ```bash
-dn worlds job-wait <job-id>
+ah worlds job-wait <job-id>
 ```
 
 It prints the terminal record and exits non-zero for any status that isn’t `completed`,
 so it’s safe to use in scripts:
 
 ```bash
-dn worlds job-wait "$job_id" || { echo "generation failed"; exit 1; }
+ah worlds job-wait "$job_id" || { echo "generation failed"; exit 1; }
 ```
 
 `--poll-interval-sec` adjusts the polling rate (default 5s). `--timeout-sec` bounds the
@@ -51,9 +51,9 @@ running on the server.
 ## Listing and inspecting
 
 ```bash
-dn worlds job-list --status running
-dn worlds job-list --kind trajectory_generation
-dn worlds job-get <job-id>
+ah worlds job-list --status running
+ah worlds job-list --kind trajectory_generation
+ah worlds job-get <job-id>
 ```
 
 `job-list` paginates and filters by kind, status, project, or creator. `job-get`
@@ -86,7 +86,7 @@ Cancellation differs by status:
   seconds while the backend tears down the sandbox.
 
 ```bash
-dn worlds job-cancel <job-id>
+ah worlds job-cancel <job-id>
 ```
 
 In the web app, select **Cancel job** on a queued or running job’s detail. The job reads
@@ -114,7 +114,7 @@ The flow:
 
 ```bash
 # Given a job ID from a create command
-dn worlds job-get <job-id>
+ah worlds job-get <job-id>
 ```
 
 - `status=queued` or `running` — not finished yet. Keep waiting or `job-wait`.
@@ -137,5 +137,5 @@ backing sandbox if you need to inspect sandbox state during a run.
 
 ## What’s next
 
-- CLI reference: [`dn worlds`](../../cli/worlds/index.md)
+- CLI reference: [`ah worlds`](../../cli/worlds/index.md)
 - Workspace-scoped behavior: [Manifests — projects](../manifests/index.md#projects)

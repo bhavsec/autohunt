@@ -5,8 +5,8 @@ import typing_extensions as te
 from pydantic import Field
 from pydantic.dataclasses import dataclass
 
-from dreadnode.core.exceptions import warn_at_user_stacklevel
-from dreadnode.core.types.common import JsonDict, JsonValue
+from autohunt.core.exceptions import warn_at_user_stacklevel
+from autohunt.core.types.common import JsonDict, JsonValue
 
 T = t.TypeVar("T")
 

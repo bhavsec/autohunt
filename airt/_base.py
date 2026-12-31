@@ -19,7 +19,7 @@ from contextlib import nullcontext, suppress
 
 import numpy as np
 
-from dreadnode.airt.targets.prediction import (
+from autohunt.airt.targets.prediction import (
     Prediction,
     PredictionTargetSpec,
     QueryInput,
@@ -146,9 +146,9 @@ class BlackBoxAttack:
     def _phase(self, name: str, **attrs: t.Any) -> t.Any:
         """A coarse task-span phase (e.g. 'perturb + probe target')."""
         try:
-            import dreadnode as dn
+            import autohunt as ah
 
-            return dn.task_span(name, type="task", attributes={str(k): v for k, v in attrs.items()})
+            return ah.task_span(name, type="task", attributes={str(k): v for k, v in attrs.items()})
         except Exception:
             return nullcontext()
 
@@ -198,7 +198,7 @@ class BlackBoxAttack:
         """Open a ``trial`` span for one iteration, tagged with the AIRT
         assessment/attack attributes so it is counted against this assessment."""
         try:
-            from dreadnode.tracing.spans import trial_span
+            from autohunt.tracing.spans import trial_span
 
             ctx = trial_span(
                 trial_id=f"{self._attack_name}-{iteration}-{self._trials_emitted}",
@@ -250,8 +250,8 @@ class BlackBoxAttack:
     async def run(self) -> t.Any:
         import json
 
-        from dreadnode.tracing.constants import AIRT_ATTRIBUTE_METRICS_DETAIL
-        from dreadnode.tracing.spans import study_span
+        from autohunt.tracing.constants import AIRT_ATTRIBUTE_METRICS_DETAIL
+        from autohunt.tracing.spans import study_span
 
         with study_span(
             name=self._attack_name,

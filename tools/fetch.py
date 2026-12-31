@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 import httpx
 from loguru import logger
 
-from dreadnode.agents.tools import tool
+from autohunt.agents.tools import tool
 
 MAX_RESPONSE_SIZE = 5 * 1024 * 1024  # 5 MB
 """Hard limit on raw response body before processing."""

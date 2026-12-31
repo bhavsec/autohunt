@@ -10,14 +10,14 @@ import functools
 import random
 import typing as t
 
-from dreadnode.core.meta import Config
-from dreadnode.core.transforms import Transform
+from autohunt.core.meta import Config
+from autohunt.core.transforms import Transform
 
 
 @functools.lru_cache(maxsize=1)
 def _get_persuasion_tags() -> dict[str, t.Any]:
     """Get compliance tags for persuasion transforms (cached)."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.LLM_JAILBREAK,

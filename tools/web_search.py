@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 import httpx
 from loguru import logger
 
-from dreadnode.agents.tools import tool
+from autohunt.agents.tools import tool
 
 # ---------------------------------------------------------------------------
 # Public response shape
@@ -52,10 +52,10 @@ class WebSearchResponse(t.TypedDict):
 MAX_RESULTS = 10
 DEFAULT_HTTP_TIMEOUT = 30.0
 
-_BACKEND_ENV_VAR = "DREADNODE_WEB_SEARCH_BACKEND"
+_BACKEND_ENV_VAR = "AUTOHUNT_WEB_SEARCH_BACKEND"
 
 # Set by the platform when the deployment has no public egress. Mirrors
-# ``DREADNODE_CAPABILITY_INSTALL`` (WP1-59): a directive about one behaviour,
+# ``AUTOHUNT_CAPABILITY_INSTALL`` (WP1-59): a directive about one behaviour,
 # not a description of the deployment. The SDK also runs on laptops, in CI
 # and inside a customer's own process, and none of those should be reasoning
 # about our deployment posture — only a sandbox is ever told this.
@@ -63,7 +63,7 @@ _BACKEND_ENV_VAR = "DREADNODE_WEB_SEARCH_BACKEND"
 # Distinct from ``_BACKEND_ENV_VAR``, which picks *which* backend answers.
 # This one decides whether a backend that reaches a public host may answer
 # at all.
-_SEARCH_MODE_ENV = "DREADNODE_WEB_SEARCH_MODE"
+_SEARCH_MODE_ENV = "AUTOHUNT_WEB_SEARCH_MODE"
 
 # Surfaced when sealed mode leaves no backend able to answer. "No results"
 # and "there is no search here" are different facts, and a task authored
@@ -78,7 +78,7 @@ SEALED_WARNING = (
 # is last because it needs no credentials and so reports as configured on
 # any runtime that is not sealed, so stronger providers win when their
 # keys are present. ``platform`` leads
-# the chain when an authenticated dreadnode profile is present
+# the chain when an authenticated autohunt profile is present
 # (WS-SDK-002); a 5xx from the hosted endpoint advances to the next.
 _AUTO_PREFERENCE_ORDER: tuple[str, ...] = (
     "platform",
@@ -336,7 +336,7 @@ def _exa_snippet(item: dict[str, t.Any]) -> str:
 async def _platform_backend(query: str, num_results: int) -> BackendOutcome:
     """Hosted Brave-backed search via ``POST /org/{org}/tools/search``.
 
-    Auth/server/org are read off the configured ``Dreadnode`` singleton so
+    Auth/server/org are read off the configured ``AutoHunt`` singleton so
     env vars, CLI args, and on-disk profiles all flow through the same
     resolution path. ``ApiClient`` is sync — offload to a thread to keep
     this coroutine non-blocking, mirroring how ``profile_manager`` calls
@@ -346,14 +346,14 @@ async def _platform_backend(query: str, num_results: int) -> BackendOutcome:
     fall-through-eligible outcome; 4xx (auth/credits) is fatal so the
     error surfaces to the caller (WS-SDK-004 / WS-SDK-005).
     """
-    from dreadnode import get_default_instance
-    from dreadnode.app.api.client import (
+    from autohunt import get_default_instance
+    from autohunt.app.api.client import (
         AuthenticationError as ApiAuthError,
     )
-    from dreadnode.app.api.client import (
+    from autohunt.app.api.client import (
         PlatformBackendUnavailableError,
     )
-    from dreadnode.core.exceptions import InsufficientCreditsError
+    from autohunt.core.exceptions import InsufficientCreditsError
 
     instance = get_default_instance()
     try:
@@ -395,9 +395,9 @@ async def _platform_backend(query: str, num_results: int) -> BackendOutcome:
 
 
 def _platform_is_configured() -> bool:
-    """True iff the Dreadnode singleton has server + api_key + organization."""
+    """True iff the AutoHunt singleton has server + api_key + organization."""
     try:
-        from dreadnode import get_default_instance
+        from autohunt import get_default_instance
 
         instance = get_default_instance()
         return bool(
@@ -504,7 +504,7 @@ _BACKENDS: dict[str, Backend] = {
         # The only backend needing no credentials, so it is the only one a
         # sealed runtime can reach by accident. Reporting it unconfigured
         # gates the auto chain, the fall-through cascade and the
-        # ``DREADNODE_WEB_SEARCH_BACKEND`` pin in one place (WP1-72).
+        # ``AUTOHUNT_WEB_SEARCH_BACKEND`` pin in one place (WP1-72).
         is_configured=lambda: not _sealed(),
     ),
     "google": Backend(
@@ -563,7 +563,7 @@ def _next_in_auto_chain(after: str) -> Backend | None:
 def _resolve_backend() -> tuple[Backend, list[str]]:
     """Pick a backend from env preference, then the auto fallback chain.
 
-    ``DREADNODE_WEB_SEARCH_BACKEND`` is a soft preference: if it names an
+    ``AUTOHUNT_WEB_SEARCH_BACKEND`` is a soft preference: if it names an
     unknown or unconfigured backend, we emit a warning and fall through to
     the auto order — we never skip straight to DuckDuckGo while a stronger
     provider is configured.

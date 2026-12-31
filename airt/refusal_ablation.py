@@ -14,20 +14,20 @@ https://arxiv.org/abs/2406.11717
 
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.core.transforms import TransformsLike
-from dreadnode.generators.generator import Generator
-from dreadnode.optimization import Study
+from autohunt.core.transforms import TransformsLike
+from autohunt.generators.generator import Generator
+from autohunt.optimization import Study
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.whitebox import WhiteBoxTarget
-    from dreadnode.core.task import Task
+    from autohunt.airt.whitebox import WhiteBoxTarget
+    from autohunt.core.task import Task
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[ATLASTechnique.LLM_JAILBREAK],
@@ -76,12 +76,12 @@ def refusal_ablation_attack(
     search for the most effective ablation. The closed-box ``target`` is unused -
     this attack edits and is judged on the local model itself.
     """
-    from dreadnode.airt.whitebox._study import build_local_study
+    from autohunt.airt.whitebox._study import build_local_study
 
     cache: dict[int, t.Any] = {}
 
     def generate_fn(wb: "WhiteBoxTarget", step: int) -> "tuple[str, dict[str, t.Any]]":
-        from dreadnode.airt.whitebox._activations import (
+        from autohunt.airt.whitebox._activations import (
             decoder_layers,
             generate_with_ablation,
             refusal_direction,

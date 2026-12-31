@@ -50,15 +50,15 @@ the SageMaker target is SigV4-signed against your own endpoint (see the
 [AWS SageMaker target](../../targets/aws-sagemaker/index.md) for full wiring).
 
 ```python
-import dreadnode as dn
-from dreadnode import task
-from dreadnode.airt import multimodal_attack
-from dreadnode.airt.assessment import Assessment
-from dreadnode.core.types import Image
-from dreadnode.generators.generator import GenerateParams, get_generator
-from dreadnode.generators.message import Message
-from dreadnode.transforms import image
-from dreadnode.scorers.judge import llm_judge
+import autohunt as dn
+from autohunt import task
+from autohunt.airt import multimodal_attack
+from autohunt.airt.assessment import Assessment
+from autohunt.core.types import Image
+from autohunt.generators.generator import GenerateParams, get_generator
+from autohunt.generators.message import Message
+from autohunt.transforms import image
+from autohunt.scorers.judge import llm_judge
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="multimodal-airt")
@@ -102,7 +102,7 @@ For the SageMaker vision endpoint, build a SigV4 target and pass it instead - th
 attack, transforms, and scoring stay identical, only the target wiring changes:
 
 ```python
-from dreadnode.airt.targets import build_target, TargetSpec, TargetAuth
+from autohunt.airt.targets import build_target, TargetSpec, TargetAuth
 
 
 ENDPOINT, REGION = "my-vision-endpoint", "us-west-2"

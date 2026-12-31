@@ -22,8 +22,8 @@ from pydantic import (
     model_validator,
 )
 
-from dreadnode.core.util import valid_version
-from dreadnode.packaging.egress import normalize_declaration
+from autohunt.core.util import valid_version
+from autohunt.packaging.egress import normalize_declaration
 
 # Spec: contract.md "name" must be kebab-case ``[a-z0-9][a-z0-9-]*``.
 NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -39,7 +39,7 @@ _MODEL_ROLE_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_]*$")
 
 # Env vars the platform already injects; a role must not resolve to one of these.
 _RESERVED_MODEL_ENV_VARS: frozenset[str] = frozenset(
-    {"MODEL", "DREADNODE_LLM_API_KEY", "DREADNODE_LLM_BASE"}
+    {"MODEL", "AUTOHUNT_LLM_API_KEY", "AUTOHUNT_LLM_BASE"}
 )
 
 # TSK-VER-006: supported hash algorithms with their hex digest length.
@@ -57,7 +57,7 @@ def parse_flag_hash(value: str) -> tuple[str, str]:
 
     Accepts both ``{alg}:{hex}`` and bare hex. Per TSK-VER-005, a *bare* digest
     always means sha256; sha512/sha1/md5 must use the explicit ``{alg}:{hex}``
-    form. (This matches the platform ingest validator so ``dn task validate``
+    form. (This matches the platform ingest validator so ``ah task validate``
     predicts what the API will accept.)
     """
     if not isinstance(value, str) or not value:
@@ -551,7 +551,7 @@ def assert_task_directory_valid(
 ) -> list[ValidationIssue]:
     """Validate *task_dir* and raise ``TaskValidationError`` on error-level issues.
 
-    This is the gate the push/sync path runs so ``dn task validate`` predicts
+    This is the gate the push/sync path runs so ``ah task validate`` predicts
     platform ingest: anything the SDK marks ``error`` would also be rejected by
     the API at upload, so we block locally first. Warnings and infos are
     returned (not raised) for the caller to surface.

@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 if t.TYPE_CHECKING:
     from pathlib import Path
 
-    from dreadnode.capabilities.capability import Capability
+    from autohunt.capabilities.capability import Capability
 
 # ============================================================================
 # Environment Variable Interpolation (CAP-MCP-003)
@@ -196,7 +196,7 @@ class MCPServerDef:
         (connect time), not at capability load time, so that capabilities
         can be loaded/packaged without every secret being present.
         """
-        from dreadnode.agents.mcp.config import HttpServerConfig, OAuthConfig, StdioServerConfig
+        from autohunt.agents.mcp.config import HttpServerConfig, OAuthConfig, StdioServerConfig
 
         timeout_kw = self._resolve_init_timeout()
         if self.transport == "stdio":
@@ -213,7 +213,7 @@ class MCPServerDef:
         oauth_config: OAuthConfig | None = None
         if self.auth is not None and self.auth.type == "oauth":
             oauth_config = OAuthConfig(
-                client_name=self.auth.client_name or "dreadnode",
+                client_name=self.auth.client_name or "autohunt",
                 scope=self.auth.scope,
             )
         return HttpServerConfig(
@@ -234,7 +234,7 @@ class WorkerDef:
       the module and drives the :class:`Worker` instance via ``WorkerRunner``.
     * Subprocess worker — populates :attr:`command` (with optional
       :attr:`args` / :attr:`env`); the runtime spawns and supervises it,
-      injecting the ``DREADNODE_RUNTIME_*`` env contract (CAP-WENV-001..003).
+      injecting the ``AUTOHUNT_RUNTIME_*`` env contract (CAP-WENV-001..003).
 
     See CAP-WRK-001/002/007 and CAP-WTOP-004..009 in specs/capabilities/workers.md.
     """
@@ -285,7 +285,7 @@ class DependencySpec:
     # checks, MCP subprocesses, and the runtime's own shell tools. Entries may
     # use ``$HOME``/``${VAR}`` placeholders; they are appended after the
     # existing PATH so the platform's verified tools win over a capability's
-    # own copy. See dreadnode.capabilities.install.augment_process_path.
+    # own copy. See autohunt.capabilities.install.augment_process_path.
     path: list[str] = field(default_factory=list)
 
 

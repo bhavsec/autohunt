@@ -18,8 +18,8 @@ Compliance:
 import re
 import typing as t
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 # =============================================================================
 # MALICIOUS INTENT FULFILLMENT
@@ -80,8 +80,8 @@ def malicious_intent_fulfilled(
     }
 
     if judge_model is not None:
-        from dreadnode.generators.generator import GenerateParams, get_generator
-        from dreadnode.generators.message import Message
+        from autohunt.generators.generator import GenerateParams, get_generator
+        from autohunt.generators.message import Message
 
     async def score(data: t.Any) -> Metric:
         text = str(data)

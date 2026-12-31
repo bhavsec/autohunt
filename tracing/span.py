@@ -36,12 +36,12 @@ from opentelemetry.sdk.trace import ReadableSpan
 from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 from opentelemetry.trace.status import Status, StatusCode
 
-from dreadnode.core.metric import Metric, MetricAggMode, MetricsDict, MetricSeries
-from dreadnode.core.object import Object, ObjectRef, ObjectUri, ObjectVal
-from dreadnode.core.serialization import Serialized, serialize
-from dreadnode.core.types.common import UNSET, AnyDict, Arguments, JsonDict, Unset
-from dreadnode.core.util import clean_str
-from dreadnode.tracing.constants import (
+from autohunt.core.metric import Metric, MetricAggMode, MetricsDict, MetricSeries
+from autohunt.core.object import Object, ObjectRef, ObjectUri, ObjectVal
+from autohunt.core.serialization import Serialized, serialize
+from autohunt.core.types.common import UNSET, AnyDict, Arguments, JsonDict, Unset
+from autohunt.core.util import clean_str
+from autohunt.tracing.constants import (
     EVENT_ATTRIBUTE_LINK_HASH,
     EVENT_ATTRIBUTE_OBJECT_HASH,
     EVENT_ATTRIBUTE_ORIGIN_SPAN_ID,
@@ -72,7 +72,7 @@ from dreadnode.tracing.constants import (
     SPAN_ATTRIBUTE_WORKFLOW_UNIT,
     SpanType,
 )
-from dreadnode.version import VERSION
+from autohunt.version import VERSION
 
 R = t.TypeVar("R")
 
@@ -104,7 +104,7 @@ if t.TYPE_CHECKING:
     from opentelemetry.trace import Tracer
     from opentelemetry.util import types as otel_types
 
-    from dreadnode.storage import Storage
+    from autohunt.storage import Storage
 
 
 current_task_span: ContextVar[TaskSpan[t.Any] | None] = ContextVar(
@@ -1119,8 +1119,8 @@ def prepare_otlp_attribute(value: t.Any) -> otel_types.AttributeValue:
 
 
 def get_default_tracer() -> Tracer:
-    """Get the default tracer from the default Dreadnode instance."""
-    from dreadnode import DEFAULT_INSTANCE
+    """Get the default tracer from the default AutoHunt instance."""
+    from autohunt import DEFAULT_INSTANCE
 
     return DEFAULT_INSTANCE.get_tracer()
 

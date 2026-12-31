@@ -11,11 +11,11 @@ from uuid import uuid4
 import httpx
 from loguru import logger
 
-from dreadnode.agents.tools import FunctionDefinition, ToolDefinition
-from dreadnode.app.model_catalog import infer_provider, load_gateway_model_info, resolve_model_info
-from dreadnode.core.tls import create_platform_ssl_context
-from dreadnode.generators.exceptions import GeneratorWarning, ProcessingError
-from dreadnode.generators.generator.base import (
+from autohunt.agents.tools import FunctionDefinition, ToolDefinition
+from autohunt.app.model_catalog import infer_provider, load_gateway_model_info, resolve_model_info
+from autohunt.core.tls import create_platform_ssl_context
+from autohunt.generators.exceptions import GeneratorWarning, ProcessingError
+from autohunt.generators.generator.base import (
     Fixup,
     GeneratedMessage,
     GeneratedText,
@@ -26,7 +26,7 @@ from dreadnode.generators.generator.base import (
     trace_str,
     with_fixups,
 )
-from dreadnode.generators.message import (
+from autohunt.generators.message import (
     CompatibilityFlag,
     ContentAudioInput,
     ContentImageUrl,
@@ -105,7 +105,7 @@ async def _consume_platform_stream(
 ) -> t.Any:
     import litellm
 
-    import dreadnode
+    import autohunt
 
     last_exc: BaseException | None = None
     for attempt in range(1, _MAX_STREAM_ATTEMPTS + 1):
@@ -114,13 +114,13 @@ async def _consume_platform_stream(
         outcome = "failed"
         cancelled = False
 
-        with dreadnode.span(
+        with autohunt.span(
             "platform_proxy_generation",
             tags=["llm", "platform_proxy"],
             attributes={
-                "dreadnode.inference.call_id": call_id,
-                "dreadnode.inference.model": model,
-                "dreadnode.inference.attempt": attempt,
+                "autohunt.inference.call_id": call_id,
+                "autohunt.inference.model": model,
+                "autohunt.inference.attempt": attempt,
             },
         ) as span:
             try:
@@ -142,7 +142,7 @@ async def _consume_platform_stream(
                 retryable = _is_transient_stream_drop(exc) and attempt < _MAX_STREAM_ATTEMPTS
                 outcome = "retrying" if retryable else "failed"
                 if retryable:
-                    span.set_attribute("dreadnode.inference.retry_reason", type(exc).__name__)
+                    span.set_attribute("autohunt.inference.retry_reason", type(exc).__name__)
                 else:
                     raise
             else:
@@ -158,13 +158,13 @@ async def _consume_platform_stream(
                 time_to_first_chunk_ms = (
                     (first_chunk_at - started_at) * 1000 if first_chunk_at is not None else -1.0
                 )
-                span.set_attribute("dreadnode.inference.duration_ms", duration_ms)
+                span.set_attribute("autohunt.inference.duration_ms", duration_ms)
                 span.set_attribute(
-                    "dreadnode.inference.time_to_first_chunk_ms",
+                    "autohunt.inference.time_to_first_chunk_ms",
                     time_to_first_chunk_ms,
                 )
-                span.set_attribute("dreadnode.inference.outcome", outcome)
-                span.set_attribute("dreadnode.inference.cancelled", cancelled)
+                span.set_attribute("autohunt.inference.outcome", outcome)
+                span.set_attribute("autohunt.inference.cancelled", cancelled)
                 logger.info(
                     "Platform inference | call_id={} | model={} | duration_ms={:.0f} | "
                     "time_to_first_chunk_ms={:.0f} | outcome={} | attempt={} | cancelled={}",
@@ -406,7 +406,7 @@ class AnthropicToolResultFixup(Fixup):
     # This is the reactive net for the whole generator layer (any caller,
     # keyed off the 400). The Agent path additionally repairs the same shape
     # proactively at the provider boundary via
-    # ``dreadnode.agents.sanitize.sanitize_orphan_tool_messages`` (ENG-7343),
+    # ``autohunt.agents.sanitize.sanitize_orphan_tool_messages`` (ENG-7343),
     # which *synthesizes* a placeholder result rather than stripping the call.
     # Keep the two strategies aligned when changing orphan handling.
 
@@ -695,8 +695,8 @@ def _anthropic_adaptive_thinking_params(
         return None
 
     # Strip our proxy prefix so LiteLLM's model-name detection matches (it keys off
-    # "claude-opus-4-8" etc. and does not recognize the "dn/" route prefix).
-    lookup = model.removeprefix("dn/")
+    # "claude-opus-4-8" etc. and does not recognize the "ah/" route prefix).
+    lookup = model.removeprefix("ah/")
 
     try:
         from litellm.llms.anthropic.chat.transformation import (
@@ -775,9 +775,9 @@ class LiteLLMGenerator(Generator):
 
         We always try ``self.model`` verbatim first — the routing-meaningful
         name. As a *narrow* fallback, when this generator is configured for
-        Dreadnode's litellm-proxy route (``custom_llm_provider="litellm_proxy"``
+        AutoHunt's litellm-proxy route (``custom_llm_provider="litellm_proxy"``
         in extra params, set by ``model_resolution.build_turn_generator``),
-        the leading segment is a Dreadnode-internal alias (e.g. ``dn/...``)
+        the leading segment is a AutoHunt-internal alias (e.g. ``ah/...``)
         that hides the underlying model from litellm's tables. In *that*
         case only, also try the suffix once. We never strip prefixes for
         unrouted models — ``bedrock/``, ``azure/``, ``openrouter/``, etc.
@@ -806,7 +806,7 @@ class LiteLLMGenerator(Generator):
             await load_gateway_model_info(api_base=api_base, api_key=self.api_key)
 
     def _gateway_capability(self, name: str) -> bool | None:
-        """What the Dreadnode gateway says about ``name`` for this model.
+        """What the AutoHunt gateway says about ``name`` for this model.
 
         ``None`` when this generator isn't routed through a gateway, or the
         gateway can't be reached, or it has no opinion — callers then fall back
@@ -826,7 +826,7 @@ class LiteLLMGenerator(Generator):
     async def supports_function_calling(self) -> bool | None:
         import litellm.utils
 
-        import dreadnode as dn
+        import autohunt as ah
 
         await self._load_gateway_model_info()
 
@@ -848,7 +848,7 @@ class LiteLLMGenerator(Generator):
 
         # Otherwise we'll run a small check to see if we can
 
-        with dn.span(f"Checking '{self.model}' for function calling support") as span:
+        with ah.span(f"Checking '{self.model}' for function calling support") as span:
             try:
                 generated = await self.generate_messages(
                     [[Message(role="user", content="Call the test function")]],

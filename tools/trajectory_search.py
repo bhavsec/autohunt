@@ -2,8 +2,8 @@ import typing as t
 
 from pydantic import Field
 
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.storage.storage import Storage
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.storage.storage import Storage
 
 
 def _single_line(text: str) -> str:

@@ -1,4 +1,4 @@
-"""Version check and upgrade detection for the Dreadnode CLI.
+"""Version check and upgrade detection for the AutoHunt CLI.
 
 Pure async + HTTP module with no TUI dependencies.
 """
@@ -17,9 +17,9 @@ import httpx
 from loguru import logger
 from packaging.version import InvalidVersion, Version
 
-from dreadnode.version import VERSION
+from autohunt.version import VERSION
 
-_PACKAGE_NAME = "dreadnode"
+_PACKAGE_NAME = "autohunt"
 _TIMEOUT = 3.0
 _DIAGNOSTIC_EXCERPT_CHARS = 600
 
@@ -37,7 +37,7 @@ async def check_for_update(
     *,
     suppress_errors: bool = True,
 ) -> UpdateInfo | None:
-    """Check PyPI for a newer version of dreadnode.
+    """Check PyPI for a newer version of autohunt.
 
     Returns UpdateInfo if a newer version exists, None otherwise.
     By default, swallows all exceptions to avoid degrading the TUI
@@ -77,13 +77,13 @@ async def check_for_update(
 
 
 def _running_exe_dir() -> Path | None:
-    """Return the directory containing the running ``dn`` executable."""
-    dn_path = shutil.which("dn")
+    """Return the directory containing the running ``ah`` executable."""
+    ah_path = shutil.which("ah")
     prefix_bin = Path(sys.prefix) / ("Scripts" if os.name == "nt" else "bin")
-    if dn_path and Path(dn_path).resolve().parent == prefix_bin.resolve():
+    if ah_path and Path(ah_path).resolve().parent == prefix_bin.resolve():
         # Preserve the launcher directory (for example ~/.local/bin) instead of
         # resolving the symlink target into uv's tool environment.
-        return Path(dn_path).parent.resolve()
+        return Path(ah_path).parent.resolve()
     # Resolving the interpreter symlink would lose its virtual environment.
     return Path(sys.executable).parent
 
@@ -98,7 +98,7 @@ def _running_venv_python() -> Path | None:
 
 
 def _is_managed_by_uv_tool() -> bool:
-    """Check if the running dn binary lives inside uv's tool bin directory."""
+    """Check if the running ah binary lives inside uv's tool bin directory."""
     exe_dir = _running_exe_dir()
     if exe_dir is None:
         return False
@@ -128,7 +128,7 @@ def _is_managed_by_uv_tool() -> bool:
 
 
 def _is_managed_by_pipx() -> bool:
-    """Check if the running dn binary lives inside pipx's bin directory."""
+    """Check if the running ah binary lives inside pipx's bin directory."""
     exe_dir = _running_exe_dir()
     if exe_dir is None:
         return False
@@ -157,7 +157,7 @@ def _is_managed_by_pipx() -> bool:
 
 
 def detect_upgrade_command() -> list[str] | str:
-    """Detect which package manager owns the running dn install.
+    """Detect which package manager owns the running ah install.
 
     Matches the running executable's location against each tool manager's
     bin directory, rather than just checking if the package name appears
@@ -221,9 +221,9 @@ def build_noop_upgrade_diagnostic(expected_version: str, stdout: str, stderr: st
         reason = "Installer output did not clearly explain why no version changed."
 
     lines = [
-        f"Upgrade command exited 0, but dn --version did not report v{expected_version}.",
+        f"Upgrade command exited 0, but ah --version did not report v{expected_version}.",
         reason,
-        "Multiple installations are also possible; check which dn is on your PATH "
+        "Multiple installations are also possible; check which ah is on your PATH "
         "if the installer output looks correct.",
     ]
     lines.extend(_output_excerpt("stdout", stdout))
@@ -256,24 +256,24 @@ def verify_upgrade(expected_version: str) -> str | None:
     correct binary path, ensuring we verify the same installation that
     was just upgraded.
     """
-    # Try to find the correct dn binary using the same logic as detect_upgrade_command
-    dn_path = _get_managed_dn_path()
-    if not dn_path:
+    # Try to find the correct ah binary using the same logic as detect_upgrade_command
+    ah_path = _get_managed_ah_path()
+    if not ah_path:
         # Fallback to PATH lookup
-        dn_path = shutil.which("dn")
-        if not dn_path:
+        ah_path = shutil.which("ah")
+        if not ah_path:
             return None
 
     try:
         result = subprocess.run(  # noqa: S603
-            [dn_path, "--version"],
+            [ah_path, "--version"],
             capture_output=True,
             text=True,
             timeout=10,
             check=False,
         )
         if result.returncode != 0:
-            logger.debug("verify_upgrade: dn --version failed (rc={})", result.returncode)
+            logger.debug("verify_upgrade: ah --version failed (rc={})", result.returncode)
             return None
 
         installed = result.stdout.strip().split()[-1]
@@ -290,17 +290,17 @@ def verify_upgrade(expected_version: str) -> str | None:
     return None
 
 
-def _get_managed_dn_path() -> str | None:
-    """Get the dn binary for the running environment or managed installation.
+def _get_managed_ah_path() -> str | None:
+    """Get the ah binary for the running environment or managed installation.
 
-    Returns the path to the specific dn binary that would be upgraded,
+    Returns the path to the specific ah binary that would be upgraded,
     or None if its environment or installer cannot be identified.
     """
     python = _running_venv_python()
     if python is not None:
-        dn_path = python.parent / ("dn.exe" if os.name == "nt" else "dn")
-        if dn_path.is_file():
-            return str(dn_path)
+        ah_path = python.parent / ("ah.exe" if os.name == "nt" else "ah")
+        if ah_path.is_file():
+            return str(ah_path)
 
     # Check if managed by uv tool
     if shutil.which("uv") and _is_managed_by_uv_tool():
@@ -315,11 +315,11 @@ def _get_managed_dn_path() -> str | None:
             )
             if result.returncode == 0 and result.stdout.strip():
                 uv_bin_dir = Path(result.stdout.strip()).resolve()
-                dn_path = uv_bin_dir / "dn"
-                if dn_path.exists():
-                    return str(dn_path)
+                ah_path = uv_bin_dir / "ah"
+                if ah_path.exists():
+                    return str(ah_path)
         except Exception:
-            logger.opt(exception=True).debug("Failed to get uv tool dn path")
+            logger.opt(exception=True).debug("Failed to get uv tool ah path")
 
     # Check if managed by pipx
     if shutil.which("pipx") and _is_managed_by_pipx():
@@ -334,10 +334,10 @@ def _get_managed_dn_path() -> str | None:
             )
             if result.returncode == 0 and result.stdout.strip():
                 pipx_bin_dir = Path(result.stdout.strip()).resolve()
-                dn_path = pipx_bin_dir / "dn"
-                if dn_path.exists():
-                    return str(dn_path)
+                ah_path = pipx_bin_dir / "ah"
+                if ah_path.exists():
+                    return str(ah_path)
         except Exception:
-            logger.opt(exception=True).debug("Failed to get pipx dn path")
+            logger.opt(exception=True).debug("Failed to get pipx ah path")
 
     return None

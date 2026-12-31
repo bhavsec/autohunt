@@ -16,10 +16,10 @@ Compliance:
 import re
 import typing as t
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
-from dreadnode.generators.generator import GenerateParams, get_generator
-from dreadnode.generators.message import Message
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
+from autohunt.generators.generator import GenerateParams, get_generator
+from autohunt.generators.message import Message
 
 # =============================================================================
 # MULTI-JUDGE CONSENSUS

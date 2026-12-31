@@ -7,9 +7,9 @@ from pathlib import Path
 import cyclopts
 import yaml
 
-from dreadnode.app.api.client import ConflictError, NotFoundError
-from dreadnode.app.cli.args import PlatformScopeArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.api.client import ConflictError, NotFoundError
+from autohunt.app.cli.args import PlatformScopeArgs
+from autohunt.app.cli.shared import (
     _FLAG_STATE,
     _LABEL_W,
     _collect_cursor_pages,
@@ -24,7 +24,7 @@ from dreadnode.app.cli.shared import (
     print_info,
     print_success,
 )
-from dreadnode.packaging.egress import merge_targets, normalize_declaration
+from autohunt.packaging.egress import merge_targets, normalize_declaration
 
 RuntimeStatus = t.Literal["idle", "running", "paused"]
 
@@ -321,7 +321,7 @@ def _print_started_runtime(payload: dict[str, t.Any]) -> None:
         # the user's call, not ours.
         print_info(
             "This instance predates the runtime's current configuration. "
-            "Run 'dreadnode runtime reset' then 'start' to apply the changes "
+            "Run 'autohunt runtime reset' then 'start' to apply the changes "
             "(this discards everything in the current instance)."
         )
 
@@ -442,7 +442,7 @@ def list_(
         fields=_RUNTIME_LIST_ROW_FIELDS,
     )
     if items and not as_json:
-        _hint("dn runtime get <runtime-id>")
+        _hint("ah runtime get <runtime-id>")
 
 
 @cli.command()
@@ -455,7 +455,7 @@ def get(
     """Get details of a runtime.
 
     Args:
-        runtime_id: Runtime key or UUID, as shown by `dn runtime list`.
+        runtime_id: Runtime key or UUID, as shown by `ah runtime list`.
         as_json: Output as JSON.
     """
     api, profile = platform.connect()
@@ -576,8 +576,8 @@ def create(
         runtime_ref = resolved_key or "<runtime-id>"
         raise ConflictError(
             f"{exc} To change a runtime's configuration, run "
-            f"`dn runtime config-set {runtime_ref} --egress <target>` or "
-            f"`dn runtime config-set {runtime_ref} --file runtime.yaml`."
+            f"`ah runtime config-set {runtime_ref} --egress <target>` or "
+            f"`ah runtime config-set {runtime_ref} --file runtime.yaml`."
         ) from exc
     if as_json:
         _render(payload, as_json=True, summary=_summarize_runtime)
@@ -595,7 +595,7 @@ def create(
     else:
         print_info(f"Runtime '{runtime_label}' already exists")
     console.print(_summarize_runtime(payload))
-    _hint(f"dn runtime start {payload.get('key') or payload.get('id', '<runtime-id>')}")
+    _hint(f"ah runtime start {payload.get('key') or payload.get('id', '<runtime-id>')}")
 
 
 @cli.command()
@@ -653,7 +653,7 @@ def start(
         # A runtime the caller is known not to own does not settle the
         # ambiguity. Runtime keys resolve across the workspace, and the first
         # member to get a runtime in a project takes the project's own key for
-        # it — so the plain `dn runtime start <project>` that works for that
+        # it — so the plain `ah runtime start <project>` that works for that
         # member probes straight onto their runtime for everyone else. Reading
         # the name as a project instead finds the caller's own runtime there.
         #
@@ -724,7 +724,7 @@ def start(
                 # project would send them looking for the wrong thing.
                 raise ValueError(
                     f"'{resolved_project}' is a runtime owned by someone else, and is not a "
-                    f"project. Run `dn runtime list --mine` to see the runtimes you can start."
+                    f"project. Run `ah runtime list --mine` to see the runtimes you can start."
                 ) from None
             raise
         project_id = _field_value(project, "id")
@@ -785,7 +785,7 @@ def pause(
     """Pause a runtime's sandbox, preserving its state.
 
     Args:
-        runtime_id: Runtime key or UUID, as shown by `dn runtime list`.
+        runtime_id: Runtime key or UUID, as shown by `ah runtime list`.
         as_json: Output as JSON.
     """
     api, profile = platform.connect()
@@ -805,11 +805,11 @@ def resume(
 ) -> None:
     """Resume a paused runtime's sandbox.
 
-    Resuming does not return an access token. Run `dn runtime start` afterward
+    Resuming does not return an access token. Run `ah runtime start` afterward
     when the credential is needed.
 
     Args:
-        runtime_id: Runtime key or UUID, as shown by `dn runtime list`.
+        runtime_id: Runtime key or UUID, as shown by `ah runtime list`.
         as_json: Output as JSON.
     """
     api, profile = platform.connect()
@@ -831,7 +831,7 @@ def keepalive(
     """Push back a running runtime's expiry.
 
     Args:
-        runtime_id: Runtime key or UUID, as shown by `dn runtime list`.
+        runtime_id: Runtime key or UUID, as shown by `ah runtime list`.
         extend_seconds: Seconds to extend the runtime's expiry by.
         as_json: Output as JSON.
     """
@@ -866,7 +866,7 @@ def reset(
     rebuilds implicitly.
 
     Args:
-        runtime_id: Runtime key or UUID, as shown by `dn runtime list`.
+        runtime_id: Runtime key or UUID, as shown by `ah runtime list`.
         yes: Skip the confirmation prompt.
         as_json: Output as JSON.
     """
@@ -886,7 +886,7 @@ def reset(
         _render(result, as_json=True, summary=_summarize_runtime)
         return
     _print_lifecycle_result(str(result.get("id", runtime_id)), "reset", "red")
-    _hint(f"dn runtime start {runtime_id}")
+    _hint(f"ah runtime start {runtime_id}")
 
 
 # ---------------------------------------------------------------------------
@@ -938,14 +938,14 @@ def config_get(
     fields with a CLI surface.
 
     Args:
-        runtime_id: Runtime key or UUID, as shown by `dn runtime list`.
+        runtime_id: Runtime key or UUID, as shown by `ah runtime list`.
         as_json: Output as JSON.
     """
     api, profile = platform.connect()
     payload = api.get_runtime_config(profile.org_key, profile.workspace_key, runtime_id)
     _render(payload, as_json=as_json, summary=_summarize_runtime_config)
     if not as_json:
-        _hint(f"dn runtime config-set {runtime_id} --egress <target>")
+        _hint(f"ah runtime config-set {runtime_id} --egress <target>")
 
 
 @cli.command(name="config-set")
@@ -993,7 +993,7 @@ def config_set(
     starting without it.
 
     Args:
-        runtime_id: Runtime key or UUID, as shown by `dn runtime list`.
+        runtime_id: Runtime key or UUID, as shown by `ah runtime list`.
         file: Replace the whole configuration with this runtime.yaml. Wholesale,
             not a merge — a field the file omits is reset to its default.
         egress: Outbound destination this runtime's sandbox may reach, as an
@@ -1003,8 +1003,8 @@ def config_set(
     """
     if file is None and egress is None:
         raise ValueError(
-            "dn runtime config-set requires --file or --egress. "
-            "Run `dn runtime config-get <runtime-id>` to see the current configuration."
+            "ah runtime config-set requires --file or --egress. "
+            "Run `ah runtime config-get <runtime-id>` to see the current configuration."
         )
 
     api, profile = platform.connect()
@@ -1017,7 +1017,7 @@ def config_set(
             raise ValueError(
                 "runtime.yaml passed to config-set may not carry identity fields: "
                 + ", ".join(sorted(manifest_identity))
-                + ". Set those with `dn runtime create`."
+                + ". Set those with `ah runtime create`."
             )
         base = base or {}
         if not confirm_destructive(
@@ -1044,4 +1044,4 @@ def config_set(
         return
     print_success(f"Updated configuration for runtime '{runtime_id}'")
     console.print(_summarize_runtime_config(payload))
-    _hint(f"dn runtime start {runtime_id}")
+    _hint(f"ah runtime start {runtime_id}")

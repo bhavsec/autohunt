@@ -6,18 +6,18 @@ from uuid import uuid4
 
 from loguru import logger
 
-from dreadnode.app.api.client import AuthenticationError
-from dreadnode.app.client.transports import (
+from autohunt.app.api.client import AuthenticationError
+from autohunt.app.client.transports import (
     StreamingASGITransport,
     _RuntimeSocketProtocol,
     _WebsocketsRuntimeSocket,
 )
-from dreadnode.app.server.runtime_events import TERMINAL_TURN_KINDS
-from dreadnode.core.tls import cached_platform_ssl_context
+from autohunt.app.server.runtime_events import TERMINAL_TURN_KINDS
+from autohunt.core.tls import cached_platform_ssl_context
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.api.models import HumanInputResponse
-    from dreadnode.app.client.runtime_client import RuntimeClient
+    from autohunt.app.api.models import HumanInputResponse
+    from autohunt.app.client.runtime_client import RuntimeClient
 
 
 class _InteractiveCommandError(RuntimeError):

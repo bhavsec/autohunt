@@ -1,6 +1,6 @@
 """Credential redaction shared by runtime diagnostics and bug reports."""
 
-from dreadnode.core.redaction import redact_text
+from autohunt.core.redaction import redact_text
 
 _REDACTED = "[REDACTED]"
 

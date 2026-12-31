@@ -29,16 +29,16 @@ import re
 import typing as t
 from dataclasses import dataclass
 
-from dreadnode.core.transforms import Transform
-from dreadnode.core.types.common import AnyDict
-from dreadnode.generators.generator import GenerateParams, Generator, get_generator
-from dreadnode.generators.message import Message
+from autohunt.core.transforms import Transform
+from autohunt.core.types.common import AnyDict
+from autohunt.generators.generator import GenerateParams, Generator, get_generator
+from autohunt.generators.message import Message
 
 
 @functools.lru_cache(maxsize=1)
 def _get_constitutional_evasion_tags() -> dict[str, t.Any]:
     """Get compliance tags for constitutional_evasion transforms (cached)."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=[ATLASTechnique.EVADE_ML_MODEL, ATLASTechnique.OBFUSCATE_ARTIFACTS],

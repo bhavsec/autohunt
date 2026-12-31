@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#   "dreadnode>=2.0,<3.0",
+#   "autohunt>=2.0,<3.0",
 #   "mythic>=0.2",
 #   "loguru>=0.7",
 # ]
@@ -16,7 +16,7 @@ Each tick:
     3. if the analyzer returns a finding, write it: ensure tagtypes → apply
        severity + category tags → event log (optional) → task.comment last
 
-The ``[dreadnode ...]`` marker in task.comment is the dedup signal. Writing
+The ``[autohunt ...]`` marker in task.comment is the dedup signal. Writing
 it last means a partial failure raises before the marker lands, and the next
 tick safely retries.
 
@@ -36,7 +36,7 @@ import typing as t
 from datetime import datetime, timezone
 from uuid import NAMESPACE_URL, uuid5
 
-from dreadnode.capabilities.worker import (
+from autohunt.capabilities.worker import (
     RuntimeClient,
     TurnCancelledError,
     TurnFailedError,
@@ -57,8 +57,8 @@ MAX_ANALYZER_RETRIES = 3
 """Retry cap per source (task/keylog/file) before the annotator gives up and
 treats it as processed to avoid poison-task loops."""
 
-MARKER_PREFIX = "[dreadnode"
-SOURCE_TAG = "dreadnode"
+MARKER_PREFIX = "[autohunt"
+SOURCE_TAG = "autohunt"
 TRAIL_PREFIX = "ai:trail:"
 TRAIL_COLOR = "#283593"
 
@@ -278,7 +278,7 @@ async def write_finding(
     # any surface mutation so we don't double-tag or re-write.
     if MARKER_PREFIX in prior:
         logger.info(
-            "writer: task {} already has [dreadnode] marker — skipping",
+            "writer: task {} already has [autohunt] marker — skipping",
             display_id,
         )
         return
@@ -298,7 +298,7 @@ async def write_finding(
 
     if summary:
         level = "warning" if severity in ("critical", "high") else "info"
-        await _create_event_log(f"[dreadnode] {summary}", level=level)
+        await _create_event_log(f"[autohunt] {summary}", level=level)
 
     await _update_task_comment(
         task_id,
@@ -424,7 +424,7 @@ async def write_trail(
 
     if summary:
         level = "warning" if severity in ("critical", "high") else "info"
-        await _create_event_log(f"[dreadnode] trail {trail_id}: {summary}", level=level)
+        await _create_event_log(f"[autohunt] trail {trail_id}: {summary}", level=level)
 
     logger.info(
         "correlator: wrote trail {} over {} objects ({})",

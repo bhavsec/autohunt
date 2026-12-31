@@ -1,15 +1,15 @@
 import importlib
 import typing as t
 
-from dreadnode.core.types.base import DataType, WithMeta
-from dreadnode.core.types.object_3d import Object3D
-from dreadnode.core.types.text import Code, Markdown, Text
+from autohunt.core.types.base import DataType, WithMeta
+from autohunt.core.types.object_3d import Object3D
+from autohunt.core.types.text import Code, Markdown, Text
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.types.audio import Audio
-    from dreadnode.core.types.image import Image
-    from dreadnode.core.types.table import Table
-    from dreadnode.core.types.video import Video
+    from autohunt.core.types.audio import Audio
+    from autohunt.core.types.image import Image
+    from autohunt.core.types.table import Table
+    from autohunt.core.types.video import Video
 
 __all__ = [
     "Audio",
@@ -26,10 +26,10 @@ __all__ = [
 
 __lazy_submodules__: list[str] = []
 __lazy_components__: dict[str, str] = {
-    "Audio": "dreadnode.core.types.audio",
-    "Image": "dreadnode.core.types.image",
-    "Table": "dreadnode.core.types.table",
-    "Video": "dreadnode.core.types.video",
+    "Audio": "autohunt.core.types.audio",
+    "Image": "autohunt.core.types.image",
+    "Table": "autohunt.core.types.table",
+    "Video": "autohunt.core.types.video",
 }
 
 

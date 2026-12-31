@@ -31,7 +31,7 @@ curl --request GET \
 
 Return a presigned download/preview URL for a trace artifact.
 
-The `oid` must be referenced by `dreadnode.artifacts` on a span of the
+The `oid` must be referenced by `autohunt.artifacts` on a span of the
 trace; cross-workspace/org probing resolves to 404. Pass `download=true`
 to force an attachment disposition instead of inline preview.
 

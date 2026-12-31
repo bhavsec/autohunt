@@ -62,8 +62,8 @@ from textual.coordinate import Coordinate
 from textual.screen import Screen
 from textual.widgets import DataTable, Static
 
-from dreadnode.app.client.models import SessionInfo
-from dreadnode.app.tui.screens.base import (
+from autohunt.app.client.models import SessionInfo
+from autohunt.app.tui.screens.base import (
     _bind_status_bar_to_app,
     handle_search_input_key,
     handle_search_input_paste,
@@ -71,7 +71,7 @@ from dreadnode.app.tui.screens.base import (
     render_screen_header,
     render_search_bar,
 )
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.theme import (
     ACCENT,
     ERROR,
     FG,
@@ -80,19 +80,19 @@ from dreadnode.app.tui.theme import (
     FG_SUBTLE,
     WARNING,
 )
-from dreadnode.app.tui.turn_state_phase import (
+from autohunt.app.tui.turn_state_phase import (
     TurnStatePhase,
     is_running_phase,
 )
-from dreadnode.app.tui.widgets.confirm_modal import ConfirmModal
-from dreadnode.app.tui.widgets.status_bar import StatusBar
+from autohunt.app.tui.widgets.confirm_modal import ConfirmModal
+from autohunt.app.tui.widgets.status_bar import StatusBar
 
 if t.TYPE_CHECKING:
     from textual.app import ComposeResult
     from textual.events import Key, Paste
 
-    from dreadnode.app.client.runtime_client import RuntimeClient
-    from dreadnode.app.tui.app import SessionRecord
+    from autohunt.app.client.runtime_client import RuntimeClient
+    from autohunt.app.tui.app import SessionRecord
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -706,7 +706,7 @@ class SessionPickerScreen(Screen[str | None]):
         """Open the focused row in the web UI ``/agents/sessions`` view.
 
         Reuses the same deep-link pattern the report tool uses (see
-        ``DreadnodeTextualApp._build_app_url`` / ``report_url``). Falls
+        ``AutoHuntTextualApp._build_app_url`` / ``report_url``). Falls
         back to a notify toast when no platform context is available
         (unauthenticated, local-only, missing org/workspace).
         """

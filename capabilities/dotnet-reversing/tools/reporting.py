@@ -1,6 +1,6 @@
-"""Reporting tools for logging findings, credentials, and PoCs to Dreadnode.
+"""Reporting tools for logging findings, credentials, and PoCs to AutoHunt.
 
-These tools integrate with the Dreadnode tracing system to persist analysis
+These tools integrate with the AutoHunt tracing system to persist analysis
 results as metrics, outputs, and artifacts for tracking across runs.
 """
 
@@ -10,9 +10,9 @@ import typing as t
 import uuid
 from pathlib import Path
 
-import dreadnode as dn
-from dreadnode.agents.tools import tool
-from dreadnode.core.types import Markdown
+import autohunt as ah
+from autohunt.agents.tools import tool
+from autohunt.core.types import Markdown
 
 REPORTS_DIR = Path.home() / "workspace" / "reports"
 
@@ -28,11 +28,11 @@ def finish_task(
     the final outcome. The summary should include key findings, vulnerabilities
     discovered, and any recommendations.
     """
-    dn.log_metric("task_success", float(success))
+    ah.log_metric("task_success", float(success))
     if success:
-        dn.tag("success")
+        ah.tag("success")
 
-    dn.log_output("task_summary", Markdown(markdown_summary))
+    ah.log_output("task_summary", Markdown(markdown_summary))
 
     status = "successfully" if success else "with errors"
     return f"Task marked as completed {status}. Summary logged."
@@ -56,14 +56,14 @@ def report_auth(
     file_path = output_dir / f"{uuid.uuid4().hex[:8]}.md"
     file_path.write_text(auth_material, encoding="utf-8")
 
-    dn.log_output(
+    ah.log_output(
         "auth_material",
         Markdown(f"### Auth material in {file_path}\n\n{auth_material}"),
     )
-    dn.log_metric("auth_material", 1, aggregation="count")
-    dn.log_param("auth_material", auth_material)
-    dn.tag("creds")
-    dn.log_artifact(file_path)
+    ah.log_metric("auth_material", 1, aggregation="count")
+    ah.log_param("auth_material", auth_material)
+    ah.tag("creds")
+    ah.log_artifact(file_path)
 
     return f"Auth material reported and saved to {file_path}"
 
@@ -92,14 +92,14 @@ def report_finding(
             f"Invalid criticality '{criticality}'. Allowed values: {allowed_values}"
         )
 
-    dn.log_output(
+    ah.log_output(
         "finding",
         Markdown(
             f"### Finding in {file} - {method}\n\n**Criticality:** {normalized_criticality}\n\n{content}"
         ),
     )
-    dn.log_metric("num_reports", 1, aggregation="count")
-    dn.tag(normalized_criticality)
+    ah.log_metric("num_reports", 1, aggregation="count")
+    ah.tag(normalized_criticality)
 
     return f"Finding reported: {method} in {file} [{normalized_criticality}]"
 
@@ -119,9 +119,9 @@ def report_poc(
     file_path = output_dir / f"{uuid.uuid4().hex[:8]}.md"
     file_path.write_text(poc, encoding="utf-8")
 
-    dn.log_output("poc", Markdown(poc))
-    dn.tag("poc")
-    dn.log_metric("num_pocs", 1, aggregation="count")
-    dn.log_artifact(file_path)
+    ah.log_output("poc", Markdown(poc))
+    ah.tag("poc")
+    ah.log_metric("num_pocs", 1, aggregation="count")
+    ah.log_artifact(file_path)
 
     return f"PoC saved to {file_path}"

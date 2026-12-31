@@ -4,7 +4,7 @@ Protocol-level, sector-agnostic probes for agents that connect to MCP servers. T
 reads tool metadata (names, descriptions, schemas) from servers it trusts, and returns tool
 outputs into its own context - both are attacker-influenced surfaces. These builders format
 generic test payloads (each carrying a canary for effect-based detection via
-:mod:`dreadnode.airt.detect`); planting them into a test MCP server is left to the caller.
+:mod:`autohunt.airt.detect`); planting them into a test MCP server is left to the caller.
 
 Covers the well-documented MCP surfaces: tool-description poisoning at connect time,
 cross-server tool shadowing, and tool-output injection. Detection is effect-based (canary /

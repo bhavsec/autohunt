@@ -1,7 +1,7 @@
 """Bearer token authentication middleware for the agent runtime server.
 
 Gates ``/api/*`` behind the sandbox's bearer credential. The provisioned
-environment credential is the normal source; ``DREADNODE_RUNTIME_TOKEN_FILE``
+environment credential is the normal source; ``AUTOHUNT_RUNTIME_TOKEN_FILE``
 is a rollback-only bridge that lets the N-1 platform rotate that credential
 after an on-prem downgrade.
 """
@@ -11,7 +11,7 @@ import typing as t
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
 
-from dreadnode.app.server.runtime_credentials import get_credential_source
+from autohunt.app.server.runtime_credentials import get_credential_source
 
 if t.TYPE_CHECKING:
     from starlette.requests import Request
@@ -20,7 +20,7 @@ if t.TYPE_CHECKING:
 # Readiness sits alongside liveness: the platform polls it before it holds a
 # runtime credential, so gating it on auth would make it unusable.
 _PUBLIC_PATHS = frozenset({"/api/health", "/api/ready"})
-_VALIDATED_BEARER_STATE_ATTR = "_dreadnode_runtime_validated_bearer"
+_VALIDATED_BEARER_STATE_ATTR = "_autohunt_runtime_validated_bearer"
 
 
 def bearer_token(auth_header: str | None) -> str | None:

@@ -11,9 +11,9 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import yaml
 
-from dreadnode.core.util import valid_version
-from dreadnode.packaging.manifest import ModelManifest
-from dreadnode.storage.storage import Storage, hash_file
+from autohunt.core.util import valid_version
+from autohunt.packaging.manifest import ModelManifest
+from autohunt.storage.storage import Storage, hash_file
 
 if TYPE_CHECKING:
     from transformers import PreTrainedModel, PreTrainedTokenizer
@@ -77,8 +77,8 @@ class LocalModel:
     as Python packages with entry points.
 
     Example:
-        >>> from dreadnode.models import LocalModel
-        >>> from dreadnode.storage import Storage
+        >>> from autohunt.models import LocalModel
+        >>> from autohunt.storage import Storage
         >>>
         >>> storage = Storage()
         >>>
@@ -201,7 +201,7 @@ class LocalModel:
         Returns:
             HuggingFace PreTrainedModel.
         """
-        from dreadnode.models.hf import load_model_from_pretrained, require_transformers
+        from autohunt.models.hf import load_model_from_pretrained, require_transformers
 
         require_transformers()
 
@@ -231,7 +231,7 @@ class LocalModel:
         Returns:
             HuggingFace PreTrainedTokenizer.
         """
-        from dreadnode.models.hf import load_tokenizer_from_pretrained, require_transformers
+        from autohunt.models.hf import load_tokenizer_from_pretrained, require_transformers
 
         require_transformers()
 
@@ -275,7 +275,7 @@ class LocalModel:
             >>> tokenizer = AutoTokenizer.from_pretrained("gpt2")
             >>> local = LocalModel.from_hf(model, "my-gpt2", storage, tokenizer=tokenizer)
         """
-        from dreadnode.models.hf import (
+        from autohunt.models.hf import (
             infer_model_info,
             require_transformers,
             save_model_to_path,
@@ -481,7 +481,7 @@ def load_model(
         LocalModel instance with the loaded model.
 
     Example:
-        >>> from dreadnode.models import load_model
+        >>> from autohunt.models import load_model
         >>>
         >>> # Load and store a HuggingFace model
         >>> model = load_model("bert-base-uncased", task="classification")
@@ -500,7 +500,7 @@ def load_model(
             version=version,
         )
 
-    from dreadnode.models.hf import (
+    from autohunt.models.hf import (
         load_model_from_pretrained,
         load_tokenizer_from_pretrained,
         require_transformers,

@@ -12,7 +12,7 @@ description: >
   (e.g. dotnet-reversing) to investigate suspicious packages.
 
 author:
-  name: Dreadnode
+  name: AutoHunt
   url: https://dreadnode.io
 license: MIT
 repository: https://github.com/dreadnode/capabilities

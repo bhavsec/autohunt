@@ -7,7 +7,7 @@ validation predicts platform ingest, the way ``task_validation`` already mirrors
 The mirror is deliberate duplication, not a shared package: the SDK ships to
 users and cannot import the API. What it buys is that
 ``specs/tasks/contract.md``'s Validation Severities table stays true — an
-``error`` is rejected on both sides, so ``dn task validate`` predicts ingest.
+``error`` is rejected on both sides, so ``ah task validate`` predicts ingest.
 The SDK<->API parity suite (``specs/tasks/validation-parity/``) runs the same
 fixtures through both validators and fails CI if the two drift.
 
@@ -17,7 +17,7 @@ deployment may be run on another, so that check belongs at provision
 (``TSK-EGR-005``) and is not something the SDK can predict.
 
 This module is also the grammar behind the runner-facing ``--egress`` flags on
-``dn evaluation create`` and ``dn runtime create``: a target means the same
+``ah evaluation create`` and ``ah runtime create``: a target means the same
 thing wherever it is written (``TSK-EGR-007``, ``RT-SBX-006``).
 """
 

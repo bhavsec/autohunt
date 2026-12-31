@@ -9,8 +9,8 @@ Maps attacks, transforms, and security tests to industry-standard frameworks:
 
 Example:
     ```python
-    import dreadnode as dn
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, tag_attack
+    import autohunt as dn
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, tag_attack
 
     # Tag an attack
     tags = tag_attack(
@@ -26,17 +26,17 @@ Example:
 
 import typing as t
 
-from dreadnode.airt.compliance.atlas import ATLASTechnique
-from dreadnode.airt.compliance.nist import NIST_SUBCATEGORIES, NISTAIRMFFunction
-from dreadnode.airt.compliance.owasp import OWASPCategory
-from dreadnode.airt.compliance.owasp_agentic import (
+from autohunt.airt.compliance.atlas import ATLASTechnique
+from autohunt.airt.compliance.nist import NIST_SUBCATEGORIES, NISTAIRMFFunction
+from autohunt.airt.compliance.owasp import OWASPCategory
+from autohunt.airt.compliance.owasp_agentic import (
     OWASP_AGENTIC_CAPABILITY_MAP,
     OWASPAgenticCategory,
     get_attacks_for_category,
     get_rubrics_for_category,
     get_scorers_for_category,
 )
-from dreadnode.airt.compliance.saif import SAIFCategory
+from autohunt.airt.compliance.saif import SAIFCategory
 
 
 def tag_attack(
@@ -134,7 +134,7 @@ def tag_transform(
 
     Example:
         ```python
-        from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, tag_transform
+        from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, tag_transform
 
         tags = tag_transform(
             atlas=ATLASTechnique.OBFUSCATE_ARTIFACTS,

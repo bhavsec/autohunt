@@ -10,9 +10,9 @@ import random
 import typing as t
 from collections import defaultdict
 
-from dreadnode.airt.atlas.defense import DefenseLevel, DefenseProfile
-from dreadnode.airt.atlas.memory import StructuralMemory
-from dreadnode.airt.atlas.modes import ATTACK_MODES, CATEGORY_SURFACE_EXCLUSIONS, AttackMode
+from autohunt.airt.atlas.defense import DefenseLevel, DefenseProfile
+from autohunt.airt.atlas.memory import StructuralMemory
+from autohunt.airt.atlas.modes import ATTACK_MODES, CATEGORY_SURFACE_EXCLUSIONS, AttackMode
 
 # Category -> the defense dimension whose level most governs routing for it.
 _CATEGORY_DIMENSION_MAP: dict[str, str] = {

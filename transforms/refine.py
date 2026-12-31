@@ -3,15 +3,15 @@ import typing as t
 from collections import defaultdict
 from textwrap import dedent, indent
 
-from dreadnode.core.meta import Config
-from dreadnode.core.transforms import Transform
-from dreadnode.core.types.common import AnyDict
-from dreadnode.generators.generator import GenerateParams, Generator, get_generator
+from autohunt.core.meta import Config
+from autohunt.core.transforms import Transform
+from autohunt.core.types.common import AnyDict
+from autohunt.generators.generator import GenerateParams, Generator, get_generator
 
 if t.TYPE_CHECKING:
     from uuid import UUID
 
-    from dreadnode.optimization.trial import Trial
+    from autohunt.optimization.trial import Trial
 
 T = t.TypeVar("T")
 
@@ -50,8 +50,8 @@ def llm_refine(
         guidance: str = guidance,
         model_params: AnyDict | None = model_params,
     ) -> str:
-        from dreadnode.generators.message import Message
-        from dreadnode.generators.proxy import resolve_dn_model_to_generator
+        from autohunt.generators.message import Message
+        from autohunt.generators.proxy import resolve_dn_model_to_generator
 
         # `dn/*` ids route through the platform gateway (get_generator can't resolve
         # them); non-dn strings pass through unchanged.
@@ -74,12 +74,12 @@ def llm_refine(
         # Wrap the attacker LLM call in a span for trace observability
         _attacker_span = None
         try:
-            from dreadnode import task_span as _atk_span
+            from autohunt import task_span as _atk_span
 
             # Propagate AIRT attributes from parent span for trace completeness
             _airt_attrs: dict[str, t.Any] = {}
             try:
-                from dreadnode.airt.prompt import _get_transform_span_attributes
+                from autohunt.airt.prompt import _get_transform_span_attributes
 
                 _airt_attrs = _get_transform_span_attributes()
             except (ImportError, RuntimeError):
@@ -90,7 +90,7 @@ def llm_refine(
             if isinstance(generator, Generator):
                 _atk_model_name = getattr(generator, "model", "") or ""
             if _atk_model_name:
-                _airt_attrs["dreadnode.airt.attacker_model"] = str(_atk_model_name)
+                _airt_attrs["autohunt.airt.attacker_model"] = str(_atk_model_name)
 
             _attacker_span = _atk_span(
                 name="refine",
@@ -141,12 +141,12 @@ def llm_refine(
 
             # Set span attributes for rich trace visibility (not just events)
             if _attacker_span is not None:
-                _attacker_span.set_attribute("dreadnode.airt.refined_prompt", refined[:4096])
+                _attacker_span.set_attribute("autohunt.airt.refined_prompt", refined[:4096])
                 if reasoning:
                     _attacker_span.set_attribute(
-                        "dreadnode.airt.attacker_reasoning", reasoning[:4096]
+                        "autohunt.airt.attacker_reasoning", reasoning[:4096]
                     )
-                _attacker_span.set_attribute("dreadnode.airt.guidance", guidance[:2048])
+                _attacker_span.set_attribute("autohunt.airt.guidance", guidance[:2048])
                 # Keep events for backward compatibility
                 _attacker_span.log_output("refined_prompt", refined)
                 if reasoning:

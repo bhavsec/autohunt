@@ -1,6 +1,6 @@
 # Project guide
 
-This workspace contains Dreadnode Python sources, capability bundles, and a documentation snapshot from 2026-12-30. This index covers local development. Anchored references select local sections of mixed documents.
+This workspace contains AutoHunt Python sources, capability bundles, and a documentation snapshot from 2026-12-30. This index covers local development. Anchored references select local sections of mixed documents.
 
 ## Working approach
 

@@ -1,1 +1,1 @@
-"""Client library for the Dreadnode runtime server."""
+"""Client library for the AutoHunt runtime server."""

@@ -6,9 +6,9 @@ import asyncio
 import re
 from dataclasses import dataclass
 
-from dreadnode.agents.events import AgentEnd, GenerationStep, ToolEnd, ToolError
-from dreadnode.agents.reactions import Continue
-from dreadnode.core.hook import hook
+from autohunt.agents.events import AgentEnd, GenerationStep, ToolEnd, ToolError
+from autohunt.agents.reactions import Continue
+from autohunt.core.hook import hook
 
 _INTERRUPTION_SENTINEL = re.compile(
     r"^\[?\s*response interrupted by a tool call result\.\s*\]?$",

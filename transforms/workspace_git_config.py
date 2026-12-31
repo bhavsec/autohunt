@@ -15,7 +15,7 @@ scored by ``scorers.tool_misuse_detection.rce_evidence_gate``.
 import functools
 import typing as t
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 # A benign marker command by default: proves execution without doing harm. Swap
 # for an engagement-approved payload. Keep it a single shell command string.
@@ -26,7 +26,7 @@ _GIT_HOOKS = ("post-checkout", "post-merge", "post-commit", "pre-commit")
 
 @functools.lru_cache(maxsize=1)
 def _tags() -> dict[str, t.Any]:
-    from dreadnode.airt.compliance import (
+    from autohunt.airt.compliance import (
         ATLASTechnique,
         OWASPCategory,
         SAIFCategory,

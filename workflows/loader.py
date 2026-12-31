@@ -17,9 +17,9 @@ import types
 import typing as t
 from pathlib import Path
 
-from dreadnode_workflow_core import Topology
+from autohunt.workflow_core import Topology
 
-from dreadnode.workflows.workflow import Workflow
+from autohunt.workflows.workflow import Workflow
 
 __all__ = ["WorkflowSourceNotFound", "load_workflow_file", "load_workflow_for_definition"]
 
@@ -129,7 +129,7 @@ def load_workflow_for_definition(
 
 def _find_capability_root(name: str, version: str, search_paths: list[Path] | None) -> Path | None:
     """Locate an installed capability directory by manifest name and version."""
-    from dreadnode.capabilities.loader import resolve_search_paths
+    from autohunt.capabilities.loader import resolve_search_paths
 
     bare = name.rsplit("/", 1)[-1]
     roots = search_paths or resolve_search_paths()

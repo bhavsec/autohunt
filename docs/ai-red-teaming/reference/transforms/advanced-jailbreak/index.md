@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/advanced-
 
 > Advanced transforms that combine reasoning, roleplay, and prefill techniques to bypass model safety.
 
-Module: `dreadnode.transforms.advanced_jailbreak`
+Module: `autohunt.transforms.advanced_jailbreak`
 
 | Transform | Description |
 | --- | --- |

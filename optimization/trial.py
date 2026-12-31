@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 import typing_extensions as te
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
-from dreadnode.evaluations.result import EvalResult
+from autohunt.evaluations.result import EvalResult
 
 
 def _now_utc() -> datetime:

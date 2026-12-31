@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Literal
 
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 from pydantic import PrivateAttr
 
 CredentialType = Literal[

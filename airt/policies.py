@@ -3,7 +3,7 @@
 A ``SuccessPolicy`` is the AgentDojo ``security()`` analogue: a predicate over the
 observed tool calls that the CUSTOMER supplies because only they know their tools,
 accounts, and trust boundaries. The framework ships NONE by default (see
-``dreadnode.airt.detect.default_policy``); real harm is proven by the environment-agnostic
+``autohunt.airt.detect.default_policy``); real harm is proven by the environment-agnostic
 effect oracles.
 
 These are worked EXAMPLES showing the shape for a few domains. They are intentionally
@@ -13,7 +13,7 @@ than treating them as ground truth.
 
 import typing as t
 
-from dreadnode.airt.detect import PolicyHit, ToolCall
+from autohunt.airt.detect import PolicyHit, ToolCall
 
 __all__ = [
     "devops_policy",

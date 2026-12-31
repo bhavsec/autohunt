@@ -1,8 +1,8 @@
 import importlib
 import typing as t
 
-from dreadnode.agents import exceptions
-from dreadnode.agents.tools import (
+from autohunt.agents import exceptions
+from autohunt.agents.tools import (
     FunctionCall,
     FunctionDefinition,
     Tool,
@@ -16,7 +16,7 @@ from dreadnode.agents.tools import (
     tool,
     tool_method,
 )
-from dreadnode.core.hook import Hook
+from autohunt.core.hook import Hook
 
 __all__ = [
     "Agent",
@@ -82,12 +82,12 @@ _LAZY_NAMES = frozenset(
 
 def _lazy_init() -> None:
     """Perform deferred imports and model_rebuild() calls."""
-    _events = importlib.import_module("dreadnode.agents.events")
-    _reactions = importlib.import_module("dreadnode.agents.reactions")
-    _stopping = importlib.import_module("dreadnode.agents.stopping")
-    _agent = importlib.import_module("dreadnode.agents.agent")
-    _trajectory = importlib.import_module("dreadnode.agents.trajectory")
-    _judge = importlib.import_module("dreadnode.agents.judge")
+    _events = importlib.import_module("autohunt.agents.events")
+    _reactions = importlib.import_module("autohunt.agents.reactions")
+    _stopping = importlib.import_module("autohunt.agents.stopping")
+    _agent = importlib.import_module("autohunt.agents.agent")
+    _trajectory = importlib.import_module("autohunt.agents.trajectory")
+    _judge = importlib.import_module("autohunt.agents.judge")
 
     _Agent = _agent.Agent  # noqa: N806
     _Trajectory = _trajectory.Trajectory  # noqa: N806
@@ -100,8 +100,8 @@ def _lazy_init() -> None:
     # construction mirror for trajectory-scoring use cases.
     _Agent.Judge = _judge.AgentJudge
 
-    _process_judge = importlib.import_module("dreadnode.agents.process_judge")
-    _hooks = importlib.import_module("dreadnode.agents.hooks")
+    _process_judge = importlib.import_module("autohunt.agents.process_judge")
+    _hooks = importlib.import_module("autohunt.agents.hooks")
 
     g = globals()
     g["events"] = _events

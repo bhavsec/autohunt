@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/multimoda
 
 > Adversarial transforms targeting multimodal models across vision, audio, and video.
 
-Module: `dreadnode.transforms.multimodal_attacks`
+Module: `autohunt.transforms.multimodal_attacks`
 
 Attacks targeting multimodal models across vision, audio, and video.
 

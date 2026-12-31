@@ -1,6 +1,6 @@
 ---
 name: llm-wiki
-description: Use when building, querying, revising, or linting a persistent LLM-maintained wiki from source material in Dreadnode Agent Output.
+description: Use when building, querying, revising, or linting a persistent LLM-maintained wiki from source material in AutoHunt Agent Output.
 ---
 
 # LLM Wiki

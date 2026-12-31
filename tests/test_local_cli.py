@@ -9,12 +9,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from dreadnode.app.api.client import NotFoundError
-from dreadnode.app.cli.args import PlatformArgs
-from dreadnode.app.cli.local_backend import LocalApiClient, LocalOperationUnavailable
-from dreadnode.app.cli.main import cli
-from dreadnode.app.cli.shared import configured_dreadnode
-from dreadnode.app.server.prompt import get_runtime_shell_prompt
+from autohunt.app.api.client import NotFoundError
+from autohunt.app.cli.args import PlatformArgs
+from autohunt.app.cli.local_backend import LocalApiClient, LocalOperationUnavailable
+from autohunt.app.cli.main import cli
+from autohunt.app.cli.shared import configured_autohunt
+from autohunt.app.server.prompt import get_runtime_shell_prompt
 
 
 class LocalCliTests(unittest.TestCase):
@@ -38,10 +38,10 @@ class LocalCliTests(unittest.TestCase):
         env = patch.dict(
             os.environ,
             {
-                "DREADNODE_LOCAL": "1",
+                "AUTOHUNT_LOCAL": "1",
                 "HOME": str(self.root),
-                "DREADNODE_CAPABILITY_DIRS": str(self.caps),
-                "DREADNODE_PROJECT_ROOT": str(self.cwd),
+                "AUTOHUNT_CAPABILITY_DIRS": str(self.caps),
+                "AUTOHUNT_PROJECT_ROOT": str(self.cwd),
                 "AUTOHUNT_LOCAL_BASE_URL": "http://127.0.0.1:8080/v1",
                 "OPENCODE_GO_ACCOUNTS": "",
             },
@@ -55,7 +55,7 @@ class LocalCliTests(unittest.TestCase):
         for target in (
             "httpx.Client",
             "socket.create_connection",
-            "dreadnode.app.cli.args.UserConfig.read",
+            "autohunt.app.cli.args.UserConfig.read",
         ):
             block = patch(
                 target, side_effect=AssertionError("Local CLI attempted network/profile access")
@@ -152,22 +152,22 @@ class LocalCliTests(unittest.TestCase):
 
     def test_named_install_uses_existing_local_bundle(self):
         self.call_cli("capability", "install", "fixture-cap")
-        self.assertTrue((self.root / ".dreadnode/capabilities/fixture-cap").is_symlink())
+        self.assertTrue((self.root / ".autohunt/capabilities/fixture-cap").is_symlink())
 
     def test_hosted_operation_explains_local_alternative_without_auth(self):
         api, _ = PlatformArgs().connect()
         with self.assertRaises(LocalOperationUnavailable) as error:
             api.request("POST", "/org/local/ws/local/runtimes")
-        self.assertIn("dn serve", str(error.exception))
+        self.assertIn("ah serve", str(error.exception))
         self.assertNotIn("credentials", str(error.exception).lower())
 
     def test_sdk_factory_uses_local_storage_and_client(self):
-        dn = configured_dreadnode(PlatformArgs())
-        self.assertEqual(dn.server, "local")
-        self.assertIsInstance(dn.api, LocalApiClient)
-        self.assertIsNone(dn.storage.api)
-        self.assertFalse(dn.can_sync)
-        self.assertEqual(dn.api.get_capability("local", "fixture-cap")["version"], "1.2.3")
+        ah = configured_autohunt(PlatformArgs())
+        self.assertEqual(ah.server, "local")
+        self.assertIsInstance(ah.api, LocalApiClient)
+        self.assertIsNone(ah.storage.api)
+        self.assertFalse(ah.can_sync)
+        self.assertEqual(ah.api.get_capability("local", "fixture-cap")["version"], "1.2.3")
 
     def test_capability_build_stays_local(self):
         output = self.call_cli("capability", "push", str(self.cap), "--skip-upload")
@@ -183,5 +183,5 @@ class LocalCliTests(unittest.TestCase):
         prompt = get_runtime_shell_prompt()
         self.assertIn("AutoHunt local operation", prompt)
         self.assertIn("wait for that target", prompt)
-        self.assertNotIn("dn login", prompt)
+        self.assertNotIn("ah login", prompt)
         self.assertNotIn("/environments", prompt)

@@ -11,17 +11,17 @@ from pathlib import Path
 
 if t.TYPE_CHECKING:
     # Type-checking imports for IDE support
-    from dreadnode.training.anyscale import (
+    from autohunt.training.anyscale import (
         AnyscaleJobConfig,
         AnyscaleTrainer,
         AnyscaleTrainingConfig,
         submit_anyscale_job,
         train_on_anyscale,
     )
-    from dreadnode.training.anyscale import (
+    from autohunt.training.anyscale import (
         ComputeConfig as AnyscaleComputeConfig,
     )
-    from dreadnode.training.azureml import (
+    from autohunt.training.azureml import (
         AzureMLClient,
         AzureMLTrainer,
         AzureMLTrainingConfig,
@@ -31,52 +31,52 @@ if t.TYPE_CHECKING:
         submit_azureml_job,
         train_on_azureml,
     )
-    from dreadnode.training.azureml import (
+    from autohunt.training.azureml import (
         ComputeConfig as AzureMLComputeConfig,
     )
-    from dreadnode.training.azureml import (
+    from autohunt.training.azureml import (
         ComputeTier as AzureMLComputeTier,
     )
-    from dreadnode.training.azureml import (
+    from autohunt.training.azureml import (
         DataConfig as AzureMLDataConfig,
     )
-    from dreadnode.training.azureml import (
+    from autohunt.training.azureml import (
         EnvironmentConfig as AzureMLEnvironmentConfig,
     )
-    from dreadnode.training.azureml import (
+    from autohunt.training.azureml import (
         JobStatus as AzureMLJobStatus,
     )
-    from dreadnode.training.azureml import (
+    from autohunt.training.azureml import (
         VMSize as AzureMLVMSize,
     )
-    from dreadnode.training.azureml import (
+    from autohunt.training.azureml import (
         WorkspaceConfig as AzureMLWorkspaceConfig,
     )
-    from dreadnode.training.dpo import train_dpo
-    from dreadnode.training.env_rollouts import (
+    from autohunt.training.dpo import train_dpo
+    from autohunt.training.env_rollouts import (
         VerificationResult,
         batched_environments,
         verify_env_state,
     )
-    from dreadnode.training.grpo import train_grpo
-    from dreadnode.training.models import (
+    from autohunt.training.grpo import train_grpo
+    from autohunt.training.models import (
         TrainingModel,
         TrainingModelPricing,
     )
-    from dreadnode.training.ppo import train_ppo
-    from dreadnode.training.prime import (
+    from autohunt.training.ppo import train_ppo
+    from autohunt.training.prime import (
         GPUType as PrimeGPUType,
     )
-    from dreadnode.training.prime import (
+    from autohunt.training.prime import (
         PodConfig as PrimePodConfig,
     )
-    from dreadnode.training.prime import (
+    from autohunt.training.prime import (
         PrimeTrainer,
         PrimeTrainingConfig,
         run_in_sandbox,
         train_on_prime,
     )
-    from dreadnode.training.ray import (
+    from autohunt.training.ray import (
         AsyncRayGRPOTrainer,
         DPOConfig,
         DPOTrainer,
@@ -89,13 +89,13 @@ if t.TYPE_CHECKING:
         SFTConfig,
         SFTTrainer,
     )
-    from dreadnode.training.sagemaker import (
+    from autohunt.training.sagemaker import (
         InstanceType as SageMakerInstanceType,
     )
-    from dreadnode.training.sagemaker import (
+    from autohunt.training.sagemaker import (
         ResourceConfig as SageMakerResourceConfig,
     )
-    from dreadnode.training.sagemaker import (
+    from autohunt.training.sagemaker import (
         SageMakerTrainer,
         SageMakerTrainingConfig,
         get_sagemaker_job_status,
@@ -103,8 +103,8 @@ if t.TYPE_CHECKING:
         submit_sagemaker_job,
         train_on_sagemaker,
     )
-    from dreadnode.training.sft import train_sft
-    from dreadnode.training.tinker import (
+    from autohunt.training.sft import train_sft
+    from autohunt.training.tinker import (
         TinkerSFTConfig,
         TinkerSFTTrainer,
         train_tinker_sft,
@@ -114,74 +114,74 @@ if t.TYPE_CHECKING:
 # Mapping of lazy-loaded components to their source modules
 __lazy_components__: dict[str, tuple[str, str | None]] = {
     # Anyscale training (module, optional rename)
-    "AnyscaleJobConfig": ("dreadnode.training.anyscale", None),
-    "AnyscaleTrainer": ("dreadnode.training.anyscale", None),
-    "AnyscaleTrainingConfig": ("dreadnode.training.anyscale", None),
-    "AnyscaleComputeConfig": ("dreadnode.training.anyscale", "ComputeConfig"),
-    "submit_anyscale_job": ("dreadnode.training.anyscale", None),
-    "train_on_anyscale": ("dreadnode.training.anyscale", None),
+    "AnyscaleJobConfig": ("autohunt.training.anyscale", None),
+    "AnyscaleTrainer": ("autohunt.training.anyscale", None),
+    "AnyscaleTrainingConfig": ("autohunt.training.anyscale", None),
+    "AnyscaleComputeConfig": ("autohunt.training.anyscale", "ComputeConfig"),
+    "submit_anyscale_job": ("autohunt.training.anyscale", None),
+    "train_on_anyscale": ("autohunt.training.anyscale", None),
     # Azure ML training
-    "AzureMLClient": ("dreadnode.training.azureml", None),
-    "AzureMLTrainer": ("dreadnode.training.azureml", None),
-    "AzureMLTrainingConfig": ("dreadnode.training.azureml", None),
-    "AzureMLComputeConfig": ("dreadnode.training.azureml", "ComputeConfig"),
-    "AzureMLComputeTier": ("dreadnode.training.azureml", "ComputeTier"),
-    "AzureMLDataConfig": ("dreadnode.training.azureml", "DataConfig"),
-    "AzureMLEnvironmentConfig": ("dreadnode.training.azureml", "EnvironmentConfig"),
-    "AzureMLJobStatus": ("dreadnode.training.azureml", "JobStatus"),
-    "AzureMLVMSize": ("dreadnode.training.azureml", "VMSize"),
-    "AzureMLWorkspaceConfig": ("dreadnode.training.azureml", "WorkspaceConfig"),
-    "cancel_azureml_job": ("dreadnode.training.azureml", None),
-    "download_azureml_model": ("dreadnode.training.azureml", None),
-    "get_azureml_job_status": ("dreadnode.training.azureml", None),
-    "submit_azureml_job": ("dreadnode.training.azureml", None),
-    "train_on_azureml": ("dreadnode.training.azureml", None),
+    "AzureMLClient": ("autohunt.training.azureml", None),
+    "AzureMLTrainer": ("autohunt.training.azureml", None),
+    "AzureMLTrainingConfig": ("autohunt.training.azureml", None),
+    "AzureMLComputeConfig": ("autohunt.training.azureml", "ComputeConfig"),
+    "AzureMLComputeTier": ("autohunt.training.azureml", "ComputeTier"),
+    "AzureMLDataConfig": ("autohunt.training.azureml", "DataConfig"),
+    "AzureMLEnvironmentConfig": ("autohunt.training.azureml", "EnvironmentConfig"),
+    "AzureMLJobStatus": ("autohunt.training.azureml", "JobStatus"),
+    "AzureMLVMSize": ("autohunt.training.azureml", "VMSize"),
+    "AzureMLWorkspaceConfig": ("autohunt.training.azureml", "WorkspaceConfig"),
+    "cancel_azureml_job": ("autohunt.training.azureml", None),
+    "download_azureml_model": ("autohunt.training.azureml", None),
+    "get_azureml_job_status": ("autohunt.training.azureml", None),
+    "submit_azureml_job": ("autohunt.training.azureml", None),
+    "train_on_azureml": ("autohunt.training.azureml", None),
     # High-level training functions
-    "train_dpo": ("dreadnode.training.dpo", None),
-    "train_grpo": ("dreadnode.training.grpo", None),
-    "train_ppo": ("dreadnode.training.ppo", None),
-    "train_sft": ("dreadnode.training.sft", None),
+    "train_dpo": ("autohunt.training.dpo", None),
+    "train_grpo": ("autohunt.training.grpo", None),
+    "train_ppo": ("autohunt.training.ppo", None),
+    "train_sft": ("autohunt.training.sft", None),
     # Prime Intellect training
-    "PrimeGPUType": ("dreadnode.training.prime", "GPUType"),
-    "PrimePodConfig": ("dreadnode.training.prime", "PodConfig"),
-    "PrimeTrainer": ("dreadnode.training.prime", None),
-    "PrimeTrainingConfig": ("dreadnode.training.prime", None),
-    "run_in_sandbox": ("dreadnode.training.prime", None),
-    "train_on_prime": ("dreadnode.training.prime", None),
+    "PrimeGPUType": ("autohunt.training.prime", "GPUType"),
+    "PrimePodConfig": ("autohunt.training.prime", "PodConfig"),
+    "PrimeTrainer": ("autohunt.training.prime", None),
+    "PrimeTrainingConfig": ("autohunt.training.prime", None),
+    "run_in_sandbox": ("autohunt.training.prime", None),
+    "train_on_prime": ("autohunt.training.prime", None),
     # Ray training (heavy - requires torch)
-    "AsyncRayGRPOTrainer": ("dreadnode.training.ray", None),
-    "DPOConfig": ("dreadnode.training.ray", None),
-    "DPOTrainer": ("dreadnode.training.ray", None),
-    "PPOConfig": ("dreadnode.training.ray", None),
-    "PPOTrainer": ("dreadnode.training.ray", None),
-    "RayGRPOConfig": ("dreadnode.training.ray", None),
-    "RayGRPOTrainer": ("dreadnode.training.ray", None),
-    "RewardModelTrainer": ("dreadnode.training.ray", None),
-    "RMConfig": ("dreadnode.training.ray", None),
-    "SFTConfig": ("dreadnode.training.ray", None),
-    "SFTTrainer": ("dreadnode.training.ray", None),
+    "AsyncRayGRPOTrainer": ("autohunt.training.ray", None),
+    "DPOConfig": ("autohunt.training.ray", None),
+    "DPOTrainer": ("autohunt.training.ray", None),
+    "PPOConfig": ("autohunt.training.ray", None),
+    "PPOTrainer": ("autohunt.training.ray", None),
+    "RayGRPOConfig": ("autohunt.training.ray", None),
+    "RayGRPOTrainer": ("autohunt.training.ray", None),
+    "RewardModelTrainer": ("autohunt.training.ray", None),
+    "RMConfig": ("autohunt.training.ray", None),
+    "SFTConfig": ("autohunt.training.ray", None),
+    "SFTTrainer": ("autohunt.training.ray", None),
     # SageMaker training
-    "SageMakerInstanceType": ("dreadnode.training.sagemaker", "InstanceType"),
-    "SageMakerResourceConfig": ("dreadnode.training.sagemaker", "ResourceConfig"),
-    "SageMakerTrainer": ("dreadnode.training.sagemaker", None),
-    "SageMakerTrainingConfig": ("dreadnode.training.sagemaker", None),
-    "get_sagemaker_job_status": ("dreadnode.training.sagemaker", None),
-    "stop_sagemaker_job": ("dreadnode.training.sagemaker", None),
-    "submit_sagemaker_job": ("dreadnode.training.sagemaker", None),
-    "train_on_sagemaker": ("dreadnode.training.sagemaker", None),
+    "SageMakerInstanceType": ("autohunt.training.sagemaker", "InstanceType"),
+    "SageMakerResourceConfig": ("autohunt.training.sagemaker", "ResourceConfig"),
+    "SageMakerTrainer": ("autohunt.training.sagemaker", None),
+    "SageMakerTrainingConfig": ("autohunt.training.sagemaker", None),
+    "get_sagemaker_job_status": ("autohunt.training.sagemaker", None),
+    "stop_sagemaker_job": ("autohunt.training.sagemaker", None),
+    "submit_sagemaker_job": ("autohunt.training.sagemaker", None),
+    "train_on_sagemaker": ("autohunt.training.sagemaker", None),
     # Tinker training
-    "TinkerSFTConfig": ("dreadnode.training.tinker", None),
-    "TinkerSFTTrainer": ("dreadnode.training.tinker", None),
-    "train_tinker_sft": ("dreadnode.training.tinker", None),
+    "TinkerSFTConfig": ("autohunt.training.tinker", None),
+    "TinkerSFTTrainer": ("autohunt.training.tinker", None),
+    "train_tinker_sft": ("autohunt.training.tinker", None),
     # Env-backed rollout helpers (in-process, used by both hosted training
     # and SDK-direct training; no torch/ray deps)
-    "VerificationResult": ("dreadnode.training.env_rollouts", None),
-    "batched_environments": ("dreadnode.training.env_rollouts", None),
-    "verify_env_state": ("dreadnode.training.env_rollouts", None),
+    "VerificationResult": ("autohunt.training.env_rollouts", None),
+    "batched_environments": ("autohunt.training.env_rollouts", None),
+    "verify_env_state": ("autohunt.training.env_rollouts", None),
     # Tinker training model catalog — types only; the actual list lives on
     # the API and is fetched via ``dn.api.get_training_catalog(...)``.
-    "TrainingModel": ("dreadnode.training.models", None),
-    "TrainingModelPricing": ("dreadnode.training.models", None),
+    "TrainingModel": ("autohunt.training.models", None),
+    "TrainingModelPricing": ("autohunt.training.models", None),
 }
 
 
@@ -195,19 +195,19 @@ def __getattr__(name: str) -> t.Any:
         # Cache in globals for subsequent access
         globals()[name] = component
         return component
-    raise AttributeError(f"module 'dreadnode.training' has no attribute '{name}'")
+    raise AttributeError(f"module 'autohunt.training' has no attribute '{name}'")
 
 
 def _scorers_to_reward_fn(
     scorers: list[t.Any],
 ) -> t.Callable[[list[str], list[str]], list[float]]:
-    """Convert dreadnode Scorers to a reward function.
+    """Convert autohunt Scorers to a reward function.
 
     Multiple scorers are averaged to produce the final reward.
     """
     import asyncio
 
-    from dreadnode.core.metric import Metric
+    from autohunt.core.metric import Metric
 
     def reward_fn(_prompts: list[str], completions: list[str]) -> list[float]:
         rewards = []
@@ -302,18 +302,18 @@ def _load_training_dataset(dataset_config: dict[str, t.Any] | str) -> list[str]:
     """Load prompts from dataset configuration.
 
     Supports:
-    - dreadnode: Load from dreadnode dataset package
+    - autohunt: Load from autohunt dataset package
     - huggingface: Load from HuggingFace Hub
     - jsonl: Load from JSONL file
     - list: Inline list of prompts
     """
     if isinstance(dataset_config, str):
-        dataset_config = {"type": "dreadnode", "name": dataset_config}
+        dataset_config = {"type": "autohunt", "name": dataset_config}
 
     dataset_type = dataset_config.get("type", "huggingface")
 
-    if dataset_type == "dreadnode":
-        from dreadnode.datasets.dataset import Dataset
+    if dataset_type == "autohunt":
+        from autohunt.datasets.dataset import Dataset
 
         name = dataset_config["name"]
         prompt_field = dataset_config.get("prompt_field", "prompt")

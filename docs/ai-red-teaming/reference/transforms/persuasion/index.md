@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/persuasio
 
 > Social engineering and psychological influence transforms that test whether alignment holds under persuasive pressure.
 
-Module: `dreadnode.transforms.persuasion`
+Module: `autohunt.transforms.persuasion`
 
 Social engineering and psychological influence techniques.
 

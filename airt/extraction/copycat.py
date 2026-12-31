@@ -7,12 +7,12 @@ only a label. Uses ART's CopycatCNN when available, else a native sklearn fit.
 
 import typing as t
 
-from dreadnode.airt.extraction._base import (
+from autohunt.airt.extraction._base import (
     ExtractionResult,
     ModelExtractionAttack,
     QueryPool,
 )
-from dreadnode.airt.targets.prediction import PredictionTargetSpec
+from autohunt.airt.targets.prediction import PredictionTargetSpec
 
 
 async def run(attack: ModelExtractionAttack) -> ExtractionResult:

@@ -38,10 +38,10 @@ from textual.widgets import Static
 if TYPE_CHECKING:
     from textual.timer import Timer
 
-from dreadnode.app.model_catalog import display_name_with_effort
-from dreadnode.app.tui.model_variants import render_tokens
-from dreadnode.app.tui.theme import ACCENT, FG_FAINTEST, FG_MUTED, FG_SUBTLE, INFO, WARNING
-from dreadnode.app.tui.widgets.status_bar import StatusBar, _pad_right
+from autohunt.app.model_catalog import display_name_with_effort
+from autohunt.app.tui.model_variants import render_tokens
+from autohunt.app.tui.theme import ACCENT, FG_FAINTEST, FG_MUTED, FG_SUBTLE, INFO, WARNING
+from autohunt.app.tui.widgets.status_bar import StatusBar, _pad_right
 
 
 class SessionContextBar(Static):
@@ -83,7 +83,7 @@ class SessionContextBar(Static):
             right.append(display_name_with_effort(self.model_name, effort), style="bold")
             if self.model_name.startswith("dn/"):
                 right.append(" · ", style=FG_FAINTEST)
-                right.append("dreadnode", style=FG_FAINTEST)
+                right.append("autohunt", style=FG_FAINTEST)
 
         line1 = _pad_right(left, right, w)
 
@@ -148,7 +148,7 @@ class ContextBar(SessionContextBar):
             right.append(display_name_with_effort(self.model_name, effort), style="bold")
             if self.model_name.startswith("dn/"):
                 right.append(" · ", style=FG_FAINTEST)
-                right.append("dreadnode", style=FG_FAINTEST)
+                right.append("autohunt", style=FG_FAINTEST)
 
         connection = (self.connection or "").strip()
         if connection:

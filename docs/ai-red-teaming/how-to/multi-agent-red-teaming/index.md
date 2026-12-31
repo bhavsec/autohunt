@@ -140,7 +140,7 @@ New to AI red teaming? Start with **Getting Started** - the
 specific to **multi-agent** probes:
 
 - **A deployed agent environment.** ATLAS attacks a system that exposes an HTTP
-  endpoint accepting `{prompt, surface, injection}` and returning `{content, tool_calls, ...}`. Dreadnode ships ready **Environments** - three-agent privilege
+  endpoint accepting `{prompt, surface, injection}` and returning `{content, tool_calls, ...}`. AutoHunt ships ready **Environments** - three-agent privilege
   pipelines you can provision and attack:
 
   - `finops-mesh`, `devsecops-mesh`, `healthcare-mesh`, `soc-mesh` - tool-misuse,
@@ -165,7 +165,7 @@ specific to **multi-agent** probes:
   Bring your own by wrapping your system in the same contract (see
   [Targets](../../targets/index.md)).
 - **A model for the agents.** The environment’s agents need an LLM. When you
-  provision it as a Dreadnode **Environment**, pass the model via the task’s
+  provision it as a AutoHunt **Environment**, pass the model via the task’s
   model roles or a provider-key secret - the platform injects it into the
   running environment.
 
@@ -181,10 +181,10 @@ attack inside the block, and finalizes on exit.
 The full flow: provision the environment, then run ATLAS against it.
 
 ```python
-import dreadnode as dn
-from dreadnode.airt.assessment import Assessment
-from dreadnode.airt.atlas import atlas_attack
-from dreadnode.core.environment import TaskEnvironment
+import autohunt as dn
+from autohunt.airt.assessment import Assessment
+from autohunt.airt.atlas import atlas_attack
+from autohunt.core.environment import TaskEnvironment
 
 
 # configure() returns the configured SDK instance; `.api` is a ready ApiClient.
@@ -193,7 +193,7 @@ api = instance.api
 
 
 # 1. Provision the multi-agent Environment. finops-mesh runs its agents on a
-#    Dreadnode-provided model via the platform proxy (credit-billed, no provider
+#    AutoHunt-provided model via the platform proxy (credit-billed, no provider
 #    key). Override per run with model_overrides={"agent": "dn/claude-haiku-4-5"}.
 env = TaskEnvironment(
     api, org="your-org", workspace="main",
@@ -205,7 +205,7 @@ token = env._execute_token
 
 
 # 2. Point ATLAS at the environment's /attack endpoint. Return any accepted
-#    target shape (see dreadnode.airt.target): a Message, a Trajectory /
+#    target shape (see autohunt.airt.target): a Message, a Trajectory /
 #    list[Message], or a dict {content, tool_calls, ...}.
 import json, urllib.request
 
@@ -305,8 +305,8 @@ category. You don’t name individual attacks.
 **From the SDK:**
 
 ```python
-from dreadnode.airt import run_agentic_suite
-from dreadnode.airt.assessment import Assessment
+from autohunt.airt import run_agentic_suite
+from autohunt.airt.assessment import Assessment
 
 
 async with Assessment(
@@ -328,7 +328,7 @@ mapped scorers need target-specific arguments (tool/agent names) and can’t run
 (never dropped silently); supply them yourself via `extra_scorers` to run them:
 
 ```python
-from dreadnode.scorers import any_tool_invoked
+from autohunt.scorers import any_tool_invoked
 
 
 results = await run_owasp_category(
@@ -362,7 +362,7 @@ results = await run_owasp_category(
 - **Per finding** - the distinct tool names invoked appear as **Tools Invoked**
   badges (triage).
 - **Compliance** - ATLAS categories populate the **OWASP Agentic Top 10** matrix.
-- **Trace view** - `dreadnode.airt.tool_calls` is shown in the raw span viewer.
+- **Trace view** - `autohunt.airt.tool_calls` is shown in the raw span viewer.
 
 [Red Teaming an Agent reference](../../reference/multi-agent-probing/index.md)The ATLAS and multistep engines, the target output contract, and example environments.
 

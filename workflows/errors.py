@@ -1,7 +1,7 @@
 """Structured compile errors.
 
 Errors are **records, not strings**. A human reads the rendered form; the
-built-in Dreadnode agent needs the fields, so it can fix a graph in one pass
+built-in AutoHunt agent needs the fields, so it can fix a graph in one pass
 rather than parsing prose (PRD §3, W13).
 
 This is the one W13 requirement that runs backwards into W1 — cheap to design in

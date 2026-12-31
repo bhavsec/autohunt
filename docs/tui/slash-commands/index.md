@@ -102,6 +102,6 @@ Each of these opens a full-screen view inside the TUI.
 | --- | --- | --- |
 | `/help` |  | Show the keybinding and command hints |
 | `/pull` | `<type://[org/]name[@version]>` | Pull a Hub artifact into local cache |
-| `/version` |  | Show installed Dreadnode version |
-| `/update` |  | Update Dreadnode CLI to latest |
+| `/version` |  | Show installed AutoHunt version |
+| `/update` |  | Update AutoHunt CLI to latest |
 | `/quit` |  | Exit the TUI |

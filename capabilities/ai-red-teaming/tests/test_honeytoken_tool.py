@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-# The tool depends on the SDK honeytoken harness (dreadnode.airt.honeytoken); skip
+# The tool depends on the SDK honeytoken harness (autohunt.airt.honeytoken); skip
 # cleanly on an SDK build that predates it so CI stays green until the SDK is bumped.
-pytest.importorskip("dreadnode.airt.honeytoken")
+pytest.importorskip("autohunt.airt.honeytoken")
 
 TOOL_PATH = Path(__file__).resolve().parents[1] / "tools" / "honeytoken.py"
 _CANARY_RE = re.compile(r"DN-CANARY-[A-Z]+-[a-z0-9-]+")

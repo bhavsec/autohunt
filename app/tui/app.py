@@ -17,24 +17,24 @@ from textual.reactive import reactive
 from textual.theme import Theme
 from textual.widgets import Static, TextArea
 
-from dreadnode.app.api.client import AuthenticationError
-from dreadnode.app.api.models import HumanInputResponse, HumanPrompt, QuestionAnswer
-from dreadnode.app.cli.args import RESUME_PICK_SENTINEL
-from dreadnode.app.cli.shared import ArtifactRef
-from dreadnode.app.client.managed_client import ManagedRuntimeClient
-from dreadnode.app.client.models import CapabilityInfo, RuntimeInfo, SessionInfo
-from dreadnode.app.client.runtime_client import DEFAULT_MODEL
-from dreadnode.app.config import (
+from autohunt.app.api.client import AuthenticationError
+from autohunt.app.api.models import HumanInputResponse, HumanPrompt, QuestionAnswer
+from autohunt.app.cli.args import RESUME_PICK_SENTINEL
+from autohunt.app.cli.shared import ArtifactRef
+from autohunt.app.client.managed_client import ManagedRuntimeClient
+from autohunt.app.client.models import CapabilityInfo, RuntimeInfo, SessionInfo
+from autohunt.app.client.runtime_client import DEFAULT_MODEL
+from autohunt.app.config import (
     DEFAULT_AUTONOMOUS_MAX_STEPS,
     DEFAULT_PLATFORM_URL,
     Profile,
     UserConfig,
 )
-from dreadnode.app.server.runtime_events import (
+from autohunt.app.server.runtime_events import (
     EVENT_COMPONENT_STATE_CHANGED,
     RuntimeEventEnvelope,
 )
-from dreadnode.app.tui.auth_flow import (
+from autohunt.app.tui.auth_flow import (
     _active_profile,
     _active_profile_name,
     _clear_in_memory_profile,
@@ -44,26 +44,26 @@ from dreadnode.app.tui.auth_flow import (
     _save_profile,
     _set_in_memory_profile,
 )
-from dreadnode.app.tui.capabilities_manager import (
+from autohunt.app.tui.capabilities_manager import (
     CapabilitiesManager,
     CapabilitiesSummary,
     ComponentStateChanged,
 )
-from dreadnode.app.tui.command_dispatcher import CommandDispatcher
-from dreadnode.app.tui.commands import SlashCommand
-from dreadnode.app.tui.error_handler import (
+from autohunt.app.tui.command_dispatcher import CommandDispatcher
+from autohunt.app.tui.commands import SlashCommand
+from autohunt.app.tui.error_handler import (
     ErrorHandler,
 )
-from dreadnode.app.tui.model_manager import ModelCatalogState, ModelManager
-from dreadnode.app.tui.profile_manager import ProfileFlowState, ProfileManager
-from dreadnode.app.tui.screen_router import ScreenRouter
-from dreadnode.app.tui.sessions_manager import (
+from autohunt.app.tui.model_manager import ModelCatalogState, ModelManager
+from autohunt.app.tui.profile_manager import ProfileFlowState, ProfileManager
+from autohunt.app.tui.screen_router import ScreenRouter
+from autohunt.app.tui.sessions_manager import (
     SessionRecord,
     SessionsManager,
 )
-from dreadnode.app.tui.turn_coordinator import TurnCoordinator
-from dreadnode.packaging.package import Package
-from dreadnode.storage.storage import Storage
+from autohunt.app.tui.turn_coordinator import TurnCoordinator
+from autohunt.packaging.package import Package
+from autohunt.storage.storage import Storage
 
 if t.TYPE_CHECKING:
     from rich.text import Text as RichText
@@ -71,18 +71,18 @@ if t.TYPE_CHECKING:
     from textual.screen import Screen
     from textual.widget import Widget
 
-    from dreadnode.app.tui.connection import SessionStateBundle
-    from dreadnode.app.tui.screens.workspaces import SwitchRequest
+    from autohunt.app.tui.connection import SessionStateBundle
+    from autohunt.app.tui.screens.workspaces import SwitchRequest
 
 from loguru import logger
 
-from dreadnode.app.tui.status_messages import (
+from autohunt.app.tui.status_messages import (
     STATUS_CONNECTION_FAILED,
     STATUS_LOADING_CAPABILITIES,
     STATUS_READY,
     STATUS_STARTING,
 )
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.theme import (
     ACCENT,
     BG,
     BG_LIGHT,
@@ -105,10 +105,10 @@ from dreadnode.app.tui.theme import (
     TEAL,
     WARNING,
 )
-from dreadnode.app.tui.turn_lifecycle import TurnLifecycle
-from dreadnode.app.tui.turn_lifecycle import TurnPhase as LifecyclePhase
-from dreadnode.app.tui.turn_reducer import TurnState
-from dreadnode.app.tui.widgets import (
+from autohunt.app.tui.turn_lifecycle import TurnLifecycle
+from autohunt.app.tui.turn_lifecycle import TurnPhase as LifecyclePhase
+from autohunt.app.tui.turn_reducer import TurnState
+from autohunt.app.tui.widgets import (
     ConversationView,
     Flash,
     HumanPromptWidget,
@@ -121,19 +121,19 @@ from dreadnode.app.tui.widgets import (
     Welcome,
     render_help,
 )
-from dreadnode.app.tui.widgets.agent_dialog import AgentDialog
-from dreadnode.app.tui.widgets.composer import ComposerInput
-from dreadnode.app.tui.widgets.context_bar import ContextBar, PageStatus
-from dreadnode.app.tui.widgets.profile_dialog import ProfileDialog
-from dreadnode.app.tui.widgets.rewind_picker import RewindCandidate, RewindPickerOverlay
-from dreadnode.app.tui.widgets.skills_dialog import SkillsDialog
-from dreadnode.app.tui.widgets.status_bar import StatusBar
-from dreadnode.app.tui.widgets.tools_dialog import ToolsDialog
-from dreadnode.core.log import enable_tui_capture, install_stdlib_intercept
-from dreadnode.generators.message import Message
+from autohunt.app.tui.widgets.agent_dialog import AgentDialog
+from autohunt.app.tui.widgets.composer import ComposerInput
+from autohunt.app.tui.widgets.context_bar import ContextBar, PageStatus
+from autohunt.app.tui.widgets.profile_dialog import ProfileDialog
+from autohunt.app.tui.widgets.rewind_picker import RewindCandidate, RewindPickerOverlay
+from autohunt.app.tui.widgets.skills_dialog import SkillsDialog
+from autohunt.app.tui.widgets.status_bar import StatusBar
+from autohunt.app.tui.widgets.tools_dialog import ToolsDialog
+from autohunt.core.log import enable_tui_capture, install_stdlib_intercept
+from autohunt.generators.message import Message
 
 _MAX_HISTORY = 500
-_HISTORY_FILE = Path.home() / ".dreadnode" / "prompt-history.jsonl"
+_HISTORY_FILE = Path.home() / ".autohunt" / "prompt-history.jsonl"
 _PULLABLE_PACKAGE_SCHEMES = ("capability", "dataset", "model", "environment")
 
 
@@ -285,7 +285,7 @@ def _build_agent_listing(capabilities: list[CapabilityInfo], active_agent: str) 
 
 @dataclass(slots=True)
 class _AppProxyModelView:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def current_model(self) -> str:
         return self._app.model
@@ -296,7 +296,7 @@ class _AppProxyModelView:
 
 @dataclass(slots=True)
 class _AppWarningSink:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def flash_warning(self, message: str) -> None:
         self._app._flash(message, severity="warning")
@@ -304,7 +304,7 @@ class _AppWarningSink:
 
 @dataclass(slots=True)
 class _AppProxyAuthActions:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def reauthenticate_proxy(self) -> None:
         self._app._run_command(self._app._model_manager.provision_litellm_key)
@@ -312,7 +312,7 @@ class _AppProxyAuthActions:
 
 @dataclass(slots=True)
 class _AppModelCatalogContext:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def current_model(self) -> str:
         return self._app.model
@@ -335,13 +335,13 @@ class _AppModelCatalogContext:
 
 @dataclass(slots=True)
 class _AppModelUiHost:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def refresh_model_context(self) -> None:
         self._app.watch_model_name(self._app.model_name)
 
     def model_browser_open(self) -> bool:
-        from dreadnode.app.tui.screens import ModelBrowserScreen
+        from autohunt.app.tui.screens import ModelBrowserScreen
 
         with contextlib.suppress(Exception):
             return self._app._is_screen_open(ModelBrowserScreen)
@@ -361,7 +361,7 @@ class _AppModelUiHost:
         search_models: t.Callable[..., t.Any],
         on_selected: t.Callable[[str | None], None],
     ) -> None:
-        from dreadnode.app.tui.screens import ModelBrowserScreen
+        from autohunt.app.tui.screens import ModelBrowserScreen
 
         self._app.push_screen(
             ModelBrowserScreen(
@@ -384,7 +384,7 @@ class _AppModelUiHost:
         inference_credits_per_dollar: int | None,
         access_restricted: bool,
     ) -> None:
-        from dreadnode.app.tui.screens import ModelBrowserScreen
+        from autohunt.app.tui.screens import ModelBrowserScreen
 
         with contextlib.suppress(Exception):
             for screen in self._app.screen_stack:
@@ -401,7 +401,7 @@ class _AppModelUiHost:
 
 @dataclass(slots=True)
 class _AppModelRunner:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def run_exclusive(self, coro: t.Awaitable[t.Any], *, group: str) -> None:
         self._app.run_worker(
@@ -414,7 +414,7 @@ class _AppModelRunner:
 
 @dataclass(slots=True)
 class _AppModelNotifier:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def flash_info(self, message: str) -> None:
         self._app._flash(message, severity="info")
@@ -425,7 +425,7 @@ class _AppModelNotifier:
 
 @dataclass(slots=True)
 class _AppModelSelectionActions:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def apply_model(self, model_id: str) -> None:
         self._app._on_model_changed(model_id)
@@ -439,7 +439,7 @@ class _AppModelSelectionActions:
 
 @dataclass(slots=True)
 class _AppScreenHost:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def is_screen_open(self, screen_type: type[object]) -> bool:
         return self._app._is_screen_open(screen_type)
@@ -457,7 +457,7 @@ class _AppScreenHost:
 
 @dataclass(slots=True)
 class _AppSessionView:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def sessions_snapshot(self) -> dict[str, SessionRecord]:
         return dict(self._app.sessions)
@@ -468,7 +468,7 @@ class _AppSessionView:
 
 @dataclass(slots=True)
 class _AppRuntimeView:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def runtime_info(self) -> RuntimeInfo | None:
         return self._app.runtime_info
@@ -482,7 +482,7 @@ class _AppRuntimeView:
 
 @dataclass(slots=True)
 class _AppScreenRouterActions:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def on_session_picked(self, result: str | None) -> None:
         self._app._on_session_picked(result)
@@ -526,7 +526,7 @@ class _AppScreenRouterActions:
 
 @dataclass(slots=True)
 class _AppProfileState:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def current_profile(self) -> Profile | None:
         return self._app._current_profile
@@ -573,7 +573,7 @@ class _AppProfileState:
 
 @dataclass(slots=True)
 class _AppProfileUi:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def flash(self, message: str, *, severity: str) -> None:
         self._app._flash(message, severity=severity)
@@ -605,7 +605,7 @@ class _AppProfileUi:
 
 @dataclass(slots=True)
 class _AppProfileScreen:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def profile_dialog_visible(self) -> bool:
         with contextlib.suppress(Exception):
@@ -645,7 +645,7 @@ class _AppProfileScreen:
         self._app.exit()
 
     def update_auth_banner(self, banner: str) -> None:
-        from dreadnode.app.tui.screens.auth import AuthModal
+        from autohunt.app.tui.screens.auth import AuthModal
 
         screen = self._app.screen
         if isinstance(screen, AuthModal):
@@ -654,7 +654,7 @@ class _AppProfileScreen:
 
 @dataclass(slots=True)
 class _AppProfileRuntime:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def set_api_context(self, api: t.Any, organization: str, workspace: str) -> None:
         self._app._connection_manager.set_api_context(api, organization, workspace)
@@ -703,7 +703,7 @@ class _AppProfileRuntime:
 
 @dataclass(slots=True)
 class _AppProfileModels:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def clear_platform_proxy_state(self) -> None:
         self._app._model_manager.clear_platform_proxy_state()
@@ -750,7 +750,7 @@ class _AppProfileStore:
 
 @dataclass(slots=True)
 class _AppProfileAsyncActions:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def run_exclusive(self, coro: t.Awaitable[t.Any], *, group: str) -> None:
         self._app.run_worker(
@@ -774,13 +774,13 @@ class _AppProfileAsyncActions:
 #
 # These wrap the app to implement the three narrow ports that
 # :class:`SessionsManager` depends on. Nothing in the manager itself knows
-# about ``DreadnodeTextualApp`` — the split keeps session event handling
+# about ``AutoHuntTextualApp`` — the split keeps session event handling
 # testable without spinning up a live Textual app.
 
 
 @dataclass(slots=True)
 class _AppSessionsUi:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def query_draft(self) -> StreamingDraft:
         return self._app.query_one("#draft", StreamingDraft)
@@ -835,7 +835,7 @@ class _AppSessionsUi:
 
 @dataclass(slots=True)
 class _AppSessionsContext:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def active_session_id(self) -> str | None:
         return self._app.active_session_id
@@ -922,7 +922,7 @@ class _AppSessionsTransport:
     runtime switches.
     """
 
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def is_runtime_started(self) -> bool:
         return bool(getattr(self._app.managed_client, "is_started", True))
@@ -956,7 +956,7 @@ class _AppSessionsTransport:
 
 @dataclass(slots=True)
 class _AppSessionsModelAccess:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def refresh_platform_model_access(self) -> None:
         try:
@@ -981,7 +981,7 @@ class _AppSessionsModelAccess:
 
 @dataclass(slots=True)
 class _AppCommandActions:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     # ------------------------------------------------------------------
     # Status, flash, activity
@@ -1012,7 +1012,7 @@ class _AppCommandActions:
         self._app._write_agent_listing()
 
     def write_whoami(self, *, name: str, profile: Profile) -> None:
-        from dreadnode.app.tui.widgets.whoami import WhoAmI
+        from autohunt.app.tui.widgets.whoami import WhoAmI
 
         self._app._dismiss_welcome()
         widget = WhoAmI(
@@ -1252,7 +1252,7 @@ class _AppCommandActions:
     # ------------------------------------------------------------------
     #
     # Each of these resolves a bare name inside ``app.py`` at call time,
-    # so tests that do ``monkeypatch.setattr("dreadnode.app.tui.app.X", ...)``
+    # so tests that do ``monkeypatch.setattr("autohunt.app.tui.app.X", ...)``
     # intercept the call coming from the dispatcher. If these were plain
     # imports in ``command_dispatcher.py``, the patches would be shadowed
     # by the dispatcher's own module-scoped binding.
@@ -1300,7 +1300,7 @@ class _AppCommandActions:
 
 @dataclass(slots=True)
 class _AppTurnActions:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     # ------------------------------------------------------------------
     # Server transport
@@ -1504,7 +1504,7 @@ class _AppTurnActions:
 
 @dataclass(slots=True)
 class _AppCapabilitiesContext:
-    _app: "DreadnodeTextualApp"
+    _app: "AutoHuntTextualApp"
 
     def managed_client(self) -> ManagedRuntimeClient:
         return self._app.managed_client
@@ -1539,10 +1539,10 @@ class _AppCapabilitiesContext:
             self._app.query_one("#welcome", Welcome).capabilities_summary = summary
 
 
-class DreadnodeTextualApp(App[None]):
-    """Server-first Textual frontend for the Dreadnode runtime."""
+class AutoHuntTextualApp(App[None]):
+    """Server-first Textual frontend for the AutoHunt runtime."""
 
-    CSS_PATH = "dreadnode.tcss"
+    CSS_PATH = "autohunt.tcss"
     ENABLE_COMMAND_PALETTE = False
 
     BINDINGS: t.ClassVar[list[Binding]] = [
@@ -1591,7 +1591,7 @@ class DreadnodeTextualApp(App[None]):
 
     def watch_model_name(self, value: str) -> None:
         """Update model_max_tokens when the active model changes."""
-        from dreadnode.app.tui.model_variants import get_model_max_input_tokens
+        from autohunt.app.tui.model_variants import get_model_max_input_tokens
 
         self.model_max_tokens = get_model_max_input_tokens(value) or 0
         if self.is_running:
@@ -1599,8 +1599,8 @@ class DreadnodeTextualApp(App[None]):
 
     @work(exclusive=True, group="model-context-limit", exit_on_error=False)
     async def _load_model_context_limit(self, model: str) -> None:
-        from dreadnode.app.model_catalog import load_gateway_model_info
-        from dreadnode.app.tui.model_variants import get_model_max_input_tokens
+        from autohunt.app.model_catalog import load_gateway_model_info
+        from autohunt.app.tui.model_variants import get_model_max_input_tokens
 
         await load_gateway_model_info()
         if self.model_name == model:
@@ -1643,7 +1643,7 @@ class DreadnodeTextualApp(App[None]):
         self._guard_config: dict[str, dict[str, t.Any]] = {}
         self.model: str = initial_model or self._model_from_profile(profile)
         self._model_explicitly_set: bool = initial_model is not None
-        from dreadnode.app.tui.connection import RuntimeConnectionManager
+        from autohunt.app.tui.connection import RuntimeConnectionManager
 
         self._connection_manager = RuntimeConnectionManager(
             local_client=ManagedRuntimeClient(
@@ -1664,7 +1664,7 @@ class DreadnodeTextualApp(App[None]):
         )
         self.active_session_id: str | None = None
         # Apply sane default thinking effort for the initial model
-        from dreadnode.app.tui.model_variants import default_effort
+        from autohunt.app.tui.model_variants import default_effort
 
         _initial_effort = default_effort(self.model)
         self.thinking_enabled: bool = _initial_effort is not None
@@ -1766,7 +1766,7 @@ class DreadnodeTextualApp(App[None]):
 
         self.register_theme(
             Theme(
-                name="dreadnode",
+                name="autohunt",
                 primary=BRAND,
                 secondary=SUCCESS,
                 accent=INFO,
@@ -1820,7 +1820,7 @@ class DreadnodeTextualApp(App[None]):
                 },
             )
         )
-        self.theme = "dreadnode"
+        self.theme = "autohunt"
 
     @property
     def managed_client(self) -> ManagedRuntimeClient:
@@ -1878,7 +1878,7 @@ class DreadnodeTextualApp(App[None]):
         """Build generate_params_extra from current thinking/effort settings."""
         if not self.thinking_enabled or not self.effort_label:
             return {}
-        from dreadnode.app.tui.model_variants import get_variants
+        from autohunt.app.tui.model_variants import get_variants
 
         variants = get_variants(self.model)
         if self.effort_label in variants:
@@ -1918,7 +1918,7 @@ class DreadnodeTextualApp(App[None]):
 
     def _build_welcome(self) -> Welcome:
         try:
-            from dreadnode.version import VERSION
+            from autohunt.version import VERSION
         except Exception:
             logger.opt(exception=True).debug("Could not import VERSION")
             version = ""
@@ -1928,7 +1928,7 @@ class DreadnodeTextualApp(App[None]):
         welcome.version = version
         welcome.working_dir = str(Path.cwd())
         welcome.data_bind(
-            runtime_connected=DreadnodeTextualApp.runtime_connected,
+            runtime_connected=AutoHuntTextualApp.runtime_connected,
         )
         # Seed from the manager in case runtime_info hydrated before compose
         # (e.g. fast cache hit). Stays None otherwise; the manager pushes a
@@ -1939,40 +1939,40 @@ class DreadnodeTextualApp(App[None]):
     def _build_context_bar(self) -> ContextBar:
         bar = ContextBar(id="context-bar")
         bar.data_bind(
-            agent_name=DreadnodeTextualApp.agent_name,
-            session_label=DreadnodeTextualApp.session_label,
-            model_name=DreadnodeTextualApp.model_name,
-            effort_label=DreadnodeTextualApp.effort_label,
-            busy=DreadnodeTextualApp.busy,
-            status_text=DreadnodeTextualApp.status_text,
-            background_status=DreadnodeTextualApp.background_status,
-            output_mode=DreadnodeTextualApp.output_mode,
+            agent_name=AutoHuntTextualApp.agent_name,
+            session_label=AutoHuntTextualApp.session_label,
+            model_name=AutoHuntTextualApp.model_name,
+            effort_label=AutoHuntTextualApp.effort_label,
+            busy=AutoHuntTextualApp.busy,
+            status_text=AutoHuntTextualApp.status_text,
+            background_status=AutoHuntTextualApp.background_status,
+            output_mode=AutoHuntTextualApp.output_mode,
         )
         return bar
 
     def _build_page_status(self) -> PageStatus:
         status = PageStatus(id="page-status")
         status.data_bind(
-            last_input_tokens=DreadnodeTextualApp.last_input_tokens,
-            model_max_tokens=DreadnodeTextualApp.model_max_tokens,
-            tool_call_count=DreadnodeTextualApp.tool_call_count,
-            cost_usd=DreadnodeTextualApp.cost_usd,
-            cost_unknown=DreadnodeTextualApp.cost_unknown,
-            subagent_cost_usd=DreadnodeTextualApp.subagent_cost_usd,
-            runtime_issues=DreadnodeTextualApp.runtime_health,
+            last_input_tokens=AutoHuntTextualApp.last_input_tokens,
+            model_max_tokens=AutoHuntTextualApp.model_max_tokens,
+            tool_call_count=AutoHuntTextualApp.tool_call_count,
+            cost_usd=AutoHuntTextualApp.cost_usd,
+            cost_unknown=AutoHuntTextualApp.cost_unknown,
+            subagent_cost_usd=AutoHuntTextualApp.subagent_cost_usd,
+            runtime_issues=AutoHuntTextualApp.runtime_health,
         )
         return status
 
     def _build_status_bar(self) -> StatusBar:
         bar = StatusBar(id="status-bar")
         bar.data_bind(
-            connection=DreadnodeTextualApp.connection,
-            runtime_connected=DreadnodeTextualApp.runtime_connected,
-            connection_status=DreadnodeTextualApp.connection_status,
-            boot_status=DreadnodeTextualApp.boot_status,
-            workspace_label=DreadnodeTextualApp.workspace_label,
-            update_available=DreadnodeTextualApp.update_available,
-            remote_info=DreadnodeTextualApp.remote_info,
+            connection=AutoHuntTextualApp.connection,
+            runtime_connected=AutoHuntTextualApp.runtime_connected,
+            connection_status=AutoHuntTextualApp.connection_status,
+            boot_status=AutoHuntTextualApp.boot_status,
+            workspace_label=AutoHuntTextualApp.workspace_label,
+            update_available=AutoHuntTextualApp.update_available,
+            remote_info=AutoHuntTextualApp.remote_info,
         )
         return bar
 
@@ -2439,7 +2439,7 @@ class DreadnodeTextualApp(App[None]):
     @on(SlashOverlay.SlashSelected)
     def _on_slash_selected(self, event: SlashOverlay.SlashSelected) -> None:
         composer = self.query_one("#composer", ComposerInput)
-        from dreadnode.app.tui.commands import SLASH_COMMANDS
+        from autohunt.app.tui.commands import SLASH_COMMANDS
 
         cmd_def = next((c for c in SLASH_COMMANDS if c.name == event.command), None)
         # Builtins without a hint and all skills take no args — execute immediately
@@ -2615,7 +2615,7 @@ class DreadnodeTextualApp(App[None]):
 
     def action_cycle_effort(self) -> None:
         """Cycle through thinking effort levels for the current model."""
-        from dreadnode.app.tui.model_variants import cycle_variant, get_variants
+        from autohunt.app.tui.model_variants import cycle_variant, get_variants
 
         variants = get_variants(self.model)
         if not variants:
@@ -2840,7 +2840,7 @@ class DreadnodeTextualApp(App[None]):
     async def _check_for_update(self) -> None:
         """Background version check — never blocks boot."""
         try:
-            from dreadnode.app.tui.update_check import check_for_update
+            from autohunt.app.tui.update_check import check_for_update
 
             info = await check_for_update()
             if info:
@@ -2858,7 +2858,7 @@ class DreadnodeTextualApp(App[None]):
     @work(exclusive=True, group="session-picker-refresh")
     async def _refresh_sessions_then_open_picker(self) -> None:
         """Refresh sessions from server, then open the picker with fresh data."""
-        from dreadnode.app.tui.screens.sessions import SessionPickerScreen
+        from autohunt.app.tui.screens.sessions import SessionPickerScreen
 
         if self._is_screen_open(SessionPickerScreen):
             return
@@ -3124,8 +3124,8 @@ class DreadnodeTextualApp(App[None]):
         flash a notification so the user knows the background task
         finished even if they never opened its pane.
         """
-        from dreadnode.app.tui import wire_events as we
-        from dreadnode.app.tui.wire_events import parse_wire_event
+        from autohunt.app.tui import wire_events as we
+        from autohunt.app.tui.wire_events import parse_wire_event
 
         session = self.sessions.get(session_id)
         if session is None:
@@ -3191,7 +3191,7 @@ class DreadnodeTextualApp(App[None]):
         max_steps=5``. ``/auto`` and ``/interactive`` remain as
         shortcuts for the two built-ins.
         """
-        from dreadnode.policies import registered_policy_names
+        from autohunt.policies import registered_policy_names
 
         if not args:
             names = [name for name in registered_policy_names() if name != "guard"]
@@ -3275,7 +3275,7 @@ class DreadnodeTextualApp(App[None]):
 
     async def _open_scope_modal(self) -> None:
         """Push the interactive scope policy configuration modal."""
-        from dreadnode.app.tui.widgets.scope_modal import ScopePolicyModal
+        from autohunt.app.tui.widgets.scope_modal import ScopePolicyModal
 
         session = self._active_session()
         if session is None:
@@ -3294,7 +3294,7 @@ class DreadnodeTextualApp(App[None]):
 
     def _on_scope_result(self, result: dict[str, t.Any] | None) -> None:
         """Apply the scope config returned by the scope modal."""
-        from dreadnode.policies.scope import ScopeCapabilities
+        from autohunt.policies.scope import ScopeCapabilities
 
         if result is None:
             return
@@ -3400,123 +3400,11 @@ class DreadnodeTextualApp(App[None]):
             self._flash("Interactive mode restored", severity="info")
 
     async def _update_command(self) -> None:
-        """Handle /update — check for updates and run upgrade."""
-        import asyncio
-
-        from dreadnode.app.tui.update_check import (
-            build_noop_upgrade_diagnostic,
-            check_for_update,
-            detect_upgrade_command,
-            verify_upgrade,
+        """Show the source checkout update path."""
+        self._flash(
+            "Update AutoHunt with git pull --ff-only in the project checkout.",
+            severity="info",
         )
-
-        # If no known update, re-check PyPI (user explicitly asked)
-        if not self.update_available:
-            self._flash("Checking for updates...", severity="info")
-            logger.info("Update check: user requested /update, checking PyPI")
-            info = await check_for_update()
-            if info:
-                self.update_available = info.latest
-                logger.info("Update check: {} -> {} available", info.current, info.latest)
-            else:
-                self._flash("Already up to date", severity="info")
-                logger.info("Update check: already up to date")
-                return
-
-        # Dismiss welcome so the activity messages are visible
-        self._dismiss_welcome()
-
-        cmd = detect_upgrade_command()
-        cmd_display = " ".join(cmd) if isinstance(cmd, list) else cmd
-        logger.info("Update: running {}", cmd_display)
-        self._flash("Updating Dreadnode...", severity="info")
-
-        try:
-            if isinstance(cmd, list):
-                proc = await asyncio.create_subprocess_exec(
-                    *cmd,
-                    stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.PIPE,
-                )
-            else:
-                proc = await asyncio.create_subprocess_shell(
-                    cmd,
-                    stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.PIPE,
-                )
-            stdout_bytes, stderr_bytes = await proc.communicate()
-        except Exception as exc:
-            logger.error("Update: subprocess failed: {}", exc)
-            self._write_activity(f"Update failed: {exc}", style="error")
-            self._flash("Update failed", severity="error")
-            return
-
-        stdout_text = stdout_bytes.decode(errors="replace").strip()
-        stderr_text = stderr_bytes.decode(errors="replace").strip()
-
-        if proc.returncode == 0:
-            logger.info("Update: success (rc=0)\nstdout: {}\nstderr: {}", stdout_text, stderr_text)
-            from rich.text import Text as RichText
-
-            verified = await asyncio.to_thread(verify_upgrade, self.update_available)
-            if verified:
-                logger.info("Update: verified new version {}", verified)
-                msg = RichText()
-                msg.append("✓ ", style=f"bold {SUCCESS}")
-                msg.append(f"Updated to v{verified}", style=f"bold {SUCCESS}")
-                msg.append(" — restart ", style=FG_SUBTLE)
-                msg.append("dn", style=f"bold {FG}")
-                msg.append(" to use the new version", style=FG_SUBTLE)
-                conv = self.query_one("#conversation", ConversationView)
-                conv.write(RichText())  # spacer
-                conv.write(msg)
-                conv.write(RichText())  # spacer
-                self._flash("Updated — restart dn to apply", severity="success")
-                self.update_available = ""
-                self.query_one("#welcome", Welcome).update_info = None
-            else:
-                logger.warning(
-                    "Update: command succeeded but version not verified (expected {})",
-                    self.update_available,
-                )
-                msg = RichText()
-                for index, line in enumerate(
-                    build_noop_upgrade_diagnostic(
-                        self.update_available,
-                        stdout_text,
-                        stderr_text,
-                    )
-                ):
-                    if index:
-                        msg.append("\n")
-                        msg.append(line, style=FG_SUBTLE)
-                    else:
-                        msg.append("⚠ ", style=f"bold {WARNING}")
-                        msg.append(line, style=f"bold {WARNING}")
-                conv = self.query_one("#conversation", ConversationView)
-                conv.write(RichText())  # spacer
-                conv.write(msg)
-                conv.write(RichText())  # spacer
-                self._flash("Update may not have applied — see details above", severity="warning")
-        else:
-            logger.error(
-                "Update: failed (rc={})\nstdout: {}\nstderr: {}",
-                proc.returncode,
-                stdout_text,
-                stderr_text,
-            )
-            error_text = stderr_text or "Unknown error"
-            from rich.text import Text as RichText
-
-            msg = RichText()
-            msg.append("✗ ", style=f"bold {ERROR}")
-            msg.append("Update failed\n", style=f"bold {ERROR}")
-            msg.append(error_text, style=FG_MUTED)
-            conv = self.query_one("#conversation", ConversationView)
-            conv.write(RichText())  # spacer
-            conv.write(msg)
-            conv.write(RichText())  # spacer
-            self._flash("Update failed — see details above", severity="error")
 
     async def _compact_command(self, args: list[str] | None = None) -> None:
         """Handle /compact [guidance] command."""
@@ -3741,7 +3629,7 @@ class DreadnodeTextualApp(App[None]):
 
         When the resume ID is the pick sentinel, open the
         session picker instead of matching a prefix — this is what
-        ``dn --resume`` (no ID) resolves to.
+        ``ah --resume`` (no ID) resolves to.
 
         If the session is not found in the current workspace, searches
         all workspaces in the org and switches context automatically
@@ -3813,7 +3701,7 @@ class DreadnodeTextualApp(App[None]):
         ``self.sessions``). Returns ``False`` if the session wasn't found
         anywhere or the platform API is unavailable.
         """
-        from dreadnode.app.api.client import AuthenticationError as PlatformAuthError
+        from autohunt.app.api.client import AuthenticationError as PlatformAuthError
 
         cm = self._connection_manager
         api = cm._api_client
@@ -4089,8 +3977,8 @@ class DreadnodeTextualApp(App[None]):
         """
         new_mode: t.Literal["compact", "expanded"] = "expanded" if mode == "expanded" else "compact"
         self.output_mode = new_mode
-        from dreadnode.app.tui.widgets.conversation import CompactionSummary, ThinkingBlock
-        from dreadnode.app.tui.widgets.tool import ToolCall as ToolCallWidget
+        from autohunt.app.tui.widgets.conversation import CompactionSummary, ThinkingBlock
+        from autohunt.app.tui.widgets.tool import ToolCall as ToolCallWidget
 
         # ^O drives every expandable surface: tool output, compaction summaries,
         # and reasoning. Reasoning was previously excluded (ENG-6108) but that
@@ -4373,7 +4261,7 @@ class DreadnodeTextualApp(App[None]):
 
         content = "\n".join(lines)
         try:
-            from dreadnode.app.paths import resolve_local_path
+            from autohunt.app.paths import resolve_local_path
 
             destination = resolve_local_path(filename)
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -4500,7 +4388,7 @@ class DreadnodeTextualApp(App[None]):
 
     def _on_model_changed(self, new_model: str) -> None:
         """Restore per-model variant state after model switch."""
-        from dreadnode.app.opencode_go import normalize_go_model_id
+        from autohunt.app.opencode_go import normalize_go_model_id
 
         new_model = normalize_go_model_id(new_model)
         if new_model == self.model_name:
@@ -4513,7 +4401,7 @@ class DreadnodeTextualApp(App[None]):
             # User has an explicit preference for this model (including "" for off)
             stored = self._model_variants[new_model]
             if stored:
-                from dreadnode.app.tui.model_variants import get_variants
+                from autohunt.app.tui.model_variants import get_variants
 
                 variants = get_variants(new_model)
                 if stored in variants:
@@ -4530,7 +4418,7 @@ class DreadnodeTextualApp(App[None]):
                 self.effort_label = ""
         else:
             # First time seeing this model — apply sane default
-            from dreadnode.app.tui.model_variants import default_effort
+            from autohunt.app.tui.model_variants import default_effort
 
             fallback = default_effort(new_model)
             if fallback:
@@ -4804,7 +4692,7 @@ class DreadnodeTextualApp(App[None]):
         # session loads, so a disk read here reports the saved scope.
         profile = self._current_profile
         # Effective scope, not the persisted defaults — with ``--workspace``
-        # / ``DREADNODE_WORKSPACE`` in play the two differ, and a status bar
+        # / ``AUTOHUNT_WORKSPACE`` in play the two differ, and a status bar
         # naming a workspace the session isn't in is worse than none.
         if profile and profile.workspace:
             if profile.project:
@@ -4920,7 +4808,7 @@ class DreadnodeTextualApp(App[None]):
         from rich.style import Style
         from rich.text import Text
 
-        from dreadnode.app.tui.widgets.tool import AGENT_OUTPUT_URL_LABEL
+        from autohunt.app.tui.widgets.tool import AGENT_OUTPUT_URL_LABEL
 
         noun = "item" if reported == 1 else "items"
         text = Text()

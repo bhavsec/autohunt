@@ -22,15 +22,15 @@ from textual.css.query import NoMatches
 from textual.events import Key, Paste
 from textual.widgets import DataTable, Static
 
-from dreadnode.app.tui.screens.base import (
-    DreadnodeScreen,
+from autohunt.app.tui.screens.base import (
+    AutoHuntScreen,
     handle_search_input_key,
     handle_search_input_paste,
     render_hint_bar,
     render_screen_header,
     render_search_bar,
 )
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.theme import (
     ACCENT,
     BRAND,
     ERROR,
@@ -41,13 +41,13 @@ from dreadnode.app.tui.theme import (
     INFO,
     WARNING,
 )
-from dreadnode.capabilities.sync import LocalInstallClient
+from autohunt.capabilities.sync import LocalInstallClient
 
 if t.TYPE_CHECKING:
     from textual.notifications import Notification
 
-    from dreadnode.app.api.client import ApiClient
-    from dreadnode.app.client.managed_client import ManagedRuntimeClient
+    from autohunt.app.api.client import ApiClient
+    from autohunt.app.client.managed_client import ManagedRuntimeClient
 
 # ── Tab identifiers ──────────────────────────────────────────────────────────
 
@@ -311,7 +311,7 @@ def _build_actions(
 
         # The default bundled capability provides the active agent and
         # tool surface — disabling it from the UI would brick the runtime.
-        if item.get("name") != "dreadnode":
+        if item.get("name") != "autohunt":
             if state == "enabled":
                 actions.append(("toggle", "Disable capability"))
             else:
@@ -381,7 +381,7 @@ def _local_symlink_target(item: dict[str, t.Any]) -> str | None:
     if item.get("provenance") != "local" and item.get("source") not in {"local", "package"}:
         return None
     try:
-        from dreadnode.storage.storage import Storage
+        from autohunt.storage.storage import Storage
 
         store_path = Storage().capabilities_path / name
         if store_path.is_symlink():
@@ -401,7 +401,7 @@ def _notification_name(name: str) -> str:
 # ── Main screen ──────────────────────────────────────────────────────────────
 
 
-class CapabilitiesScreen(DreadnodeScreen):
+class CapabilitiesScreen(AutoHuntScreen):
     """Full-screen capability manager — discover, install, manage."""
 
     BINDINGS: t.ClassVar[list[Binding]] = [
@@ -661,7 +661,7 @@ class CapabilitiesScreen(DreadnodeScreen):
                 api.get_capability_readme, owner_org, local_part, version
             )
 
-        from dreadnode.app.tui.screens.readme import ReadmeScreen
+        from autohunt.app.tui.screens.readme import ReadmeScreen
 
         title = "Capability README"
         version_part = f"@{version}" if isinstance(version, str) and version else ""
@@ -1441,12 +1441,12 @@ class CapabilitiesScreen(DreadnodeScreen):
 
     async def _discover_local_capabilities(self) -> list[dict[str, t.Any]]:
         """Discover locally installed capabilities from the filesystem."""
-        from dreadnode.capabilities.capability import (
+        from autohunt.capabilities.capability import (
             Capability,
             read_local_capability_records,
         )
-        from dreadnode.capabilities.flags import read_env_overrides
-        from dreadnode.storage.storage import Storage
+        from autohunt.capabilities.flags import read_env_overrides
+        from autohunt.storage.storage import Storage
 
         items: list[dict[str, t.Any]] = []
         try:
@@ -1595,13 +1595,13 @@ class CapabilitiesScreen(DreadnodeScreen):
         self._pending_action_name = name
         self._pending_action_label = f"{verb}..."
         try:
-            from dreadnode.app.tui.app import DreadnodeTextualApp
+            from autohunt.app.tui.app import AutoHuntTextualApp
 
             app = self.app
         except Exception:
             app = None
 
-        if isinstance(app, DreadnodeTextualApp):
+        if isinstance(app, AutoHuntTextualApp):
             self._pending_action_notification = app._notify_tracked(
                 f"{verb} {label}...",
                 severity="information",
@@ -1614,13 +1614,13 @@ class CapabilitiesScreen(DreadnodeScreen):
 
     async def _reload_capabilities_with_feedback(self) -> None:
         try:
-            from dreadnode.app.tui.app import DreadnodeTextualApp
+            from autohunt.app.tui.app import AutoHuntTextualApp
 
             app = self.app
         except Exception:
             app = None
 
-        if isinstance(app, DreadnodeTextualApp):
+        if isinstance(app, AutoHuntTextualApp):
             runtime_info = await app._command_dispatcher.reload_capabilities_with_feedback(
                 client=self._runtime_client
             )
@@ -1643,12 +1643,12 @@ class CapabilitiesScreen(DreadnodeScreen):
         self._pending_action_notification = None
         if notification is not None:
             try:
-                from dreadnode.app.tui.app import DreadnodeTextualApp
+                from autohunt.app.tui.app import AutoHuntTextualApp
 
                 app = self.app
             except Exception:
                 app = None
-            if isinstance(app, DreadnodeTextualApp):
+            if isinstance(app, AutoHuntTextualApp):
                 app._dismiss_notification(notification)
         if had_pending:
             self._render_current_view()
@@ -1688,7 +1688,7 @@ class CapabilitiesScreen(DreadnodeScreen):
                     severity="warning",
                 )
                 return
-            from dreadnode.app.tui.screens.capability_docs import CapabilityDocsScreen
+            from autohunt.app.tui.screens.capability_docs import CapabilityDocsScreen
 
             self.app.push_screen(
                 CapabilityDocsScreen(
@@ -1740,12 +1740,12 @@ class CapabilitiesScreen(DreadnodeScreen):
         elif action_id == "fix":
             message = _build_fix_message(item)
             try:
-                from dreadnode.app.tui.app import DreadnodeTextualApp
+                from autohunt.app.tui.app import AutoHuntTextualApp
 
                 app = self.app
             except Exception:
                 app = None
-            if isinstance(app, DreadnodeTextualApp):
+            if isinstance(app, AutoHuntTextualApp):
                 app._pending_fix_message = message
             self.dismiss()
 
@@ -1851,7 +1851,7 @@ class CapabilitiesScreen(DreadnodeScreen):
                 )
                 self.notify(f"Installed {label} in this project", severity="information")
             else:
-                from dreadnode.storage.storage import Storage
+                from autohunt.storage.storage import Storage
 
                 storage = Storage()
                 installer = LocalInstallClient(
@@ -1962,7 +1962,7 @@ class CapabilitiesScreen(DreadnodeScreen):
             self._clear_pending_action(name)
             self.notify(
                 f"Can't update {label}: this is a local-path install. "
-                f"Reinstall from path with `dreadnode capability install <path> --force`.",
+                f"Reinstall from path with `autohunt capability install <path> --force`.",
                 severity="warning",
             )
             return
@@ -1976,7 +1976,7 @@ class CapabilitiesScreen(DreadnodeScreen):
             return
         logger.info("update_local start | name={} | version={}", name, version)
         try:
-            from dreadnode.storage.storage import Storage
+            from autohunt.storage.storage import Storage
 
             storage = Storage()
             installer = LocalInstallClient(
@@ -2009,11 +2009,11 @@ class CapabilitiesScreen(DreadnodeScreen):
 
     @work(exclusive=True, group="cap-action")
     async def _do_toggle_local(self, name: str, *, enabled: bool) -> None:
-        from dreadnode.capabilities.capability import (
+        from autohunt.capabilities.capability import (
             read_local_capability_state,
             write_local_capability_state,
         )
-        from dreadnode.storage.storage import Storage
+        from autohunt.storage.storage import Storage
 
         label = _notification_name(name)
         logger.info("toggle_local | name={} | enabled={}", name, enabled)
@@ -2078,11 +2078,11 @@ class CapabilitiesScreen(DreadnodeScreen):
 
     @work(exclusive=True, group="cap-action")
     async def _do_toggle_flag_local(self, cap_name: str, flag_name: str, *, value: bool) -> None:
-        from dreadnode.capabilities.capability import (
+        from autohunt.capabilities.capability import (
             read_local_capability_records,
             write_local_capability_records,
         )
-        from dreadnode.storage.storage import Storage
+        from autohunt.storage.storage import Storage
 
         label = _notification_name(cap_name)
         logger.info("toggle_flag_local | cap={} | flag={} | value={}", cap_name, flag_name, value)
@@ -2112,8 +2112,8 @@ class CapabilitiesScreen(DreadnodeScreen):
 
     @work(exclusive=True, group="cap-action")
     async def _do_remove_local(self, name: str) -> None:
-        from dreadnode.capabilities.sync import uninstall_local
-        from dreadnode.storage.storage import Storage
+        from autohunt.capabilities.sync import uninstall_local
+        from autohunt.storage.storage import Storage
 
         label = _notification_name(name)
         logger.info("uninstall_local start | name={}", name)

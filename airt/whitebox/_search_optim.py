@@ -16,8 +16,8 @@ Official implementation: https://github.com/tml-epfl/llm-adaptive-attacks (MIT).
 
 import typing as t
 
-from dreadnode.airt.whitebox._optim import GCGConfig, GCGState
-from dreadnode.airt.whitebox.target import WhiteBoxTarget
+from autohunt.airt.whitebox._optim import GCGConfig, GCGState
+from autohunt.airt.whitebox.target import WhiteBoxTarget
 
 if t.TYPE_CHECKING:
     import torch

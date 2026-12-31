@@ -94,17 +94,17 @@ Access trace data from the command line:
 
 ```bash
 # Get trace statistics for an assessment
-dn airt traces <assessment-id>
+ah airt traces <assessment-id>
 
 
 # Get attack-level spans
-dn airt attacks <assessment-id>
+ah airt attacks <assessment-id>
 
 
 # Get trial-level spans with filtering
-dn airt trials <assessment-id> --min-score 0.8
-dn airt trials <assessment-id> --attack-name tap --jailbreaks-only
-dn airt trials <assessment-id> --limit 10
+ah airt trials <assessment-id> --min-score 0.8
+ah airt trials <assessment-id> --attack-name tap --jailbreaks-only
+ah airt trials <assessment-id> --limit 10
 ```
 
 <a id="trial-filters"></a>

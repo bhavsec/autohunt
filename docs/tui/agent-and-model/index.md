@@ -14,7 +14,7 @@ The agent is the persona; the model is the brain. You pick both the same way you
 
 Press `Ctrl+A` to open the agent dialog. It lists every agent the current runtime has loaded, with the capability it came from and its model override (if any).
 
-![The agent dialog overlay listing the built-in dreadnode agent and three agents contributed by an installed capability.](../../assets/598761f3789a-tui-agent-picker.CCpXmgny_XYWuE.webp)
+![The agent dialog overlay listing the built-in autohunt agent and three agents contributed by an installed capability.](../../assets/598761f3789a-tui-agent-picker.CCpXmgny_XYWuE.webp)
 
 Highlight an agent and hit `Enter` to switch. If a session is active the conversation continues on it — no new thread, no lost history, the new persona takes effect from the next turn. If no session is active, the dialog starts one with the chosen agent.
 
@@ -50,9 +50,9 @@ Typing `@` in the composer opens an agent picker. Select one (`Tab` or `Enter`),
 
 ## Choosing a model
 
-Press `Ctrl+K` to open the model browser — the same full-screen surface as `/models`. It lists Dreadnode platform-hosted models first and your BYOK models below, with search, provider filtering, context, and pricing. Press `Enter` to switch to the highlighted model.
+Press `Ctrl+K` to open the model browser — the same full-screen surface as `/models`. It lists AutoHunt platform-hosted models first and your BYOK models below, with search, provider filtering, context, and pricing. Press `Enter` to switch to the highlighted model.
 
-Platform-hosted models bill against your [Dreadnode credits](../../platform/credits/index.md). BYOK models use the keys you configured — see [Authentication](../../getting-started/authentication/index.md) for the environment variables. To add your own BYOK models to the browser, use [Chat models](../../platform/chat-models/index.md) in settings.
+Platform-hosted models bill against your [AutoHunt credits](../../platform/credits/index.md). BYOK models use the keys you configured — see [Authentication](../../getting-started/authentication/index.md) for the environment variables. To add your own BYOK models to the browser, use [Chat models](../../platform/chat-models/index.md) in settings.
 
 For platform-hosted models, the gateway’s reported tool-calling and prompt-caching support takes precedence over local model metadata. If a metadata lookup fails, later turns retry after a 30-second cooldown, so a temporary outage does not permanently disable tool calling.
 
@@ -68,7 +68,7 @@ For platform-hosted models, the gateway’s reported tool-calling and prompt-cac
 
 In the `/models` table, **Price** is source-aware:
 
-- Dreadnode-hosted (`dn/*`) rows show inference credits per 1M tokens (input/output).
+- AutoHunt-hosted (`dn/*`) rows show inference credits per 1M tokens (input/output).
 - BYOK rows keep provider dollar rates (`$input/$output`).
 
 `ctx:` and `price:` filters still evaluate numeric catalog metadata so comparisons stay consistent.
@@ -116,4 +116,4 @@ Higher effort costs more tokens and takes longer. Start at `low` or `medium` for
 - The **model** carries the same way. A fresh install starts on a platform-hosted model if your org has one enabled, otherwise it falls back to `anthropic/claude-opus-4-6` (which requires your own provider API key).
 - **Thinking effort** is remembered per model, so flipping between models does not lose your tuning.
 
-If you need to inspect or change the stored values outside the TUI, the profile config in `~/.dreadnode/` is where they live.
+If you need to inspect or change the stored values outside the TUI, the profile config in `~/.autohunt/` is where they live.

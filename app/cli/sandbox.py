@@ -4,8 +4,8 @@ import typing as t
 
 import cyclopts
 
-from dreadnode.app.cli.args import PlatformScopeArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformScopeArgs
+from autohunt.app.cli.shared import (
     _FLAG_STATE,
     _SANDBOX_LIST_ROW_FIELDS,
     _render,

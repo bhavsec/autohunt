@@ -10,7 +10,7 @@ Key components:
 - Built-in rewards: SuccessReward, ToolPenalty, LengthPenalty
 
 Usage:
-    from dreadnode.training.rewards import (
+    from autohunt.training.rewards import (
         RewardAggregator,
         ScorerReward,
         SuccessReward,
@@ -30,12 +30,12 @@ Usage:
     result = reward_fn.compute(rollout_result)
 """
 
-from dreadnode.training.rewards.aggregator import (
+from autohunt.training.rewards.aggregator import (
     AggregationStrategy,
     RewardAggregator,
     create_standard_reward,
 )
-from dreadnode.training.rewards.functions import (
+from autohunt.training.rewards.functions import (
     BaseRewardFunction,
     FormatReward,
     LengthPenalty,
@@ -44,20 +44,20 @@ from dreadnode.training.rewards.functions import (
     ToolPenalty,
     TurnPenalty,
 )
-from dreadnode.training.rewards.scorer_bridge import (
+from autohunt.training.rewards.scorer_bridge import (
     MetricReward,
     ScorerHookReward,
     ScorerReward,
     create_scorer_reward,
 )
-from dreadnode.training.rewards.shaping import (
+from autohunt.training.rewards.shaping import (
     RewardShaper,
     apply_dapo_penalty,
     apply_scaling,
     clip_reward,
     shape_rewards_for_grpo,
 )
-from dreadnode.training.rewards.types import (
+from autohunt.training.rewards.types import (
     RewardComponent,
     RewardConfig,
     RewardMetrics,

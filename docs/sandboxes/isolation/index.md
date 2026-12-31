@@ -17,7 +17,7 @@ network isolation.**
 
 ## The isolation boundary
 
-Dreadnode runs each hosted sandbox in a separate E2B Firecracker microVM. Each microVM has its own
+AutoHunt runs each hosted sandbox in a separate E2B Firecracker microVM. Each microVM has its own
 Linux kernel, memory, processes, and local filesystem. A process must escape both the guest and the
 Firecracker virtualization boundary to reach the host or another microVM directly.
 
@@ -28,13 +28,13 @@ packages, and modify local files. Those privileges stop at the microVM boundary.
 | --- | --- | --- |
 | Memory and processes | Yes | Firecracker microVM |
 | Local filesystem | Yes | Separate microVM storage |
-| E2B project API | Yes | The E2B project API key stays in the Dreadnode control plane |
-| Dreadnode runtime API | Yes | A bearer credential scoped to one sandbox |
+| E2B project API | Yes | The E2B project API key stays in the AutoHunt control plane |
+| AutoHunt runtime API | Yes | A bearer credential scoped to one sandbox |
 | Evaluation task services | Yes | Restricted E2B ingress and paired-runtime egress rules |
 | Public network services | No | Each service must authenticate its callers |
 | Outbound network | Governed by policy | An egress policy composed per sandbox — see below |
 
-Evaluation agents and task environments also run in separate sandboxes. Dreadnode restricts each
+Evaluation agents and task environments also run in separate sandboxes. AutoHunt restricts each
 task environment’s public ingress and configures its paired runtime to reach only declared task
 service hosts plus the platform and model gateway. E2B adds the task sandbox’s traffic credential
 only when the paired runtime calls those exact hosts, including HTTP and WebSocket services.
@@ -42,7 +42,7 @@ only when the paired runtime calls those exact hosts, including HTTP and WebSock
 ```
 flowchart LR
   Anonymous["Anonymous caller"]
-  API["Dreadnode API"]
+  API["AutoHunt API"]
   Gateway["Model gateway"]
   Internet["Other public hosts"]
 
@@ -77,7 +77,7 @@ follows its egress declaration when present; otherwise it follows E2B defaults.
 ## Access to another sandbox
 
 A sandbox cannot enumerate or manage other sandboxes through the E2B project API because
-Dreadnode does not inject its E2B project API key into agent workloads. Dreadnode also checks the
+AutoHunt does not inject its E2B project API key into agent workloads. AutoHunt also checks the
 requesting user’s organization, workspace access, and sandbox ownership before allowing sandbox
 operations through the platform API.
 
@@ -86,7 +86,7 @@ sandbox. By default, anyone who knows one of these URLs can send requests to it.
 sandboxes disable that default: anonymous requests fail, and E2B adds the provider traffic
 credential only when the paired runtime calls ports declared by the task.
 
-Dreadnode’s agent runtime API requires a bearer credential scoped to one sandbox. Only the
+AutoHunt’s agent runtime API requires a bearer credential scoped to one sandbox. Only the
 sandbox owner can obtain it, and every client they attach presents the same value. Services supplied by
 a task, such as a web application or API under test, define their own authentication when used
 outside an evaluation pair.
@@ -96,7 +96,7 @@ outside an evaluation pair.
 > Treat services exposed from standalone or interactive sandboxes as internet-reachable. Evaluation
 > pairing does not change those workloads.
 
-Dreadnode applies E2B traffic access tokens internally to evaluation task sandboxes. This control is
+AutoHunt applies E2B traffic access tokens internally to evaluation task sandboxes. This control is
 not customer-configurable. See E2B’s [public access
 controls](https://docs.e2b.dev/network/restrict-public-access.md) for the provider capability.
 
@@ -106,7 +106,7 @@ controls](https://docs.e2b.dev/network/restrict-public-access.md) for the provid
 
 By default an agent reaches the public internet. It can download packages, clone repositories, call
 public APIs, and send data to external hosts. Evaluation runtimes instead use deny-all egress with
-exact allowances for their task services, the Dreadnode API, and the model gateway.
+exact allowances for their task services, the AutoHunt API, and the model gateway.
 
 Hosted sandboxes additionally have private and link-local ranges blocked at E2B’s network edge —
 `10.0.0.0/8`, `100.64.0.0/10`, `127.0.0.0/8`, `169.254.0.0/16`, `172.16.0.0/12`, and
@@ -212,7 +212,7 @@ matched by a rule and is left out.
 | Surface | Where | Applies to |
 | --- | --- | --- |
 | Task | `egress.allow` in `task.yaml` | Both sandboxes of every evaluation of that task |
-| Evaluation run | `dn evaluation create --egress TARGET` | That run only; unions with the task’s own list |
+| Evaluation run | `ah evaluation create --egress TARGET` | That run only; unions with the task’s own list |
 | Interactive runtime | `sandbox.egress.allow` in `runtime.yaml` | The sandbox that runtime starts |
 
 A run’s `--egress` targets union with the task’s, which makes retargeting the useful case: a task
@@ -307,14 +307,14 @@ Two limits worth knowing before you rely on this:
 
 ## Credentials and customer data
 
-Dreadnode limits the credentials available inside each sandbox:
+AutoHunt limits the credentials available inside each sandbox:
 
 | Credential or data | Control |
 | --- | --- |
-| E2B project API key | Held by the Dreadnode API and never injected into agent sandboxes |
+| E2B project API key | Held by the AutoHunt API and never injected into agent sandboxes |
 | Evaluation and job API keys | Restricted to the platform scopes required by that workload |
 | Interactive runtime API keys | Follow the initiating user’s platform permissions |
-| Runtime bearer credential | Unique to one sandbox; required by the Dreadnode runtime API |
+| Runtime bearer credential | Unique to one sandbox; required by the AutoHunt runtime API |
 | SDK remote storage | Fetches temporary workspace-scoped credentials on demand; provisioning does not inject them |
 | Model gateway key | Limited to permitted models, expires, and cleanup requests revocation |
 | User secrets | Injected only when selected for the workload |
@@ -329,12 +329,12 @@ when the workload’s destinations are knowable — it bounds where a leaked sec
 
 ## Lifetime and audit trail
 
-Dreadnode gives sandboxes a bounded lifetime. Ephemeral evaluation and job sandboxes terminate
+AutoHunt gives sandboxes a bounded lifetime. Ephemeral evaluation and job sandboxes terminate
 after use or timeout. Durable interactive runtimes pause on timeout and terminate when reset or
 deleted. Cleanup requests revocation of linked platform and model-gateway credentials.
 
-Dreadnode records sandbox ownership, provider identity, state transitions, runtime duration, and
-lifecycle events. Public sandbox traffic passing through Dreadnode’s proxy produces access logs.
+AutoHunt records sandbox ownership, provider identity, state transitions, runtime duration, and
+lifecycle events. Public sandbox traffic passing through AutoHunt’s proxy produces access logs.
 The platform does not currently provide a complete audit trail of every shell command, filesystem
 operation, DNS query, or outbound connection inside a sandbox.
 
@@ -345,7 +345,7 @@ operation, DNS query, or outbound connection inside a sandbox.
 | Layer | Responsibility |
 | --- | --- |
 | E2B | Firecracker isolation, sandbox infrastructure, and enforcing the policy the platform sends |
-| Dreadnode | User authorization, workload credentials, runtime authentication, egress policy, lifecycle, and cleanup |
+| AutoHunt | User authorization, workload credentials, runtime authentication, egress policy, lifecycle, and cleanup |
 | You | Data and secret selection, task-service authentication, and declaring the scope each workload actually needs |
 
 A sandbox with no declaration still reaches the public internet. Scoping is opt-in per workload, so

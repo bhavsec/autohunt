@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 
 from loguru import logger
 
-from dreadnode.capabilities.capability import (
+from autohunt.capabilities.capability import (
     read_local_capability_records,
     write_local_capability_records,
 )
@@ -24,7 +24,7 @@ from dreadnode.capabilities.capability import (
 if t.TYPE_CHECKING:
     from pathlib import Path
 
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.app.api.client import ApiClient
 
 
 def install_local(
@@ -314,7 +314,7 @@ class CapabilitySyncClient:
             # Check cache
             digest_file = cap_dir / ".runtime_digest"
             if digest_file.exists() and digest_file.read_text().strip() == digest:
-                from dreadnode.capabilities.command_tools import write_resolved_commands
+                from autohunt.capabilities.command_tools import write_resolved_commands
 
                 write_resolved_commands(cap_dir, cap_info.get("commands", []))
                 logger.debug("Capability '{}' unchanged (digest match), using cache", name)
@@ -326,7 +326,7 @@ class CapabilitySyncClient:
             try:
                 self._download_capability(cap_info, temp_dir)
 
-                from dreadnode.capabilities.command_tools import write_resolved_commands
+                from autohunt.capabilities.command_tools import write_resolved_commands
 
                 write_resolved_commands(temp_dir, cap_info.get("commands", []))
 
@@ -379,7 +379,7 @@ class CapabilitySyncClient:
         target_dir: Path,
     ) -> None:
         """Download all files for a single capability into target_dir."""
-        from dreadnode.app.cli.shared import ArtifactRef
+        from autohunt.app.cli.shared import ArtifactRef
 
         ref = ArtifactRef.parse(cap_info["name"], self._org).with_version(cap_info["version"])
 
@@ -581,10 +581,10 @@ class LocalInstallClient:
     def _route(self, name: str) -> tuple[str, str]:
         """Resolve the owning org and bare name for API routing.
 
-        Org-qualified names (``dreadnode/web-security``) route through the
+        Org-qualified names (``autohunt/web-security``) route through the
         owning org; bare names fall back to ``self._org``.
         """
-        from dreadnode.app.cli.shared import ArtifactRef
+        from autohunt.app.cli.shared import ArtifactRef
 
         ref = ArtifactRef.parse(name, self._org)
         return ref.org, ref.name

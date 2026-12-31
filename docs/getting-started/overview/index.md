@@ -4,14 +4,14 @@ Source: [https://docs.dreadnode.io/getting-started/overview/](https://docs.dread
 
 <a id="_top"></a>
 
-> Dreadnode is a terminal-native platform for offensive security agents — install once, drop into a TUI, run your first authorized pentest from the same place you write code.
+> AutoHunt is a terminal-native platform for offensive security agents — install once, drop into a TUI, run your first authorized pentest from the same place you write code.
 
-Dreadnode is a terminal-native platform for offensive security agents. You install one binary, drop into a TUI in any project, and drive the whole workflow — running pentests, building capabilities, evaluating models, inspecting traces — from the same terminal you already work in.
+AutoHunt is a terminal-native platform for offensive security agents. You install one binary, drop into a TUI in any project, and drive the whole workflow — running pentests, building capabilities, evaluating models, inspecting traces — from the same terminal you already work in.
 
 > **Using an enterprise deployment?**
 >
-> This section follows the Dreadnode SaaS path. For enterprise, connect to your organization’s
-> domain with [`dn login --server`](../authentication/index.md#self-hosted-platform). Credits
+> This section follows the AutoHunt SaaS path. For enterprise, connect to your organization’s
+> domain with [`ah login --server`](../authentication/index.md#self-hosted-platform). Credits
 > are disabled, and model or capability availability depends on what your platform operator has
 > configured. Start with [Self-hosting](../../self-hosting/index.md) if you are installing the platform.
 
@@ -53,5 +53,5 @@ Press `?` inside the TUI for live keybindings and slash-command help.
 
 > **Tip**
 >
-> `dn` is installed as an alias for `dreadnode` — both run the same binary. The rest of these docs
-> use `dn` for brevity.
+> `ah` is installed as an alias for `autohunt` — both run the same binary. The rest of these docs
+> use `ah` for brevity.

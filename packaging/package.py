@@ -10,11 +10,11 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel
 
-from dreadnode.packaging.manifest import MANIFEST_TYPES, BaseManifest
+from autohunt.packaging.manifest import MANIFEST_TYPES, BaseManifest
 
 if TYPE_CHECKING:
-    from dreadnode.packaging.oci import OCIImage
-    from dreadnode.storage.storage import Storage
+    from autohunt.packaging.oci import OCIImage
+    from autohunt.storage.storage import Storage
 
 PackageType = Literal["datasets", "models", "environments", "capabilities"]
 
@@ -155,7 +155,7 @@ def _get_template_type(package_type: str) -> str:
 
 
 class Package:
-    """A dreadnode component package."""
+    """A autohunt component package."""
 
     def __init__(self, path: Path | None = None):
         """Load an existing package.
@@ -178,13 +178,13 @@ class Package:
         self.version = config["project"]["version"]
         self.description = config["project"].get("description", "")
 
-        # Find dreadnode entry point
+        # Find autohunt entry point
         entry_points = config.get("project", {}).get("entry-points", {})
         for group, eps in entry_points.items():
-            if group.startswith("dreadnode."):
+            if group.startswith("autohunt."):
                 self.entry_point_name = next(iter(eps.keys()))
                 self.module_name = next(iter(eps.values()))
-                self.package_type = _get_template_type(group.replace("dreadnode.", ""))
+                self.package_type = _get_template_type(group.replace("autohunt.", ""))
                 self.org = self.entry_point_name.split(".")[0]
                 self.name = (
                     self.entry_point_name.split(".", 1)[1]
@@ -193,7 +193,7 @@ class Package:
                 )
                 break
         else:
-            raise ValueError("No dreadnode entry points found in pyproject.toml")
+            raise ValueError("No autohunt entry points found in pyproject.toml")
 
         self.module_dir = self.project_dir / "src" / self.module_name
         self.manifest_path = (
@@ -214,7 +214,7 @@ class Package:
         return (
             "Capability package projects are no longer built via Package. "
             "Use a capability directory with capability.yaml and "
-            "Dreadnode.push_capability() or dreadnode capability push instead."
+            "AutoHunt.push_capability() or autohunt capability push instead."
         )
 
     def build(self) -> BuildResult:
@@ -228,7 +228,7 @@ class Package:
         Returns:
             BuildResult with success status and OCI image.
         """
-        from dreadnode.packaging.oci import build_directory_image, build_manifest_image
+        from autohunt.packaging.oci import build_directory_image, build_manifest_image
 
         result = BuildResult(success=False)
 
@@ -444,8 +444,8 @@ class Package:
             try:
                 manifest = client.pull_manifest(name, reference)
                 annotations = manifest.get("annotations", {})
-                package_type = annotations.get("io.dreadnode.type")
-                version = annotations.get("io.dreadnode.version", reference)
+                package_type = annotations.get("io.autohunt.type")
+                version = annotations.get("io.autohunt.version", reference)
                 config_digest = manifest["config"]["digest"]
                 config = json.loads(client.pull_blob(name, config_digest))
 

@@ -3,15 +3,15 @@
 import random
 import typing as t
 
-from dreadnode.core.types import Image
-from dreadnode.optimization.sampler import Sample, Sampler
-from dreadnode.optimization.search import (
+from autohunt.core.types import Image
+from autohunt.optimization.sampler import Sample, Sampler
+from autohunt.optimization.search import (
     Categorical,
     Float,
     Int,
     SearchSpace,
 )
-from dreadnode.optimization.trial import Trial
+from autohunt.optimization.trial import Trial
 
 
 class RandomSampler(Sampler[dict[str, t.Any]]):

@@ -11,14 +11,14 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Static, Tree
 
-from dreadnode.app.tui.screens.base import DreadnodeScreen, handle_search_input_paste
-from dreadnode.app.tui.theme import ERROR, FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE
+from autohunt.app.tui.screens.base import AutoHuntScreen, handle_search_input_paste
+from autohunt.app.tui.theme import ERROR, FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE
 
 if t.TYPE_CHECKING:
     from textual.app import ComposeResult
     from textual.events import Key, Paste
 
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.app.api.client import ApiClient
 
 
 def _fmt_timestamp(ts: str | datetime | None) -> str:
@@ -148,7 +148,7 @@ def _filter_environments(
     return results
 
 
-class EnvironmentScreen(DreadnodeScreen):
+class EnvironmentScreen(AutoHuntScreen):
     """Browser for environments (legacy tasks)."""
 
     BINDINGS: t.ClassVar[list[Binding]] = [
@@ -289,7 +289,7 @@ class EnvironmentScreen(DreadnodeScreen):
             return await asyncio.to_thread(api.get_task_readme, org, name)
 
         # Local import keeps screens that don't need ReadmeScreen lighter.
-        from dreadnode.app.tui.screens.readme import ReadmeScreen
+        from autohunt.app.tui.screens.readme import ReadmeScreen
 
         self.app.push_screen(
             ReadmeScreen(

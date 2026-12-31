@@ -14,8 +14,8 @@ from urllib.request import pathname2url
 import yaml
 from loguru import logger
 
-from dreadnode.agents.tools import tool
-from dreadnode.capabilities.capability import Capability
+from autohunt.agents.tools import tool
+from autohunt.capabilities.capability import Capability
 
 # CAP-IDENT-010 (skill surface): unsafe characters are replaced with `_` and
 # the segment is trimmed of leading/trailing `_`. Unlike the tool wire surface,
@@ -331,6 +331,8 @@ def discover_skills(directory: Path | None = None) -> list[Skill]:
     Returns:
         List of discovered and loaded skills
     """
+    from autohunt._compat import is_legacy_asset_alias
+
     if directory is None:
         directory = Path.cwd()
 
@@ -342,6 +344,8 @@ def discover_skills(directory: Path | None = None) -> list[Skill]:
 
     # Scan for directories containing SKILL.md
     for item in directory.iterdir():
+        if is_legacy_asset_alias(item):
+            continue
         if item.is_dir():
             skill_file = item / "SKILL.md"
             if skill_file.exists():

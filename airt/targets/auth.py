@@ -8,7 +8,7 @@ google-auth) are imported dynamically so they stay off the SDK's hard-dependency
 import importlib
 import os
 
-from dreadnode.airt.targets.spec import TargetSpec
+from autohunt.airt.targets.spec import TargetSpec
 
 
 def apply_auth(

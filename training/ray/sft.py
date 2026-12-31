@@ -11,7 +11,7 @@ Packing combines multiple short sequences into a single training sample,
 dramatically improving throughput for datasets with variable-length examples.
 
 Usage:
-    from dreadnode.training.ray.sft import SFTTrainer, SFTConfig
+    from autohunt.training.ray.sft import SFTTrainer, SFTConfig
 
     config = SFTConfig(
         model_name="Qwen/Qwen2.5-1.5B-Instruct",
@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING, Any
 import torch
 from torch.utils.data import DataLoader, Dataset, IterableDataset
 
-from dreadnode.training.ray.fsdp2_learner import FSDP2Config
+from autohunt.training.ray.fsdp2_learner import FSDP2Config
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence

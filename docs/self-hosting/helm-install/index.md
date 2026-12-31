@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/self-hosting/helm-install/](https://docs.drea
 
 <a id="_top"></a>
 
-> Install Dreadnode on an existing Kubernetes cluster using the Helm CLI.
+> Install AutoHunt on an existing Kubernetes cluster using the Helm CLI.
 
 ```bash
 helm registry login registry.replicated.com \
@@ -12,10 +12,10 @@ helm registry login registry.replicated.com \
     --password <license-id>
 
 
-export NAMESPACE=dreadnode
+export NAMESPACE=autohunt
 
 
-helm install dreadnode oci://registry.replicated.com/dreadnode/dreadnode \
+helm install autohunt oci://registry.replicated.com/dreadnode/dreadnode \
     --version <version> \
     --namespace "$NAMESPACE" \
     --create-namespace \
@@ -64,7 +64,7 @@ you get this wrong, delete the release and its PVCs and install again.
 
 **An ingress controller.** The chart emits standard `networking.k8s.io/v1` Ingress resources
 and does not install a controller. Traefik is tested and recommended — install it separately
-before deploying Dreadnode. Other controllers (ingress-nginx, Contour, ALB) work in
+before deploying AutoHunt. Other controllers (ingress-nginx, Contour, ALB) work in
 principle but are untested; you may need controller-specific annotations via
 `global.ingress.annotations`.
 
@@ -96,7 +96,7 @@ per-preset numbers.
 
 ## Registry credentials
 
-Your license file from Dreadnode contains the license ID. Use it to authenticate with the
+Your license file from AutoHunt contains the license ID. Use it to authenticate with the
 Replicated registry:
 
 ```bash
@@ -121,17 +121,17 @@ if this install should serve `dn/*` models:
 
 ```yaml
 global:
-  domain: dreadnode.example.com
+  domain: autohunt.example.com
   sandbox:
     # Empty defaults to sandbox.<global.domain>.
-    domain: sandbox.dreadnode.example.com
+    domain: sandbox.autohunt.example.com
 
 
-dreadnode-litellm:
+autohunt-litellm:
   enabled: true
 
 
-dreadnode-api:
+autohunt-api:
   config:
     litellm:
       enabled: true
@@ -144,13 +144,13 @@ To start with HTTPS (recommended if you have certificate material ready):
 
 ```yaml
 global:
-  domain: dreadnode.example.com
+  domain: autohunt.example.com
   scheme: https
   tls:
-    secretName: dreadnode-tls
+    secretName: autohunt-tls
   sandbox:
     tls:
-      secretName: dreadnode-sandbox-tls
+      secretName: autohunt-sandbox-tls
 ```
 
 Create the TLS Secret before running `helm install` — see
@@ -181,10 +181,10 @@ the subchart values for data stores, sandboxes, authentication, and scaling.
 ## Install
 
 ```bash
-export NAMESPACE=dreadnode
+export NAMESPACE=autohunt
 
 
-helm install dreadnode oci://registry.replicated.com/dreadnode/dreadnode \
+helm install autohunt oci://registry.replicated.com/dreadnode/dreadnode \
     --version <version> \
     --namespace "$NAMESPACE" \
     --create-namespace \
@@ -222,14 +222,14 @@ The OpenSandbox gateway uses `global.sandbox.tls.secretName` when set, then fall
 ### Wait for pods
 
 ```bash
-kubectl -n "$NAMESPACE" get pods -l app.kubernetes.io/instance=dreadnode -w
+kubectl -n "$NAMESPACE" get pods -l app.kubernetes.io/instance=autohunt -w
 ```
 
 All pods should reach Ready within a few minutes. If any stay Pending, check for missing
 StorageClass or insufficient resources. If pods crash-loop, check logs:
 
 ```bash
-kubectl -n "$NAMESPACE" logs deploy/dreadnode-api
+kubectl -n "$NAMESPACE" logs deploy/autohunt-api
 ```
 
 <a id="check-the-api"></a>
@@ -305,27 +305,27 @@ need direct database access:
 
 ```bash
 # PostgreSQL
-kubectl -n "$NAMESPACE" get secret dreadnode-postgresql \
+kubectl -n "$NAMESPACE" get secret autohunt-postgresql \
     -o jsonpath='{.data.password}' | base64 -d
 
 
 # ClickHouse
-kubectl -n "$NAMESPACE" get secret dreadnode-clickhouse \
+kubectl -n "$NAMESPACE" get secret autohunt-clickhouse \
     -o jsonpath='{.data.admin-password}' | base64 -d
 
 
 # MinIO
-kubectl -n "$NAMESPACE" get secret dreadnode-minio \
+kubectl -n "$NAMESPACE" get secret autohunt-minio \
     -o jsonpath='{.data.rootPassword}' | base64 -d
 ```
 
-The chart also generates `dreadnode-sandbox-server-api-key`, the key the API and the
+The chart also generates `autohunt-sandbox-server-api-key`, the key the API and the
 OpenSandbox lifecycle server share. Upgrades preserve its existing value; see
 [Secret rotation](../operations/index.md#opensandbox-api-key) to replace it.
 
 The data-store secrets are annotated with `helm.sh/resource-policy: keep` — they survive
 `helm uninstall` so reinstalls reuse the same credentials. The Fernet encryption key
-(`dreadnode-api-encryption`) is also kept; without it, encrypted user secrets in
+(`autohunt-api-encryption`) is also kept; without it, encrypted user secrets in
 Postgres are unrecoverable.
 
 <a id="upgrades"></a>
@@ -333,7 +333,7 @@ Postgres are unrecoverable.
 ## Upgrades
 
 ```bash
-helm upgrade dreadnode oci://registry.replicated.com/dreadnode/dreadnode \
+helm upgrade autohunt oci://registry.replicated.com/dreadnode/dreadnode \
     --version <new-version> \
     --namespace "$NAMESPACE" \
     -f values.yaml
@@ -353,22 +353,22 @@ unrecoverable state, the supported path is a clean reinstall — see
 For a true clean slate:
 
 ```bash
-helm uninstall dreadnode -n "$NAMESPACE"
+helm uninstall autohunt -n "$NAMESPACE"
 
 
 # Delete persistent data
 kubectl -n "$NAMESPACE" delete pvc \
-    data-dreadnode-postgresql-0 \
-    data-dreadnode-clickhouse-0 \
-    data-dreadnode-minio-0
+    data-autohunt-postgresql-0 \
+    data-autohunt-clickhouse-0 \
+    data-autohunt-minio-0
 
 
 # Delete keep-annotated secrets
 kubectl -n "$NAMESPACE" delete secret \
-    dreadnode-postgresql \
-    dreadnode-clickhouse \
-    dreadnode-minio \
-    dreadnode-api-encryption
+    autohunt-postgresql \
+    autohunt-clickhouse \
+    autohunt-minio \
+    autohunt-api-encryption
 ```
 
 Then run `helm install` again as if starting fresh.

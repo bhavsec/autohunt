@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/sandbox/](https://docs.dreadnode.io/cli/s
 > Inspect and manage platform sandboxes.
 
 ```bash
-$ dn sandbox <command>
+$ ah sandbox <command>
 ```
 
 Inspect platform sandboxes.
@@ -16,14 +16,14 @@ Inspect platform sandboxes.
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="list"></a>
 
 ## list
 
 ```bash
-$ dn sandbox list
+$ ah sandbox list
 ```
 
 List sandboxes for the active organization.
@@ -41,7 +41,7 @@ List sandboxes for the active organization.
 ## get
 
 ```bash
-$ dn sandbox get <sandbox-id>
+$ ah sandbox get <sandbox-id>
 ```
 
 Get sandbox details by provider sandbox ID.
@@ -56,7 +56,7 @@ Get sandbox details by provider sandbox ID.
 ## logs
 
 ```bash
-$ dn sandbox logs <sandbox-id>
+$ ah sandbox logs <sandbox-id>
 ```
 
 Get sandbox server logs by provider sandbox ID.
@@ -70,7 +70,7 @@ Get sandbox server logs by provider sandbox ID.
 ## usage
 
 ```bash
-$ dn sandbox usage
+$ ah sandbox usage
 ```
 
 Get aggregate sandbox usage for the active organization.
@@ -86,7 +86,7 @@ Get aggregate sandbox usage for the active organization.
 *Aliases: `rm`*
 
 ```bash
-$ dn sandbox delete <sandbox-id>
+$ ah sandbox delete <sandbox-id>
 ```
 
 Delete (kill) a sandbox by provider sandbox ID.

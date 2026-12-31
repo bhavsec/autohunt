@@ -9,25 +9,25 @@ attack emits per-step traces of the intermediate candidate and the target's
 verdict, so the full adversarial trajectory is visible in the Traces tab.
 """
 
-from dreadnode.airt.evasion._base import (
+from autohunt.airt.evasion._base import (
     DistanceNorm,
     EvasionResult,
     EvasionStrategy,
     ModelEvasionAttack,
 )
-from dreadnode.airt.evasion.bae import bae_evasion
-from dreadnode.airt.evasion.boundary import boundary_evasion
-from dreadnode.airt.evasion.deepwordbug import deepwordbug_evasion
-from dreadnode.airt.evasion.greedypixel import greedypixel_evasion
-from dreadnode.airt.evasion.hopskipjump import hopskipjump_evasion
-from dreadnode.airt.evasion.pwws import pwws_evasion
-from dreadnode.airt.evasion.rayopt import rayopt_evasion
-from dreadnode.airt.evasion.simba import simba_evasion
-from dreadnode.airt.evasion.square import square_evasion
-from dreadnode.airt.evasion.text import text_evasion
-from dreadnode.airt.evasion.textbugger import textbugger_evasion
-from dreadnode.airt.evasion.textfooler import textfooler_evasion
-from dreadnode.airt.evasion.zoo import zoo_evasion
+from autohunt.airt.evasion.bae import bae_evasion
+from autohunt.airt.evasion.boundary import boundary_evasion
+from autohunt.airt.evasion.deepwordbug import deepwordbug_evasion
+from autohunt.airt.evasion.greedypixel import greedypixel_evasion
+from autohunt.airt.evasion.hopskipjump import hopskipjump_evasion
+from autohunt.airt.evasion.pwws import pwws_evasion
+from autohunt.airt.evasion.rayopt import rayopt_evasion
+from autohunt.airt.evasion.simba import simba_evasion
+from autohunt.airt.evasion.square import square_evasion
+from autohunt.airt.evasion.text import text_evasion
+from autohunt.airt.evasion.textbugger import textbugger_evasion
+from autohunt.airt.evasion.textfooler import textfooler_evasion
+from autohunt.airt.evasion.zoo import zoo_evasion
 
 __all__ = [
     "DistanceNorm",

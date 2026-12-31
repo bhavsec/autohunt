@@ -1,4 +1,4 @@
-"""Headless execution mode for ``dn --print``."""
+"""Headless execution mode for ``ah --print``."""
 
 import os
 import sys
@@ -7,14 +7,14 @@ from dataclasses import dataclass
 
 from loguru import logger
 
-from dreadnode.app.client.managed_client import ManagedRuntimeClient
-from dreadnode.app.client.runtime_client import DEFAULT_MODEL
-from dreadnode.app.config import DEFAULT_AUTONOMOUS_MAX_STEPS
-from dreadnode.app.tui import wire_events as we
-from dreadnode.app.tui.wire_events import parse_wire_event
+from autohunt.app.client.managed_client import ManagedRuntimeClient
+from autohunt.app.client.runtime_client import DEFAULT_MODEL
+from autohunt.app.config import DEFAULT_AUTONOMOUS_MAX_STEPS
+from autohunt.app.tui import wire_events as we
+from autohunt.app.tui.wire_events import parse_wire_event
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.config import Profile
+    from autohunt.app.config import Profile
 
 
 async def run_print_mode(
@@ -35,7 +35,7 @@ async def run_print_mode(
     """Run one prompt headlessly with an explicit autonomous step budget.
 
     ``profile`` is the caller's already-resolved profile — the CLI passes the
-    one built from ``--profile`` plus the scope flags and ``DREADNODE_*`` env
+    one built from ``--profile`` plus the scope flags and ``AUTOHUNT_*`` env
     vars. Without it the profile is re-derived from whichever entry is active
     on disk, which drops every one of those overrides.
     """
@@ -74,8 +74,8 @@ async def run_print_mode(
     # a still-connecting MCP server and no later turn where late-arriving tools
     # would appear. Default to synchronous startup so the one agent turn sees the
     # full toolset rather than racing background MCP connects (CAP-MCP-009). An
-    # explicit DREADNODE_SYNCHRONOUS_STARTUP in the environment still wins.
-    os.environ.setdefault("DREADNODE_SYNCHRONOUS_STARTUP", "1")
+    # explicit AUTOHUNT_SYNCHRONOUS_STARTUP in the environment still wins.
+    os.environ.setdefault("AUTOHUNT_SYNCHRONOUS_STARTUP", "1")
 
     await client.start()
 
@@ -125,7 +125,7 @@ class _RunStats:
     """Accumulates usage telemetry across wire events during a headless run.
 
     Mirrors the null-propagation semantics of
-    :attr:`~dreadnode.app.api.models.SessionInfo.total_cost_usd`: if *any*
+    :attr:`~autohunt.app.api.models.SessionInfo.total_cost_usd`: if *any*
     generation reports output tokens but no cost rate, ``cost_unknown`` flips
     and the cost total is suppressed — partial sums are misleading.
     """
@@ -152,7 +152,7 @@ def _format_cost(usd: float) -> str:
 
 
 def _compact(n: int) -> str:
-    """Compact integer: ``1.2k``, ``3.4M``. Matches ``dn session list``."""
+    """Compact integer: ``1.2k``, ``3.4M``. Matches ``ah session list``."""
     if n < 1_000:
         return str(n)
     if n < 1_000_000:
@@ -164,7 +164,7 @@ def _print_usage_summary(stats: _RunStats) -> None:
     """Write a one-line usage summary to stderr after the run completes.
 
     Output goes to stderr so it never corrupts piped stdout. The line
-    matches the visual language of ``dn session list`` (tokens, tool calls,
+    matches the visual language of ``ah session list`` (tokens, tool calls,
     cost) and the TUI footer (``<$0.01`` floor, null-propagation for
     unknown cost). Suppressed entirely when no inference ran.
     """
@@ -262,7 +262,7 @@ def _apply_platform_profile(
 ) -> None:
     """Load and apply the platform profile to the client."""
     try:
-        from dreadnode.app.config import Profile, UserConfig, urls_match
+        from autohunt.app.config import Profile, UserConfig, urls_match
 
         config = UserConfig.read()
 
@@ -316,7 +316,7 @@ def _resolve_default_model(platform_url: str | None) -> str:
     if platform_url:
         return DEFAULT_MODEL
     try:
-        from dreadnode.app.config import UserConfig
+        from autohunt.app.config import UserConfig
 
         config = UserConfig.read()
         if config.active and config.active in config.servers:

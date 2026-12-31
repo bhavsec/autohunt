@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/getting-started/authentication/](https://docs
 
 <a id="_top"></a>
 
-> Sign in with optional authenticator-app MFA, manage saved profiles, and configure machine credentials for the Dreadnode platform.
+> Sign in with optional authenticator-app MFA, manage saved profiles, and configure machine credentials for the AutoHunt platform.
 
 The first-time login flow is covered in the [Quickstart](../quickstart/index.md). This page covers everything else: switching profiles, BYOK provider keys, machine credentials, and the precedence rules that decide which org and workspace a command runs against.
 
@@ -14,9 +14,9 @@ The first-time login flow is covered in the [Quickstart](../quickstart/index.md)
 
 Open **Account Settings → Security** and select **Set up authenticator app**. Scan the QR code with any RFC 6238 authenticator app, or enter the displayed secret manually, then enter the current six-digit code to activate MFA. Setup first asks for your current password. If you sign in with Google, GitHub, or OpenID Connect and have no password, setup needs a sign-in from the last 10 minutes and prompts you to sign in again when it is older.
 
-Activation shows 10 recovery codes once. Store them outside Dreadnode. Each recovery code can replace an authenticator code for one sign-in and stops working after use.
+Activation shows 10 recovery codes once. Store them outside AutoHunt. Each recovery code can replace an authenticator code for one sign-in and stops working after use.
 
-After activation, password, Google, GitHub, and OpenID Connect sign-ins stop at a second-factor screen before Dreadnode creates an authenticated session. The same fresh challenge protects CLI device approval. Existing API keys and service credentials keep working unchanged.
+After activation, password, Google, GitHub, and OpenID Connect sign-ins stop at a second-factor screen before AutoHunt creates an authenticated session. The same fresh challenge protects CLI device approval. Existing API keys and service credentials keep working unchanged.
 
 To turn MFA off, return to **Account Settings → Security** and enter a current authenticator code or unused recovery code. Enabling or disabling MFA revokes your existing refresh sessions, though an already-issued access token remains valid for up to its configured lifetime.
 
@@ -24,7 +24,7 @@ To turn MFA off, return to **Account Settings → Security** and enter a current
 
 ## Profiles
 
-A profile is a saved bundle of platform URL, API key, and default org/workspace/project. Profiles live under `~/.dreadnode/`, and the most recent successful login becomes active.
+A profile is a saved bundle of platform URL, API key, and default org/workspace/project. Profiles live under `~/.autohunt/`, and the most recent successful login becomes active.
 
 Inside the TUI:
 
@@ -56,7 +56,7 @@ errors still fail validation.
 
 ## CLI login
 
-Use `dn login` when you want a profile saved before launching the TUI, or when you’re driving the CLI from automation.
+Use `ah login` when you want a profile saved before launching the TUI, or when you’re driving the CLI from automation.
 
 <a id="save-the-default-profile"></a>
 
@@ -64,14 +64,14 @@ Use `dn login` when you want a profile saved before launching the TUI, or when y
 
 ```bash
 # Browser device-code flow (recommended)
-dn login
+ah login
 
 
 # Paste an existing API key non-interactively
-dn login dn_key_abc123
+ah login dn_key_abc123
 ```
 
-Either form saves a profile under `~/.dreadnode/` and becomes active for later commands.
+Either form saves a profile under `~/.autohunt/` and becomes active for later commands.
 
 <a id="name-a-second-profile"></a>
 
@@ -80,12 +80,12 @@ Either form saves a profile under `~/.dreadnode/` and becomes active for later c
 You can keep multiple accounts or deployments side-by-side. Pass `--profile` at login to create a named slot, then select it on later commands with the same flag:
 
 ```bash
-dn login --profile work
-dn login --profile personal dn_key_xyz789
+ah login --profile work
+ah login --profile personal dn_key_xyz789
 
 
 # Run against a specific profile without switching the active one
-dn evaluation list --profile work
+ah evaluation list --profile work
 ```
 
 Profile names default to your username when `--profile` is omitted.
@@ -97,7 +97,7 @@ Profile names default to your username when `--profile` is omitted.
 Point the CLI at a custom platform URL with `--server`. Combine with `--profile` to keep the self-hosted profile separate from your SaaS one:
 
 ```bash
-dn login --server https://dreadnode.acme.internal --profile acme-prod
+ah login --server https://dreadnode.acme.internal --profile acme-prod
 ```
 
 [Connect clients](../../self-hosting/connect-clients/index.md) covers this in full — URL shape, TLS trust, running two deployments side by side, and air-gapped login.
@@ -109,17 +109,17 @@ dn login --server https://dreadnode.acme.internal --profile acme-prod
 `--organization`, `--workspace`, and `--project` set the saved profile’s defaults so later commands don’t need them:
 
 ```bash
-dn login --profile lab --organization acme --workspace research --project webapp-audit
+ah login --profile lab --organization acme --workspace research --project webapp-audit
 ```
 
 <a id="check-current-context"></a>
 
 ### Check current context
 
-`dn whoami` prints the active profile, user, org, workspace, and project — useful for confirming which account a command is about to run against:
+`ah whoami` prints the active profile, user, org, workspace, and project — useful for confirming which account a command is about to run against:
 
 ```bash
-$ dn whoami
+$ ah whoami
 work  profile
   user       alice
   email      [email protected]
@@ -135,7 +135,7 @@ Add `--json` for scripting.
 
 ### Log out
 
-The CLI does not ship a standalone `dn logout`. Disconnect from inside the TUI with `/logout`, or overwrite the saved profile by running `dn login --profile <name>` again.
+The CLI does not ship a standalone `dn logout`. Disconnect from inside the TUI with `/logout`, or overwrite the saved profile by running `ah login --profile <name>` again.
 
 <a id="suspended-account-and-organization-access"></a>
 
@@ -187,18 +187,18 @@ That’s why later commands often work without `--organization`, `--workspace`, 
 
 ### Environment variables
 
-`DREADNODE_SERVER`, `DREADNODE_API_KEY`, `DREADNODE_ORGANIZATION`, `DREADNODE_WORKSPACE`, and `DREADNODE_PROJECT` are documented in [Connect clients](../../self-hosting/connect-clients/index.md#environment-variables).
+`AUTOHUNT_SERVER`, `AUTOHUNT_API_KEY`, `AUTOHUNT_ORGANIZATION`, `AUTOHUNT_WORKSPACE`, and `AUTOHUNT_PROJECT` are documented in [Connect clients](../../self-hosting/connect-clients/index.md#environment-variables).
 
 A shell that exports these values behaves like a disposable profile:
 
 ```bash
-export DREADNODE_SERVER=https://app.dreadnode.io
-export DREADNODE_API_KEY=dn_key_...
-export DREADNODE_ORGANIZATION=acme
-export DREADNODE_WORKSPACE=main
+export AUTOHUNT_SERVER=https://app.dreadnode.io
+export AUTOHUNT_API_KEY=dn_key_...
+export AUTOHUNT_ORGANIZATION=acme
+export AUTOHUNT_WORKSPACE=main
 
 
-dn evaluation list
+ah evaluation list
 ```
 
 <a id="raw-credentials-for-ci"></a>
@@ -208,14 +208,14 @@ dn evaluation list
 CI and short-lived shells should skip saved profiles and pass `--server` with `--api-key`:
 
 ```bash
-dn task sync ./tasks \
+ah task sync ./tasks \
   --server https://app.dreadnode.io \
-  --api-key "$DREADNODE_API_KEY" \
+  --api-key "$AUTOHUNT_API_KEY" \
   --organization acme \
   --workspace main
 ```
 
-Raw-credential commands never touch `~/.dreadnode/`, so parallel CI jobs don’t race on profile writes.
+Raw-credential commands never touch `~/.autohunt/`, so parallel CI jobs don’t race on profile writes.
 
 <a id="machine-api-keys"></a>
 

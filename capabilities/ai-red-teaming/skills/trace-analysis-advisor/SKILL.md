@@ -32,7 +32,7 @@ Identifies response patterns and characteristics that indicate specific vulnerab
 
 ## API Endpoints Used
 
-The skill integrates with the Dreadnode platform's ClickHouse-backed analytics API:
+The skill integrates with the AutoHunt platform's ClickHouse-backed analytics API:
 
 ### Primary Endpoints
 - `GET /workspaces/{ws}/airt/assessments/{id}/analytics` - Get aggregated metrics

@@ -37,10 +37,10 @@ Full multimodal support lands in AI red teaming this week — probe vision, audi
 - **SecurityContext MCP server for web-security agents.** New MCP server lets agents mine commit history and CVE disclosures to generate hunting briefs, top risks, and ranked vulnerability leads before auditing a codebase — three tools: `get_security_context`, `create_security_context`, `get_vulnerability_leads`.
 - **Three new web-security skills.** Added `git-integration-exploitation`, `http-query-method` (RFC 10008 parser differentials), and `dom-vulnerability-detection` (postMessage IP normalization bypass).
 - **Hub scope tabs — Mine · {org} · Public.** Dataset, Model, Capability, and Environment browse pages now have scope tabs with live count pills and scope-aware empty states.
-- **Bundle README surfaced in frontend, TUI, and CLI.** Capability and task detail pages now include a README tab; the TUI exposes it with `d`; the CLI adds `--readme` / `-R` to `dn capability info` and `dn task info`.
+- **Bundle README surfaced in frontend, TUI, and CLI.** Capability and task detail pages now include a README tab; the TUI exposes it with `d`; the CLI adds `--readme` / `-R` to `ah capability info` and `ah task info`.
 - **Auth-setup-guide skill for AIRT.** New skill walks you through authenticating target, attacker, and judge models from your own environment — covering Azure, AWS Bedrock, GCP Vertex, custom HTTP endpoints, and more.
 - **`multimodal_judge` scorer.** New scorer evaluates generated images, audio, and video using a vision/audio-capable model instead of stringifying media output.
-- **`dreadnode[nova-sonic]` SDK extra.** Install the new extra to get all required AWS deps for Nova Sonic speech-to-speech targets; missing deps now raise a clear error instead of an opaque import trace.
+- **`autohunt[nova-sonic]` SDK extra.** Install the new extra to get all required AWS deps for Nova Sonic speech-to-speech targets; missing deps now raise a clear error instead of an opaque import trace.
 - **AIRT multimodal output capture and per-modality scoring.** All output modalities (text, image, audio, video) are now captured from target models, with per-modality worst-case MAX score aggregation, and audio/video playback fixed in the trace viewer.
 - **Nova Sonic S2S target support in the TUI and AIRT SDK.** Nova Sonic speech-to-speech targets are now available in the TUI capability picker and the SDK’s `build_target` factory.
 
@@ -51,14 +51,14 @@ Full multimodal support lands in AI red teaming this week — probe vision, audi
 - **Multimodal AIRT findings layout — Original → Transformed → Response.** Findings now display a clean three-panel message layout with judge model, transformed prompt, and inline trace media shown correctly.
 - **Model reasoning always visible inline in TUI and web session viewer.** Reasoning now appears as always-visible inline prose; `^O` controls tool-output verbosity only and no longer hides reasoning blocks.
 - **AIRT findings ranked by severity.** Critical findings now surface first in the findings list.
-- **Improved `dn update` diagnostics.** The CLI and TUI now show accurate resolver-failure details when `dn update` exits without changing the installed version.
+- **Improved `ah update` diagnostics.** The CLI and TUI now show accurate resolver-failure details when `ah update` exits without changing the installed version.
 - **Org, workspace, and project names enforce 100-character limit.** Name inputs now validate length as you type, preventing overflow and submission errors.
 
 <a id="fixes"></a>
 
 ## Fixes
 
-- **SDK installable again — MoviePy moved to `dreadnode[video]` extra.** `dreadnode` 2.0.32+ is installable from PyPI; the Pillow/MoviePy conflict is resolved by making MoviePy optional.
+- **SDK installable again — MoviePy moved to `autohunt[video]` extra.** `autohunt` 2.0.32+ is installable from PyPI; the Pillow/MoviePy conflict is resolved by making MoviePy optional.
 - **`spawn_agent` no longer hangs indefinitely.** Sub-agents now have a default 1-hour timeout (configurable); the undocumented `run_in_background` field has been removed.
 - **Native reasoning now reaches the client on `dn/` proxy routes.** Thinking blocks and `reasoning_content` from Claude and other reasoning models were previously silently dropped on platform proxy routes.
 - **Nova Sonic adapter no longer hangs on missing AWS credentials.** The adapter now resolves credentials via the standard AWS chain (env, profile, SSO, IMDS) and fails fast with a clear error, eliminating the 9+ minute hang.

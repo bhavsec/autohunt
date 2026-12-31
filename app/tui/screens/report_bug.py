@@ -10,9 +10,9 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import Button, Checkbox, Input, Static, Switch, TextArea
 
-from dreadnode.app.api.client import ApiClient
-from dreadnode.app.api.models import FeedbackReceipt
-from dreadnode.app.tui.bug_report import (
+from autohunt.app.api.client import ApiClient
+from autohunt.app.api.models import FeedbackReceipt
+from autohunt.app.tui.bug_report import (
     BugReportContext,
     BugReportDraft,
     DiagnosticBundle,
@@ -21,9 +21,9 @@ from dreadnode.app.tui.bug_report import (
     collect_diagnostic_categories,
     save_diagnostic_bundle,
 )
-from dreadnode.app.tui.screens.base import DreadnodeScreen
-from dreadnode.app.tui.theme import FG, FG_FAINTEST, FG_MUTED, INFO, SUCCESS, WARNING
-from dreadnode.core.log import LogEntry
+from autohunt.app.tui.screens.base import AutoHuntScreen
+from autohunt.app.tui.theme import FG, FG_FAINTEST, FG_MUTED, INFO, SUCCESS, WARNING
+from autohunt.core.log import LogEntry
 
 
 def _format_bytes(size: int) -> str:
@@ -42,7 +42,7 @@ def _category_label(category: DiagnosticCategory) -> str:
     )
 
 
-class ReportBugScreen(DreadnodeScreen):
+class ReportBugScreen(AutoHuntScreen):
     """Collect a report, let the customer review data, then save or send it."""
 
     BINDINGS: t.ClassVar[list[Binding]] = [
@@ -161,7 +161,7 @@ class ReportBugScreen(DreadnodeScreen):
             yield TextArea(id="report-additional")
             with Horizontal(id="report-consent-row"):
                 yield Switch(value=False, id="report-contact-consent")
-                yield Static("Dreadnode may contact me about this report")
+                yield Static("AutoHunt may contact me about this report")
             yield Static("", id="report-validation")
             with Horizontal(classes="report-buttons"):
                 yield Button("Review diagnostics", id="report-review-button", variant="primary")

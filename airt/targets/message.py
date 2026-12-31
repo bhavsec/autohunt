@@ -4,7 +4,7 @@ import base64
 import contextlib
 import typing as t
 
-from dreadnode.generators.message import Message
+from autohunt.generators.message import Message
 
 
 def extract_parts(message: Message) -> dict[str, str]:

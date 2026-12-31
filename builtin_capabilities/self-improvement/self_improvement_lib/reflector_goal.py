@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from dreadnode.agents.events import AgentEnd
+from autohunt.agents.events import AgentEnd
 from self_improvement_lib.classifier import ClassifiedFailure
 
 

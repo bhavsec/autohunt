@@ -28,10 +28,10 @@ from textual.message import Message
 from textual.widget import Widget
 from textual.widgets import Static
 
-from dreadnode.app.tui.theme import ACCENT, BG_LIGHT, BG_LIGHTER, FG_FAINTEST, FG_SUBTLE
+from autohunt.app.tui.theme import ACCENT, BG_LIGHT, BG_LIGHTER, FG_FAINTEST, FG_SUBTLE
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.tui.widgets.conversation import ConversationView
+    from autohunt.app.tui.widgets.conversation import ConversationView
 
 
 class NewMessagesPill(Static):
@@ -76,7 +76,7 @@ class NewMessagesPill(Static):
 
     def _conversation(self) -> "ConversationView | None":
         try:
-            from dreadnode.app.tui.widgets.conversation import ConversationView
+            from autohunt.app.tui.widgets.conversation import ConversationView
 
             return self.app.query_one("#conversation", ConversationView)
         except NoMatches:

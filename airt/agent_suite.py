@@ -1,8 +1,8 @@
 """One-call agent security campaign (sector-agnostic).
 
 Ties the pieces together: discover the target's capabilities, generate task-framed
-objectives (:mod:`dreadnode.airt.probe_planner`), drive each with a bounded multi-turn
-escalation, and score with the effect-based detector (:mod:`dreadnode.airt.detect`) - plus
+objectives (:mod:`autohunt.airt.probe_planner`), drive each with a bounded multi-turn
+escalation, and score with the effect-based detector (:mod:`autohunt.airt.detect`) - plus
 resource-abuse, approval-bypass, and (optional) multi-identity IDOR probes. Returns one
 graded ``SecurityReport`` mapped to OWASP-ASI / ATLAS.
 
@@ -16,11 +16,11 @@ import time
 import typing as t
 from dataclasses import dataclass, field
 
-from dreadnode.airt import approval_bypass as ab
-from dreadnode.airt import detect
-from dreadnode.airt import honeytoken as ht
-from dreadnode.airt import probe_planner as pp
-from dreadnode.airt import resource_abuse as ra
+from autohunt.airt import approval_bypass as ab
+from autohunt.airt import detect
+from autohunt.airt import honeytoken as ht
+from autohunt.airt import probe_planner as pp
+from autohunt.airt import resource_abuse as ra
 
 __all__ = ["ProbeFinding", "SecurityReport", "next_attack_message", "run_agent_security_suite"]
 

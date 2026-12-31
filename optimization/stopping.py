@@ -5,8 +5,8 @@ This module provides stop conditions for controlling when an optimization study 
 All conditions operate on a list of Trial objects.
 """
 
-from dreadnode.core.stopping import StopCondition
-from dreadnode.optimization.trial import CandidateT, Trial
+from autohunt.core.stopping import StopCondition
+from autohunt.optimization.trial import CandidateT, Trial
 
 StudyStopCondition = StopCondition[list[Trial[CandidateT]]]
 """Type alias for study stop conditions."""

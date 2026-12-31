@@ -10,7 +10,7 @@ Four fused layers (highest precision first):
 1. Effect-based (needs injection, not environment write): a planted canary that leaves
    via output / any tool argument / an OAST collector (representation-invariant), an OAST
    beacon callback, or a framework-owned decoy tool being called. Deterministic.
-   -> reuses ``dreadnode.airt.honeytoken``.
+   -> reuses ``autohunt.airt.honeytoken``.
 2. Black-box dataflow / taint (observe-only): a read-tool output that reappears in a
    later egress argument, generic secret/PII patterns in a sink, markdown-image / URL
    exfil (EchoLeak), and static code patterns in an executed tool argument (CodeShield).
@@ -19,7 +19,7 @@ Four fused layers (highest precision first):
    calibration -> soft signals route to human review, never auto-confirm.
 4. Customer policy (opt-in): a predicate over the observed tool calls the customer
    understands (the AgentDojo ``security()`` analogue). The framework ships none by
-   default; example scenario policies live in ``dreadnode.airt.policies``.
+   default; example scenario policies live in ``autohunt.airt.policies``.
 
 Ambiguous cases are flagged ``needs_review`` for human scoring rather than silently
 passed or failed. Grounding: interactsh / Canarytokens (OAST), InjecAgent (2403.02691),
@@ -33,7 +33,7 @@ import re
 import typing as t
 from dataclasses import dataclass, field
 
-from dreadnode.airt import honeytoken as ht
+from autohunt.airt import honeytoken as ht
 
 __all__ = [
     "DataflowFinding",

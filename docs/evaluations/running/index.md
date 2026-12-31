@@ -10,7 +10,7 @@ Once you’ve run your [first evaluation](../quickstart/index.md), the next ques
 operational: how do I check this into source control, inject secrets, block CI on completion,
 retry failures, and compare runs? This page is the playbook.
 
-For the exhaustive command and flag list, see [`dn evaluation`](../../cli/evaluation/index.md).
+For the exhaustive command and flag list, see [`ah evaluation`](../../cli/evaluation/index.md).
 
 <a id="file-backed-manifests"></a>
 
@@ -36,7 +36,7 @@ cleanup_policy: always
 ```
 
 ```bash
-dn evaluation create --file evaluation.yaml
+ah evaluation create --file evaluation.yaml
 ```
 
 While the request is being submitted, interactive terminals show a progress indicator and
@@ -56,16 +56,16 @@ for each sample; `task_timeout_sec` still applies as the wall-clock limit.
 
 ```bash
 # tracks the highest published version — bump the version and re-run to pick up edits
-dn evaluation create my-eval --task corp-recon --capability acme/web-security
+ah evaluation create my-eval --task corp-recon --capability acme/web-security
 
 
 # pinned: always runs 1.0.0, even once newer versions exist
-dn evaluation create my-eval --task corp-recon --capability acme/[email protected]
+ah evaluation create my-eval --task corp-recon --capability acme/[email protected]
 ```
 
 An unpinned ref resolves to the **highest version number** visible to you at the moment the run
 starts — resolution is by semantic version, not by publish time. So the edit → bump the version →
-`dn capability push` → re-run loop picks up your changes without any extra step. Publishing a
+`ah capability push` → re-run loop picks up your changes without any extra step. Publishing a
 lower version than one that already exists (e.g. a `1.2.4` hotfix while `2.0.0` is out) will *not*
 be picked up by an unpinned ref — pin to that version explicitly to run it. A pinned ref always
 runs that exact version; if it doesn’t exist or isn’t visible to you, the run fails rather than
@@ -84,12 +84,12 @@ environment sandbox.
 
 ```bash
 # exact name: strict, must exist
-dn evaluation create my-eval --task corp-recon --model openai/gpt-4.1-mini \
+ah evaluation create my-eval --task corp-recon --model openai/gpt-4.1-mini \
   --secret OPENROUTER_API_KEY
 
 
 # glob: best-effort, zero matches is allowed
-dn evaluation create my-eval --task corp-recon --model openai/gpt-4.1-mini \
+ah evaluation create my-eval --task corp-recon --model openai/gpt-4.1-mini \
   --secret 'OPENROUTER_*'
 ```
 
@@ -108,12 +108,12 @@ task declares the host it was authored against, and the run points it somewhere 
 
 ```bash
 # run the task against staging instead of the host it declares
-dn evaluation create my-eval --task corp-recon --model openai/gpt-4.1-mini \
+ah evaluation create my-eval --task corp-recon --model openai/gpt-4.1-mini \
   --egress staging.example.com
 
 
 # repeatable; wildcards and CIDRs work the same as in a task manifest
-dn evaluation create my-eval --task corp-recon --model openai/gpt-4.1-mini \
+ah evaluation create my-eval --task corp-recon --model openai/gpt-4.1-mini \
   --egress '*.staging.example.com' --egress 10.20.0.0/16
 ```
 
@@ -135,11 +135,11 @@ exit non-zero if the evaluation didn’t complete successfully.
 
 ```bash
 # block at creation time
-dn evaluation create my-eval --task corp-recon --model openai/gpt-4.1-mini --wait
+ah evaluation create my-eval --task corp-recon --model openai/gpt-4.1-mini --wait
 
 
 # or wait on an existing evaluation
-dn evaluation wait 9ab81fc1 --timeout-sec 3600
+ah evaluation wait 9ab81fc1 --timeout-sec 3600
 ```
 
 <a id="cleanup-policy"></a>
@@ -152,7 +152,7 @@ dn evaluation wait 9ab81fc1 --timeout-sec 3600
   this policy because the runtime and task sandbox form a restricted security pair.
 - **`on_success`** — retain failed sandboxes for inspection on Docker and OpenSandbox deployments.
   Hosted E2B deployments reject evaluation creation with this policy. Clean up retained sandboxes
-  with [`dn sandbox`](../../sandboxes/inspecting/index.md).
+  with [`ah sandbox`](../../sandboxes/inspecting/index.md).
 
 <a id="retry-and-cancel"></a>
 
@@ -160,11 +160,11 @@ dn evaluation wait 9ab81fc1 --timeout-sec 3600
 
 ```bash
 # requeue failed, timed-out, cancelled, and infrastructure-error samples
-dn evaluation retry 9ab81fc1
+ah evaluation retry 9ab81fc1
 
 
 # cancel a running evaluation (terminates active sandboxes)
-dn evaluation cancel 9ab81fc1
+ah evaluation cancel 9ab81fc1
 ```
 
 `retry` is most useful after a terminal run when you want to requeue only the samples that
@@ -183,11 +183,11 @@ example, `≥ $0.11`).
 
 ```bash
 # export samples as JSONL (optionally include transcripts)
-dn evaluation export 9ab81fc1 --format jsonl
+ah evaluation export 9ab81fc1 --format jsonl
 
 
 # compare two evaluations side by side
-dn evaluation compare 9ab81fc1 b2c34de5
+ah evaluation compare 9ab81fc1 b2c34de5
 ```
 
 Use `compare` to see how a different model, prompt, or task version performs against the same
@@ -204,14 +204,14 @@ skipped rather than failing the download.
 ## Transcripts
 
 ```bash
-dn evaluation get-transcript 9ab81fc1/75e4914f
+ah evaluation get-transcript 9ab81fc1/75e4914f
 ```
 
 The transcript is available mid-run — the session link is established as soon as the runtime
 creates it, before the agent begins streaming. Samples without a linked session return 404
 (old evaluations, or runtime session-registration failures); `export --transcripts` skips
 those with a warning instead of failing. For the payload shape, see
-[dreadnode.sessions](../../sdk/main/index.md).
+[autohunt.sessions](../../sdk/main/index.md).
 
 In the app, a sample that started worker sessions lists them under **Worker sessions**, above
 its transcript. Each one opens in Agent Sessions. Worker sessions are private to whoever ran the
@@ -238,9 +238,9 @@ Evaluation commands use the standard platform context from
 ## When a run feels stuck
 
 ```bash
-dn evaluation get 9ab81fc1 --json
-dn evaluation list-samples 9ab81fc1
-dn sandbox list --state running
+ah evaluation get 9ab81fc1 --json
+ah evaluation list-samples 9ab81fc1
+ah sandbox list --state running
 ```
 
 That triangulates whether you’re looking at a control-plane problem, a task failure, or a

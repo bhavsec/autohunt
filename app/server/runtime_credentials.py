@@ -1,8 +1,8 @@
 """Resolve the bearer credential a runtime server accepts.
 
 The current platform provisions one immutable credential in
-``DREADNODE_RUNTIME_TOKEN``. For N-1 rollback, a newly provisioned runtime also
-materializes that value at ``DREADNODE_RUNTIME_TOKEN_FILE``: the previous
+``AUTOHUNT_RUNTIME_TOKEN``. For N-1 rollback, a newly provisioned runtime also
+materializes that value at ``AUTOHUNT_RUNTIME_TOKEN_FILE``: the previous
 platform release can rotate the file during its legacy reconnect flow after a
 rollback. The current platform never writes the file after startup.
 
@@ -22,7 +22,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from dreadnode.app.env import read_env_with_deprecation
+from autohunt.app.env import read_env_with_deprecation
 
 __all__ = [
     "RuntimeCredentialMaterializationError",
@@ -33,7 +33,7 @@ __all__ = [
     "reset_credential_source",
 ]
 
-_TOKEN_FILE_ENV = "DREADNODE_RUNTIME_TOKEN_FILE"  # noqa: S105 - env name, not a secret
+_TOKEN_FILE_ENV = "AUTOHUNT_RUNTIME_TOKEN_FILE"  # noqa: S105 - env name, not a secret
 
 
 class _CredentialUnavailableError(Exception):
@@ -47,7 +47,7 @@ class RuntimeCredentialMaterializationError(RuntimeError):
 def _read_env_token() -> str | None:
     """Read the provisioned environment credential with legacy fallback."""
     return read_env_with_deprecation(
-        "DREADNODE_RUNTIME_TOKEN",
+        "AUTOHUNT_RUNTIME_TOKEN",
         "SANDBOX_AUTH_TOKEN",
     )
 

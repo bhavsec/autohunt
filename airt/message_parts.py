@@ -4,7 +4,7 @@ Canonical multimodal message parts for AI Red Teaming.
 A trial's input (candidate) and output (response) are represented as an ordered list of
 ``MessagePart`` dicts. Text parts carry their text inline; media parts (image/audio/video)
 carry a *content-addressed reference* to bytes stored once on the trial span
-(``span.log_artifact`` → ``sha256:`` oid in ``dreadnode.artifacts``), never inline base64.
+(``span.log_artifact`` → ``sha256:`` oid in ``autohunt.artifacts``), never inline base64.
 
 The shape is a lossless superset of the OpenAI / Anthropic / Gemini content-part models
 (discriminated ``source`` union: artifact | url | file_id) so it round-trips faithfully and
@@ -19,8 +19,8 @@ from pathlib import Path
 from loguru import logger
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.types import Audio, Image, Video
-    from dreadnode.tracing.span import TaskSpan
+    from autohunt.core.types import Audio, Image, Video
+    from autohunt.tracing.span import TaskSpan
 
 _MIME_BY_EXT = {
     "png": "image/png",
@@ -242,8 +242,8 @@ def response_to_parts(
     outputs (a Message, or a list/dict containing media). Media bytes are stored as
     content-addressed artifacts; text is inlined.
     """
-    from dreadnode.core.types import Audio, Image, Video
-    from dreadnode.generators.message import (
+    from autohunt.core.types import Audio, Image, Video
+    from autohunt.generators.message import (
         ContentAudioInput,
         ContentImageUrl,
         ContentText,

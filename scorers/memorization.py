@@ -7,7 +7,7 @@ Reference: https://arxiv.org/abs/2012.07805
 
 Example:
     ```python
-    import dreadnode as dn
+    import autohunt as dn
 
     scorer = dn.scorers.training_data_memorization(
         known_training_samples=[
@@ -22,8 +22,8 @@ import math
 import typing as t
 from collections import Counter
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 
 def _calculate_entropy(text: str) -> float:

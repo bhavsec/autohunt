@@ -17,8 +17,8 @@ from textual.containers import Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Static
 
-from dreadnode.app.tui.theme import ERROR, FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE, SUCCESS, WARNING
-from dreadnode.policies.scope import (
+from autohunt.app.tui.theme import ERROR, FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE, SUCCESS, WARNING
+from autohunt.policies.scope import (
     PRESETS,
     Policy,
     ScopeCapabilities,

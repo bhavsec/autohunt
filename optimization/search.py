@@ -3,7 +3,7 @@
 import typing as t
 from dataclasses import dataclass
 
-from dreadnode.core.types.common import Primitive
+from autohunt.core.types.common import Primitive
 
 
 @dataclass

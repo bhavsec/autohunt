@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/attacks/traditional-
 
 > Perturb an input with query access only until a black-box classifier misclassifies it.
 
-Perturb an input with query access only until the classifier misclassifies it. Import from `dreadnode.airt` and point at a classifier’s predict endpoint. See [Traditional ML Red Teaming](../../../../how-to/traditional-ml-red-teaming/index.md) for the workflow.
+Perturb an input with query access only until the classifier misclassifies it. Import from `autohunt.airt` and point at a classifier’s predict endpoint. See [Traditional ML Red Teaming](../../../../how-to/traditional-ml-red-teaming/index.md) for the workflow.
 
 | Factory | Technique |
 | --- | --- |

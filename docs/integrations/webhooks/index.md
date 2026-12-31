@@ -20,7 +20,7 @@ Your endpoint must:
 - return a `2xx` status after it accepts the payload
 - handle retries or deduplicate requests when external side effects matter
 
-Webhook response bodies are ignored. Dreadnode does not extract an external ID or URL from the
+Webhook response bodies are ignored. AutoHunt does not extract an external ID or URL from the
 response.
 
 <a id="create-the-connection"></a>
@@ -39,7 +39,7 @@ Header names and values must be strings:
 
 ```json
 {
-  "X-Source": "dreadnode",
+  "X-Source": "autohunt",
   "X-Environment": "production"
 }
 ```
@@ -53,7 +53,7 @@ For API clients, use these canonical fields:
   "config": {
     "url": "https://security.example.net/hooks/dreadnode",
     "headers": {
-      "X-Source": "dreadnode"
+      "X-Source": "autohunt"
     }
   },
   "credentials": {
@@ -80,7 +80,7 @@ fields:
 
 ```json
 {
-  "event": "dreadnode.item.submitted",
+  "event": "autohunt.item.submitted",
   "item_id": "{{item.id}}",
   "item_type": "{{item.item_type}}",
   "project": "{{project.key}}",
@@ -98,12 +98,12 @@ Add this payload as **Template JSON** when you create the webhook’s
 
 ## Authenticate requests
 
-When you configure a bearer token, Dreadnode sends:
+When you configure a bearer token, AutoHunt sends:
 
 ```http
 Authorization: Bearer REPLACE_WITH_WEBHOOK_TOKEN
 Content-Type: application/json
-X-Source: dreadnode
+X-Source: autohunt
 ```
 
 The bearer token controls the `Authorization` header. Use **Headers JSON** for other authentication
@@ -113,7 +113,7 @@ schemes instead of setting both mechanisms.
 
 ## Meet webhook network rules
 
-SaaS webhook URLs must use HTTPS. Dreadnode rejects localhost, loopback, link-local, private, and
+SaaS webhook URLs must use HTTPS. AutoHunt rejects localhost, loopback, link-local, private, and
 cloud metadata targets under the default configuration.
 
 Enterprise and self-hosted operators can allow HTTP and private targets with:
@@ -129,7 +129,7 @@ resolve and reach the target host from the deployment network.
 
 ## Handle failures and retries
 
-| Result | Dreadnode behavior |
+| Result | AutoHunt behavior |
 | --- | --- |
 | `2xx` response | Marks the attempt successful. |
 | Non-`2xx` response | Marks the attempt failed. |
@@ -138,5 +138,5 @@ resolve and reach the target host from the deployment network.
 
 > **Verify before retrying a timeout**
 >
-> The receiver can process a request before Dreadnode observes the timeout. Check receiver logs or
+> The receiver can process a request before AutoHunt observes the timeout. Check receiver logs or
 > use idempotency based on `item_id` before retrying.

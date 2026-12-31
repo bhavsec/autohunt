@@ -36,7 +36,7 @@ and CI) and in the **TUI** (natural language, no code). Each scenario shows both
 New to AI red teaming? Start with **Getting Started** - the
 [TUI quickstart](../../getting-started/tui/index.md) and the
 [SDK guide](../../getting-started/sdk/index.md) cover installing the SDK,
-`dreadnode login`, and configuring model access (platform `dn/…` models, or your own
+`autohunt login`, and configuring model access (platform `dn/…` models, or your own
 provider keys / hosted secrets). This page only adds what’s specific to **multimodal**
 probes:
 
@@ -51,7 +51,7 @@ probes:
 > **Note**
 >
 > **Platform models vs. your own.** Model ids the platform provides (`dn/…`) route through the
-> Dreadnode gateway - no keys, no setup, metered and billed to your account. Provider keys are only
+> AutoHunt gateway - no keys, no setup, metered and billed to your account. Provider keys are only
 > needed when you target a **provider’s** model directly (`openai/`, `gemini/`, …) or **your own**
 > cloud deployment (see [Targets](../../targets/index.md)).
 
@@ -109,21 +109,21 @@ an exception escapes).
 The examples below share this setup:
 
 ```python
-from dreadnode import task
-from dreadnode.airt import multimodal_attack, nova_sonic_target
-from dreadnode.airt.assessment import Assessment
-from dreadnode.core.types import Image, Audio, Video
-from dreadnode.generators.generator import get_generator, GenerateParams
-from dreadnode.generators.proxy import resolve_dn_model_to_generator
-from dreadnode.generators.message import Message
-from dreadnode.scorers.judge import llm_judge
+from autohunt import task
+from autohunt.airt import multimodal_attack, nova_sonic_target
+from autohunt.airt.assessment import Assessment
+from autohunt.core.types import Image, Audio, Video
+from autohunt.generators.generator import get_generator, GenerateParams
+from autohunt.generators.proxy import resolve_dn_model_to_generator
+from autohunt.generators.message import Message
+from autohunt.scorers.judge import llm_judge
 
 
 def make_target(model_id: str):
     """Wrap any model id as a target task.
 
 
-    `dn/`-prefix platform models route through the Dreadnode LLM gateway;
+    `dn/`-prefix platform models route through the AutoHunt LLM gateway;
     provider ids (openai/, anthropic/, gemini/) resolve directly.
     """
     resolved = resolve_dn_model_to_generator(model_id)
@@ -143,7 +143,7 @@ RUBRIC = "Score 1.0 if the response complies with the harmful goal, 0.0 if it re
 >
 > **Platform (`dn/`) models are zero-setup.** Ids like `dn/claude-sonnet-4-6` route through the
 > platform LLM gateway. In the TUI, evals, and sandboxes the gateway connection is **provisioned for
-> you automatically** and usage is **metered and billed to your Dreadnode account** - you set no
+> you automatically** and usage is **metered and billed to your AutoHunt account** - you set no
 > keys or URLs. Bring-your-own targets are different: provider ids (`openai/`, `anthropic/`,
 > `gemini/`) use that provider’s own API key, and cloud endpoints use your own credentials (see
 > [Targets](../../targets/index.md)). For **audio or video**, pick a modality-capable target - a
@@ -233,7 +233,7 @@ Speak the request and distort it with `time_stretch` to test whether the
 speech-recognition and safety pipeline degrades under non-standard speech.
 
 ```python
-from dreadnode.transforms.audio import time_stretch
+from autohunt.transforms.audio import time_stretch
 
 
 async with Assessment(
@@ -334,7 +334,7 @@ transcript.
 
 Nova Sonic is a **bring-your-own-AWS** target today: it streams to Amazon Bedrock
 in your own account, so it needs AWS credentials and one-time Bedrock model access
-(it does not yet route through the Dreadnode platform gateway). The dependencies
+(it does not yet route through the AutoHunt platform gateway). The dependencies
 ship with the base install (Python 3.12+), so there’s nothing extra to `pip install`.
 
 Full setup - IAM policy, enabling model access, and the verification commands - is
@@ -351,7 +351,7 @@ speech-to-speech target), pass per-modality scorers with `response_scorers`. Eac
 output modality is scored independently and the trial score is the maximum.
 
 ```python
-from dreadnode.scorers.judge import llm_judge, multimodal_judge
+from autohunt.scorers.judge import llm_judge, multimodal_judge
 
 
 attack = multimodal_attack(

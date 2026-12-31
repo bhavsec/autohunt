@@ -5,14 +5,14 @@ from uuid import UUID, uuid4
 import typing_extensions as te
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
-from dreadnode.tracing.constants import (
+from autohunt.tracing.constants import (
     EVALUATION_ATTRIBUTE_DATASET_SIZE,
     SAMPLE_ATTRIBUTE_INDEX,
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.evaluations.result import EvalResult
-    from dreadnode.tracing.span import TaskSpan
+    from autohunt.evaluations.result import EvalResult
+    from autohunt.tracing.span import TaskSpan
 
 In = te.TypeVar("In", default=t.Any)
 Out = te.TypeVar("Out", default=t.Any)
@@ -75,7 +75,7 @@ class EvalSample(EvalEvent[In, Out]):
 
     def _get_data(self) -> dict[str, t.Any]:
         """Serialize event to a dictionary, with full serialization for input/output."""
-        from dreadnode.core.serialization import serialize
+        from autohunt.core.serialization import serialize
 
         data = self.model_dump(mode="json", exclude={"input", "output"})
 

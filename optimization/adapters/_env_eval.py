@@ -1,7 +1,7 @@
 """Shared helpers for adapters that evaluate a candidate against a live
-:class:`~dreadnode.core.environment.TaskEnvironment`.
+:class:`~autohunt.core.environment.TaskEnvironment`.
 
-Extracted from :class:`~dreadnode.optimization.adapters.env.CapabilityEnvAdapter`
+Extracted from :class:`~autohunt.optimization.adapters.env.CapabilityEnvAdapter`
 so multiple adapters (CapabilityEnvAdapter today, SessionRuntimeAdapter next)
 can share the per-row provisioning + scoring path. Behavior is unchanged
 relative to the original ``CapabilityEnvAdapter._score_row`` /
@@ -16,10 +16,10 @@ shape the existing ``make_reflective_dataset`` consumes.
 import statistics
 import typing as t
 
-from dreadnode.core.scorer import Metric, Scorer
+from autohunt.core.scorer import Metric, Scorer
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.environment import TaskEnvironment
+    from autohunt.core.environment import TaskEnvironment
 
 
 def numeric_metrics(metrics: dict[str, "Metric"]) -> dict[str, float]:
@@ -73,7 +73,7 @@ def build_trajectory_record(
     reflective-dataset projection in ``StackAwareCapabilityAdapter`` keeps
     working unchanged.
     """
-    from dreadnode.agents.trajectory import Trajectory, trajectory_to_turns
+    from autohunt.agents.trajectory import Trajectory, trajectory_to_turns
 
     turns: list[dict[str, t.Any]] | None = None
     output_summary: str | None = None

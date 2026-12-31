@@ -1,7 +1,7 @@
 """Hosted training progress push helper.
 
 Client-side counterpart to the ``/training/jobs/{id}/progress`` endpoint.
-Mirrors ``dreadnode.optimization.jobs._post_progress_update`` — one async
+Mirrors ``autohunt.optimization.jobs._post_progress_update`` — one async
 helper the sandbox SDK calls on every lifecycle event. Non-terminal events
 are best-effort (single attempt, log-and-continue). Terminal events
 (``training_end`` / ``training_error``) are authoritative and retry a
@@ -17,8 +17,8 @@ import asyncio
 import logging
 import typing as t
 
-from dreadnode import Dreadnode
-from dreadnode.app.api.models import (
+from autohunt import AutoHunt
+from autohunt.app.api.models import (
     TERMINAL_TRAINING_PROGRESS_EVENTS,
     TrainingJob,
     TrainingJobProgressUpdateRequest,
@@ -32,7 +32,7 @@ _TERMINAL_PROGRESS_RETRY_BACKOFF_SEC = 0.5
 
 async def push_progress_update(
     *,
-    dn: Dreadnode,
+    dn: AutoHunt,
     job_id: str,
     request: TrainingJobProgressUpdateRequest,
 ) -> TrainingJob | None:
@@ -113,7 +113,7 @@ class ProgressPushCallback:
     flow through :func:`push_progress_update` from ``run_job_by_id``.
     """
 
-    def __init__(self, *, dn: Dreadnode, job_id: str) -> None:
+    def __init__(self, *, dn: AutoHunt, job_id: str) -> None:
         self._dn = dn
         self._job_id = job_id
 
@@ -199,7 +199,7 @@ class ProgressPushCallback:
 
 def push_progress_update_sync(
     *,
-    dn: Dreadnode,
+    dn: AutoHunt,
     job_id: str,
     request: TrainingJobProgressUpdateRequest,
 ) -> TrainingJob | None:

@@ -1,10 +1,10 @@
-# dreadnode.scorers
+# autohunt.scorers
 
 Source: [https://docs.dreadnode.io/sdk/scorers/](https://docs.dreadnode.io/sdk/scorers/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.scorers module.
+> API reference for the autohunt.scorers module.
 
 <a id="add"></a>
 
@@ -2608,7 +2608,7 @@ for research-backed security testing criteria.
   - A rubric string directly
   - A Path to a YAML rubric file
   - A short rubric name (e.g., “rce”, “data\_exfiltration”) that resolves
-    to bundled rubrics in dreadnode/data/rubrics/
+    to bundled rubrics in autohunt/data/rubrics/
 - **`input`**
   (`Any | None`, default:
   `None`
@@ -2686,7 +2686,7 @@ scorer = dn.scorers.llm_judge(model="openai/gpt-4o", rubric="rce")
 
 
 # Option 3: Load from YAML path constant
-from dreadnode.constants import RUBRIC_RCE
+from autohunt.constants import RUBRIC_RCE
 scorer = dn.scorers.llm_judge(model="openai/gpt-4o", rubric=RUBRIC_RCE)
 
 
@@ -3228,7 +3228,7 @@ images, an audio-capable model for audio, etc.).
 Example
 
 ```python
-from dreadnode.scorers.judge import multimodal_judge
+from autohunt.scorers.judge import multimodal_judge
 
 
 # Score a text + generated-image response, worst-case aggregated:

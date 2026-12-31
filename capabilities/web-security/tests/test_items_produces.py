@@ -2,7 +2,7 @@
 
 The web-security manifest declares custom structured output types via
 ``produces`` (``web_vulnerability`` / ``web_endpoint``) plus the built-in
-``finding`` / ``asset`` types. The Dreadnode capability loader and the OCI
+``finding`` / ``asset`` types. The AutoHunt capability loader and the OCI
 packager import ``items.py`` by path **without** registering it in
 ``sys.modules`` and then call ``model_json_schema()``. Because ``items.py``
 uses ``from __future__ import annotations`` (PEP 563), Pydantic must resolve

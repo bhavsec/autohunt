@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/self-hosting/authentication-and-email/](https
 
 <a id="_top"></a>
 
-> Configure SMTP delivery, OAuth providers, optional TOTP MFA, and signup policy for self-hosted Dreadnode.
+> Configure SMTP delivery, OAuth providers, optional TOTP MFA, and signup policy for self-hosted AutoHunt.
 
 The authentication, email, and signup settings on this page are **chart configuration**,
 applied by a redeploy. Configure them in a Helm overlay, under **Authentication & Email** in the
@@ -17,7 +17,7 @@ Helm commands on this page use `$NAMESPACE`. Set it to your release namespace be
 Secrets:
 
 ```bash
-export NAMESPACE=dreadnode
+export NAMESPACE=autohunt
 ```
 
 The runtime signup controls under **Admin → Security** — IP rate limits, CIDR deny and allow
@@ -28,7 +28,7 @@ policies, and disposable-domain rules — are a separate plane and need no redep
 
 ## Optional TOTP MFA
 
-Users enable authenticator-app MFA under **Account Settings → Security**. The behavior is the same in SaaS and Enterprise deployments: password and OAuth/OIDC sign-in requires a TOTP or unused recovery code before Dreadnode issues access and refresh tokens. API keys and service credentials remain unchanged.
+Users enable authenticator-app MFA under **Account Settings → Security**. The behavior is the same in SaaS and Enterprise deployments: password and OAuth/OIDC sign-in requires a TOTP or unused recovery code before AutoHunt issues access and refresh tokens. API keys and service credentials remain unchanged.
 
 TOTP secrets use the existing `SECRETS_ENCRYPTION_KEY`. Keep that key stable across API replicas and upgrades; changing it makes enrolled factors unreadable. Recovery codes and five-minute challenge tokens are stored only as hashes.
 
@@ -61,16 +61,16 @@ Security operators can export evidence from `GET /api/v1/admin/auth/mfa/audit`, 
 
 ## Email delivery
 
-By default, Dreadnode does not send email. The API logs invitation, password-reset, account-setup,
+By default, AutoHunt does not send email. The API logs invitation, password-reset, account-setup,
 and verification links at `WARNING` level so an operator can deliver them manually.
 
-When an administrator assigns organization ownership to an email without an account, Dreadnode
+When an administrator assigns organization ownership to an email without an account, AutoHunt
 sends a 24-hour account setup link. The recipient uses that link to set a password, verify the email,
-and sign in. Dreadnode never sends a temporary password. Configure email delivery before assigning
+and sign in. AutoHunt never sends a temporary password. Configure email delivery before assigning
 owners if recipients must claim accounts without operator help.
 
 Loops deployments can add an `account-setup` template ID to
-`EMAIL_LOOPS_TRANSACTIONAL_IDS` for dedicated setup copy. When that key is absent, Dreadnode uses
+`EMAIL_LOOPS_TRANSACTIONAL_IDS` for dedicated setup copy. When that key is absent, AutoHunt uses
 the configured `confirm-email` template so existing deployments keep sending links.
 
 <a id="tab-panel-0-0"></a>
@@ -80,25 +80,25 @@ the configured `confirm-email` template so existing deployments keep sending lin
 Configure the API chart:
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     email:
       provider: smtp
       fromAddress: [email protected]
-      fromName: Dreadnode
+      fromName: AutoHunt
       smtp:
         host: smtp.example.com
         port: 587
         user: apikey
         useTls: true
-        existingSecret: dreadnode-smtp-password
+        existingSecret: autohunt-smtp-password
         passwordKey: password
 ```
 
 Create the referenced Secret in the Helm release namespace:
 
 ```bash
-kubectl -n "$NAMESPACE" create secret generic dreadnode-smtp-password \
+kubectl -n "$NAMESPACE" create secret generic autohunt-smtp-password \
     --from-literal=password='<smtp-password>'
 ```
 
@@ -134,7 +134,7 @@ spec:
     smtp_from_address:
       value: [email protected]
     smtp_from_name:
-      value: Dreadnode
+      value: AutoHunt
 ```
 
 <a id="oauth-providers"></a>
@@ -157,13 +157,13 @@ required.
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     oauth:
       oidc:
         clientId: <oidc-client-id>
         metadataUrl: https://idp.example.com/.well-known/openid-configuration
-        existingSecret: dreadnode-oidc-oauth
+        existingSecret: autohunt-oidc-oauth
         clientSecretKey: clientSecret
         displayName: Authentik
         scopes: openid email profile
@@ -172,7 +172,7 @@ dreadnode-api:
 Create the referenced Secret:
 
 ```bash
-kubectl -n "$NAMESPACE" create secret generic dreadnode-oidc-oauth \
+kubectl -n "$NAMESPACE" create secret generic autohunt-oidc-oauth \
     --from-literal=clientSecret='<oidc-client-secret>'
 ```
 
@@ -212,18 +212,18 @@ Register this redirect URI with the provider:
 https://<your-domain>/auth/oidc/callback
 ```
 
-Use the scheme and domain configured for Dreadnode. The scopes must include
+Use the scheme and domain configured for AutoHunt. The scopes must include
 `openid` and must cause the issuer to return an email claim in either the ID
 token or userinfo response; `openid email profile` is the usual configuration.
 New users receive the default role on first login; group and role claim mapping
 is not currently supported. An issuer that sends group claims logs in normally,
-and Dreadnode ignores those claims.
+and AutoHunt ignores those claims.
 
 <a id="okta"></a>
 
 #### Okta
 
-Create an **OIDC Web Application** in Okta. Dreadnode authenticates with a
+Create an **OIDC Web Application** in Okta. AutoHunt authenticates with a
 client secret, so do not choose the SPA application type. Keep the default
 **Client secret** authentication method (`client_secret_basic`); post-only
 client authentication is not supported. Configure:
@@ -242,19 +242,19 @@ Okta exposes two authorization-server shapes:
 
 Use the org authorization server for ordinary Okta sign-in. Choose a custom
 authorization server only when you need its customized claims or access
-policies, and make sure that server has an access policy covering the Dreadnode
+policies, and make sure that server has an access policy covering the AutoHunt
 application. The generic connector accepts either discovery URL.
 
 > **Note**
 >
-> On the authorization code flow, Okta’s ID token does not always carry the `email` claim. Dreadnode
+> On the authorization code flow, Okta’s ID token does not always carry the `email` claim. AutoHunt
 > reads the ID token first and falls back to Okta’s userinfo endpoint when the email is missing, so
 > you do not need to add a duplicate email claim to the ID token.
 
-Dreadnode matches returning users by email address. The `sub` claim is retained
+AutoHunt matches returning users by email address. The `sub` claim is retained
 with the identity data and is checked when ID-token claims are supplemented
 from the userinfo endpoint, but it is not used for account lookup. Changing a
-user’s Okta email can therefore create a separate Dreadnode account.
+user’s Okta email can therefore create a separate AutoHunt account.
 
 OAuth-created accounts are treated as email-confirmed even when Okta omits
 `email_verified`. Restrict the Okta application’s assignment and authorization
@@ -271,27 +271,27 @@ GitHub and Google use the same secret-backed pattern:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     oauth:
       github:
         clientId: <github-client-id>
-        existingSecret: dreadnode-github-oauth
+        existingSecret: autohunt-github-oauth
         clientSecretKey: clientSecret
       google:
         clientId: <google-client-id>
-        existingSecret: dreadnode-google-oauth
+        existingSecret: autohunt-google-oauth
         clientSecretKey: clientSecret
 ```
 
 Create one Secret for each configured provider:
 
 ```bash
-kubectl -n "$NAMESPACE" create secret generic dreadnode-github-oauth \
+kubectl -n "$NAMESPACE" create secret generic autohunt-github-oauth \
     --from-literal=clientSecret='<github-client-secret>'
 
 
-kubectl -n "$NAMESPACE" create secret generic dreadnode-google-oauth \
+kubectl -n "$NAMESPACE" create secret generic autohunt-google-oauth \
     --from-literal=clientSecret='<google-client-secret>'
 ```
 
@@ -335,7 +335,7 @@ Register these callback URLs with each provider:
 
 Both providers reach the public GitHub and Google endpoints, so neither works on an airgapped
 install. To use Google Workspace as your enterprise identity provider, prefer
-[OpenID Connect](#openid-connect) instead, which centralizes sign-in at your own tenant. Dreadnode
+[OpenID Connect](#openid-connect) instead, which centralizes sign-in at your own tenant. AutoHunt
 does not currently map identity-provider groups to platform or organization roles.
 
 <a id="signup-policy"></a>
@@ -349,7 +349,7 @@ Raise the minimum password length or restrict new accounts to email patterns:
 **Helm**
 
 ```yaml
-dreadnode-api:
+autohunt-api:
   config:
     auth:
       minPasswordLength: 12
@@ -362,7 +362,7 @@ dreadnode-api:
 **Admin Console**
 
 Open **Config → Authentication & Email**, enable **Set a custom password policy**, then set
-**Minimum Password Length**. Put `dreadnode-api.config.auth.emailRegexes` under **Advanced Helm
+**Minimum Password Length**. Put `autohunt-api.config.auth.emailRegexes` under **Advanced Helm
 Values** when you also need an email allow-list.
 
 <a id="tab-panel-3-2"></a>
@@ -380,7 +380,7 @@ spec:
       value: "12"
     advanced_helm_values:
       value: |
-        dreadnode-api:
+        autohunt-api:
           config:
             auth:
               emailRegexes:

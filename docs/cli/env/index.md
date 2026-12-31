@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/env/](https://docs.dreadnode.io/cli/env/)
 > Provision, inspect, and tear down task environments — the per-task sandboxed instances agents run against.
 
 ```bash
-$ dn env <command>
+$ ah env <command>
 ```
 
 Provision and tear down task environments (sandboxed task instances).
@@ -16,7 +16,7 @@ Provision and tear down task environments (sandboxed task instances).
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="create"></a>
 
@@ -25,10 +25,10 @@ Provision and tear down task environments (sandboxed task instances).
 *Aliases: `provision`*
 
 ```bash
-$ dn env create <task-ref>
+$ ah env create <task-ref>
 ```
 
-Provision a task environment. (Alias: `dreadnode env provision`.)
+Provision a task environment. (Alias: `autohunt env provision`.)
 
 `task_ref` follows the canonical `[org/]name[@version]` format:
 
@@ -69,7 +69,7 @@ server accepts the request.
 *Aliases: `ls`*
 
 ```bash
-$ dn env list
+$ ah env list
 ```
 
 List task environments in the current workspace.
@@ -86,7 +86,7 @@ List task environments in the current workspace.
 ## get
 
 ```bash
-$ dn env get <environment-id>
+$ ah env get <environment-id>
 ```
 
 Fetch a task environment by id.
@@ -101,7 +101,7 @@ Fetch a task environment by id.
 ## wait
 
 ```bash
-$ dn env wait <environment-id>
+$ ah env wait <environment-id>
 ```
 
 Block until an environment reaches a terminal state.
@@ -123,7 +123,7 @@ the current detail. Exits non-zero if the wait times out.
 *Aliases: `rm`*
 
 ```bash
-$ dn env delete <environment-id>
+$ ah env delete <environment-id>
 ```
 
 Tear down a task environment (terminates the sandbox).
@@ -138,14 +138,14 @@ Tear down a task environment (terminates the sandbox).
 ## exec
 
 ```bash
-$ dn env exec <environment-id>
+$ ah env exec <environment-id>
 ```
 
 Run a shell command inside a provisioned task environment.
 
-Requires the per-environment execute token returned by `dn env create`.
+Requires the per-environment execute token returned by `ah env create`.
 The token is not recoverable later — pass it via `--token` or
-`DREADNODE_ENVIRONMENT_TOKEN`.
+`AUTOHUNT_ENVIRONMENT_TOKEN`.
 
 Exits with the command’s exit code so the CLI composes in shell scripts.
 
@@ -153,6 +153,6 @@ Exits with the command’s exit code so the CLI composes in shell scripts.
 
 - `<environment-id>`, `--environment-id` *(**Required**)*
 - `<*>` — Command to run inside the environment (pass after `--`).
-- `--token` — Execute token from `dn env create`. Falls back to $DREADNODE\_ENVIRONMENT\_TOKEN when unset.
+- `--token` — Execute token from `ah env create`. Falls back to $AUTOHUNT\_ENVIRONMENT\_TOKEN when unset.
 - `--timeout-sec` *(default `30`)* — Max execution time in seconds (1-600).
 - `--json` *(default `False`)*

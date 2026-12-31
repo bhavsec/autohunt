@@ -1,10 +1,10 @@
 import typing as t
 
-from dreadnode.core.exceptions import catch_import_error
-from dreadnode.core.meta import Config
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
-from dreadnode.core.util import clean_str
+from autohunt.core.exceptions import catch_import_error
+from autohunt.core.meta import Config
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
+from autohunt.core.util import clean_str
 
 # Global cache for pipelines
 g_transformer_pipeline_cache: dict[str, t.Any] = {}
@@ -31,7 +31,7 @@ def zero_shot_classification(
         model_name: The name of the zero-shot model from Hugging Face Hub.
         name: Name of the scorer.
     """
-    with catch_import_error("dreadnode"):
+    with catch_import_error("autohunt"):
         from transformers import pipeline
 
     def evaluate(

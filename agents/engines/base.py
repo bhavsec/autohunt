@@ -4,7 +4,7 @@ An :class:`AgentEngine` owns the *interior* of an agent — the loop that turns 
 goal into generation/tool events. The native engine is the default; foreign
 engines (e.g. ``claude-code``) delegate the loop to an external harness while the
 rest of the stack (sessions, eval, optimization, policy, telemetry, TUI) keeps
-working because the foreign agent is still an :class:`~dreadnode.agents.agent.Agent`.
+working because the foreign agent is still an :class:`~autohunt.agents.agent.Agent`.
 
 See ``specs/capabilities/engines.md`` (ENG-*) for the canonical contract.
 """
@@ -15,9 +15,9 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.agent import Agent
-    from dreadnode.agents.events import AgentEvent
-    from dreadnode.agents.trajectory import Trajectory
+    from autohunt.agents.agent import Agent
+    from autohunt.agents.events import AgentEvent
+    from autohunt.agents.trajectory import Trajectory
 
 
 class PolicyFacet(StrEnum):
@@ -130,7 +130,7 @@ class AgentEngine(ABC):
 
     Implementations live in this package (built-ins) or are supplied by a
     customer via a ``mod:attr`` reference. Built-ins register via
-    :func:`~dreadnode.agents.engines.register_engine`.
+    :func:`~autohunt.agents.engines.register_engine`.
     """
 
     name: t.ClassVar[str]

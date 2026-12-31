@@ -12,7 +12,7 @@ from typing import IO
 from loguru import logger
 from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
 
-from dreadnode.tracing.constants import (
+from autohunt.tracing.constants import (
     AGENT_ATTRIBUTE_SESSION_ID,
     SPAN_ATTRIBUTE_RUN_ID,
     SPAN_ATTRIBUTE_SESSION_ID,
@@ -37,7 +37,7 @@ if t.TYPE_CHECKING:
 
     from opentelemetry.sdk.trace import ReadableSpan
 
-    from dreadnode.storage import Storage
+    from autohunt.storage import Storage
 
 try:
     import websockets
@@ -195,7 +195,7 @@ class LocalStorageSpanExporter(SpanExporter):
 
 
 class WebSocketSpanExporter(SpanExporter):
-    """SpanExporter that sends spans to dreadnode serve via WebSocket.
+    """SpanExporter that sends spans to autohunt serve via WebSocket.
 
     Used by agents to stream spans in real-time to the serve endpoint
     for immediate visibility in Armada.
@@ -235,11 +235,11 @@ class WebSocketSpanExporter(SpanExporter):
 
         # Auto-start server if configured
         if self.auto_start:
-            from dreadnode.integrations.serve.client import ServeClient
+            from autohunt.integrations.serve.client import ServeClient
 
             client = ServeClient(host=self.host, port=self.port)
             if not client.ensure_running():
-                logger.warning("Failed to start dreadnode serve")
+                logger.warning("Failed to start autohunt serve")
                 return False
 
         try:

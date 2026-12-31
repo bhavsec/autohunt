@@ -20,7 +20,7 @@ References:
 - https://github.com/OpenRLHF/OpenRLHF
 
 Usage:
-    from dreadnode.training.ray.reward_model import RewardModelTrainer, RMConfig
+    from autohunt.training.ray.reward_model import RewardModelTrainer, RMConfig
 
     config = RMConfig(
         model_name="Qwen/Qwen2.5-1.5B-Instruct",
@@ -44,11 +44,11 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from dreadnode.training.ray.fsdp2_learner import FSDP2Config
+from autohunt.training.ray.fsdp2_learner import FSDP2Config
 
 if TYPE_CHECKING:
-    from dreadnode.models.local import LocalModel
-    from dreadnode.storage.storage import Storage
+    from autohunt.models.local import LocalModel
+    from autohunt.storage.storage import Storage
 
 
 @dataclass
@@ -613,7 +613,7 @@ class RewardModelTrainer:
         try:
             import tempfile
 
-            from dreadnode.models.local import LocalModel
+            from autohunt.models.local import LocalModel
 
             self._checkpoint_version += 1
             version = f"0.{self._checkpoint_version}.0"

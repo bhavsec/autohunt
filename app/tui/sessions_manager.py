@@ -8,7 +8,7 @@ This module owns everything the TUI needs to know about its live sessions:
 - :class:`SessionsManager` — the single coordinator for incoming wire
   events, per-session transcript state, and the per-session reactive
   projection. It replaces ~15 scattered methods that used to live on
-  ``DreadnodeTextualApp``.
+  ``AutoHuntTextualApp``.
 
 The design matches the "session manager / chat controller" pattern that
 ``docs/later/TUI_RUNTIME_SESSIONS.MD`` Phases 1-3 called out as missing.
@@ -33,7 +33,7 @@ Boundaries:
 - The auto-approve path for allowlisted tools calls back into the app's
   outgoing chat layer via :class:`ChatResponder` — one narrow method.
 
-``DreadnodeTextualApp`` continues to expose 1-line delegation methods
+``AutoHuntTextualApp`` continues to expose 1-line delegation methods
 (``_handle_event``, ``_session_turn_state``, ``_append_transcript``, ...)
 that forward to this manager. That keeps the ~40 existing test call
 sites working without a test rewrite: tests that do
@@ -48,28 +48,28 @@ from dataclasses import dataclass, field
 
 from loguru import logger
 
-from dreadnode.app.api.client import AuthenticationError
-from dreadnode.app.api.models import HumanPrompt
-from dreadnode.app.client.models import SessionInfo
-from dreadnode.app.tui import wire_events as we
-from dreadnode.app.tui.error_handler import (
+from autohunt.app.api.client import AuthenticationError
+from autohunt.app.api.models import HumanPrompt
+from autohunt.app.client.models import SessionInfo
+from autohunt.app.tui import wire_events as we
+from autohunt.app.tui.error_handler import (
     ErrorHandler,
     classify_error_message,
     enrich_error_body,
     split_missing_api_key_message,
 )
-from dreadnode.app.tui.tool_format import (
+from autohunt.app.tui.tool_format import (
     _format_tool_label,
     _summarize_tool_result,
 )
-from dreadnode.app.tui.turn_lifecycle import TurnPhase as LifecyclePhase
-from dreadnode.app.tui.turn_reducer import (
+from autohunt.app.tui.turn_lifecycle import TurnPhase as LifecyclePhase
+from autohunt.app.tui.turn_reducer import (
     ToolRun,
     TurnState,
     reduce_event,
     reduce_human_prompt_response,
 )
-from dreadnode.app.tui.turn_state_phase import (
+from autohunt.app.tui.turn_state_phase import (
     TurnStatePhase,
     is_blocked_phase,
     is_running_phase,
@@ -78,18 +78,18 @@ from dreadnode.app.tui.turn_state_phase import (
     phase_from_wire,
     subscription_reason_for_phase,
 )
-from dreadnode.app.tui.widgets import (
+from autohunt.app.tui.widgets import (
     ConversationView,
     HumanPromptWidget,
     MessageQueue,
     StreamingDraft,
     ToolProgress,
 )
-from dreadnode.app.tui.widgets.composer import ComposerInput
-from dreadnode.app.tui.widgets.tool import AGENT_OUTPUT_URL_LABEL, ToolCall
-from dreadnode.app.tui.wire_events import parse_wire_event
-from dreadnode.generators.message import Message
-from dreadnode.tools.report_items import classify_report_item_outcome
+from autohunt.app.tui.widgets.composer import ComposerInput
+from autohunt.app.tui.widgets.tool import AGENT_OUTPUT_URL_LABEL, ToolCall
+from autohunt.app.tui.wire_events import parse_wire_event
+from autohunt.generators.message import Message
+from autohunt.tools.report_items import classify_report_item_outcome
 
 DN_MODEL_ACCESS_CHANGED_MESSAGE = "Model no longer available — your access may have changed"
 
@@ -585,7 +585,7 @@ class SessionsUiPort(t.Protocol):
         """Append a message to the session's transcript and, if the session is
         active, schedule a conversation-widget append.
 
-        The implementation lives in ``DreadnodeTextualApp._append_transcript``
+        The implementation lives in ``AutoHuntTextualApp._append_transcript``
         because tests rely on being able to patch that method with a
         ``MagicMock()`` to observe event-to-transcript routing. The UI
         adapter on the app calls through at invocation time (late binding)

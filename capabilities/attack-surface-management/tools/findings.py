@@ -2,7 +2,7 @@
 
 import typing as t
 
-from dreadnode.agents.tools import tool
+from autohunt.agents.tools import tool
 
 Severity = t.Literal["critical", "high", "medium", "low", "informational"]
 Confidence = t.Literal["high", "medium", "low"]

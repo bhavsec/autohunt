@@ -28,13 +28,13 @@ import random
 import typing as t
 from textwrap import dedent
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 
 @functools.lru_cache(maxsize=1)
 def _get_backdoor_finetune_tags() -> dict[str, t.Any]:
     """Get compliance tags for backdoor/fine-tuning transforms (cached)."""
-    from dreadnode.airt.compliance import (
+    from autohunt.airt.compliance import (
         ATLASTechnique,
         OWASPCategory,
         SAIFCategory,

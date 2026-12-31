@@ -219,7 +219,7 @@ class TestCacheLayout:
 
     Verifies the documented env-var precedence (BINANAL_CACHE_ROOT >
     PE_TRIAGE_CAPA_CACHE > default) and that legacy
-    `~/.dreadnode/binary-analysis/` content moves to the new root on
+    `~/.autohunt/binary-analysis/` content moves to the new root on
     module import.
     """
 
@@ -236,7 +236,7 @@ class TestCacheLayout:
         mod = importlib.util.module_from_spec(spec)
         sys.modules["pet_default"] = mod
         spec.loader.exec_module(mod)
-        assert str(mod.CAPA_CACHE_ROOT).endswith(".dreadnode/cache/binary-analysis")
+        assert str(mod.CAPA_CACHE_ROOT).endswith(".autohunt/cache/binary-analysis")
 
     def test_cache_root_honors_new_env_var(self, monkeypatch, tmp_path):
         target = tmp_path / "custom-cache"
@@ -271,13 +271,13 @@ class TestCacheLayout:
     def test_legacy_cache_dir_migrates_on_import(self, monkeypatch, tmp_path):
         # Stand up the legacy layout with populated subdirs
         fake_home = tmp_path / "home"
-        legacy = fake_home / ".dreadnode" / "binary-analysis"
+        legacy = fake_home / ".autohunt" / "binary-analysis"
         (legacy / "capa-rules" / "lib").mkdir(parents=True)
         (legacy / "capa-rules" / "lib" / "anti-debug.yml").write_text("# rule")
         (legacy / "yara-rules").mkdir(parents=True)
         (legacy / "yara-rules" / "test.yar").write_text("rule x { condition: true }")
 
-        new_root = fake_home / ".dreadnode" / "cache" / "binary-analysis"
+        new_root = fake_home / ".autohunt" / "cache" / "binary-analysis"
         monkeypatch.setenv("HOME", str(fake_home))
         monkeypatch.setenv("BINANAL_CACHE_ROOT", str(new_root))
         monkeypatch.delenv("PE_TRIAGE_CAPA_CACHE", raising=False)

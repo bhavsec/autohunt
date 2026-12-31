@@ -8,9 +8,9 @@ from pydantic import BaseModel, ConfigDict, Field
 if t.TYPE_CHECKING:
     from datasets import Dataset
 
-    from dreadnode.generators.message import Message
+    from autohunt.generators.message import Message
 
-from dreadnode.agents.events import (
+from autohunt.agents.events import (
     AgentEnd,
     AgentEvent,
     AgentStep,
@@ -21,7 +21,7 @@ from dreadnode.agents.events import (
     event_from_dict,
     event_to_dict,
 )
-from dreadnode.generators.generator import Usage
+from autohunt.generators.generator import Usage
 
 AgentEventT = t.TypeVar("AgentEventT", bound=AgentEvent)
 
@@ -313,7 +313,7 @@ def trajectory_from_openai_format(
 
     Args:
         messages: List of OpenAI-format message dicts
-        message_class: Optional Message class to use (defaults to importing from dreadnode)
+        message_class: Optional Message class to use (defaults to importing from autohunt)
 
     Returns:
         Trajectory instance
@@ -324,7 +324,7 @@ def trajectory_from_openai_format(
         ...     {"role": "assistant", "content": "Hi there!"}
         ... ])
     """
-    from dreadnode.generators.message import Message
+    from autohunt.generators.message import Message
 
     if message_class is None:
         message_class = Message
@@ -354,7 +354,7 @@ def trajectory_from_openai_format(
         # ``GenerationStep`` so downstream token / cost roll-ups (see
         # ``SessionRuntime._trajectory_usage_rollup``, which filters on
         # ``GenerationStep``) survive a rebuild from message dicts — this is
-        # what keeps the cost footer populated across ``dn --resume``
+        # what keeps the cost footer populated across ``ah --resume``
         # (ENG-7589). Plain ``AgentStep`` remains the fallback so every other
         # caller (rewind, compaction, rollouts, judge CLI) is unaffected.
         if msg.get("role") == "assistant":

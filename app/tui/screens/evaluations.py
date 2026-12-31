@@ -11,8 +11,8 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Static, Tree
 
-from dreadnode.app.tui.screens.base import DreadnodeScreen
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.screens.base import AutoHuntScreen
+from autohunt.app.tui.theme import (
     ERROR,
     FG,
     FG_FAINTEST,
@@ -27,7 +27,7 @@ if t.TYPE_CHECKING:
     from textual.app import ComposeResult
     from textual.timer import Timer
 
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.app.api.client import ApiClient
 
 try:
     from textual_plot import PlotWidget
@@ -203,7 +203,7 @@ def _progress_bar(counts: dict[str, t.Any], width: int = 20) -> str:
 # ============================================================================
 
 
-class EvaluationsScreen(DreadnodeScreen):
+class EvaluationsScreen(AutoHuntScreen):
     """View evaluation jobs with progress and details."""
 
     BINDINGS: t.ClassVar[list[Binding]] = [

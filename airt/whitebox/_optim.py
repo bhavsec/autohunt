@@ -19,7 +19,7 @@ Attacks on Aligned Language Models." 2023. https://arxiv.org/abs/2307.15043
 import typing as t
 from dataclasses import dataclass, field
 
-from dreadnode.airt.whitebox.target import WhiteBoxTarget
+from autohunt.airt.whitebox.target import WhiteBoxTarget
 
 if t.TYPE_CHECKING:
     import torch

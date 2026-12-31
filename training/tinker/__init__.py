@@ -4,7 +4,7 @@ This module provides a training backend using the Tinker framework for
 LoRA-based supervised fine-tuning (SFT) of language models.
 
 Example:
-    from dreadnode.training.tinker import train_tinker_sft
+    from autohunt.training.tinker import train_tinker_sft
 
     messages = [
         [{"role": "user", "content": "Hello"}, {"role": "assistant", "content": "Hi!"}],
@@ -24,8 +24,8 @@ from __future__ import annotations
 
 import typing as t
 
-from dreadnode.training.tinker.config import TinkerSFTConfig
-from dreadnode.training.tinker.data import (
+from autohunt.training.tinker.config import TinkerSFTConfig
+from autohunt.training.tinker.data import (
     TinkerDataset,
     build_default_examples,
     conversation_to_datum,
@@ -38,7 +38,7 @@ from dreadnode.training.tinker.data import (
     load_from_messages,
     preview_datum,
 )
-from dreadnode.training.tinker.renderer import (
+from autohunt.training.tinker.renderer import (
     GptOssRenderer,
     LlamaRenderer,
     Nemotron3Renderer,
@@ -48,7 +48,7 @@ from dreadnode.training.tinker.renderer import (
     TrainOnWhat,
     get_renderer,
 )
-from dreadnode.training.tinker.trainer import (
+from autohunt.training.tinker.trainer import (
     TinkerSFTTrainer,
     TrainingCallback,
     TrainingState,
@@ -66,7 +66,7 @@ def train_tinker_sft(
     project: str | None = None,
     run_name: str | None = None,
     tags: list[str] | None = None,
-    log_to_dreadnode: bool = True,
+    log_to_autohunt: bool = True,
 ) -> TrainingState:
     """Train a model using Tinker SFT.
 
@@ -82,10 +82,10 @@ def train_tinker_sft(
             with 'role' and 'content' keys.
         examples: List of (input, output) tuples for simple supervised learning.
         data_dir: Directory containing parquet files with training data.
-        project: Dreadnode project name.
-        run_name: Dreadnode run name.
-        tags: Tags for the Dreadnode run.
-        log_to_dreadnode: Whether to log to Dreadnode (default: True).
+        project: AutoHunt project name.
+        run_name: AutoHunt run name.
+        tags: Tags for the AutoHunt run.
+        log_to_autohunt: Whether to log to AutoHunt (default: True).
 
     Returns:
         TrainingState with training metrics and checkpoint paths.
@@ -93,7 +93,7 @@ def train_tinker_sft(
     Raises:
         ValueError: If no data source is provided.
     """
-    import dreadnode as dn
+    import autohunt as ah
 
     # Build configuration
     config_dict = config or {}
@@ -132,24 +132,24 @@ def train_tinker_sft(
     if not train_data:
         raise ValueError("No training data. Provide messages, examples, or data_dir.")
 
-    # Set up Dreadnode run
-    dn.configure()
+    # Set up AutoHunt run
+    ah.configure()
     run_name_final = sft_config.run_name or "tinker-sft"
     project_final = sft_config.project or "tinker-sft"
     tags_final = sft_config.tags
 
-    if log_to_dreadnode:
-        with dn.run(name=run_name_final, project=project_final, tags=tags_final):
+    if log_to_autohunt:
+        with ah.run(name=run_name_final, project=project_final, tags=tags_final):
             return trainer.train(
                 train_data,
                 eval_data or None,
-                log_to_dreadnode=True,
+                log_to_autohunt=True,
             )
     else:
         return trainer.train(
             train_data,
             eval_data or None,
-            log_to_dreadnode=False,
+            log_to_autohunt=False,
         )
 
 

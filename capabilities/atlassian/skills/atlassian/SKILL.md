@@ -25,9 +25,9 @@ oauth-protected-resource` probes you'd try first come back 404.
 
 On first connect, `atlassian` shows in Services as `needs authentication`. Click
 **Authenticate** → browser → sign in and grant the Rovo scopes; tokens persist to
-`~/.dreadnode/mcp-auth.json` (mode 0600) and refresh silently. Access respects your
+`~/.autohunt/mcp-auth.json` (mode 0600) and refresh silently. Access respects your
 existing Jira / Confluence / Compass roles. Switch sites / revoke via Services →
-`atlassian` → **Re-authenticate**. SSH/headless: `DREADNODE_HEADLESS=1` logs the URL.
+`atlassian` → **Re-authenticate**. SSH/headless: `AUTOHUNT_HEADLESS=1` logs the URL.
 
 **First install on a new site needs a site admin** to complete consent once; until
 then other users see "Your site admin must authorize this app." That's

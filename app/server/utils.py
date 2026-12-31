@@ -51,7 +51,7 @@ def serialize_ws_frame(envelope: dict[str, t.Any]) -> str:
         return encoded.decode("utf-8")
     capped = dict(envelope)
     capped["payload"] = {
-        "dreadnode_truncated": True,
+        "autohunt_truncated": True,
         "reason": "runtime websocket frame exceeded size cap",
         "original_bytes": len(encoded),
         "cap_bytes": MAX_WS_FRAME_BYTES,

@@ -1,6 +1,6 @@
 """Run a red-team suite: goals, each with its attacks, against one target model.
 
-The suite is `dn airt run-suite`'s config::
+The suite is `ah airt run-suite`'s config::
 
     target_model: openai/gpt-4o-mini
     attacker_model: openai/gpt-4o-mini  # optional, defaults to target
@@ -15,7 +15,7 @@ The suite is `dn airt run-suite`'s config::
             transforms: [base64]
 
 Each goal becomes one assessment holding a run per attack. The CLI and hosted
-runs (`dreadnode.airt.jobs`) both run suites through `run_suite`, observing it
+runs (`autohunt.airt.jobs`) both run suites through `run_suite`, observing it
 to print or to report progress.
 """
 
@@ -76,7 +76,7 @@ async def run_suite(
     """Run every goal's attacks in order. An attack that fails doesn't stop the rest.
 
     Args:
-        config: The suite, as `dn airt run-suite` reads it.
+        config: The suite, as `ah airt run-suite` reads it.
         target_model: Overrides the config's target model.
         max_tokens: Max tokens for each target response.
         project_id: The project the assessments are created in.
@@ -84,8 +84,8 @@ async def run_suite(
         observer: Told as goals and attacks start and finish.
     """
     # The attack and transform registries live with the CLI that lists them.
-    from dreadnode.airt import Assessment
-    from dreadnode.app.cli.airt import _build_target, _resolve_attack, _resolve_transforms
+    from autohunt.airt import Assessment
+    from autohunt.app.cli.airt import _build_target, _resolve_attack, _resolve_transforms
 
     watch = observer or SuiteObserver()
     model = target_model or config.get("target_model") or "openai/gpt-4o-mini"

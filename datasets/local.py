@@ -10,9 +10,9 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import yaml
 
-from dreadnode.core.util import valid_version
-from dreadnode.packaging.manifest import DatasetManifest
-from dreadnode.storage.storage import Storage, hash_file
+from autohunt.core.util import valid_version
+from autohunt.packaging.manifest import DatasetManifest
+from autohunt.storage.storage import Storage, hash_file
 
 if TYPE_CHECKING:
     import datasets
@@ -133,8 +133,8 @@ class LocalDataset:
     as Python packages with entry points.
 
     Example:
-        >>> from dreadnode.datasets import LocalDataset
-        >>> from dreadnode.storage import Storage
+        >>> from autohunt.datasets import LocalDataset
+        >>> from autohunt.storage import Storage
         >>>
         >>> storage = Storage()
         >>>
@@ -232,7 +232,7 @@ class LocalDataset:
 
     def _download_from_registry(self, path: str, oid: str, dest: Path) -> None:
         """Fetch one artifact through the dataset download endpoint into CAS."""
-        from dreadnode.core.tls import download_platform_file
+        from autohunt.core.tls import download_platform_file
 
         api = self.storage.api
         missing = FileNotFoundError(
@@ -307,7 +307,7 @@ class LocalDataset:
         Returns:
             HuggingFace Dataset with full functionality.
         """
-        from dreadnode.datasets.hf import arrow_to_hf
+        from autohunt.datasets.hf import arrow_to_hf
 
         table = self.load(split)
         return arrow_to_hf(table)
@@ -349,7 +349,7 @@ class LocalDataset:
             >>> hf_ds = load_dataset("squad", split="train[:100]")
             >>> local_ds = LocalDataset.from_hf(hf_ds, "my-squad", storage)
         """
-        from dreadnode.datasets.hf import infer_schema, require_datasets
+        from autohunt.datasets.hf import infer_schema, require_datasets
 
         require_datasets()
         import datasets as hf_datasets
@@ -532,7 +532,7 @@ class LocalDataset:
         Returns:
             The oid of the stored blob.
         """
-        from dreadnode.datasets.hf import hf_to_arrow
+        from autohunt.datasets.hf import hf_to_arrow
 
         table = hf_to_arrow(hf_dataset)
 
@@ -593,7 +593,7 @@ def load_dataset(
         LocalDataset instance with the loaded data.
 
     Example:
-        >>> from dreadnode.datasets import load_dataset
+        >>> from autohunt.datasets import load_dataset
         >>>
         >>> # Load and store a HuggingFace dataset
         >>> ds = load_dataset("squad", split="train[:100]")
@@ -615,7 +615,7 @@ def load_dataset(
             version=version,
         )
 
-    from dreadnode.datasets.hf import require_datasets
+    from autohunt.datasets.hf import require_datasets
 
     require_datasets()
     import datasets as hf_datasets

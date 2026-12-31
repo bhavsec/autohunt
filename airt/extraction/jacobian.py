@@ -11,7 +11,7 @@ import typing as t
 
 import numpy as np
 
-from dreadnode.airt.extraction._base import (
+from autohunt.airt.extraction._base import (
     ExtractionResult,
     ModelExtractionAttack,
     QueryPool,
@@ -19,7 +19,7 @@ from dreadnode.airt.extraction._base import (
     _Surrogate,
     top1_fidelity,
 )
-from dreadnode.airt.targets.prediction import PredictionTargetSpec
+from autohunt.airt.targets.prediction import PredictionTargetSpec
 
 
 async def run(attack: ModelExtractionAttack) -> ExtractionResult:

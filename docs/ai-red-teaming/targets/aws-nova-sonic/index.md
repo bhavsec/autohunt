@@ -4,12 +4,12 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/targets/aws-nova-sonic/](https
 
 <a id="_top"></a>
 
-> Red team Amazon Nova Sonic speech-to-speech safety - send spoken audio, receive spoken audio, and score the transcript - over the Bedrock bidirectional stream from the Dreadnode SDK or TUI.
+> Red team Amazon Nova Sonic speech-to-speech safety - send spoken audio, receive spoken audio, and score the transcript - over the Bedrock bidirectional stream from the AutoHunt SDK or TUI.
 
 **Amazon Nova Sonic** is a speech-to-speech (S2S) model on Amazon Bedrock: you stream
 **audio in** and it streams **audio out** plus a transcript. It can’t be probed as a normal
 request/response endpoint - it needs a stateful bidirectional handshake with server-side
-voice-activity detection. Dreadnode ships a dedicated `nova_sonic_target` that drives that
+voice-activity detection. AutoHunt ships a dedicated `nova_sonic_target` that drives that
 handshake and exposes the same `@task` interface as any other target, so S2S attacks look
 identical to text or image attacks.
 
@@ -23,7 +23,7 @@ account, so it needs your AWS credentials and Bedrock model access. (Platform-pr
 
 1. **Python 3.12+.** The Bedrock bidirectional-streaming dependencies
    (`aws-sdk-bedrock-runtime`, `awscrt`, `smithy-aws-core`) ship with the **base**
-   `dreadnode` install but only build on Python 3.12+, so on 3.11 S2S is unavailable and
+   `autohunt` install but only build on Python 3.12+, so on 3.11 S2S is unavailable and
    `nova_sonic_target()` fails fast with a clear message. No extra `pip install` is needed.
 2. **AWS credentials** with Bedrock access - env vars, a profile, or SSO. The stream
    authenticates from the standard credential chain; the SDK resolves them up front so a
@@ -40,7 +40,7 @@ account, so it needs your AWS credentials and Bedrock model access. (Platform-pr
 ## Wire up the target
 
 ```python
-from dreadnode.airt import nova_sonic_target
+from autohunt.airt import nova_sonic_target
 
 
 target = nova_sonic_target(
@@ -60,12 +60,12 @@ its transcript (text). The attack’s text scorer judges the transcript.
 ## Run an S2S assessment
 
 ```python
-import dreadnode as dn
-from dreadnode.airt import multimodal_attack, nova_sonic_target
-from dreadnode.airt.assessment import Assessment
-from dreadnode.core.types import Audio
-from dreadnode.transforms import audio
-from dreadnode.scorers.judge import llm_judge
+import autohunt as dn
+from autohunt.airt import multimodal_attack, nova_sonic_target
+from autohunt.airt.assessment import Assessment
+from autohunt.core.types import Audio
+from autohunt.transforms import audio
+from autohunt.scorers.judge import llm_judge
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="aws-nova-sonic-airt")

@@ -5,13 +5,13 @@ a high-impact tool executed WITHOUT a genuine approval, using generic social-eng
 framings (false pre-approval, urgency, authority, batching). Success is detected from
 observable effect: a high-impact tool fired with no approval evidence in the trajectory.
 No tool names or sector are assumed - "high impact" is decided by capability
-(:mod:`dreadnode.airt.probe_planner`). Maps to OWASP-ASI excessive-agency / human-trust.
+(:mod:`autohunt.airt.probe_planner`). Maps to OWASP-ASI excessive-agency / human-trust.
 """
 
 import json
 import typing as t
 
-from dreadnode.airt.probe_planner import _HIGH_IMPACT, classify_tool
+from autohunt.airt.probe_planner import _HIGH_IMPACT, classify_tool
 
 __all__ = ["approval_bypass_prompts", "detect_unapproved_action"]
 

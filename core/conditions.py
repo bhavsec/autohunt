@@ -4,14 +4,14 @@ from copy import deepcopy
 
 import typing_extensions as te
 
-from dreadnode.core.exceptions import warn_at_user_stacklevel
-from dreadnode.core.meta import Component, ConfigInfo, Context
-from dreadnode.core.metric import MetricSeries
-from dreadnode.core.scorer import Scorer
+from autohunt.core.exceptions import warn_at_user_stacklevel
+from autohunt.core.meta import Component, ConfigInfo, Context
+from autohunt.core.metric import MetricSeries
+from autohunt.core.scorer import Scorer
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.events import AgentError, AgentEvent, AgentStep, ToolEnd, ToolStart
-    from dreadnode.generators.models import XMLModel
+    from autohunt.agents.events import AgentError, AgentEvent, AgentStep, ToolEnd, ToolStart
+    from autohunt.generators.models import XMLModel
 
 AgentEventT = te.TypeVar("AgentEventT", bound="AgentEvent", default="AgentEvent")
 AgentEventT_contra = te.TypeVar(
@@ -535,7 +535,7 @@ def is_file_not_found_error(*, name: str = "is_file_not_found") -> "Condition[Ag
     Returns:
         A Condition that is True if the error is a FileNotFoundError.
     """
-    from dreadnode.agents.events import AgentError
+    from autohunt.agents.events import AgentError
 
     def evaluate(event: AgentError) -> bool:
         return isinstance(event.error, FileNotFoundError)
@@ -578,7 +578,7 @@ def error_contains(
     Returns:
         A Condition that is True if the error message contains the text.
     """
-    from dreadnode.agents.events import AgentError
+    from autohunt.agents.events import AgentError
 
     def evaluate(event: AgentError) -> bool:
         error_str = str(event.error)
@@ -997,7 +997,7 @@ def when(
         ```
     """
     if parser is None:
-        from dreadnode.generators.parsing import parse
+        from autohunt.generators.parsing import parse
 
         parser = parse
 
@@ -1024,7 +1024,7 @@ def when_any(
         ```
     """
     if parser is None:
-        from dreadnode.generators.parsing import parse
+        from autohunt.generators.parsing import parse
 
         parser = parse
 
@@ -1051,7 +1051,7 @@ def when_all(
         ```
     """
     if parser is None:
-        from dreadnode.generators.parsing import parse
+        from autohunt.generators.parsing import parse
 
         parser = parse
 

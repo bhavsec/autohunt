@@ -1,0 +1,136 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autohunt"
+version = "2.0.53"
+description = "AutoHunt local security agent runtime and terminal interface"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+  "aiofiles<25.0.0,>=24.1.0",
+  "art<7.0.0,>=6.5",
+  "aws-sdk-bedrock-runtime>=0.7.0; python_version >= '3.12'",
+  "awscrt>=0.27.0; python_version >= '3.12'",
+  "boto3<2.0.0,>=1.40.0",
+  "coolname<3.0.0,>=2.2.0",
+  "croniter<7.0.0,>=6.0.0",
+  "cyclopts>=4.2.0",
+  "datasets>=4.5.0",
+  "ddgs>=9.0.0",
+  "fastapi>=0.115.0",
+  "fastmcp>=2.14.0",
+  "fsspec[s3]<2027.0.0,>=2025.10.0",
+  "gepa>=0.1.1",
+  "httpx<1.0.0,>=0.28.0",
+  "jsonpath-ng>=1.7.0",
+  "jsonref>=1.1.0",
+  "jsonschema>=4.26.0",
+  "litellm==1.101.3",
+  "logfire<5.0.0,>=3.5.3",
+  "loguru>=0.7.3",
+  "markdown-it-py[linkify]>=2.1.0",
+  "markdownify<2.0.0,>=1.1.0",
+  "mcp<2.0.0,>=1.25.0",
+  "networkx>=3.6.1",
+  "numpy<2.5.0,>=2.3.0",
+  "optuna<5.0.0,>=4.5.0",
+  "orjson>=3.11.5",
+  "packaging>=24.0",
+  "pandas<4.0.0,>=2.2.3",
+  "pillow<14.0.0,>=11.0.0",
+  "prompt-toolkit<4.0.0,>=3.0.52",
+  "pyarrow>=4.0.0",
+  "pydantic-xml>=2.14.0",
+  "pydantic<3.0.0,>=2.9.2",
+  "pyyaml>=6.0.2",
+  "s3fs<2027.0.0,>=2025.10.0",
+  "scipy<2.0.0,>=1.11.0",
+  "smithy-aws-core>=0.7.0; python_version >= '3.12'",
+  "soundfile<1.0.0,>=0.13.1",
+  "starlette<1.4.0,>=1.3.1",
+  "textual>=8.0.2",
+  "transformers>=4.57.1",
+  "truststore<1.0.0,>=0.10.4",
+  "uvicorn>=0.34.0",
+  "websockets>=15.0.1",
+  "xmltodict>=1.0.2"
+]
+
+[project.scripts]
+ah = "autohunt.launcher:run"
+autohunt = "autohunt.launcher:run"
+
+[tool.setuptools]
+include-package-data = true
+packages = [
+  "autohunt.workflow_core",
+  "autohunt",
+  "autohunt.agents",
+  "autohunt.agents.engines",
+  "autohunt.agents.mcp",
+  "autohunt.airt",
+  "autohunt.airt.analytics",
+  "autohunt.airt.atlas",
+  "autohunt.airt.compliance",
+  "autohunt.airt.data",
+  "autohunt.airt.evasion",
+  "autohunt.airt.extraction",
+  "autohunt.airt.inversion",
+  "autohunt.airt.membership",
+  "autohunt.airt.reporting",
+  "autohunt.airt.targets",
+  "autohunt.airt.targets.streaming",
+  "autohunt.airt.whitebox",
+  "autohunt.app",
+  "autohunt.app.api",
+  "autohunt.app.cli",
+  "autohunt.app.cli.templates",
+  "autohunt.app.cli.templates.init",
+  "autohunt.app.client",
+  "autohunt.app.server",
+  "autohunt.app.tui",
+  "autohunt.app.tui.screens",
+  "autohunt.app.tui.widgets",
+  "autohunt.builtin_capabilities",
+  "autohunt.capabilities",
+  "autohunt.core",
+  "autohunt.core.meta",
+  "autohunt.core.types",
+  "autohunt.datasets",
+  "autohunt.evaluations",
+  "autohunt.generators",
+  "autohunt.generators.generator",
+  "autohunt.generators.tokenizer",
+  "autohunt.items",
+  "autohunt.judges",
+  "autohunt.models",
+  "autohunt.optimization",
+  "autohunt.optimization.adapters",
+  "autohunt.optimization.backends",
+  "autohunt.packaging",
+  "autohunt.policies",
+  "autohunt.samplers",
+  "autohunt.scorers",
+  "autohunt.storage",
+  "autohunt.tools",
+  "autohunt.tracing",
+  "autohunt.training",
+  "autohunt.training.etl",
+  "autohunt.training.ray",
+  "autohunt.training.rewards",
+  "autohunt.training.rollouts",
+  "autohunt.training.serving",
+  "autohunt.training.tinker",
+  "autohunt.transforms",
+  "autohunt.workflows"
+]
+package-dir = {autohunt = "."}
+
+[tool.setuptools.package-data]
+autohunt = ["builtin_capabilities/**/*", "capabilities/**/*", "docs/**/*", "app/tui/*.tcss", "app/cli/templates/**/*", "LICENSE"]
+
+[tool.setuptools.exclude-package-data]
+autohunt = ["**/__pycache__/*", "**/*.pyc", "**/.venv/**/*", "**/node_modules/**/*"]

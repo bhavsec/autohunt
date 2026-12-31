@@ -73,7 +73,7 @@ checks:
     command: "python3 -c 'import fastmcp'"
 
 author:
-  name: Dreadnode
+  name: AutoHunt
   url: https://dreadnode.io
 license: MIT
 repository: https://github.com/dreadnode/capabilities

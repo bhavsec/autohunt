@@ -8,13 +8,13 @@ from rich.text import Text
 from textual.message import Message
 from textual.widgets.option_list import Option
 
-from dreadnode.app.tui.theme import BRAND, FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE, WARNING
-from dreadnode.app.tui.widgets.overlay_mixin import OverlayMixin
+from autohunt.app.tui.theme import BRAND, FG, FG_FAINTEST, FG_MUTED, FG_SUBTLE, WARNING
+from autohunt.app.tui.widgets.overlay_mixin import OverlayMixin
 
 if t.TYPE_CHECKING:
     from textual.events import Key
 
-    from dreadnode.app.config import Profile
+    from autohunt.app.config import Profile
 
 
 class ProfileDialog(OverlayMixin):

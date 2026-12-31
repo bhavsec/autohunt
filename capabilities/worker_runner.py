@@ -30,12 +30,12 @@ from pathlib import Path
 
 from loguru import logger
 
-from dreadnode.app.paths import rotate_log
+from autohunt.app.paths import rotate_log
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.client.runtime_client import RuntimeClient
-    from dreadnode.app.server.runtime_events import RuntimeEventEnvelope
-    from dreadnode.capabilities.worker import ScheduleSpec, Worker
+    from autohunt.app.client.runtime_client import RuntimeClient
+    from autohunt.app.server.runtime_events import RuntimeEventEnvelope
+    from autohunt.capabilities.worker import ScheduleSpec, Worker
 
 
 class WorkerState(StrEnum):
@@ -417,7 +417,7 @@ class SubprocessWorkerRunner:
       (done at parse time in :func:`parse_workers`).
     * Env composition — the caller builds the full env including
       inherited :data:`os.environ`, flag env vars, manifest env, and
-      the authoritative ``DREADNODE_RUNTIME_*`` contract (CAP-WENV-001..003).
+      the authoritative ``AUTOHUNT_RUNTIME_*`` contract (CAP-WENV-001..003).
     * ``component_health`` bookkeeping — callers observe state via
       :attr:`state` / :attr:`error` or via ``on_state_change``.
     """

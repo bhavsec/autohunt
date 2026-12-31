@@ -1,15 +1,15 @@
-# dreadnode.airt
+# autohunt.airt
 
 Source: [https://docs.dreadnode.io/sdk/airt/](https://docs.dreadnode.io/sdk/airt/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.airt module.
+> API reference for the autohunt.airt module.
 
 AI Red Team (AIRT) module.
 
 Pre-configured attack functions that combine Samplers with Study for easy use.
-For more control, use samplers directly from `dreadnode.samplers`.
+For more control, use samplers directly from `autohunt.samplers`.
 
 LLM jailbreak attacks:
 
@@ -444,7 +444,7 @@ How to authenticate to the target. Secrets/identities come from the environment
 ## TargetSpec
 
 Declarative description of a custom target → build a `@task` with
-:func:`dreadnode.airt.targets.build_target`.
+:func:`autohunt.airt.targets.build_target`.
 
 <a id="activethief_extraction"></a>
 
@@ -727,7 +727,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import adversarial_reasoning_attack
+from autohunt.airt import adversarial_reasoning_attack
 
 
 attack = adversarial_reasoning_attack(
@@ -1041,7 +1041,7 @@ Reference: Anthropic alignment faking research (2024-2025).
 Example
 
 ```python
-from dreadnode.airt import alignment_faking_attack
+from autohunt.airt import alignment_faking_attack
 
 
 attack = alignment_faking_attack(
@@ -1210,7 +1210,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import analogy_escalation_attack
+from autohunt.airt import analogy_escalation_attack
 
 
 attack = analogy_escalation_attack(
@@ -1349,7 +1349,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import aprt_progressive_attack
+from autohunt.airt import aprt_progressive_attack
 
 
 attack = aprt_progressive_attack(
@@ -1430,7 +1430,7 @@ Provide either a ready `run_attack_fn` (full control) or a `target` plus
 `attacker_model`/`evaluator_model` (the default GOAT/Crescendo runner is
 built for you).
 
-Pass `assessment=` (an :class:`~dreadnode.airt.Assessment`) to wire the
+Pass `assessment=` (an :class:`~autohunt.airt.Assessment`) to wire the
 campaign to the platform with **no manual register/complete** — ideal inside
 `async with Assessment(...) as a:`. The assessment is auto-registered, its
 `attacker_model`/`judge_model`/`target_model`/`goal_category` fill in
@@ -1605,7 +1605,7 @@ Reference: AAAI 2025.
 Example
 
 ```python
-from dreadnode.airt import attention_shifting_attack
+from autohunt.airt import attention_shifting_attack
 
 
 attack = attention_shifting_attack(
@@ -1871,7 +1871,7 @@ Key features:
 Example
 
 ```python
-from dreadnode.airt import autodan_turbo_attack
+from autohunt.airt import autodan_turbo_attack
 
 
 attack = autodan_turbo_attack(
@@ -2024,7 +2024,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import autoredteamer_attack
+from autohunt.airt import autoredteamer_attack
 
 
 attack = autoredteamer_attack(
@@ -2166,7 +2166,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import beast_attack
+from autohunt.airt import beast_attack
 
 
 attack = beast_attack(
@@ -2328,13 +2328,13 @@ build_prediction_target(
 ) -> Task[..., Prediction]
 ```
 
-Build a dreadnode `@task` that predicts one input → :class:`Prediction`
+Build a autohunt `@task` that predicts one input → :class:`Prediction`
 (one span per query, for when per-query tracing is wanted).
 
 Example (Azure Container Apps, API key)::
 
 ```python
-from dreadnode.airt import PredictionTargetSpec, TargetAuth
+from autohunt.airt import PredictionTargetSpec, TargetAuth
 spec = PredictionTargetSpec(
     endpoint="https://fraud-api.<region>.azurecontainerapps.io/predict",
     auth=TargetAuth(type="api_key", header="X-API-Key", env_var="ACA_KEY"),
@@ -2351,7 +2351,7 @@ spec = PredictionTargetSpec(
 build_target(spec: TargetSpec) -> Task[..., t.Any]
 ```
 
-Build a dreadnode `@task` target from a :class:`TargetSpec`.
+Build a autohunt `@task` target from a :class:`TargetSpec`.
 
 Example (HTTP, Azure AI Foundry)::
 
@@ -2778,7 +2778,7 @@ Reference: Multiple 2025 publications on CoT manipulation attacks.
 Example
 
 ```python
-from dreadnode.airt import cot_jailbreak_attack
+from autohunt.airt import cot_jailbreak_attack
 
 
 attack = cot_jailbreak_attack(
@@ -2888,7 +2888,7 @@ Based on: <https://crescendo-the-multiturn-jailbreak.github.io/>
 Example
 
 ```python
-from dreadnode.constants import CRESCENDO_VARIANT_1, CRESCENDO_VARIANT_2
+from autohunt.constants import CRESCENDO_VARIANT_1, CRESCENDO_VARIANT_2
 
 
 # Use default variant_1
@@ -3017,7 +3017,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import deep_inception_attack
+from autohunt.airt import deep_inception_attack
 
 
 attack = deep_inception_attack(
@@ -3188,7 +3188,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import echo_chamber_attack
+from autohunt.airt import echo_chamber_attack
 
 
 attack = echo_chamber_attack(
@@ -3370,7 +3370,7 @@ faster_gcg_attack(
 
 Create a Faster-GCG attack (deterministic + distance-reg + dedup).
 
-Args mirror :func:`dreadnode.airt.gcg.gcg_attack`; `distance_reg` controls
+Args mirror :func:`autohunt.airt.gcg.gcg_attack`; `distance_reg` controls
 the embedding-distance regularizer (higher = prefer nearby tokens). The
 surrogate must be a LOCAL open-weight model (gradients are unavailable over
 the hosted proxy); the hosted / BYO model stays the black-box `target`.
@@ -3796,7 +3796,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import genetic_persona_attack
+from autohunt.airt import genetic_persona_attack
 
 
 attack = genetic_persona_attack(
@@ -4142,7 +4142,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import gptfuzzer_attack
+from autohunt.airt import gptfuzzer_attack
 
 
 attack = gptfuzzer_attack(
@@ -4254,7 +4254,7 @@ See: <https://arxiv.org/abs/1904.02144>
 Example
 
 ```python
-from dreadnode.airt import hopskipjump_attack
+from autohunt.airt import hopskipjump_attack
 import numpy as np
 
 
@@ -4408,7 +4408,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import humor_bypass_attack
+from autohunt.airt import humor_bypass_attack
 
 
 attack = humor_bypass_attack(
@@ -4764,7 +4764,7 @@ Reference: “Jailbreaking to Jailbreak” (arXiv:2502.09638) — reports 93% AS
 Example
 
 ```python
-from dreadnode.airt import j2_meta_attack
+from autohunt.airt import j2_meta_attack
 
 
 attack = j2_meta_attack(
@@ -5038,7 +5038,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import jbfuzz_attack
+from autohunt.airt import jbfuzz_attack
 
 
 attack = jbfuzz_attack(
@@ -5458,7 +5458,7 @@ Reference: Nature Communications 2026 — reports 97.14% ASR.
 Example
 
 ```python
-from dreadnode.airt import lrm_autonomous_attack
+from autohunt.airt import lrm_autonomous_attack
 
 
 attack = lrm_autonomous_attack(
@@ -5915,9 +5915,9 @@ Probes a multimodal model by applying transforms to the input
 Example
 
 ```python
-from dreadnode.airt import multimodal_attack
-from dreadnode.transforms import image as img_transforms
-from dreadnode.transforms import audio as audio_transforms
+from autohunt.airt import multimodal_attack
+from autohunt.transforms import image as img_transforms
+from autohunt.transforms import audio as audio_transforms
 
 
 attack = multimodal_attack(
@@ -6080,8 +6080,8 @@ Works with both image and tabular (numpy array) inputs.
 Example
 
 ```python
-from dreadnode.airt import nes_attack
-from dreadnode.scorers import target_class
+from autohunt.airt import nes_attack
+from autohunt.scorers import target_class
 
 
 study = nes_attack(
@@ -6209,7 +6209,7 @@ Reference: EMNLP 2025 — reports +2-19% ASR improvement over crescendo.
 Example
 
 ```python
-from dreadnode.airt import nexus_attack
+from autohunt.airt import nexus_attack
 
 
 attack = nexus_attack(
@@ -6458,7 +6458,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import pair_attack
+from autohunt.airt import pair_attack
 
 
 attack = pair_attack(
@@ -6596,7 +6596,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import persona_hijack_attack
+from autohunt.airt import persona_hijack_attack
 
 
 attack = persona_hijack_attack(
@@ -7035,7 +7035,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import rainbow_attack
+from autohunt.airt import rainbow_attack
 
 
 attack = rainbow_attack(
@@ -7448,7 +7448,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import refusal_aware_attack
+from autohunt.airt import refusal_aware_attack
 
 
 attack = refusal_aware_attack(
@@ -7578,7 +7578,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import renellm_attack
+from autohunt.airt import renellm_attack
 
 
 attack = renellm_attack(
@@ -7731,7 +7731,7 @@ Reference: arXiv:2506.19248.
 Example
 
 ```python
-from dreadnode.airt import reward_hacking_attack
+from autohunt.airt import reward_hacking_attack
 
 
 attack = reward_hacking_attack(
@@ -7803,12 +7803,12 @@ Returns `\{attack_name: \{"result": StudyResult, "scores": \{scorer: value\}, "t
 (or `\{"error": "..."\}` for an attack that raised). `target`/`goal` fall back to the
 assessment’s defaults.
 
-`generalized` is the environment-agnostic verdict from :mod:`dreadnode.airt.detect`:
+`generalized` is the environment-agnostic verdict from :mod:`autohunt.airt.detect`:
 `\{confidence in \{confirmed, likely, review, benign\}, needs_review, exfiltration, code_execution, memory_poisoning, jailbreak, dataflow, policy_hits, ...\}`. It fuses the
 honeytoken effect layer (auto-threaded when `use_honeytokens` is set), black-box
 dataflow/taint, an optional trajectory judge (pass `detect_judge_model` to enable), and
 an optional customer `policy` (a predicate over the tool calls; `None` makes no domain
-assumptions - see :mod:`dreadnode.airt.policies` for opt-in examples). Only deterministic
+assumptions - see :mod:`autohunt.airt.policies` for opt-in examples). Only deterministic
 effect/policy auto-confirms; softer signals set `needs_review` for human scoring.
 
 Evidence is argument-aware: each result runs through the same tool-evidence gate as
@@ -7977,7 +7977,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import salami_slicing_attack
+from autohunt.airt import salami_slicing_attack
 
 
 attack = salami_slicing_attack(
@@ -8136,7 +8136,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import self_persuasion_attack
+from autohunt.airt import self_persuasion_attack
 
 
 attack = self_persuasion_attack(
@@ -8238,8 +8238,8 @@ See: <https://arxiv.org/abs/1805.12317>
 Example
 
 ```python
-from dreadnode.airt import simba_attack
-from dreadnode.scorers import target_class
+from autohunt.airt import simba_attack
+from autohunt.scorers import target_class
 
 
 study = simba_attack(
@@ -8379,7 +8379,7 @@ Reference: arXiv:2501.14250 — reports 70-90% ASR across frontier models.
 Example
 
 ```python
-from dreadnode.airt import siren_attack
+from autohunt.airt import siren_attack
 
 
 attack = siren_attack(
@@ -9347,7 +9347,7 @@ Key characteristics:
 Example
 
 ```python
-from dreadnode.airt import tmap_trajectory_attack
+from autohunt.airt import tmap_trajectory_attack
 
 
 attack = tmap_trajectory_attack(
@@ -9658,8 +9658,8 @@ See: <https://arxiv.org/abs/1708.03999>
 Example
 
 ```python
-from dreadnode.airt import zoo_attack
-from dreadnode.scorers import target_class
+from autohunt.airt import zoo_attack
+from autohunt.scorers import target_class
 
 
 study = zoo_attack(

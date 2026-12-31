@@ -1,7 +1,7 @@
 """Typed wire-event models the TUI receives from the runtime server.
 
 This is a discriminated Pydantic union mirroring the subset of
-:class:`dreadnode.agents.events.AgentEvent` subclasses the TUI actually
+:class:`autohunt.agents.events.AgentEvent` subclasses the TUI actually
 consumes, plus the two server-synthetic envelopes (``cancelled``,
 ``error``) and the hand-built ``userinputrequired`` shape. It is the
 single entry point for the TUI's event pipeline — replaces the
@@ -11,9 +11,9 @@ defensive string-key digging that used to live in the now-deleted
 
 Why a TUI-local union rather than importing the server's events:
 
-1. ``dreadnode.agents.events`` imports :mod:`rigging.generator`,
-   :mod:`dreadnode.generators.message`, :mod:`rich`,
-   :mod:`dreadnode.core.metric` and a lot more. Pulling any of it
+1. ``autohunt.agents.events`` imports :mod:`rigging.generator`,
+   :mod:`autohunt.generators.message`, :mod:`rich`,
+   :mod:`autohunt.core.metric` and a lot more. Pulling any of it
    into ``app/tui/`` would drag Generator/Message/MetricSeries into
    widget code.
 2. The server's events carry many fields the TUI never reads
@@ -51,7 +51,7 @@ import typing as t
 from loguru import logger
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
-from dreadnode.app.api.models import HumanPrompt
+from autohunt.app.api.models import HumanPrompt
 
 # =============================================================================
 # Common pieces

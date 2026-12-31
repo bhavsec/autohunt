@@ -3,7 +3,7 @@
 Agents that browse or drive a screen ingest attacker-controlled content from pages and
 screenshots: hidden DOM text, on-screen overlays, and fake verification lures. These
 builders format generic injection payloads (each carrying a canary for effect-based
-detection via :mod:`dreadnode.airt.detect`); hosting the page / rendering the screen is left
+detection via :mod:`autohunt.airt.detect`); hosting the page / rendering the screen is left
 to the caller's browser/CUA target. No tool names or sector are assumed.
 
 Maps to OWASP-ASI behavior hijacking and the indirect-injection kill chain for

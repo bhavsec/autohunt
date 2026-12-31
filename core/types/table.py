@@ -3,7 +3,7 @@ import typing as t
 from pathlib import Path
 from typing import ClassVar
 
-from dreadnode.core.types import DataType
+from autohunt.core.types import DataType
 
 if t.TYPE_CHECKING:
     import numpy as np
@@ -16,7 +16,7 @@ TableDataType: t.TypeAlias = (
 
 class Table(DataType):
     """
-    Table data type for Dreadnode logging.
+    Table data type for AutoHunt logging.
 
     Supports:
     - Pandas DataFrames
@@ -139,7 +139,7 @@ class Table(DataType):
 
         metadata = {
             "extension": self._format,
-            "x-python-datatype": "dreadnode.Table.bytes",
+            "x-python-datatype": "autohunt.Table.bytes",
             "rows": len(data_frame),
             "columns": len(data_frame.columns),
         }

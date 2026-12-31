@@ -3,7 +3,7 @@
 # See: https://docs.dreadnode.io/evaluations/tasks/
 #
 # Contract (TSK-SOL-001..002):
-#   - Used by `dn task validate --smoke` to prove the task is solvable.
+#   - Used by `ah task validate --smoke` to prove the task is solvable.
 #   - Never exposed to agents during evaluation.
 #   - Should leave the task in a "solved" state — verify.sh must pass after
 #     this script runs.

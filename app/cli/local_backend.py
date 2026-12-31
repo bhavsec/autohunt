@@ -12,11 +12,11 @@ from urllib.parse import unquote
 import httpx
 import yaml
 
-from dreadnode.app.api.client import ApiClient, NotFoundError
-from dreadnode.app.config import Profile
-from dreadnode.capabilities.capability import read_local_capability_state
-from dreadnode.capabilities.loader import resolve_search_paths
-from dreadnode.storage import Storage
+from autohunt.app.api.client import ApiClient, NotFoundError
+from autohunt.app.config import Profile
+from autohunt.capabilities.capability import read_local_capability_state
+from autohunt.capabilities.loader import resolve_search_paths
+from autohunt.storage import Storage
 
 _RESOURCES = {
     "capabilities": ("capability.yaml", "capability"),
@@ -50,7 +50,7 @@ def local_identity() -> dict[str, Any]:
         "username": getpass.getuser(),
         "server": "local",
         "working_directory": str(Path.cwd()),
-        "storage": str(Path.home() / ".dreadnode"),
+        "storage": str(Path.home() / ".autohunt"),
         "platform_login_required": False,
     }
 
@@ -94,10 +94,10 @@ class LocalApiClient(ApiClient):
             roots.extend([checkout / "capabilities", checkout / "builtin_capabilities"])
         else:
             folder = collection.replace("-", "_")
-            project = Path(os.environ.get("DREADNODE_PROJECT_ROOT") or self.cwd).expanduser()
+            project = Path(os.environ.get("AUTOHUNT_PROJECT_ROOT") or self.cwd).expanduser()
             if not project.is_absolute():
                 project = self.cwd / project
-            if not os.environ.get("DREADNODE_PROJECT_ROOT"):
+            if not os.environ.get("AUTOHUNT_PROJECT_ROOT"):
                 project = next(
                     (p for p in (self.cwd, *self.cwd.parents) if (p / ".git").exists()),
                     self.cwd,
@@ -105,12 +105,12 @@ class LocalApiClient(ApiClient):
             roots = [
                 self.cwd / folder,
                 project / folder,
-                self.cwd / ".dreadnode" / folder,
-                project / ".dreadnode" / folder,
+                self.cwd / ".autohunt" / folder,
+                project / ".autohunt" / folder,
                 self.storage.capabilities_path.parent / folder,
                 checkout / folder,
             ]
-            for var in (f"DREADNODE_{kind.upper()}_DIRS", f"AUTOHUNT_{kind.upper()}_DIRS"):
+            for var in (f"AUTOHUNT_{kind.upper()}_DIRS", f"AUTOHUNT_{kind.upper()}_DIRS"):
                 for value in os.environ.get(var, "").split(os.pathsep):
                     if value:
                         entry = Path(value).expanduser()
@@ -159,8 +159,8 @@ class LocalApiClient(ApiClient):
         )
 
     def list_system_models(self) -> list[dict[str, Any]]:
-        from dreadnode.app.local_model import local_base_url, local_model_id
-        from dreadnode.app.opencode_go import go_browser_models, load_go_environment
+        from autohunt.app.local_model import local_base_url, local_model_id
+        from autohunt.app.opencode_go import go_browser_models, load_go_environment
 
         load_go_environment()
         return [
@@ -176,7 +176,7 @@ class LocalApiClient(ApiClient):
         ]
 
     def validate_inference_model(self, model_id: str) -> dict[str, Any]:
-        from dreadnode.app.opencode_go import normalize_go_model_id
+        from autohunt.app.opencode_go import normalize_go_model_id
 
         normalized = normalize_go_model_id(model_id)
         row = next((row for row in self.list_system_models() if row["id"] == normalized), None)
@@ -186,7 +186,7 @@ class LocalApiClient(ApiClient):
             "provider": row.get("provider") if row else None,
             "required_api_keys": [],
             "source": "local_configuration",
-            "error": None if row else "Model is not configured locally; use `dn llm list`.",
+            "error": None if row else "Model is not configured locally; use `ah llm list`.",
         }
 
     def request(
@@ -268,9 +268,9 @@ class LocalApiClient(ApiClient):
     @staticmethod
     def _unsupported(method: str, path: str) -> LocalOperationUnavailable:
         if "environment" in path or "task" in path:
-            hint = "Use `dn task list`, `dn task init`, and `dn task validate PATH --smoke` for local tasks."
+            hint = "Use `ah task list`, `ah task init`, and `ah task validate PATH --smoke` for local tasks."
         elif "runtime" in path or "sandbox" in path:
-            hint = "Use `dn serve` for a local runtime and `runtime_info` in the TUI to inspect it."
+            hint = "Use `ah serve` for a local runtime and `runtime_info` in the TUI to inspect it."
         elif "session" in path:
             hint = "Use `/sessions` and `/export PATH` in the TUI for local conversations."
         elif "workflow" in path or "evaluation" in path:

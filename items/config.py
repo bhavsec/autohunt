@@ -4,7 +4,7 @@ import collections.abc as cabc
 import typing as t
 from typing import NamedTuple
 
-from dreadnode.items.models import ASSET_TYPE, FINDING_TYPE
+from autohunt.items.models import ASSET_TYPE, FINDING_TYPE
 
 BUILTIN_ITEM_TYPES = {FINDING_TYPE, ASSET_TYPE}
 BUILTIN_ITEM_ALIASES = {

@@ -1,7 +1,7 @@
 import importlib
 import typing as t
 
-from dreadnode.core.transforms import PostTransform, Transform
+from autohunt.core.transforms import PostTransform, Transform
 
 __lazy_submodules__: list[str] = [
     "advanced_jailbreak",
@@ -62,14 +62,14 @@ __lazy_submodules__: list[str] = [
 ]
 
 __lazy_components__: dict[str, str] = {
-    "JsonToolMode": "dreadnode.transforms.json_tools",
-    "make_tools_to_json_transform": "dreadnode.transforms.json_tools",
-    "tools_to_json_in_xml_transform": "dreadnode.transforms.json_tools",
-    "tools_to_json_transform": "dreadnode.transforms.json_tools",
-    "tools_to_json_with_tag_transform": "dreadnode.transforms.json_tools",
-    "make_tools_to_pythonic_transform": "dreadnode.transforms.pythonic_tools",
-    "tools_to_pythonic_transform": "dreadnode.transforms.pythonic_tools",
-    "make_tools_to_xml_transform": "dreadnode.transforms.xml_tools",
+    "JsonToolMode": "autohunt.transforms.json_tools",
+    "make_tools_to_json_transform": "autohunt.transforms.json_tools",
+    "tools_to_json_in_xml_transform": "autohunt.transforms.json_tools",
+    "tools_to_json_transform": "autohunt.transforms.json_tools",
+    "tools_to_json_with_tag_transform": "autohunt.transforms.json_tools",
+    "make_tools_to_pythonic_transform": "autohunt.transforms.pythonic_tools",
+    "tools_to_pythonic_transform": "autohunt.transforms.pythonic_tools",
+    "make_tools_to_xml_transform": "autohunt.transforms.xml_tools",
 }
 
 
@@ -99,12 +99,12 @@ def get_transform(identifier: str) -> Transform:
     Returns:
         The corresponding transform callable.
     """
-    from dreadnode.transforms.json_tools import (
+    from autohunt.transforms.json_tools import (
         tools_to_json_in_xml_transform,
         tools_to_json_transform,
         tools_to_json_with_tag_transform,
     )
-    from dreadnode.transforms.pythonic_tools import tools_to_pythonic_transform
+    from autohunt.transforms.pythonic_tools import tools_to_pythonic_transform
 
     match identifier:
         case "json":

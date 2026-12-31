@@ -1,7 +1,7 @@
 """SDK <-> capability parity (V&V).
 
 Ensures the AI-Red-Teaming capability keeps functional parity with the installed
-dreadnode SDK so everything a user names in the TUI / agent actually resolves.
+autohunt SDK so everything a user names in the TUI / agent actually resolves.
 
 - Attacks auto-discover from the SDK (``_discover_attack_defs``); this test asserts
   EVERY SDK ``*_attack`` factory is either discovered, an image attack, or
@@ -20,7 +20,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-import dreadnode.airt as airt
+import autohunt.airt as airt
 
 RUNNER_PATH = Path(__file__).resolve().parents[1] / "scripts" / "attack_runner.py"
 

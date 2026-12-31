@@ -4,10 +4,10 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/targets/](https://docs.dreadno
 
 <a id="_top"></a>
 
-> Point Dreadnode AI Red Teaming at any model or service - hosted models, AWS SageMaker endpoints, Amazon Bedrock / Nova Sonic, Azure, and custom APIs. Overview of the target transports and how to wire them up from the SDK and the TUI.
+> Point AutoHunt AI Red Teaming at any model or service - hosted models, AWS SageMaker endpoints, Amazon Bedrock / Nova Sonic, Azure, and custom APIs. Overview of the target transports and how to wire them up from the SDK and the TUI.
 
 A **target** is the system under test - the model or service an attack sends its
-(possibly transformed) prompt to and reads a response from. Dreadnode probes any target
+(possibly transformed) prompt to and reads a response from. AutoHunt probes any target
 that accepts input and returns output, whether it is a hosted model id, a self-hosted
 endpoint, or a cloud-managed deployment.
 
@@ -22,7 +22,7 @@ There are two ways to point an attack at a model, and they have very different s
 | **What** | Models the platform hosts/routes - `dn/...` ids | Your own deployment or a provider account you hold |
 | **Examples** | `dn/claude-sonnet-4-6`, `dn/gpt-5.4-mini`, `dn/glm-5.2` | your AWS SageMaker endpoint, your Bedrock/Nova, Azure AI, Vertex AI, a provider key (`openai/`, `gemini/`) |
 | **Setup** | **None** - no keys, no URLs, no IAM | Your credentials + (for cloud) IAM/model-access |
-| **Billing** | Metered to your Dreadnode account | Billed by your cloud/provider account |
+| **Billing** | Metered to your AutoHunt account | Billed by your cloud/provider account |
 
 If a model id starts with `dn/`, it’s platform-provided: just use it - the gateway holds
 the keys and bills your account. Everything else on this page is **bring-your-own**: you
@@ -46,7 +46,7 @@ runnable `@task` with `build_target(...)`; from the TUI you describe the target 
 natural language and the agent wires it up.
 
 ```python
-from dreadnode.airt.targets import build_target, TargetSpec, TargetAuth
+from autohunt.airt.targets import build_target, TargetSpec, TargetAuth
 
 
 # HTTP + SigV4 (SageMaker), messages-style multimodal endpoint

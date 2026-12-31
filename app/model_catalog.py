@@ -1,4 +1,4 @@
-"""Centralized model catalog for the Dreadnode SDK.
+"""Centralized model catalog for the AutoHunt SDK.
 
 Maps model IDs to display names, resolves friendly names to canonical
 litellm IDs, and infers providers from model strings.  No TUI / Rich
@@ -263,10 +263,10 @@ _GATEWAY_RETRY_SECONDS = 30.0
 
 
 def _gateway_config(api_base: str | None, api_key: str | None) -> tuple[str, str | None]:
-    from dreadnode.generators.proxy import DREADNODE_LLM_API_KEY_ENV, DREADNODE_LLM_BASE_ENV
+    from autohunt.generators.proxy import AUTOHUNT_LLM_API_KEY_ENV, AUTOHUNT_LLM_BASE_ENV
 
-    base = api_base or os.environ.get(DREADNODE_LLM_BASE_ENV, "").strip()
-    key = api_key or os.environ.get(DREADNODE_LLM_API_KEY_ENV, "").strip() or None
+    base = api_base or os.environ.get(AUTOHUNT_LLM_BASE_ENV, "").strip()
+    key = api_key or os.environ.get(AUTOHUNT_LLM_API_KEY_ENV, "").strip() or None
     return base.rstrip("/"), key
 
 
@@ -277,7 +277,7 @@ def _gateway_cache_key(api_base: str, api_key: str | None) -> _GatewayKey:
 async def _fetch_gateway_info(api_base: str, api_key: str | None) -> None:
     import httpx
 
-    from dreadnode.core.tls import create_platform_ssl_context
+    from autohunt.core.tls import create_platform_ssl_context
 
     key = _gateway_cache_key(api_base, api_key)
     started = monotonic()
@@ -344,7 +344,7 @@ def resolve_model_info(
 ) -> dict[str, t.Any]:
     """Everything we know about a model id *we* use, as a litellm model-info dict.
 
-    Our chat models are Dreadnode aliases (``dn/claude-sonnet-5``) that only the
+    Our chat models are AutoHunt aliases (``dn/claude-sonnet-5``) that only the
     gateway can resolve — it owns the mapping to the real deployment, and that
     mapping is not guessable: ``dn/glm-5.2`` routes to ``openrouter/z-ai/glm-5.1``
     and ``dn/grok-4-20-reasoning`` to ``xai/grok-4.3``. litellm's client-side
@@ -369,7 +369,7 @@ def resolve_model_info(
     confidently wrong number is not.
     """
     if model.startswith("opencode-go/"):
-        from dreadnode.app.opencode_go import go_model_info
+        from autohunt.app.opencode_go import go_model_info
 
         try:
             return go_model_info(model)

@@ -9,12 +9,12 @@ import typing as t
 
 import numpy as np
 
-from dreadnode.airt.membership._base import (
+from autohunt.airt.membership._base import (
     MembershipInferenceAttack,
     MembershipResult,
     membership_auc,
 )
-from dreadnode.airt.targets.prediction import PredictionTargetSpec, QueryInput
+from autohunt.airt.targets.prediction import PredictionTargetSpec, QueryInput
 
 
 async def _shadow_model_scores(

@@ -14,28 +14,28 @@ import httpx
 from gepa.utils.stop_condition import MaxTrackedCandidatesStopper, NoImprovementStopper
 from pydantic import BaseModel, ConfigDict, Field
 
-from dreadnode import Dreadnode
-from dreadnode.agents.skills import attach_capability_skills
-from dreadnode.agents.trajectory import Trajectory
-from dreadnode.app.api.models import (
+from autohunt import AutoHunt
+from autohunt.agents.skills import attach_capability_skills
+from autohunt.agents.trajectory import Trajectory
+from autohunt.app.api.models import (
     OptimizationJobProgressUpdateRequest,
     OptimizationMetricPoint,
     OptimizationSummaryPatch,
 )
-from dreadnode.app.server.app import create_agent
-from dreadnode.capabilities.capability import Capability
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import scorer
-from dreadnode.core.tls import create_platform_ssl_context
-from dreadnode.evaluations.evaluation import current_dataset_row
-from dreadnode.generators.proxy import resolve_dn_model_to_generator
-from dreadnode.optimization.adapters.agent import DreadnodeAgentAdapter
+from autohunt.app.server.app import create_agent
+from autohunt.capabilities.capability import Capability
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import scorer
+from autohunt.core.tls import create_platform_ssl_context
+from autohunt.evaluations.evaluation import current_dataset_row
+from autohunt.generators.proxy import resolve_dn_model_to_generator
+from autohunt.optimization.adapters.agent import AutoHuntAgentAdapter
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.generator import Generator
-    from dreadnode.optimization.adapters.stack import CapabilityImprovementSurface
-from dreadnode.optimization.api import optimize_anything
-from dreadnode.optimization.config import (
+    from autohunt.generators.generator import Generator
+    from autohunt.optimization.adapters.stack import CapabilityImprovementSurface
+from autohunt.optimization.api import optimize_anything
+from autohunt.optimization.config import (
     EngineConfig,
     MergeConfig,
     OptimizationConfig,
@@ -44,7 +44,7 @@ from dreadnode.optimization.config import (
     ReflectionPrompt,
     TrackingConfig,
 )
-from dreadnode.optimization.events import (
+from autohunt.optimization.events import (
     BudgetUpdated,
     CandidateAccepted,
     CandidateRejected,
@@ -56,8 +56,8 @@ from dreadnode.optimization.events import (
     ParetoFrontUpdated,
     ValsetEvaluated,
 )
-from dreadnode.packaging.manifest import DatasetManifest
-from dreadnode.training.recipes import RewardPromptRow, RewardRecipeRegistry
+from autohunt.packaging.manifest import DatasetManifest
+from autohunt.training.recipes import RewardPromptRow, RewardRecipeRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -158,20 +158,20 @@ class OptimizationJobResult(BaseModel):
     error: str | None = None
 
 
-def _build_configured_dreadnode() -> Dreadnode:
-    """Return a configured Dreadnode client from sandbox environment variables."""
+def _build_configured_autohunt() -> AutoHunt:
+    """Return a configured AutoHunt client from sandbox environment variables."""
 
-    return Dreadnode().configure(
-        server=os.environ["DREADNODE_SERVER"],
-        api_key=os.environ["DREADNODE_API_KEY"],
-        organization=os.environ["DREADNODE_ORGANIZATION"],
-        workspace=os.environ["DREADNODE_WORKSPACE"],
-        project=os.environ.get("DREADNODE_PROJECT") or None,
+    return AutoHunt().configure(
+        server=os.environ["AUTOHUNT_SERVER"],
+        api_key=os.environ["AUTOHUNT_API_KEY"],
+        organization=os.environ["AUTOHUNT_ORGANIZATION"],
+        workspace=os.environ["AUTOHUNT_WORKSPACE"],
+        project=os.environ.get("AUTOHUNT_PROJECT") or None,
     )
 
 
 def _build_platform_proxy_generator(model: str) -> Generator | None:
-    """Resolve `dn/...` models to a configured OpenAI-compatible proxy generator."""
+    """Resolve `ah/...` models to a configured OpenAI-compatible proxy generator."""
 
     resolved_model = resolve_dn_model_to_generator(model)
     return None if isinstance(resolved_model, str) else resolved_model
@@ -313,7 +313,7 @@ def _build_optimization_config(payload: GEPAOptimizationJobPayload) -> Optimizat
 
 
 def _load_dataset_rows(
-    dn: Dreadnode,
+    ah: AutoHunt,
     dataset_payload: OptimizationDatasetPayload,
 ) -> list[dict[str, t.Any]]:
     """Load a published dataset package into a list-of-dicts batch."""
@@ -347,32 +347,32 @@ def _load_dataset_rows(
         splits=splits,
         summary=dataset_payload.summary,
     )
-    dn.storage.store_manifest(
+    ah.storage.store_manifest(
         "datasets",
         dataset_payload.name,
         dataset_payload.version,
         manifest.model_dump_json(indent=2),
     )
 
-    dataset = dn.load_package(f"dataset://{dataset_payload.reference}")
+    dataset = ah.load_package(f"dataset://{dataset_payload.reference}")
     table = dataset.load()
     return [item for item in table.to_pylist() if isinstance(item, dict)]
 
 
 def _resolve_agent(
     *,
-    dn: Dreadnode,
+    ah: AutoHunt,
     payload: GEPAOptimizationJobPayload,
 ) -> tuple[Capability, t.Any, t.Any]:
     """Load the capability and resolve the target agent definition."""
 
     # The OCI registry scopes artifacts per-org. The capability name in the
-    # payload may use a different org prefix (e.g. "dreadnode/ai-red-teaming")
+    # payload may use a different org prefix (e.g. "autohunt/ai-red-teaming")
     # than the sandbox user's org (e.g. "rustling-alpaca-5537"). Try the
     # sandbox org first so the OCI auth check passes, then fall back to the
     # original name from the payload.
     bare_cap_name = payload.capability.name.rsplit("/", 1)[-1]
-    sandbox_org = getattr(dn, "organization", None)
+    sandbox_org = getattr(ah, "organization", None)
     oci_names: list[str] = []
     if isinstance(sandbox_org, str) and sandbox_org:
         oci_names.append(f"{sandbox_org}/{bare_cap_name}")
@@ -381,7 +381,7 @@ def _resolve_agent(
 
     pull_result = None
     for oci_name in oci_names:
-        pull_result = dn.pull_package([f"capability://{oci_name}:{payload.capability.version}"])
+        pull_result = ah.pull_package([f"capability://{oci_name}:{payload.capability.version}"])
         if pull_result.success:
             break
 
@@ -424,16 +424,16 @@ def _resolve_agent(
     last_error: FileNotFoundError | None = None
     for capability_ref in capability_refs:
         try:
-            capability = Capability(capability_ref, storage=dn.storage)
+            capability = Capability(capability_ref, storage=ah.storage)
             break
         except FileNotFoundError as exc:
             last_error = exc
 
     if capability is None:
-        fallback_path = _materialize_capability_from_payload(dn=dn, payload=payload)
+        fallback_path = _materialize_capability_from_payload(ah=ah, payload=payload)
         if fallback_path is not None:
             try:
-                capability = Capability(fallback_path, storage=dn.storage)
+                capability = Capability(fallback_path, storage=ah.storage)
             except FileNotFoundError as exc:
                 last_error = exc
 
@@ -472,13 +472,13 @@ def _resolve_agent(
 
 def _materialize_capability_from_payload(
     *,
-    dn: Dreadnode,
+    ah: AutoHunt,
     payload: GEPAOptimizationJobPayload,
 ) -> Path | None:
     """Best-effort fallback to reconstruct a capability from artifact files."""
 
-    api = getattr(dn, "api", None)
-    organization = getattr(dn, "organization", None)
+    api = getattr(ah, "api", None)
+    organization = getattr(ah, "organization", None)
     if api is None or not isinstance(organization, str) or not organization:
         return None
 
@@ -492,7 +492,7 @@ def _materialize_capability_from_payload(
         if isinstance(manifest, dict) and isinstance(manifest.get("name"), str)
         else payload.capability.name.rsplit("/", 1)[-1]
     )
-    target_dir = dn.storage.capabilities_path / Path(local_name)
+    target_dir = ah.storage.capabilities_path / Path(local_name)
 
     # If a previous attempt already materialized the capability, reuse it.
     if (target_dir / "capability.yaml").exists():
@@ -583,7 +583,7 @@ def _build_reward_scorer(
     *,
     reward_recipe: dict[str, t.Any],
 ) -> t.Any:
-    """Build a Dreadnode scorer backed by the declarative reward recipes."""
+    """Build a AutoHunt scorer backed by the declarative reward recipes."""
 
     registry = RewardRecipeRegistry()
 
@@ -635,7 +635,7 @@ def _build_metric_point(
 def _build_progress_update_request(
     event: OptimizationEvent[t.Any],
 ) -> OptimizationJobProgressUpdateRequest | None:
-    """Translate a Dreadnode optimization event into a hosted progress update."""
+    """Translate a AutoHunt optimization event into a hosted progress update."""
 
     data = event.as_dict().get("data", {})
     iteration = getattr(event, "iteration", None)
@@ -774,7 +774,7 @@ _TERMINAL_PROGRESS_RETRY_BACKOFF_SEC = 0.5
 
 async def _post_progress_update(
     *,
-    dn: Dreadnode,
+    ah: AutoHunt,
     payload: GEPAOptimizationJobPayload,
     update: OptimizationJobProgressUpdateRequest,
 ) -> None:
@@ -788,11 +788,11 @@ async def _post_progress_update(
     exponential backoff before giving up.
     """
 
-    organization = dn.organization
-    workspace = dn.workspace
+    organization = ah.organization
+    workspace = ah.workspace
     if not isinstance(organization, str) or not isinstance(workspace, str):
         logger.warning(
-            "Skipping progress update event_type=%s — missing org/workspace on dn",
+            "Skipping progress update event_type=%s — missing org/workspace on ah",
             update.event_type,
         )
         return
@@ -805,7 +805,7 @@ async def _post_progress_update(
         success = False
         try:
             await asyncio.to_thread(
-                dn.api.post_optimization_job_progress,
+                ah.api.post_optimization_job_progress,
                 organization,
                 workspace,
                 payload.job_id,
@@ -858,7 +858,7 @@ def _resolve_env_surfaces(
     components: list[str],
 ) -> tuple[CapabilityImprovementSurface, ...]:
     """Filter the job payload's components to StackAware surface names, preserving order."""
-    from dreadnode.optimization.adapters.stack import DEFAULT_SURFACES
+    from autohunt.optimization.adapters.stack import DEFAULT_SURFACES
 
     seen: set[str] = set()
     surfaces: list[CapabilityImprovementSurface] = []
@@ -875,7 +875,7 @@ def _resolve_env_surfaces(
     return tuple(surfaces) if surfaces else DEFAULT_SURFACES
 
 
-async def fetch_and_build_payload(dn: Dreadnode, job_id: str) -> GEPAOptimizationJobPayload:
+async def fetch_and_build_payload(ah: AutoHunt, job_id: str) -> GEPAOptimizationJobPayload:
     """Build a GEPA optimization payload from a live job row.
 
     Replacement for the worker's resolver phase. The sandbox receives only the
@@ -888,14 +888,14 @@ async def fetch_and_build_payload(dn: Dreadnode, job_id: str) -> GEPAOptimizatio
     intermediate.
     """
 
-    from dreadnode.packaging.manifest import DatasetManifest
+    from autohunt.packaging.manifest import DatasetManifest
 
-    organization = dn.organization
-    workspace = dn.workspace
+    organization = ah.organization
+    workspace = ah.workspace
     if not isinstance(organization, str) or not isinstance(workspace, str):
-        raise TypeError("Sandbox Dreadnode client is missing org/workspace — cannot fetch job")
-    job = await asyncio.to_thread(dn.api.get_optimization_job, organization, workspace, str(job_id))
-    await _push_runtime_checkpoint(dn=dn, job_id=str(job_id), message="job_fetched")
+        raise TypeError("Sandbox AutoHunt client is missing org/workspace — cannot fetch job")
+    job = await asyncio.to_thread(ah.api.get_optimization_job, organization, workspace, str(job_id))
+    await _push_runtime_checkpoint(ah=ah, job_id=str(job_id), message="job_fetched")
 
     if job.backend != "gepa":
         raise ValueError(f"Unsupported optimization backend: {job.backend}")
@@ -903,10 +903,10 @@ async def fetch_and_build_payload(dn: Dreadnode, job_id: str) -> GEPAOptimizatio
     capability_ref = job.capability.name
     capability_version = job.capability.version
     await asyncio.to_thread(
-        dn.pull_package,
+        ah.pull_package,
         [f"capability://{capability_ref}:{capability_version}"],
     )
-    await _push_runtime_checkpoint(dn=dn, job_id=str(job_id), message="capability_pulled")
+    await _push_runtime_checkpoint(ah=ah, job_id=str(job_id), message="capability_pulled")
     capability_payload = OptimizationCapabilityPayload(
         id=job.capability.artifact_id or "",
         name=capability_ref,
@@ -919,8 +919,8 @@ async def fetch_and_build_payload(dn: Dreadnode, job_id: str) -> GEPAOptimizatio
 
     def _load_dataset(ref: t.Any) -> OptimizationDatasetPayload:
         reference = f"{ref.name}@{ref.version}"
-        dn.pull_package([f"dataset://{ref.name}:{ref.version}"])
-        raw_manifest = dn.storage.get_manifest("datasets", ref.name, ref.version)
+        ah.pull_package([f"dataset://{ref.name}:{ref.version}"])
+        raw_manifest = ah.storage.get_manifest("datasets", ref.name, ref.version)
         manifest = DatasetManifest.model_validate_json(raw_manifest)
         return OptimizationDatasetPayload(
             id="",
@@ -976,20 +976,20 @@ async def fetch_and_build_payload(dn: Dreadnode, job_id: str) -> GEPAOptimizatio
     )
 
 
-async def _push_runtime_checkpoint(*, dn: Dreadnode, job_id: str, message: str) -> None:
+async def _push_runtime_checkpoint(*, ah: AutoHunt, job_id: str, message: str) -> None:
     """Best-effort `runtime_checkpoint` push so silent bootstrap hangs are visible.
 
     Never raises — the checkpoints are diagnostic. If the API is unreachable
     we still want the runtime to try to finish the job.
     """
 
-    organization = dn.organization
-    workspace = dn.workspace
+    organization = ah.organization
+    workspace = ah.workspace
     if not isinstance(organization, str) or not isinstance(workspace, str):
         return
     try:
         await asyncio.to_thread(
-            dn.api.post_optimization_job_progress,
+            ah.api.post_optimization_job_progress,
             organization,
             workspace,
             job_id,
@@ -1020,25 +1020,25 @@ async def run_job_by_id(job_id: str) -> OptimizationJobResult:
     between two of them pinpoints which phase never returns.
     """
 
-    dn = _build_configured_dreadnode()
+    ah = _build_configured_autohunt()
     try:
-        await _push_runtime_checkpoint(dn=dn, job_id=job_id, message="bootstrap_complete")
-        payload = await fetch_and_build_payload(dn, job_id)
-        await _push_runtime_checkpoint(dn=dn, job_id=job_id, message="payload_fetched")
+        await _push_runtime_checkpoint(ah=ah, job_id=job_id, message="bootstrap_complete")
+        payload = await fetch_and_build_payload(ah, job_id)
+        await _push_runtime_checkpoint(ah=ah, job_id=job_id, message="payload_fetched")
         return await run_gepa_job(payload)
     except Exception as exc:
         # The API worker only watches the sandbox, which outlives this process,
         # so an unreported failure here reads as a silent hang until the
         # no-progress timeout. Report it as the job's terminal error.
-        await _push_startup_error(dn=dn, job_id=job_id, exc=exc)
+        await _push_startup_error(ah=ah, job_id=job_id, exc=exc)
         raise
 
 
-async def _push_startup_error(*, dn: Dreadnode, job_id: str, exc: BaseException) -> None:
+async def _push_startup_error(*, ah: AutoHunt, job_id: str, exc: BaseException) -> None:
     """Best-effort terminal ``optimization_error`` for failures outside the GEPA stream."""
 
-    organization = dn.organization
-    workspace = dn.workspace
+    organization = ah.organization
+    workspace = ah.workspace
     if not isinstance(organization, str) or not isinstance(workspace, str):
         return
     message = f"{type(exc).__name__}: {exc}"[:2000]
@@ -1051,7 +1051,7 @@ async def _push_startup_error(*, dn: Dreadnode, job_id: str, exc: BaseException)
     for attempt in range(1, _TERMINAL_PROGRESS_RETRY_ATTEMPTS + 1):
         try:
             await asyncio.to_thread(
-                dn.api.post_optimization_job_progress,
+                ah.api.post_optimization_job_progress,
                 organization,
                 workspace,
                 job_id,
@@ -1075,9 +1075,9 @@ async def _push_startup_error(*, dn: Dreadnode, job_id: str, exc: BaseException)
 async def run_gepa_job(payload: GEPAOptimizationJobPayload) -> OptimizationJobResult:
     """Execute one hosted GEPA optimization job from a resolved payload."""
 
-    dn = _build_configured_dreadnode()
+    ah = _build_configured_autohunt()
 
-    capability, agent_def, agent = await asyncio.to_thread(_resolve_agent, dn=dn, payload=payload)
+    capability, agent_def, agent = await asyncio.to_thread(_resolve_agent, ah=ah, payload=payload)
 
     # Training surface resolution — the three sources are mutually exclusive
     # (validated server-side at job creation). In order of precedence:
@@ -1086,7 +1086,7 @@ async def run_gepa_job(payload: GEPAOptimizationJobPayload) -> OptimizationJobRe
     #   3. Single task_ref          → synthesize [{"task_ref": task_ref}]
     trainset: list[dict[str, t.Any]]
     if payload.dataset is not None:
-        trainset = await asyncio.to_thread(_load_dataset_rows, dn, payload.dataset)
+        trainset = await asyncio.to_thread(_load_dataset_rows, ah, payload.dataset)
     elif payload.task_refs:
         trainset = [{"task_ref": ref} for ref in payload.task_refs]
     elif payload.task_ref:
@@ -1102,7 +1102,7 @@ async def run_gepa_job(payload: GEPAOptimizationJobPayload) -> OptimizationJobRe
     # evaluation corpus.
     valset: list[dict[str, t.Any]] | None
     if payload.val_dataset is not None:
-        valset = await asyncio.to_thread(_load_dataset_rows, dn, payload.val_dataset)
+        valset = await asyncio.to_thread(_load_dataset_rows, ah, payload.val_dataset)
     elif payload.val_task_refs:
         valset = [{"task_ref": ref} for ref in payload.val_task_refs]
     else:
@@ -1135,7 +1135,7 @@ async def run_gepa_job(payload: GEPAOptimizationJobPayload) -> OptimizationJobRe
                 "capability_env optimization has no resolvable task_ref "
                 "(every trainset row lacks a task_ref and no default was set)."
             )
-        from dreadnode.optimization.adapters.env import CapabilityEnvAdapter
+        from autohunt.optimization.adapters.env import CapabilityEnvAdapter
 
         adapter = CapabilityEnvAdapter(
             capability=capability,
@@ -1152,13 +1152,13 @@ async def run_gepa_job(payload: GEPAOptimizationJobPayload) -> OptimizationJobRe
             dataset_input_mapping=dataset_input_mapping,
             objective=payload.objective,
         )
-        # The hosted runtime builds a local ``Dreadnode`` instance that never
+        # The hosted runtime builds a local ``AutoHunt`` instance that never
         # becomes the module-level default, so the adapter's fallback to
         # ``_get_default_instance()`` would fail with "no active org/workspace".
-        # Hand it the configured ``dn`` directly.
-        adapter._dreadnode_factory = lambda: dn
+        # Hand it the configured ``ah`` directly.
+        adapter._autohunt_factory = lambda: ah
     else:
-        adapter = DreadnodeAgentAdapter(
+        adapter = AutoHuntAgentAdapter(
             agent=agent,
             dataset=trainset,
             scorers=[reward_scorer],
@@ -1186,7 +1186,7 @@ async def run_gepa_job(payload: GEPAOptimizationJobPayload) -> OptimizationJobRe
             progress_update = _build_progress_update_request(event)
             if progress_update is not None:
                 await _post_progress_update(
-                    dn=dn,
+                    ah=ah,
                     payload=payload,
                     update=progress_update,
                 )

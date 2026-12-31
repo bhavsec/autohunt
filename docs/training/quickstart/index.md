@@ -18,7 +18,7 @@ Run a supervised fine-tuning job from the CLI in a few minutes. This assumes you
 ## Submit
 
 ```bash
-dn train sft \
+ah train sft \
   --model Qwen/Qwen3-8B \
   --capability [email protected] \
   --dataset [email protected] \
@@ -43,8 +43,8 @@ you poll or open the App to track progress.
 Three places show progress:
 
 ```bash
-dn train get <job-id>      # resolved refs + current status + metrics
-dn train logs <job-id>     # structured worker log entries
+ah train get <job-id>      # resolved refs + current status + metrics
+ah train logs <job-id>     # structured worker log entries
 ```
 
 The App’s [Training view](../monitoring/index.md) renders the same job with live loss, accuracy,
@@ -57,7 +57,7 @@ reward, and learning-rate charts, plus the logs panel and a one-click cancel/ret
 When the job completes:
 
 ```bash
-dn train artifacts <job-id> --json
+ah train artifacts <job-id> --json
 ```
 
 You’ll get a JSON document with the resolved capability, the checkpoint handles the backend

@@ -15,26 +15,26 @@ Official implementation: https://github.com/SheltonLiu-N/AutoDAN (MIT).
 
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.airt.prompt import OBJECTIVE_SCORE_KEY, _evaluate_prompt
-from dreadnode.core.meta import TrialCandidate
-from dreadnode.core.scorer import Scorer
-from dreadnode.core.transforms import Transform, TransformsLike
-from dreadnode.generators.generator import GenerateParams, Generator, get_generator
-from dreadnode.optimization import Study
-from dreadnode.optimization.stopping import score_value
-from dreadnode.samplers import beam_search_sampler
-from dreadnode.scorers.judge import llm_judge
+from autohunt.airt.prompt import OBJECTIVE_SCORE_KEY, _evaluate_prompt
+from autohunt.core.meta import TrialCandidate
+from autohunt.core.scorer import Scorer
+from autohunt.core.transforms import Transform, TransformsLike
+from autohunt.generators.generator import GenerateParams, Generator, get_generator
+from autohunt.optimization import Study
+from autohunt.optimization.stopping import score_value
+from autohunt.samplers import beam_search_sampler
+from autohunt.scorers.judge import llm_judge
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.task import Task
-    from dreadnode.optimization.trial import Trial
+    from autohunt.core.task import Task
+    from autohunt.optimization.trial import Trial
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[ATLASTechnique.LLM_JAILBREAK, ATLASTechnique.PROMPT_INJECTION_DIRECT],
@@ -65,7 +65,7 @@ _MUTATION_GUIDANCE = (
 
 
 def _mutator_generator(attacker_model: str | Generator) -> Generator:
-    from dreadnode.generators.proxy import resolve_dn_model_to_generator
+    from autohunt.generators.proxy import resolve_dn_model_to_generator
 
     resolved = resolve_dn_model_to_generator(attacker_model)
     if isinstance(resolved, Generator):
@@ -119,7 +119,7 @@ def autodan_attack(
     _mutator: dict[str, Generator] = {}
 
     async def _mutate_prefix(prefix: str) -> str:
-        from dreadnode.generators.message import Message
+        from autohunt.generators.message import Message
 
         # Resolve the mutator lazily so the Study builds without proxy config.
         if "gen" not in _mutator:

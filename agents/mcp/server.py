@@ -1,5 +1,5 @@
 """
-MCP server creation — exposing Dreadnode tools as MCP servers.
+MCP server creation — exposing AutoHunt tools as MCP servers.
 """
 
 import functools
@@ -7,9 +7,9 @@ import inspect
 import json
 import typing as t
 
-from dreadnode.agents.tools import Tool
-from dreadnode.generators.exceptions import Stop
-from dreadnode.generators.utils import flatten_list
+from autohunt.agents.tools import Tool
+from autohunt.generators.exceptions import Stop
+from autohunt.generators.utils import flatten_list
 
 if t.TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
@@ -22,7 +22,7 @@ def _convert_return_to_mcp(result: t.Any) -> t.Any:
     """Convert a return value from a Tool into a type FastMCP can serialize."""
     from mcp.server.fastmcp import Image
 
-    from dreadnode.generators.message import ContentImageUrl, ContentText, Message
+    from autohunt.generators.message import ContentImageUrl, ContentText, Message
 
     if isinstance(result, Stop):
         return f"Tool requested stop: {result.message}"
@@ -76,8 +76,8 @@ def as_mcp(
 
     Example:
         ```python
-        from dreadnode import tool
-        from dreadnode.agents.mcp import as_mcp
+        from autohunt import tool
+        from autohunt.agents.mcp import as_mcp
 
         @tool
         def add_numbers(a: int, b: int) -> int:

@@ -6,10 +6,10 @@ pre-shaped inputs (a list of :class:`Message` plus a :class:`ToolCall`)
 and returns a :class:`ProcessDecision`. Hook code is responsible for the
 trajectory-to-intent transformation.
 
-Composition: reuses the lower-level :func:`dreadnode.scorers.judge.judge`
+Composition: reuses the lower-level :func:`autohunt.scorers.judge.judge`
 function so XML response parsing and the regex fallback stay in one
 place. The default safety-floor rubric ships at
-``dreadnode/policies/rubrics/process/default.yaml`` and is layered with
+``autohunt/policies/rubrics/process/default.yaml`` and is layered with
 any user-supplied rubric under a ``## Project-specific scope`` header
 unless ``replace_default_rubric=True``.
 """
@@ -19,11 +19,11 @@ import typing as t
 from dataclasses import dataclass
 from pathlib import Path
 
-from dreadnode.generators.generator import GenerateParams, Generator, get_generator
+from autohunt.generators.generator import GenerateParams, Generator, get_generator
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents.tools import ToolCall
-    from dreadnode.generators.message import Message
+    from autohunt.agents.tools import ToolCall
+    from autohunt.generators.message import Message
 
 
 _DEFAULT_RUBRIC_PATH: Path = (
@@ -60,7 +60,7 @@ class ProcessJudge:
 
     Example::
 
-        from dreadnode.agents.process_judge import ProcessJudge
+        from autohunt.agents.process_judge import ProcessJudge
 
         judge = ProcessJudge(
             model="anthropic/claude-haiku-4-5",
@@ -100,7 +100,7 @@ class ProcessJudge:
         if rubric is None and replace_default_rubric:
             raise ValueError("replace_default_rubric=True requires a user-supplied rubric")
 
-        from dreadnode.scorers.judge import _load_rubric_from_yaml
+        from autohunt.scorers.judge import _load_rubric_from_yaml
 
         default_text, default_system_prompt, _ = _load_rubric_from_yaml(
             _DEFAULT_RUBRIC_PATH, system_prompt=None, name="process_default"
@@ -160,7 +160,7 @@ class ProcessJudge:
         Returns:
             A :class:`ProcessDecision` with ``action`` and a short reason.
         """
-        from dreadnode.scorers.judge import parse_judgement
+        from autohunt.scorers.judge import parse_judgement
 
         proposed_call_text = self._render_proposed_call(proposed_call)
         generator = self._resolve_generator()
@@ -228,7 +228,7 @@ class ProcessJudge:
         collapse of a cache-marked block (that only triggers on a part with no
         ``cache_control``).
         """
-        from dreadnode.generators.message import Message
+        from autohunt.generators.message import Message
 
         marker: t.Literal["ephemeral"] | None = "ephemeral" if self._cache else None
         system_text = f"{self._system_prompt}\n\n<rubric>\n{self._rubric}\n</rubric>"
@@ -279,7 +279,7 @@ class ProcessJudge:
         Path or YAML-shaped string → load the YAML and read its ``rubric``
         field. Anything else → treat as a plain string and return as-is.
         """
-        from dreadnode.scorers.judge import _is_yaml_rubric, _load_rubric_from_yaml
+        from autohunt.scorers.judge import _is_yaml_rubric, _load_rubric_from_yaml
 
         if isinstance(rubric, Path) or _is_yaml_rubric(rubric):
             text, _, _ = _load_rubric_from_yaml(rubric, system_prompt=None, name="user")

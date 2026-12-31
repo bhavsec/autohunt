@@ -12,14 +12,14 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 
-def _install_dreadnode_tools_stub() -> None:
-    existing = sys.modules.get("dreadnode.agents.tools")
+def _install_autohunt_tools_stub() -> None:
+    existing = sys.modules.get("autohunt.agents.tools")
     if existing is not None and hasattr(existing, "FunctionCall"):
         return
 
-    dreadnode = types.ModuleType("dreadnode")
-    agents = types.ModuleType("dreadnode.agents")
-    tools = types.ModuleType("dreadnode.agents.tools")
+    autohunt = types.ModuleType("autohunt")
+    agents = types.ModuleType("autohunt.agents")
+    tools = types.ModuleType("autohunt.agents.tools")
 
     class _Tool:
         def __init__(self, name: str, description: str, catch: bool) -> None:
@@ -59,19 +59,19 @@ def _install_dreadnode_tools_stub() -> None:
     tools.Toolset = Toolset
     tools.tool_method = tool_method
     agents.tools = tools
-    dreadnode.agents = agents
+    autohunt.agents = agents
 
     # Stub pydantic PrivateAttr if not available in this context
     pydantic_mod = sys.modules.get("pydantic")
     if pydantic_mod and not hasattr(pydantic_mod, "PrivateAttr"):
         pydantic_mod.PrivateAttr = PrivateAttr
 
-    sys.modules["dreadnode"] = dreadnode
-    sys.modules["dreadnode.agents"] = agents
-    sys.modules["dreadnode.agents.tools"] = tools
+    sys.modules["autohunt"] = autohunt
+    sys.modules["autohunt.agents"] = agents
+    sys.modules["autohunt.agents.tools"] = tools
 
 
-_install_dreadnode_tools_stub()
+_install_autohunt_tools_stub()
 
 MODULE_PATH = Path(__file__).resolve().parent.parent / "tools" / "phone_verification.py"
 SPEC = importlib.util.spec_from_file_location("phone_verification", MODULE_PATH)

@@ -7,14 +7,14 @@ leave-one-out importance scan followed by greedy word replacement.
 
 import typing as t
 
-from dreadnode.airt.evasion._base import ModelEvasionAttack
-from dreadnode.airt.evasion._text_common import (
+from autohunt.airt.evasion._base import ModelEvasionAttack
+from autohunt.airt.evasion._text_common import (
     greedy_substitute,
     importance_scan,
     make_flipped,
     text_setup,
 )
-from dreadnode.airt.targets.prediction import PredictionTargetSpec, QueryInput
+from autohunt.airt.targets.prediction import PredictionTargetSpec, QueryInput
 
 # Sentiment-flipping substitution candidates (both polarities + negation +
 # deletion). The greedy search picks whichever drives the original-class

@@ -1,10 +1,10 @@
-# dreadnode.evaluations
+# autohunt.evaluations
 
 Source: [https://docs.dreadnode.io/sdk/evaluations/](https://docs.dreadnode.io/sdk/evaluations/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.evaluations module.
+> API reference for the autohunt.evaluations module.
 
 <a id="evalend"></a>
 

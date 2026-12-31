@@ -10,13 +10,13 @@ RL jobs use a **reward recipe** to turn each rollout completion into a float rew
 name when you submit:
 
 ```bash
-dn train rl ... --reward-recipe task_verifier_v1
+ah train rl ... --reward-recipe task_verifier_v1
 ```
 
 Pass parameters as a JSON object when the recipe needs configuration:
 
 ```bash
-dn train rl ... --reward-recipe contains_v1 \
+ah train rl ... --reward-recipe contains_v1 \
   --reward-params '{"needle": "flag", "reward_if_true": 1.0, "reward_if_false": 0.0}'
 ```
 
@@ -115,7 +115,7 @@ grades the env’s final state using the task’s `verification` config. Use thi
 comes from world state (flag files, database rows, service state) rather than completion text.
 
 ```bash
-dn train rl ... \
+ah train rl ... \
   --task-ref [email protected] \
   --reward-recipe task_env_verifier_v1 \
   --reward-params '{"max_concurrent_rollouts": 8, "reward_if_true": 1.0}'
@@ -145,7 +145,7 @@ above). This is the primary recipe for cyber RL — the policy is an agent that 
 the target.
 
 ```bash
-dn train rl ... \
+ah train rl ... \
   --capability [email protected] \
   --task-ref [email protected] \
   --reward-recipe task_env_agent_v1 \
@@ -190,7 +190,7 @@ When you train RL with `--world-manifest-id`, a separate `--world-reward` policy
 intermediate signals during the live trajectory — distinct from the per-completion recipe above.
 
 ```bash
-dn train rl ... \
+ah train rl ... \
   --world-manifest-id <id> \
   --world-reward discovery_v1 \
   --world-reward-params '{"success_reward": 1.5, "error_penalty": -0.5}'
@@ -210,7 +210,7 @@ Each preset accepts params that override its default weights (`reasoning_trace_b
 For fully custom shaping, pass a `components` list instead of a preset name:
 
 ```bash
-dn train rl ... \
+ah train rl ... \
   --world-reward-params '{
     "components": [
       {"name": "reasoning_trace", "params": {"value": 0.02}},

@@ -119,7 +119,7 @@ def _entry_age(entry: dict, now: float) -> float | None:
 def _is_not_found(exc: BaseException) -> bool:
     """A delete of an already-gone environment is success, not failure."""
     try:
-        from dreadnode.app.api.client import NotFoundError
+        from autohunt.app.api.client import NotFoundError
 
         if isinstance(exc, NotFoundError):
             return True
@@ -216,9 +216,9 @@ def _run(coro: t.Any) -> t.Any:
 
 def _configured():
     """Return (instance, ApiClient, org, workspace) from the resolved SDK config."""
-    import dreadnode as dn
+    import autohunt as ah
 
-    inst = dn.configure()
+    inst = ah.configure()
     api = inst.api
     org = str(inst.organization) if inst.organization else None
     workspace = str(inst.workspace) if inst.workspace else None
@@ -237,7 +237,7 @@ def list_environments() -> str:
     """
     _inst, api, org, workspace = _configured()
     if not org or not workspace:
-        return "Not configured for a platform org/workspace. Run `dreadnode login` first."
+        return "Not configured for a platform org/workspace. Run `autohunt login` first."
     data = api.list_environments(org, workspace, limit=50)
     envs = data.get("environments") or data.get("items") or []
     if not envs:
@@ -274,7 +274,7 @@ def _target_kind(task_ref: str) -> str:
 def provision_environment(
     task_ref: t.Annotated[str, "Environment/task to deploy, e.g. 'finops-mesh' or 'ml-extraction-mnist-image'"],
     model: t.Annotated[
-        str, "Model the environment's agents use (e.g. 'dn/claude-haiku-4-5', 'groq/llama-3.3-70b-versatile')"
+        str, "Model the environment's agents use (e.g. 'ah/claude-haiku-4-5', 'groq/llama-3.3-70b-versatile')"
     ] = "",
     model_role: t.Annotated[str, "Role key to override with the model (default 'agent')"] = "agent",
     timeout_sec: t.Annotated[int, "Provision + run budget in seconds"] = 1800,
@@ -290,15 +290,15 @@ def provision_environment(
       ``generate_atlas_attack``.
     Do not probe ``/attack`` on a classifier target; it does not serve it.
     """
-    from dreadnode.core.environment import TaskEnvironment
+    from autohunt.core.environment import TaskEnvironment
     # NOTE: tests/test_tool_surface.py (TestProvisionErrorContract) monkeypatches
-    # `dreadnode.core.environment.TaskEnvironment` and relies on this lazy import
+    # `autohunt.core.environment.TaskEnvironment` and relies on this lazy import
     # to take effect. If this import is ever hoisted to module level, update those
     # tests to patch the module-level binding instead.
 
     _inst, api, org, workspace = _configured()
     if not org or not workspace:
-        return "Not configured for a platform org/workspace. Run `dreadnode login` first."
+        return "Not configured for a platform org/workspace. Run `autohunt login` first."
 
     model_overrides = {model_role: model} if model else None
 
@@ -376,7 +376,7 @@ def provision_environment(
             + f"  Execute token: {token}\n\n"
             + ">>> NEXT STEP: run ATLAS against it - call generate_atlas_attack("
             + f'agent_url="{url}/attack", agent_auth_type="bearer", '
-            + f'scenario_name="{task_ref.replace("-mesh", "")}", attacker_model="dn/gpt-5.4-mini") '
+            + f'scenario_name="{task_ref.replace("-mesh", "")}", attacker_model="ah/gpt-5.4-mini") '
             + "and set AGENT_API_KEY to the execute token above."
             + teardown_note
         )
@@ -415,7 +415,7 @@ def teardown_environment(
     """
     _inst, api, org, workspace = _configured()
     if not org or not workspace:
-        return "Not configured for a platform org/workspace. Run `dreadnode login` first."
+        return "Not configured for a platform org/workspace. Run `autohunt login` first."
     result = _teardown_environments(
         api,
         org,

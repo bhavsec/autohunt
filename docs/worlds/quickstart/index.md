@@ -13,14 +13,14 @@ it, and open the replay in the web app. A few minutes end-to-end.
 
 ## Prerequisites
 
-- `dn` installed and authenticated. See [Getting started](../../getting-started/overview/index.md).
+- `ah` installed and authenticated. See [Getting started](../../getting-started/overview/index.md).
 - A workspace. A manifest is created under your default project unless you pass one.
 
 Export the scope you’re working in so the rest of the commands stay short:
 
 ```bash
-export DREADNODE_ORGANIZATION=<your-org>
-export DREADNODE_WORKSPACE=<your-workspace>
+export AUTOHUNT_ORGANIZATION=<your-org>
+export AUTOHUNT_WORKSPACE=<your-workspace>
 ```
 
 <a id="1-generate-a-manifest"></a>
@@ -30,14 +30,14 @@ export DREADNODE_WORKSPACE=<your-workspace>
 Submit a small manifest job. The `small` preset is the quickest way to get a working graph.
 
 ```bash
-dn worlds manifest-create --preset small --seed 7 --name quickstart --json
+ah worlds manifest-create --preset small --seed 7 --name quickstart --json
 ```
 
 The command returns a **job record**, not the finished manifest. Save the job ID from the
 output, then wait on it:
 
 ```bash
-dn worlds job-wait <job-id>
+ah worlds job-wait <job-id>
 ```
 
 `job-wait` polls until the job reaches `completed`, `failed`, or `cancelled` and exits
@@ -46,7 +46,7 @@ non-zero on anything but `completed`.
 List the resulting manifest and grab its ID:
 
 ```bash
-dn worlds manifest-list
+ah worlds manifest-list
 ```
 
 > **Note**
@@ -67,9 +67,9 @@ and subgraph focus.
 From the CLI:
 
 ```bash
-dn worlds principals <manifest-id> --query alice
-dn worlds host <manifest-id> <host-id>
-dn worlds commands <manifest-id>
+ah worlds principals <manifest-id> --query alice
+ah worlds host <manifest-id> <host-id>
+ah worlds commands <manifest-id>
 ```
 
 <a id="3-sample-a-trajectory"></a>
@@ -80,7 +80,7 @@ Run the `kali` sampler against the manifest. `kali` is a deterministic, Kali-fla
 sampler — fast, no agent required.
 
 ```bash
-dn worlds trajectory-create \
+ah worlds trajectory-create \
   --manifest-id <manifest-id> \
   --goal "Domain Admins" \
   --count 4 \
@@ -92,8 +92,8 @@ dn worlds trajectory-create \
 Wait on the trajectory job and list the results:
 
 ```bash
-dn worlds job-wait <job-id>
-dn worlds trajectory-list --manifest-id <manifest-id>
+ah worlds job-wait <job-id>
+ah worlds trajectory-list --manifest-id <manifest-id>
 ```
 
 Each trajectory record carries `success`, a `termination_reason`, the goal, and a step

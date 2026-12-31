@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/training/models/](https://docs.dreadnode.io/t
 > Browse the Tinker base models supported by hosted training jobs, and learn how the platform validates `--model` at job creation.
 
 Hosted training accepts a specific set of Tinker base models as the `--model` / `base_model`
-field on `dn train sft` and `dn train rl`. The platform validates the value at job creation so
+field on `ah train sft` and `ah train rl`. The platform validates the value at job creation so
 typos fail fast instead of wasting compute inside a sandbox minutes later.
 
 <a id="discover-supported-models"></a>
@@ -17,15 +17,15 @@ typos fail fast instead of wasting compute inside a sandbox minutes later.
 From the CLI:
 
 ```bash
-dn train catalog
-dn train catalog --family nemotron
-dn train catalog --algorithm ppo --json
+ah train catalog
+ah train catalog --family nemotron
+ah train catalog --algorithm ppo --json
 ```
 
 From the SDK:
 
 ```python
-from dreadnode.training import TINKER_MODELS, get_training_model, suggest_training_models
+from autohunt.training import TINKER_MODELS, get_training_model, suggest_training_models
 
 
 model = get_training_model("Qwen/Qwen3-8B")
@@ -63,7 +63,7 @@ Each catalog entry describes one base model the platform is willing to hand to T
 
 ## Validation at job creation
 
-When you submit `dn train sft --model <id>` or `dn train rl --model <id>`, the API validates
+When you submit `ah train sft --model <id>` or `ah train rl --model <id>`, the API validates
 `<id>` against this catalog before the job is created. Unknown ids are rejected with a
 synchronous error plus a “did you mean…?” hint derived from the catalog:
 
@@ -86,7 +86,7 @@ No compute is provisioned in this case — the job row is never created.
 
 The catalog lives in two files:
 
-- `packages/sdk/dreadnode/training/models.py` — the SDK source of truth (what `dn train catalog`
+- `packages/sdk/autohunt/training/models.py` — the SDK source of truth (what `ah train catalog`
   lists and the ApiClient consumes).
 - `packages/api/app/training/catalog.py` — mirrored in the API so `create_job` can validate
   without importing SDK code.

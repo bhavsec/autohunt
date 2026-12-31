@@ -38,7 +38,7 @@ import struct
 from typing import Annotated, Any, Literal
 
 import httpx
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 from pydantic import PrivateAttr
 
 # ---------------------------------------------------------------------------

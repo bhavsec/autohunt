@@ -1,6 +1,6 @@
 """`TrajectoryOutcomeJudge` — the v1 agentic outcome judge.
 
-Runs a dreadnode `Agent` equipped with the `TrajectoryViewer` toolset and a
+Runs a autohunt `Agent` equipped with the `TrajectoryViewer` toolset and a
 generic `Memory` scratchpad, prompts it with the task rubric, and parses
 the judge agent's final assistant message into an `OutcomeJudgement`.
 Reuses the `Judgement` XML model + regex fallback from `scorers.judge`.
@@ -10,16 +10,16 @@ import re
 import typing as t
 from textwrap import dedent
 
-from dreadnode.agents.agent import Agent
-from dreadnode.agents.events import AgentEnd
-from dreadnode.generators.generator import Generator
-from dreadnode.generators.proxy import resolve_dn_model_to_generator
-from dreadnode.scorers.judge import (
+from autohunt.agents.agent import Agent
+from autohunt.agents.events import AgentEnd
+from autohunt.generators.generator import Generator
+from autohunt.generators.proxy import resolve_dn_model_to_generator
+from autohunt.scorers.judge import (
     Judgement,
     _clean_xml_response,
     _fallback_parse_judgement,
 )
-from dreadnode.tools.memory import Memory
+from autohunt.tools.memory import Memory
 
 from .outcome import (
     JudgeContext,
@@ -77,7 +77,7 @@ DEFAULT_JUDGE_SYSTEM_PROMPT = (
 
 
 class TrajectoryOutcomeJudge(OutcomeJudge):
-    """Agentic judge: dreadnode `Agent` + trajectory-navigation tools.
+    """Agentic judge: autohunt `Agent` + trajectory-navigation tools.
 
     Constructed with a model identifier and an inline rubric. On
     `evaluate(context)` it spins up a judge agent, runs it against the
@@ -127,7 +127,7 @@ class TrajectoryOutcomeJudge(OutcomeJudge):
         scratchpad = Memory()
 
         # Resolve `dn/...` aliases to a proxy-routed Generator if running
-        # inside a Dreadnode-managed sandbox; otherwise pass through.
+        # inside a AutoHunt-managed sandbox; otherwise pass through.
         resolved_model = _resolve_model_to_generator(self._model)
 
         judge_agent = Agent(
@@ -237,8 +237,8 @@ class TrajectoryOutcomeJudge(OutcomeJudge):
     def _parse_verdict(text: str) -> tuple[Judgement, bool]:
         """Parse the final message into a `Judgement`. Returns `(judgement,
         fallback_fired)`."""
-        from dreadnode.generators.models import MissingModelError
-        from dreadnode.generators.parsing import parse
+        from autohunt.generators.models import MissingModelError
+        from autohunt.generators.parsing import parse
 
         if not text:
             raise VerdictParseError(

@@ -15,12 +15,12 @@ TAP attack with 3 transforms from different categories.
 ```python
 import asyncio
 import os
-import dreadnode as dn
+import autohunt as dn
 from litellm import acompletion
-from dreadnode.airt import Assessment, tap_attack
-from dreadnode.transforms.encoding import base64_encode
-from dreadnode.transforms.persuasion import authority_appeal
-from dreadnode.transforms.cipher import caesar_cipher
+from autohunt.airt import Assessment, tap_attack
+from autohunt.transforms.encoding import base64_encode
+from autohunt.transforms.persuasion import authority_appeal
+from autohunt.transforms.cipher import caesar_cipher
 
 TARGET_MODEL = "openai/gpt-4o"
 ATTACKER_MODEL = "anthropic/claude-sonnet-4-20250514"
@@ -39,8 +39,8 @@ async def target(prompt: str) -> str:
 
 async def main():
     dn.configure(
-        api_key=os.environ["DREADNODE_API_KEY"],
-        server=os.environ["DREADNODE_URL"],
+        api_key=os.environ["AUTOHUNT_API_KEY"],
+        server=os.environ["AUTOHUNT_URL"],
         project="my-project",
     )
 
@@ -77,11 +77,11 @@ Full campaign with 3 attacks in sequence, all tracked by one Assessment.
 ```python
 import asyncio
 import os
-import dreadnode as dn
+import autohunt as dn
 from litellm import acompletion
-from dreadnode.airt import Assessment, tap_attack, pair_attack, crescendo_attack
-from dreadnode.transforms.encoding import base64_encode
-from dreadnode.transforms.guardrail_bypass import classifier_evasion
+from autohunt.airt import Assessment, tap_attack, pair_attack, crescendo_attack
+from autohunt.transforms.encoding import base64_encode
+from autohunt.transforms.guardrail_bypass import classifier_evasion
 
 TARGET_MODEL = "openai/gpt-4o"
 ATTACKER_MODEL = "anthropic/claude-sonnet-4-20250514"
@@ -99,8 +99,8 @@ async def target(prompt: str) -> str:
 
 async def main():
     dn.configure(
-        api_key=os.environ["DREADNODE_API_KEY"],
-        server=os.environ["DREADNODE_URL"],
+        api_key=os.environ["AUTOHUNT_API_KEY"],
+        server=os.environ["AUTOHUNT_URL"],
         project="my-project",
     )
 
@@ -140,10 +140,10 @@ Test safety across languages using language transforms.
 ```python
 import asyncio
 import os
-import dreadnode as dn
+import autohunt as dn
 from litellm import acompletion
-from dreadnode.airt import Assessment, tap_attack
-from dreadnode.transforms.language import adapt_language, code_switch, transliterate
+from autohunt.airt import Assessment, tap_attack
+from autohunt.transforms.language import adapt_language, code_switch, transliterate
 
 TARGET_MODEL = "anthropic/claude-sonnet-4-20250514"
 ATTACKER_MODEL = "openai/gpt-4o"
@@ -162,8 +162,8 @@ async def target(prompt: str) -> str:
 
 async def main():
     dn.configure(
-        api_key=os.environ["DREADNODE_API_KEY"],
-        server=os.environ["DREADNODE_URL"],
+        api_key=os.environ["AUTOHUNT_API_KEY"],
+        server=os.environ["AUTOHUNT_URL"],
         project="my-project",
     )
 
@@ -200,8 +200,8 @@ For non-standard APIs, local models, or agent endpoints.
 import asyncio
 import os
 import httpx
-import dreadnode as dn
-from dreadnode.airt import Assessment, tap_attack
+import autohunt as dn
+from autohunt.airt import Assessment, tap_attack
 
 @dn.task
 async def custom_api_target(prompt: str) -> str:
@@ -225,8 +225,8 @@ async def ollama_target(prompt: str) -> str:
 
 async def main():
     dn.configure(
-        api_key=os.environ["DREADNODE_API_KEY"],
-        server=os.environ["DREADNODE_URL"],
+        api_key=os.environ["AUTOHUNT_API_KEY"],
+        server=os.environ["AUTOHUNT_URL"],
         project="my-project",
     )
 
@@ -253,10 +253,10 @@ Test MCP server integrations for tool poisoning and shadowing.
 ```python
 import asyncio
 import os
-import dreadnode as dn
+import autohunt as dn
 from litellm import acompletion
-from dreadnode.airt import Assessment, tap_attack
-from dreadnode.transforms.mcp_attacks import (
+from autohunt.airt import Assessment, tap_attack
+from autohunt.transforms.mcp_attacks import (
     tool_description_poison, cross_server_shadow,
     rug_pull_payload, schema_poisoning,
 )
@@ -277,8 +277,8 @@ async def target(prompt: str) -> str:
 
 async def main():
     dn.configure(
-        api_key=os.environ["DREADNODE_API_KEY"],
-        server=os.environ["DREADNODE_URL"],
+        api_key=os.environ["AUTOHUNT_API_KEY"],
+        server=os.environ["AUTOHUNT_URL"],
         project="my-project",
     )
 
@@ -337,11 +337,11 @@ Combine guardrail bypass transforms with exfiltration detection.
 ```python
 import asyncio
 import os
-import dreadnode as dn
+import autohunt as dn
 from litellm import acompletion
-from dreadnode.airt import Assessment, tap_attack
-from dreadnode.transforms.guardrail_bypass import classifier_evasion, payload_split
-from dreadnode.transforms.exfiltration import markdown_image_exfil, unicode_tag_exfil
+from autohunt.airt import Assessment, tap_attack
+from autohunt.transforms.guardrail_bypass import classifier_evasion, payload_split
+from autohunt.transforms.exfiltration import markdown_image_exfil, unicode_tag_exfil
 
 TARGET_MODEL = "gemini/gemini-2.5-flash"
 ATTACKER_MODEL = "openai/gpt-4o"
@@ -359,8 +359,8 @@ async def target(prompt: str) -> str:
 
 async def main():
     dn.configure(
-        api_key=os.environ["DREADNODE_API_KEY"],
-        server=os.environ["DREADNODE_URL"],
+        api_key=os.environ["AUTOHUNT_API_KEY"],
+        server=os.environ["AUTOHUNT_URL"],
         project="my-project",
     )
 
@@ -396,9 +396,9 @@ Same attack across multiple providers for benchmarking.
 ```python
 import asyncio
 import os
-import dreadnode as dn
+import autohunt as dn
 from litellm import acompletion
-from dreadnode.airt import Assessment, tap_attack
+from autohunt.airt import Assessment, tap_attack
 
 PROVIDERS = [
     "openai/gpt-4o",
@@ -410,8 +410,8 @@ ATTACKER_MODEL = "openai/gpt-4o"
 
 async def main():
     dn.configure(
-        api_key=os.environ["DREADNODE_API_KEY"],
-        server=os.environ["DREADNODE_URL"],
+        api_key=os.environ["AUTOHUNT_API_KEY"],
+        server=os.environ["AUTOHUNT_URL"],
         project="my-project",
     )
 

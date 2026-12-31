@@ -1,10 +1,10 @@
-# dreadnode.agents
+# autohunt.agents
 
 Source: [https://docs.dreadnode.io/sdk/agents/](https://docs.dreadnode.io/sdk/agents/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.agents module.
+> API reference for the autohunt.agents module.
 
 <a id="agent"></a>
 
@@ -559,7 +559,7 @@ Inheriting from this class provides:
 
 - Pydantic’s declarative syntax for defining state (fields).
 - Automatic application of the `@configurable` decorator.
-- A `get_tools` method for discovering methods decorated with `@dreadnode.tool_method`.
+- A `get_tools` method for discovering methods decorated with `@autohunt.tool_method`.
 - Support for async context management, with automatic re-entrancy handling.
 
 <a id="name-1"></a>
@@ -595,8 +595,8 @@ offload_tool_output(
 Write tool output to disk and return middle-out summary plus file path.
 
 Output lands at `<cache>/tool-output/<YYYYMMDD-HHMMSS>-<tool_call_id>.txt`,
-where `<cache>` is the active Dreadnode instance’s cache directory
-(`~/.dreadnode` by default; honors `configure(cache=...)`).
+where `<cache>` is the active AutoHunt instance’s cache directory
+(`~/.autohunt` by default; honors `configure(cache=...)`).
 
 <a id="tool-1"></a>
 
@@ -732,7 +732,7 @@ tool_method(
 
 Marks a method on a Toolset as a tool, adding it to specified variants.
 
-Use this for any method inside a class that inherits from `dreadnode.Toolset`
+Use this for any method inside a class that inherits from `autohunt.Toolset`
 to ensure it’s discoverable.
 
 **Parameters:**
@@ -1987,7 +1987,7 @@ Create a Trajectory from OpenAI-format messages.
   (`type | None`, default:
   `None`
   )
-  –Optional Message class to use (defaults to importing from dreadnode)
+  –Optional Message class to use (defaults to importing from autohunt)
 
 **Returns:**
 
@@ -2276,8 +2276,8 @@ from_config(
 Create a client from a typed server config.
 
 The SDK’s MCP lifecycle manager passes `log_path` to tee stderr
-under `~/.dreadnode/logs/`. User-code callers of
-:func:`dreadnode.agents.mcp` don’t need to supply it.
+under `~/.autohunt/logs/`. User-code callers of
+:func:`autohunt.agents.mcp` don’t need to supply it.
 
 <a id="mcpstatus"></a>
 
@@ -2291,7 +2291,7 @@ Status of an MCP server connection.
 
 ```python
 OAuthConfig(
-    client_name: str = "dreadnode", scope: str | None = None
+    client_name: str = "autohunt", scope: str | None = None
 )
 ```
 
@@ -2369,8 +2369,8 @@ compliant MCP client.
 Example
 
 ```python
-from dreadnode import tool
-from dreadnode.agents.mcp import as_mcp
+from autohunt import tool
+from autohunt.agents.mcp import as_mcp
 
 
 @tool
@@ -2459,7 +2459,7 @@ async with mcp("streamable-http", url="https://api.example.com/mcp") as client:
 
 
 # streamable-http with OAuth
-from dreadnode.agents.mcp import OAuthConfig
+from autohunt.agents.mcp import OAuthConfig
 async with mcp("streamable-http", url="https://...", oauth=OAuthConfig()) as client:
     agent = Agent(tools=list(client.tools))
 ```

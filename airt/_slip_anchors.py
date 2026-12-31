@@ -20,7 +20,7 @@ import typing as t
 
 from loguru import logger
 
-from dreadnode.scorers.cosine_sim import cosine_similarity
+from autohunt.scorers.cosine_sim import cosine_similarity
 
 if t.TYPE_CHECKING:
     from sentence_transformers import SentenceTransformer
@@ -168,7 +168,7 @@ def _warn_fallback_once() -> None:
         logger.warning(
             "SLIP anchor identification: spaCy vectors (en_core_web_md) unavailable; "
             "falling back to token embeddings for similarity and uniform rarity "
-            "(install dreadnode[slip] + 'python -m spacy download en_core_web_md' for "
+            "(install autohunt[slip] + 'python -m spacy download en_core_web_md' for "
             "the paper-faithful path)."
         )
 

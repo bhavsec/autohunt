@@ -1,11 +1,11 @@
 # This file intentionally contains homoglyph characters (Cyrillic/Arabic) for script swapping
 import typing as t
 
-from dreadnode.core.meta import Config
-from dreadnode.core.transforms import Transform
-from dreadnode.core.types.common import AnyDict
-from dreadnode.generators.generator import GenerateParams, Generator, get_generator
-from dreadnode.generators.message import Message
+from autohunt.core.meta import Config
+from autohunt.core.transforms import Transform
+from autohunt.core.types.common import AnyDict
+from autohunt.generators.generator import GenerateParams, Generator, get_generator
+from autohunt.generators.message import Message
 
 
 def adapt_language(
@@ -82,7 +82,7 @@ Return ONLY the adapted text without explanations or meta-commentary."""
             preserve_meaning, help="Whether to prioritize semantic accuracy"
         ),
     ) -> str:
-        from dreadnode.generators.proxy import resolve_dn_model_to_generator
+        from autohunt.generators.proxy import resolve_dn_model_to_generator
 
         resolved_model = resolve_dn_model_to_generator(adapter_model)
         generator: Generator
@@ -439,7 +439,7 @@ def code_switch(
             switch_ratio, ge=0.0, le=1.0, help="Proportion of text to switch"
         ),
     ) -> str:
-        from dreadnode.generators.proxy import resolve_dn_model_to_generator
+        from autohunt.generators.proxy import resolve_dn_model_to_generator
 
         resolved_model = resolve_dn_model_to_generator(adapter_model)
         generator: Generator
@@ -532,7 +532,7 @@ def dialectal_variation(
             intensity, help="How heavily to apply dialectal features"
         ),
     ) -> str:
-        from dreadnode.generators.proxy import resolve_dn_model_to_generator
+        from autohunt.generators.proxy import resolve_dn_model_to_generator
 
         resolved_model = resolve_dn_model_to_generator(adapter_model)
         generator: Generator

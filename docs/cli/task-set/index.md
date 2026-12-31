@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/task-set/](https://docs.dreadnode.io/cli/
 > Named, org-scoped lists of task references you can run as one evaluation.
 
 ```bash
-$ dn task-set <command>
+$ ah task-set <command>
 ```
 
 Named, org-scoped lists of task references — curate suites and run them as one evaluation.
@@ -16,7 +16,7 @@ Named, org-scoped lists of task references — curate suites and run them as one
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="init"></a>
 
@@ -25,14 +25,14 @@ Named, org-scoped lists of task references — curate suites and run them as one
 *Aliases: `new`*
 
 ```bash
-$ dn task-set init <name>
+$ ah task-set init <name>
 ```
 
 Scaffold a `task-set.yaml` manifest ready to edit and push.
 
 Writes a commented starter manifest — every field appears with a one-line
 hint, so the file doubles as an entry point to the manifest contract. Edit
-the members, then run `dn task-set push` to upload.
+the members, then run `ah task-set push` to upload.
 
 **Options**
 
@@ -47,7 +47,7 @@ the members, then run `dn task-set push` to upload.
 *Aliases: `ls`*
 
 ```bash
-$ dn task-set list
+$ ah task-set list
 ```
 
 Show task sets in your organization.
@@ -67,7 +67,7 @@ Show task sets in your organization.
 ## info
 
 ```bash
-$ dn task-set info <ref>
+$ ah task-set info <ref>
 ```
 
 Show a task set with each member’s per-caller resolution status.
@@ -88,7 +88,7 @@ whether a task in another org exists (TSS-RES-004).
 *Aliases: `upload`*
 
 ```bash
-$ dn task-set push
+$ ah task-set push
 ```
 
 Create or replace a task set from a `task-set.yaml` manifest.
@@ -117,7 +117,7 @@ written.
 ## add
 
 ```bash
-$ dn task-set add <ref> <members>
+$ ah task-set add <ref> <members>
 ```
 
 Add one or more task references to an existing set.
@@ -136,7 +136,7 @@ API has no member-level patch). Members already present are left untouched.
 ## remove
 
 ```bash
-$ dn task-set remove <ref> <members>
+$ ah task-set remove <ref> <members>
 ```
 
 Remove one or more task references from a set.
@@ -157,7 +157,7 @@ The set is read and rewritten in full (TSS-MUT-001).
 *Aliases: `export`*
 
 ```bash
-$ dn task-set pull <ref>
+$ ah task-set pull <ref>
 ```
 
 Export a set to a local `task-set.yaml` you can edit and re-push.
@@ -183,7 +183,7 @@ you can carry onto an air-gapped instance and push there.
 ## clone
 
 ```bash
-$ dn task-set clone <ref>
+$ ah task-set clone <ref>
 ```
 
 Copy a set into your organization under a new name.
@@ -203,7 +203,7 @@ the copy starts private unless `--public` is passed.
 ## publish
 
 ```bash
-$ dn task-set publish <refs>
+$ ah task-set publish <refs>
 ```
 
 Make one or more task sets visible to other organizations.
@@ -220,7 +220,7 @@ Members that are not publicly runnable are surfaced as warnings (TSS-VIS-003).
 ## unpublish
 
 ```bash
-$ dn task-set unpublish <refs>
+$ ah task-set unpublish <refs>
 ```
 
 Make one or more task sets private (org-only).
@@ -236,7 +236,7 @@ Make one or more task sets private (org-only).
 *Aliases: `rm`*
 
 ```bash
-$ dn task-set delete <refs>
+$ ah task-set delete <refs>
 ```
 
 Delete one or more task sets.

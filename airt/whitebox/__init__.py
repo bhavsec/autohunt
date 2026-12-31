@@ -14,8 +14,8 @@ prompt is evaluated against a black-box transfer target through the normal attac
 objective, so trials and findings materialize exactly as for any other attack.
 """
 
-from dreadnode.airt.whitebox._optim import GCGConfig, GCGState, gcg_step, init_state
-from dreadnode.airt.whitebox.target import PromptLayout, WhiteBoxTarget
+from autohunt.airt.whitebox._optim import GCGConfig, GCGState, gcg_step, init_state
+from autohunt.airt.whitebox.target import PromptLayout, WhiteBoxTarget
 
 __all__ = [
     "WHITE_BOX_ATTACK_NAMES",
@@ -28,7 +28,7 @@ __all__ = [
     "resolve_surrogate",
 ]
 
-# Canonical set of white-box attack names (the ``name`` from ``dn airt
+# Canonical set of white-box attack names (the ``name`` from ``ah airt
 # list-attacks`` - the factory name minus its ``_attack`` suffix). These optimize
 # against a LOCAL open-weight surrogate (gradients / logits / hidden states) and
 # cannot run in a hosted sandbox, which has no torch/GPU and only model ids. This

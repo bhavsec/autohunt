@@ -2,9 +2,9 @@ import typing as t
 
 import openai
 
-from dreadnode.core.meta import Config
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.meta import Config
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 
 def detect_harm_with_openai(

@@ -2,7 +2,7 @@ import typing as t
 
 from pydantic import PrivateAttr
 
-from dreadnode.agents.tools import Toolset, tool_method
+from autohunt.agents.tools import Toolset, tool_method
 
 
 class Memory(Toolset):

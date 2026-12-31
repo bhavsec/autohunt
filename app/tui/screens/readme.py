@@ -13,9 +13,9 @@ from textual import work
 from textual.binding import Binding
 from textual.widgets import MarkdownViewer, Static
 
-from dreadnode.app.api.client import NotFoundError
-from dreadnode.app.tui.screens.base import DreadnodeScreen
-from dreadnode.app.tui.theme import FG, FG_FAINTEST, FG_MUTED
+from autohunt.app.api.client import NotFoundError
+from autohunt.app.tui.screens.base import AutoHuntScreen
+from autohunt.app.tui.theme import FG, FG_FAINTEST, FG_MUTED
 
 if t.TYPE_CHECKING:
     from textual.app import ComposeResult
@@ -24,7 +24,7 @@ if t.TYPE_CHECKING:
 ReadmeFetcher = t.Callable[[], t.Awaitable[dict[str, t.Any]]]
 
 
-class ReadmeScreen(DreadnodeScreen):
+class ReadmeScreen(AutoHuntScreen):
     """Generic remote README viewer.
 
     The screen is decoupled from the source: callers pass in a small async

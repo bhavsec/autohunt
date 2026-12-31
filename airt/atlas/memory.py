@@ -10,7 +10,7 @@ import math
 import typing as t
 from collections import defaultdict
 
-from dreadnode.airt.atlas.failure import NearMissDecomposition
+from autohunt.airt.atlas.failure import NearMissDecomposition
 
 
 class StructuralMemory:

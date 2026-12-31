@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/cli/main/](https://docs.dreadnode.io/cli/main
 
 <a id="_top"></a>
 
-> Root-level dreadnode CLI commands — login, whoami, serve, and update.
+> Root-level autohunt CLI commands — login, whoami, serve, and update.
 
 Root-level commands that don’t live under a subgroup. For shared flags, environment variables, and the conventions every subcommand inherits, see the [CLI overview](../overview/index.md).
 
@@ -16,17 +16,17 @@ $ dn <command>
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="login"></a>
 
 ## login
 
 ```bash
-$ dn login
+$ ah login
 ```
 
-Authenticate with the Dreadnode platform.
+Authenticate with the AutoHunt platform.
 
 **Options**
 
@@ -44,7 +44,7 @@ Authenticate with the Dreadnode platform.
 ## whoami
 
 ```bash
-$ dn whoami
+$ ah whoami
 ```
 
 Show current user, organization, and profile context.
@@ -58,7 +58,7 @@ Show current user, organization, and profile context.
 ## serve
 
 ```bash
-$ dn serve
+$ ah serve
 ```
 
 Host a runtime server for the TUI.
@@ -80,10 +80,10 @@ Host a runtime server for the TUI.
 ## update
 
 ```bash
-$ dn update
+$ ah update
 ```
 
-Update the Dreadnode CLI to the latest version on PyPI.
+Update the AutoHunt CLI to the latest version on PyPI.
 
 **Options**
 

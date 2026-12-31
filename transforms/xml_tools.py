@@ -8,20 +8,20 @@ import xmltodict
 from pydantic.fields import FieldInfo
 from pydantic_xml import attr
 
-from dreadnode.agents.tools import FunctionCall, Tool, ToolCall, ToolResponse
-from dreadnode.core.transforms import PostTransform, Transform
-from dreadnode.core.util import shorten_string
-from dreadnode.generators.exceptions import ToolWarning
-from dreadnode.generators.generator import GenerateParams
-from dreadnode.generators.message import (
+from autohunt.agents.tools import FunctionCall, Tool, ToolCall, ToolResponse
+from autohunt.core.transforms import PostTransform, Transform
+from autohunt.core.util import shorten_string
+from autohunt.generators.exceptions import ToolWarning
+from autohunt.generators.generator import GenerateParams
+from autohunt.generators.message import (
     Message,
     inject_system_content,
     strip_system_content,
 )
-from dreadnode.generators.models import XMLModel as Model
+from autohunt.generators.models import XMLModel as Model
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.chat import Chat
+    from autohunt.generators.chat import Chat
 
 TOOL_CALL_TAG: t.Literal["rg-tool-call"] = "rg-tool-call"
 
@@ -288,7 +288,7 @@ def make_tools_to_xml_transform(
             # 3. Hit that stop token
 
             if add_tool_stop_token and chat.stop_reason == "stop":
-                from dreadnode.generators.message import ContentText
+                from autohunt.generators.message import ContentText
 
                 for part in chat.last.content_parts:
                     if (
@@ -375,7 +375,7 @@ def make_tools_to_xml_transform(
                 message.remove_slices(XmlToolCall)
 
             # Convert our tool responses
-            # TODO(dreadnode): handle case where multiple tool responses are present
+            # TODO(autohunt): handle case where multiple tool responses are present
 
             for message in chat.all:
                 if (tool_response := message.try_parse(ToolResponse)) is None:

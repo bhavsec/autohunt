@@ -96,13 +96,13 @@ class TestRuntimeImportable:
         ],
     )
     def test_tool_modules_importable(self, tool_module: str) -> None:
-        # tool modules import dreadnode.agents.tools which won't be
+        # tool modules import autohunt.agents.tools which won't be
         # available in a bare CI env — skip with a clear marker.
         try:
             import importlib
 
             importlib.import_module(tool_module)
         except ImportError as exc:
-            if "dreadnode" in str(exc):
-                pytest.skip("dreadnode SDK not installed in this environment")
+            if "autohunt" in str(exc):
+                pytest.skip("autohunt SDK not installed in this environment")
             raise

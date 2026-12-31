@@ -2,14 +2,14 @@ import typing as t
 from pathlib import Path
 from typing import ClassVar
 
-from dreadnode.core.types import DataType
+from autohunt.core.types import DataType
 
 Object3DDataType = str | Path | bytes
 
 
 class Object3D(DataType):
     """
-    3D object media type for Dreadnode logging.
+    3D object media type for AutoHunt logging.
 
     Supports:
     - Local file paths to 3D models (.obj, .glb, .gltf, etc.)
@@ -86,7 +86,7 @@ class Object3D(DataType):
         """
         metadata = {
             "extension": format_name.lower(),
-            "x-python-datatype": "dreadnode.Object3D.bytes",
+            "x-python-datatype": "autohunt.Object3D.bytes",
         }
 
         if self._caption:

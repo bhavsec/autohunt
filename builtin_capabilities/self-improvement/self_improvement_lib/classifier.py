@@ -4,7 +4,7 @@ import enum
 import re
 from dataclasses import dataclass
 
-from dreadnode.agents.events import GenerationError, ToolError
+from autohunt.agents.events import GenerationError, ToolError
 
 
 class FailureKind(enum.Enum):

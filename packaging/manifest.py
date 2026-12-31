@@ -196,7 +196,7 @@ class CapabilityManifest(BaseManifest):
     # Structured item production config. Supported forms:
     # true/false for enable/disable, a registry identifier or list of identifiers,
     # or a mapping of optional local models as "module:PydanticClass". Dict forms may
-    # also use reserved keys like enabled/values/custom. See dreadnode.items.config.
+    # also use reserved keys like enabled/values/custom. See autohunt.items.config.
     outputs: bool | str | list[str] | dict[str, t.Any] | None = None
     # Deprecated aliases retained for historical capability manifests.
     produces: bool | str | list[str] | dict[str, t.Any] | None = None

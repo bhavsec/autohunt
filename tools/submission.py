@@ -6,9 +6,9 @@ import typing as t
 
 from pydantic import Field
 
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.app.api.client import AuthenticationError, ConflictError, NotFoundError
-from dreadnode.tracing.span import get_current_task_span
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.app.api.client import AuthenticationError, ConflictError, NotFoundError
+from autohunt.tracing.span import get_current_task_span
 
 _STATUS_RE = re.compile(r"^(?P<status>\d{3}):\s*(?P<detail>.*)$")
 _SUBMISSION_ACTION_LIMIT = 200
@@ -17,7 +17,7 @@ _SUBMISSION_ACTION_LIMIT = 200
 class Submission(Toolset):
     """Platform-backed item staging tools scoped to the active project.
 
-    Local TUI sessions do not require ``DREADNODE_RUNTIME_ID``. Managed sandboxes
+    Local TUI sessions do not require ``AUTOHUNT_RUNTIME_ID``. Managed sandboxes
     supply their runtime identity automatically.
     """
 
@@ -88,7 +88,7 @@ class Submission(Toolset):
 
     def _resolve_context(self) -> tuple[t.Any, str, str, str]:
         """Resolve API client + active org/workspace/project from the runtime profile."""
-        from dreadnode import _get_default_instance
+        from autohunt import _get_default_instance
 
         instance = _get_default_instance()
         if not instance.can_sync:
@@ -168,7 +168,7 @@ class Submission(Toolset):
         """Collect server-injected provenance for an item stage."""
         span = get_current_task_span()
         return {
-            "runtime_id": os.environ.get("DREADNODE_RUNTIME_ID", "").strip() or None,
+            "runtime_id": os.environ.get("AUTOHUNT_RUNTIME_ID", "").strip() or None,
             "platform_session_id": self.session_id,
             "root_run_id": span.run_id if span is not None else None,
             "capability_name": self.capability_name,

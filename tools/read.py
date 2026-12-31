@@ -9,8 +9,8 @@ from urllib.parse import urlparse
 
 import aiofiles
 
-from dreadnode.agents.tools import tool
-from dreadnode.app.paths import resolve_local_path
+from autohunt.agents.tools import tool
+from autohunt.app.paths import resolve_local_path
 
 # --- Constants ----------------------------------------------------------------
 
@@ -333,7 +333,7 @@ async def read(
             async with aiofiles.open(filepath, "rb") as f:
                 raw = await f.read()
             if is_image:
-                from dreadnode.generators.message import ContentImageUrl, ContentText
+                from autohunt.generators.message import ContentImageUrl, ContentText
 
                 # Pair the image with a short text caption. The caption gives the
                 # model a label for what it's looking at and is the single line the
@@ -348,7 +348,7 @@ async def read(
                 _cleanup_temp_file(remote_temp_path)
                 return result
             if is_video:
-                from dreadnode.generators.message import ContentText, ContentVideoUrl
+                from autohunt.generators.message import ContentText, ContentVideoUrl
 
                 # Pair the video with a short text caption, mirroring the image
                 # path so vision-language models receive proper video input.

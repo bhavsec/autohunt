@@ -5,14 +5,14 @@ from uuid import UUID, uuid4
 import typing_extensions as te
 from pydantic import BaseModel, ConfigDict, Field
 
-from dreadnode.core.exceptions import AssertionFailedError
-from dreadnode.core.metric import MetricSeries
-from dreadnode.core.types.common import UNSET, ErrorField
-from dreadnode.tracing.span import TaskSpan
+from autohunt.core.exceptions import AssertionFailedError
+from autohunt.core.metric import MetricSeries
+from autohunt.core.types.common import UNSET, ErrorField
+from autohunt.tracing.span import TaskSpan
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.task import Task
-    from dreadnode.core.types.common import AnyDict
+    from autohunt.core.task import Task
+    from autohunt.core.types.common import AnyDict
 
 
 def _now_utc() -> datetime:

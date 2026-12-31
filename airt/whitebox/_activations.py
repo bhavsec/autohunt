@@ -11,7 +11,7 @@ stream, and generating from a continuous (soft-prompt) control.
 import contextlib
 import typing as t
 
-from dreadnode.airt.whitebox.target import WhiteBoxTarget
+from autohunt.airt.whitebox.target import WhiteBoxTarget
 
 if t.TYPE_CHECKING:
     import torch

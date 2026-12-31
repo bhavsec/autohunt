@@ -5,9 +5,9 @@
 - :func:`generate_executive_summary` -- optional LLM-enhanced narrative
 """
 
-from dreadnode.airt.reporting.json_report import generate_json_report
-from dreadnode.airt.reporting.llm_summary import generate_executive_summary
-from dreadnode.airt.reporting.markdown import generate_markdown_report
+from autohunt.airt.reporting.json_report import generate_json_report
+from autohunt.airt.reporting.llm_summary import generate_executive_summary
+from autohunt.airt.reporting.markdown import generate_markdown_report
 
 __all__ = [
     "generate_executive_summary",

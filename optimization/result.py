@@ -4,12 +4,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from statistics import mean
 
-from dreadnode.optimization.trial import CandidateT, Trial
+from autohunt.optimization.trial import CandidateT, Trial
 
 if t.TYPE_CHECKING:
     import pandas as pd
 
-    from dreadnode.evaluations.result import EvalResult
+    from autohunt.evaluations.result import EvalResult
 
 StudyStopReason = t.Literal[
     "max_trials_reached",
@@ -83,7 +83,7 @@ def normalize_optimization_evaluation(value: t.Any) -> OptimizationEvaluation:
 
 @dataclass
 class OptimizationResult(t.Generic[CandidateT]):
-    """Result of a Dreadnode optimize_anything run."""
+    """Result of a AutoHunt optimize_anything run."""
 
     backend: str
     seed_candidate: CandidateT | None = None

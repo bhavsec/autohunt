@@ -10,15 +10,15 @@ from dotenv import dotenv_values
 from loguru import logger
 from pydantic import PrivateAttr
 
-from dreadnode.generators.generator import (
+from autohunt.generators.generator import (
     GeneratedMessage,
     GenerateParams,
     LiteLLMGenerator,
     get_identifier,
 )
-from dreadnode.generators.message import Message
-from dreadnode.tracing.span import current_session_id
-from dreadnode.version import VERSION
+from autohunt.generators.message import Message
+from autohunt.tracing.span import current_session_id
+from autohunt.version import VERSION
 
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 API_BASE = "https://opencode.ai/inference/go/openai/v1"

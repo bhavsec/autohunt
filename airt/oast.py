@@ -1,6 +1,6 @@
 """Hosted out-of-band (OAST) collector for cross-cloud callback proof.
 
-The local honeytoken collector (:class:`dreadnode.airt.honeytoken.LocalCollector`) only
+The local honeytoken collector (:class:`autohunt.airt.honeytoken.LocalCollector`) only
 works when the target can reach 127.0.0.1. For a remote agent (cloud, third-party), the
 callback needs a collector reachable from the target's network. This module provides:
 
@@ -21,7 +21,7 @@ import typing as t
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from dreadnode.airt.honeytoken import canonicalize
+from autohunt.airt.honeytoken import canonicalize
 
 __all__ = ["OASTCollector", "RemoteCollector"]
 

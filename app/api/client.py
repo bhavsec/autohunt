@@ -9,7 +9,7 @@ from uuid import UUID
 import httpx
 from loguru import logger
 
-from dreadnode.app.api.models import (
+from autohunt.app.api.models import (
     AutoRefillConfig,
     CheckoutSession,
     CreateOptimizationJobBase,
@@ -46,9 +46,9 @@ from dreadnode.app.api.models import (
     WebSearchResponse,
     Workspace,
 )
-from dreadnode.core.exceptions import InsufficientCreditsError
-from dreadnode.core.tls import cached_platform_ssl_context, create_platform_ssl_context
-from dreadnode.version import VERSION
+from autohunt.core.exceptions import InsufficientCreditsError
+from autohunt.core.tls import cached_platform_ssl_context, create_platform_ssl_context
+from autohunt.version import VERSION
 
 _TRANSPORT_ERRORS = (
     httpx.ReadError,
@@ -124,20 +124,20 @@ class ApiClient:
         Initialize the API client.
 
         Args:
-            base_url: The base URL of the Dreadnode API.
+            base_url: The base URL of the AutoHunt API.
             api_key: API key for authentication (X-API-Key header).
             timeout: Request timeout in seconds.
             default_org: Optional default organization key for org-scoped endpoints.
             ssl_context: Optional platform TLS context override.
-            network: Connection network context; defaults to DREADNODE_NETWORK,
+            network: Connection network context; defaults to AUTOHUNT_NETWORK,
                 then public. Cluster selects server-configured internal storage.
         """
         if network is not None:
             network_context, network_source = network, "network"
         else:
             # An exported-but-empty variable is noise, not a choice.
-            network_context = os.getenv("DREADNODE_NETWORK") or "public"
-            network_source = "DREADNODE_NETWORK"
+            network_context = os.getenv("AUTOHUNT_NETWORK") or "public"
+            network_source = "AUTOHUNT_NETWORK"
         if network_context not in ("cluster", "public"):
             raise ValueError(
                 f"{network_source} must be 'cluster' or 'public', got {network_context!r}"
@@ -150,7 +150,7 @@ class ApiClient:
         self._credits = CreditsClient(self, default_org)
 
         headers = {
-            "User-Agent": f"dreadnode-sdk/{VERSION}",
+            "User-Agent": f"autohunt-sdk/{VERSION}",
             "Accept": "application/json",
             "X-Dreadnode-Network": network_context,
         }
@@ -3452,7 +3452,7 @@ class ApiClient:
 
         Returns the session's trajectory in the requested format. ``atif``
         emits an ATIF v1.7 dict; ``openai`` emits a Chat Completions
-        ``messages`` list; ``native`` emits a Dreadnode bundle of session
+        ``messages`` list; ``native`` emits a AutoHunt bundle of session
         metadata, transcript messages, and ClickHouse events.
         ``include_compacted=True`` requests full history.
         """
@@ -4547,13 +4547,13 @@ class ApiClient:
 
 def create_api_client(*, profile: str | None = None) -> ApiClient:
     """Create an authenticated API client using stored API key configuration data."""
-    from dreadnode.app.config import UserConfig
+    from autohunt.app.config import UserConfig
 
     user_config = UserConfig.read()
     api_config = user_config.get_server_config(profile)
 
     if not api_config.api_key:
-        raise RuntimeError("API key missing, use [bold]dreadnode login <api-key>[/]")
+        raise RuntimeError("API key missing, use [bold]autohunt login <api-key>[/]")
 
     return ApiClient(
         api_config.url,

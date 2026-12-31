@@ -6,12 +6,12 @@ import logging
 import typing as t
 from dataclasses import dataclass
 
-from dreadnode.app.client.managed_client import ManagedRuntimeClient
-from dreadnode.app.tui.sessions_manager import SessionStateBundle
+from autohunt.app.client.managed_client import ManagedRuntimeClient
+from autohunt.app.tui.sessions_manager import SessionStateBundle
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.api.client import ApiClient
-    from dreadnode.app.client.models import RuntimeInfo
+    from autohunt.app.api.client import ApiClient
+    from autohunt.app.client.models import RuntimeInfo
 
 __all__ = [
     "RemoteConnectionInfo",

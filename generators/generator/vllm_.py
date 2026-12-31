@@ -4,12 +4,12 @@ import typing as t
 
 import torch
 
-from dreadnode.core.exceptions import catch_import_error
+from autohunt.core.exceptions import catch_import_error
 
 with catch_import_error("vllm"):
     import vllm
 
-from dreadnode.generators.generator.base import (
+from autohunt.generators.generator.base import (
     GeneratedMessage,
     GeneratedText,
     GenerateParams,
@@ -19,7 +19,7 @@ from dreadnode.generators.generator.base import (
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.message import Message
+    from autohunt.generators.message import Message
 
 # Any batch over this size will trigger a dedicated
 # cache warmup step

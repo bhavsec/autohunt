@@ -9,7 +9,7 @@ description: >
   password cracking.
 
 author:
-  name: Dreadnode
+  name: AutoHunt
   url: https://dreadnode.io
 license: MIT
 repository: https://github.com/dreadnode/capabilities
@@ -63,7 +63,7 @@ dependencies:
   # Directory the install script drops CLI tools into (nxc, certipy, bloodyAD).
   # The runtime appends these to PATH (after the image's own PATH, so the
   # platform's verified tools win) for install scripts, preflight checks, MCP
-  # subprocesses, and the agent's shell tools — including under `dreadnode
+  # subprocesses, and the agent's shell tools — including under `autohunt
   # serve` off-platform, where the image PATH does not apply. Mirrors
   # web-security/capability.yaml.
   path:

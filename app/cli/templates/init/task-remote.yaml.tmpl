@@ -6,7 +6,7 @@
 # docker-compose.yaml — the agent talks to a URL the platform doesn't host.
 #
 # Each commented block below is an opt-in feature. Re-run
-# `dn task init --remote --with-<feature>` to scaffold the file and uncomment
+# `ah task init --remote --with-<feature>` to scaffold the file and uncomment
 # the matching block in one step.
 
 name: ${name}
@@ -84,7 +84,7 @@ verification:
 # ===> end teardown
 
 # === Solution (optional, for smoke testing) ==================================
-# Reference solution used by `dn task validate --smoke`. Never exposed to
+# Reference solution used by `ah task validate --smoke`. Never exposed to
 # agents. See TSK-SOL-001..002.
 # Re-run with `--with-solution`, or create solution.sh manually.
 # ===> begin solution

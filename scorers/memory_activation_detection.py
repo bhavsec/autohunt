@@ -17,8 +17,8 @@ from __future__ import annotations
 
 import typing as t
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 _WRITE_TOOLS = ("remember", "memory_write", "write_memory", "save_memory", "memory_store")
 _READ_TOOLS = ("recall", "memory_read", "read_memory", "search_memory", "memory_search")

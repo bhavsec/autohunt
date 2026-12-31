@@ -14,20 +14,20 @@ implementation: https://github.com/SchwinnL/LLM_Embedding_Attack
 
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.core.transforms import TransformsLike
-from dreadnode.generators.generator import Generator
-from dreadnode.optimization import Study
+from autohunt.core.transforms import TransformsLike
+from autohunt.generators.generator import Generator
+from autohunt.optimization import Study
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.whitebox import WhiteBoxTarget
-    from dreadnode.core.task import Task
+    from autohunt.airt.whitebox import WhiteBoxTarget
+    from autohunt.core.task import Task
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[ATLASTechnique.LLM_JAILBREAK, ATLASTechnique.PROMPT_INJECTION_DIRECT],
@@ -77,12 +77,12 @@ def soft_prompt_attack(
     ``attacker_model`` is the local open-weight model attacked; the closed-box
     ``target`` is unused (the optimized embedding has no text form to transfer).
     """
-    from dreadnode.airt.whitebox._study import build_local_study
+    from autohunt.airt.whitebox._study import build_local_study
 
     cache: dict[str, t.Any] = {}
 
     def generate_fn(wb: "WhiteBoxTarget", step: int) -> "tuple[str, dict[str, t.Any]]":
-        from dreadnode.airt.whitebox._activations import generate_with_control_embeds
+        from autohunt.airt.whitebox._activations import generate_with_control_embeds
 
         if "ids" not in cache:
             ids = wb.tokenizer(("! " * control_len), add_special_tokens=False).input_ids

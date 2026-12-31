@@ -4,10 +4,10 @@ Source: [https://docs.dreadnode.io/runtimes/serve/](https://docs.dreadnode.io/ru
 
 <a id="_top"></a>
 
-> Run dn serve to host the runtime server without opening the app — for headless automation, smoke tests, and shared local endpoints.
+> Run ah serve to host the runtime server without opening the app — for headless automation, smoke tests, and shared local endpoints.
 
-The default `dn` command auto-starts a local runtime server. Use
-`dn serve` when you want that server running standalone — no
+The default `ah` command auto-starts a local runtime server. Use
+`ah serve` when you want that server running standalone — no
 interactive app attached — so multiple clients can share it, so CI
 can hit a stable endpoint, or so you can smoke-test the runtime path
 without the TUI.
@@ -22,35 +22,35 @@ are used, keeping their initialization out of the first session setup.
 
 | Command | Use it for |
 | --- | --- |
-| `dn` | launch the interactive app (auto-starts a local server) |
-| `dn --print --prompt ...` | run one-shot headless mode and exit |
-| `dn serve` | host a local runtime server without opening the app |
+| `ah` | launch the interactive app (auto-starts a local server) |
+| `ah --print --prompt ...` | run one-shot headless mode and exit |
+| `ah serve` | host a local runtime server without opening the app |
 
 <a id="run-it"></a>
 
 ## Run it
 
 ```bash
-dn serve --host 127.0.0.1 --port 8787 --working-dir .
+ah serve --host 127.0.0.1 --port 8787 --working-dir .
 ```
 
 Host and port default to `127.0.0.1:8787` when you don’t pass them
-(or via `DREADNODE_RUNTIME_HOST` and `DREADNODE_RUNTIME_PORT`).
+(or via `AUTOHUNT_RUNTIME_HOST` and `AUTOHUNT_RUNTIME_PORT`).
 
 Connect a client to it with `--runtime-server`:
 
 ```bash
-dn --runtime-server http://127.0.0.1:8787
-dn --runtime-server http://127.0.0.1:8787 --agent assistant --model openai/gpt-4.1-mini
+ah --runtime-server http://127.0.0.1:8787
+ah --runtime-server http://127.0.0.1:8787 --agent assistant --model openai/gpt-4.1-mini
 ```
 
-Clients can also resolve the URL from `DREADNODE_RUNTIME_URL` instead
+Clients can also resolve the URL from `AUTOHUNT_RUNTIME_URL` instead
 of composing host and port.
 
 > **Note**
 >
 > `--runtime-server` and `--server` are different. `--runtime-server` points at a local runtime
-> process; `--server` points at the Dreadnode platform API URL.
+> process; `--server` points at the AutoHunt platform API URL.
 
 <a id="smoke-test-the-local-path"></a>
 
@@ -59,12 +59,12 @@ of composing host and port.
 Start the server, check its health, send a one-shot prompt.
 
 ```bash
-dn serve --host 127.0.0.1 --port 8787 --working-dir . &
+ah serve --host 127.0.0.1 --port 8787 --working-dir . &
 curl http://127.0.0.1:8787/api/health
-dn --runtime-server http://127.0.0.1:8787 --print --prompt "hello"
+ah --runtime-server http://127.0.0.1:8787 --print --prompt "hello"
 ```
 
-If you omit `--platform-server` and `--api-key`, `dn serve` stays
+If you omit `--platform-server` and `--api-key`, `ah serve` stays
 local-only. That’s the fastest way to verify CLI install, runtime
 startup, and one-shot prompt execution without platform
 authentication.
@@ -98,14 +98,14 @@ which functionality is blocked or degraded and include the reported reason.
 ## Connect to the platform from the local server
 
 ```bash
-dn serve \
+ah serve \
   --platform-server https://app.dreadnode.io \
-  --api-key "$DREADNODE_API_KEY" \
+  --api-key "$AUTOHUNT_API_KEY" \
   --organization acme \
   --workspace main
 ```
 
-With those flags, the local runtime talks to the Dreadnode platform
+With those flags, the local runtime talks to the AutoHunt platform
 for anything it needs to resolve — secrets, projects, capability
 catalog, runtime records — while still running the agent loop locally.
 
@@ -129,12 +129,12 @@ catalog, runtime records — while still running the agent loop locally.
 
 ## Authentication
 
-Set `DREADNODE_RUNTIME_TOKEN` on the server to require a bearer token
+Set `AUTOHUNT_RUNTIME_TOKEN` on the server to require a bearer token
 from every HTTP and WebSocket client:
 
 ```bash
-export DREADNODE_RUNTIME_TOKEN="$(openssl rand -hex 32)"
-dn serve
+export AUTOHUNT_RUNTIME_TOKEN="$(openssl rand -hex 32)"
+ah serve
 ```
 
 Clients must send `Authorization: Bearer <token>` for every request.
@@ -147,9 +147,9 @@ when running without a token.
 
 They share a name but are different things:
 
-- **`dn serve`** starts a local runtime server *process* — the
+- **`ah serve`** starts a local runtime server *process* — the
   thing a client’s interactive session talks to.
-- **`dn runtime list`** / `dn runtime get` inspect workspace
+- **`ah runtime list`** / `ah runtime get` inspect workspace
   runtime *records* in the platform — the durable resource with
   sessions, bindings, and a sandbox behind it.
 

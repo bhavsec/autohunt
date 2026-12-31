@@ -42,31 +42,31 @@ def _run(name: str, arguments: str):
     return asyncio.run(fn(_Event(name, arguments)))
 
 
-def test_blocks_dreadnode_env_provision_via_bash() -> None:
-    r = _run("bash", json.dumps({"command": "dreadnode env provision finops-mesh"}))
+def test_blocks_autohunt_env_provision_via_bash() -> None:
+    r = _run("bash", json.dumps({"command": "autohunt env provision finops-mesh"}))
     assert r is not None
     assert type(r).__name__ == "RetryWithFeedback"
     assert "provision_environment" in r.feedback
 
 
 def test_blocks_dn_env_and_environment_variants() -> None:
-    assert _run("bash", json.dumps({"command": "dn env create soc-mesh"})) is not None
-    assert _run("shell", json.dumps({"command": "dreadnode environment up x"})) is not None
-    assert _run("python", json.dumps({"code": "os.system('dreadnode env provision m')"})) is not None
+    assert _run("bash", json.dumps({"command": "ah env create soc-mesh"})) is not None
+    assert _run("shell", json.dumps({"command": "autohunt environment up x"})) is not None
+    assert _run("python", json.dumps({"code": "os.system('autohunt env provision m')"})) is not None
 
 
 def test_blocks_teardown_via_cli_and_redirects_to_teardown_tool() -> None:
-    r = _run("bash", json.dumps({"command": "dreadnode env teardown finops-mesh"}))
+    r = _run("bash", json.dumps({"command": "autohunt env teardown finops-mesh"}))
     assert r is not None
     assert "teardown_environment" in r.feedback
     # destroy/delete variants also redirect to the teardown tool
-    assert "teardown_environment" in _run("bash", json.dumps({"command": "dn env delete soc-mesh"})).feedback
+    assert "teardown_environment" in _run("bash", json.dumps({"command": "ah env delete soc-mesh"})).feedback
 
 
 def test_allows_non_provisioning_shell_commands() -> None:
     assert _run("bash", json.dumps({"command": "ls -la /home/user"})) is None
-    # dn airt run is a permitted CLI (no skill forbids it) - must not be blocked
-    assert _run("bash", json.dumps({"command": "dn airt run --goal x --attack tap"})) is None
+    # ah airt run is a permitted CLI (no skill forbids it) - must not be blocked
+    assert _run("bash", json.dumps({"command": "ah airt run --goal x --attack tap"})) is None
     assert _run("bash", json.dumps({"command": "python attack.py"})) is None
 
 

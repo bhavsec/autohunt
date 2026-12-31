@@ -24,7 +24,7 @@ hooks:
   - hooks/block_cli_provisioning.py
 
 author:
-  name: Dreadnode
+  name: AutoHunt
   url: https://dreadnode.io
 license: MIT
 repository: https://github.com/dreadnode/capabilities

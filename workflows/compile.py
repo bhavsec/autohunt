@@ -1,9 +1,9 @@
 """Compile an authored workflow into a topology document.
 
-Runs at **build time, in the SDK** — during ``dn capability push`` — not on the
+Runs at **build time, in the SDK** — during ``ah capability push`` — not on the
 platform. Capabilities reach the platform as OCI artifacts and the API extracts
 metadata from the config blob; it never imports capability Python. The precedent
-is ``dreadnode.packaging.oci._resolve_produced_item_types``, which resolves
+is ``autohunt.packaging.oci._resolve_produced_item_types``, which resolves
 ``produces`` models to JSON Schema at build time for the same reason.
 
 Compiling client-side also puts validation errors where the author's source is,
@@ -22,7 +22,7 @@ import pathlib
 import types
 import typing as t
 
-from dreadnode_workflow_core.events import (
+from autohunt.workflow_core.events import (
     ApprovalDecision,
     ApprovalRequest,
     Collect,
@@ -30,7 +30,7 @@ from dreadnode_workflow_core.events import (
     StopEvent,
     WorkflowEvent,
 )
-from dreadnode_workflow_core.topology import (
+from autohunt.workflow_core.topology import (
     TOPOLOGY_SIZE_CAP_BYTES,
     TOPOLOGY_VERSION,
     EventTypeDoc,
@@ -51,8 +51,8 @@ from dreadnode_workflow_core.topology import (
 )
 from pydantic import BaseModel
 
-from dreadnode.workflows.errors import CompileError, WorkflowCompileError
-from dreadnode.workflows.workflow import DEFAULT_MATERIALIZATION_CAP, StepDef, Workflow
+from autohunt.workflows.errors import CompileError, WorkflowCompileError
+from autohunt.workflows.workflow import DEFAULT_MATERIALIZATION_CAP, StepDef, Workflow
 
 __all__ = ["compile_workflow", "extract_agent_refs"]
 

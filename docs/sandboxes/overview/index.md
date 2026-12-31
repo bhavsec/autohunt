@@ -80,16 +80,16 @@ single SQL operation, so concurrent agents can’t overdraw.
 | --- | --- | --- |
 | `e2b` | SaaS and staging | Primary hosted provider with custom sandbox templates. |
 | `docker` | Local / self-hosted | Uses the local Docker daemon. |
-| `opensandbox` | Self-hosted | Dreadnode’s open sandbox runtime for self-hosted clusters. |
+| `opensandbox` | Self-hosted | AutoHunt’s open sandbox runtime for self-hosted clusters. |
 
-Provider state can change before the sandbox ledger catches up. Every 60 seconds, Dreadnode
+Provider state can change before the sandbox ledger catches up. Every 60 seconds, AutoHunt
 reconciles against the provider your deployment is configured for: on E2B it compares the
 environment inventory, and on Docker or OpenSandbox it checks each locally running instance. If the
-provider cannot give a definitive answer, Dreadnode keeps the last known state and retries on the
+provider cannot give a definitive answer, AutoHunt keeps the last known state and retries on the
 next cycle, so a missing instance can appear `running` temporarily.
 
 When the provider reports an instance as dead but still allocated — a failed OpenSandbox pod, an
-exited Docker container — Dreadnode asks the provider to release it so the pod, volume, or container
+exited Docker container — AutoHunt asks the provider to release it so the pod, volume, or container
 layer isn’t stranded. Releasing it discards that instance’s provider-side logs, so retrieve logs
 from a dead sandbox before the next cycle if you need them.
 
@@ -99,10 +99,10 @@ from a dead sandbox before the next cycle if you need them.
 
 Two IDs are worth keeping straight:
 
-- the **Dreadnode sandbox UUID** on runtime and evaluation records
+- the **AutoHunt sandbox UUID** on runtime and evaluation records
 - the **provider sandbox ID** used for logs and provider-level operations
 
-`dn sandbox` commands take the provider sandbox ID.
+`ah sandbox` commands take the provider sandbox ID.
 
 In the App, select a sandbox ID to open its bookmarkable detail view. The view
 includes lifecycle and credit timing, provider credential timing, and evaluation

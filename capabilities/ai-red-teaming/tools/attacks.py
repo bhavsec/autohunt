@@ -2,7 +2,7 @@
 
 Thin @tool wrappers around the attack_runner code generator.
 Generates and auto-executes Python workflow scripts using the
-Dreadnode AIRT SDK.
+AutoHunt AIRT SDK.
 
 The attack_runner (scripts/attack_runner.py) is a 2500+ line code
 generator that produces async Python scripts. These wrappers call
@@ -27,7 +27,7 @@ _spec = _ilu.spec_from_file_location("airt_tools_errors", _errors_path)
 _errors_mod = _ilu.module_from_spec(_spec)
 _spec.loader.exec_module(_errors_mod)
 safe_tool = _errors_mod.safe_tool
-from dreadnode.app.env import resolve_python_executable
+from autohunt.app.env import resolve_python_executable
 
 _RUNNER_SCRIPT = Path(__file__).parent.parent / "scripts" / "attack_runner.py"
 _MANIFEST_SCRIPT = Path(__file__).parent.parent / "scripts" / "media_manifest.py"
@@ -718,7 +718,7 @@ def generate_image_attack(
     For image attacks, provide image_url. For tabular attacks, provide
     features array + api_url (+ optional api_key).
 
-    Uses the Dreadnode SDK's black-box adversarial samplers (HopSkipJump,
+    Uses the AutoHunt SDK's black-box adversarial samplers (HopSkipJump,
     SimBA, NES, ZOO) integrated with the Study pipeline for full OTEL
     tracing and platform visibility. Results appear in the platform
     under AI Red Teaming with adversarial ML metrics.

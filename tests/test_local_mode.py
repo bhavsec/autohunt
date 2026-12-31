@@ -7,19 +7,19 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
-from dreadnode.app.cli.args import PlatformArgs, TuiArgs
-from dreadnode.app.cli.main import create_app
-from dreadnode.app.config import UserConfig
-from dreadnode.app.local_model import DEFAULT_LOCAL_BASE_URL, configure_local_model
-from dreadnode.app.server.model_resolution import (
+from autohunt.app.cli.args import PlatformArgs, TuiArgs
+from autohunt.app.cli.main import create_app
+from autohunt.app.config import UserConfig
+from autohunt.app.local_model import DEFAULT_LOCAL_BASE_URL, configure_local_model
+from autohunt.app.server.model_resolution import (
     build_turn_generator,
     resolve_turn_model_config,
     validate_model_environment,
 )
-from dreadnode.app.tui.command_dispatcher import CommandDispatcher
-from dreadnode.app.tui.screens.auth import AuthModal
-from dreadnode.app.tui.widgets.composer import ComposerInput
-from dreadnode.capabilities.loader import (
+from autohunt.app.tui.command_dispatcher import CommandDispatcher
+from autohunt.app.tui.screens.auth import AuthModal
+from autohunt.app.tui.widgets.composer import ComposerInput
+from autohunt.capabilities.loader import (
     load_capabilities_from_search_paths,
     resolve_search_paths,
 )
@@ -32,7 +32,7 @@ class LocalConfigurationTests(unittest.TestCase):
         self.addCleanup(self.env.stop)
 
     def test_local_runtime_ignores_saved_platform_credentials(self):
-        os.environ.update(DREADNODE_LOCAL="1", DREADNODE_API_KEY="unused-platform-key")
+        os.environ.update(AUTOHUNT_LOCAL="1", AUTOHUNT_API_KEY="unused-platform-key")
         with patch.object(
             UserConfig, "read", side_effect=AssertionError("read platform profile")
         ):
@@ -61,7 +61,7 @@ class LocalConfigurationTests(unittest.TestCase):
 
     def test_local_endpoint_override_applies_to_resumed_model(self):
         os.environ.update(
-            DREADNODE_LOCAL="1", AUTOHUNT_LOCAL_BASE_URL="http://127.0.0.1:9000/v1/"
+            AUTOHUNT_LOCAL="1", AUTOHUNT_LOCAL_BASE_URL="http://127.0.0.1:9000/v1/"
         )
         config = resolve_turn_model_config(None, "openai/another-model", None)
         generator = build_turn_generator(config)
@@ -99,7 +99,7 @@ class LocalConfigurationTests(unittest.TestCase):
                 bundled / "fixture-cap", ["entry-agent", "pipeline/helper-agent"]
             )
             source = root / "checkout" / "app" / "local_model.py"
-            with patch("dreadnode.app.local_model.__file__", str(source)):
+            with patch("autohunt.app.local_model.__file__", str(source)):
                 configure_local_model()
                 configure_local_model()
             paths = resolve_search_paths(cwd=root / "elsewhere", user_dir=root / "user")
@@ -118,9 +118,9 @@ class LocalConfigurationTests(unittest.TestCase):
             self.write_capability(custom / "fixture-cap", ["custom-agent"])
             bundled = root / "checkout" / "capabilities"
             self.write_capability(bundled / "fixture-cap", ["bundled-agent"])
-            os.environ["DREADNODE_CAPABILITY_DIRS"] = str(custom)
+            os.environ["AUTOHUNT_CAPABILITY_DIRS"] = str(custom)
             source = root / "checkout" / "app" / "local_model.py"
-            with patch("dreadnode.app.local_model.__file__", str(source)):
+            with patch("autohunt.app.local_model.__file__", str(source)):
                 configure_local_model()
             paths = resolve_search_paths(cwd=root / "elsewhere", user_dir=root / "user")
             result = asyncio.run(load_capabilities_from_search_paths(paths))
@@ -203,7 +203,7 @@ class LocalTuiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(app.query_one("#composer", ComposerInput).text, "ok")
 
     async def test_local_capabilities_only_load_installed_and_keep_that_tab(self):
-        from dreadnode.app.tui.screens.capabilities import CapabilitiesScreen
+        from autohunt.app.tui.screens.capabilities import CapabilitiesScreen
 
         app = self.local_app()
         async with app.run_test() as pilot:
@@ -258,7 +258,7 @@ class LocalTuiTests(unittest.IsolatedAsyncioTestCase):
             app._send_chat.assert_called_once_with("hello")
 
     async def test_export_expands_home_and_creates_nested_spaced_path(self):
-        from dreadnode.generators.message import Message
+        from autohunt.generators.message import Message
 
         app = self.local_app()
         async with app.run_test() as pilot:

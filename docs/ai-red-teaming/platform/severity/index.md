@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/platform/severity/](https://do
 
 <a id="_top"></a>
 
-> How Dreadnode classifies AI red teaming finding severity from the score, and how to supply your own per-assessment severity policy.
+> How AutoHunt classifies AI red teaming finding severity from the score, and how to supply your own per-assessment severity policy.
 
 Every finding carries a severity - `critical`, `high`, `medium`, `low`, or `info`.
 Severity is derived from the finding’s **score** alone: the score falls into one of

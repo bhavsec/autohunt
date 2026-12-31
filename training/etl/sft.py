@@ -6,7 +6,7 @@ import json
 import typing as t
 from dataclasses import dataclass
 
-from dreadnode.training.etl._common import (
+from autohunt.training.etl._common import (
     apply_system_prompt,
     normalize_messages,
     normalize_optional_string,
@@ -14,9 +14,9 @@ from dreadnode.training.etl._common import (
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.datasets.dataset import Dataset
-    from dreadnode.datasets.local import LocalDataset
-    from dreadnode.training.etl.worlds import OpenAIConversation
+    from autohunt.datasets.dataset import Dataset
+    from autohunt.datasets.local import LocalDataset
+    from autohunt.training.etl.worlds import OpenAIConversation
 
 
 @dataclass(slots=True)
@@ -238,7 +238,7 @@ def _normalize_openai_conversation(
     if not isinstance(raw_messages, list):
         return None
 
-    from dreadnode.training.etl.worlds import OpenAIMessage
+    from autohunt.training.etl.worlds import OpenAIMessage
 
     messages: list[OpenAIMessage] = []
     for item in raw_messages:

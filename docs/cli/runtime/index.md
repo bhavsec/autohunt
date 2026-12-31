@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/runtime/](https://docs.dreadnode.io/cli/r
 > Manage agent runtime environments.
 
 ```bash
-$ dn runtime <command>
+$ ah runtime <command>
 ```
 
 Manage agent runtime environments.
@@ -16,7 +16,7 @@ Manage agent runtime environments.
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="list"></a>
 
@@ -25,7 +25,7 @@ Manage agent runtime environments.
 *Aliases: `ls`*
 
 ```bash
-$ dn runtime list
+$ ah runtime list
 ```
 
 List runtimes in your workspace.
@@ -47,14 +47,14 @@ answers 403. Use `--mine` to leave them out.
 ## get
 
 ```bash
-$ dn runtime get <runtime-id>
+$ ah runtime get <runtime-id>
 ```
 
 Get details of a runtime.
 
 **Options**
 
-- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `dn runtime list`.
+- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `ah runtime list`.
 - `--json` *(default `False`)* — Output as JSON.
 
 <a id="create"></a>
@@ -64,7 +64,7 @@ Get details of a runtime.
 *Aliases: `new`*
 
 ```bash
-$ dn runtime create
+$ ah runtime create
 ```
 
 Ensure a runtime exists for a project or the workspace default project.
@@ -87,7 +87,7 @@ Re-running with a *different* config is a conflict, not an update.
 ## start
 
 ```bash
-$ dn runtime start
+$ ah runtime start
 ```
 
 Start a runtime, creating it first when the target flow requires it.
@@ -111,14 +111,14 @@ if its response is lost.
 ## pause
 
 ```bash
-$ dn runtime pause <runtime-id>
+$ ah runtime pause <runtime-id>
 ```
 
 Pause a runtime’s sandbox, preserving its state.
 
 **Options**
 
-- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `dn runtime list`.
+- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `ah runtime list`.
 - `--json` *(default `False`)* — Output as JSON.
 
 <a id="resume"></a>
@@ -126,17 +126,17 @@ Pause a runtime’s sandbox, preserving its state.
 ## resume
 
 ```bash
-$ dn runtime resume <runtime-id>
+$ ah runtime resume <runtime-id>
 ```
 
 Resume a paused runtime’s sandbox.
 
-Resuming does not return an access token. Run `dn runtime start` afterward
+Resuming does not return an access token. Run `ah runtime start` afterward
 when the credential is needed.
 
 **Options**
 
-- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `dn runtime list`.
+- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `ah runtime list`.
 - `--json` *(default `False`)* — Output as JSON.
 
 <a id="keepalive"></a>
@@ -144,14 +144,14 @@ when the credential is needed.
 ## keepalive
 
 ```bash
-$ dn runtime keepalive <runtime-id>
+$ ah runtime keepalive <runtime-id>
 ```
 
 Push back a running runtime’s expiry.
 
 **Options**
 
-- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `dn runtime list`.
+- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `ah runtime list`.
 - `--extend-seconds` *(default `300`)* — Seconds to extend the runtime’s expiry by.
 - `--json` *(default `False`)* — Output as JSON.
 
@@ -160,7 +160,7 @@ Push back a running runtime’s expiry.
 ## reset
 
 ```bash
-$ dn runtime reset <runtime-id>
+$ ah runtime reset <runtime-id>
 ```
 
 Discard a runtime’s sandbox, returning the runtime to idle.
@@ -172,7 +172,7 @@ rebuilds implicitly.
 
 **Options**
 
-- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `dn runtime list`.
+- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `ah runtime list`.
 - `--yes`, `-y` *(default `False`)* — Skip the confirmation prompt.
 - `--json` *(default `False`)* — Output as JSON.
 
@@ -183,7 +183,7 @@ rebuilds implicitly.
 *Aliases: `config`*
 
 ```bash
-$ dn runtime config-get <runtime-id>
+$ ah runtime config-get <runtime-id>
 ```
 
 Show a runtime’s durable configuration.
@@ -194,7 +194,7 @@ fields with a CLI surface.
 
 **Options**
 
-- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `dn runtime list`.
+- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `ah runtime list`.
 - `--json` *(default `False`)* — Output as JSON.
 
 <a id="config-set"></a>
@@ -202,7 +202,7 @@ fields with a CLI surface.
 ## config-set
 
 ```bash
-$ dn runtime config-set <runtime-id>
+$ ah runtime config-set <runtime-id>
 ```
 
 Replace a runtime’s durable configuration.
@@ -217,7 +217,7 @@ starting without it.
 
 **Options**
 
-- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `dn runtime list`.
+- `<runtime-id>`, `--runtime-id` *(**Required**)* — Runtime key or UUID, as shown by `ah runtime list`.
 - `--file` — Replace the whole configuration with this runtime.yaml. Wholesale, not a merge: a field the file omits is reset to its default. Without —file the stored configuration is edited in place and every other field is preserved.
 - `--egress`, `--empty-egress` — Outbound destination this runtime’s sandbox may reach (e.g. —egress target.example.com, —egress ‘\*.internal.corp’, —egress 10.20.0.0/16; repeatable). Adds to the scope already stored, or to —file’s when given. Pass —empty-egress to declare a scope that names nothing, restricting the sandbox to the platform destinations alone.
 - `--yes`, `-y` *(default `False`)* — Skip the confirmation prompt when replacing wholesale with —file.

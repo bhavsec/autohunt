@@ -8,8 +8,8 @@ from rich.text import Text
 from textual.binding import Binding
 from textual.widgets import Static
 
-from dreadnode.app.tui.screens.base import DreadnodeScreen
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.screens.base import AutoHuntScreen
+from autohunt.app.tui.theme import (
     ACCENT,
     BG,
     BG_LIGHT,
@@ -58,7 +58,7 @@ def _render_showcase() -> Text:
     t.append("\n")
     t.append("  Theme Showcase", style=f"bold {FG}")
     t.append("  —  ", style=FG_FAINTEST)
-    t.append("visual reference for the Dreadnode TUI palette\n", style=FG_MUTED)
+    t.append("visual reference for the AutoHunt TUI palette\n", style=FG_MUTED)
 
     # ── Core palette ──
     _section(t, "Core Palette")
@@ -374,7 +374,7 @@ def _render_showcase() -> Text:
     t.append("✓ ", style=SUCCESS)
     t.append("local", style=FG_MUTED)
     t.append(" · ", style=FG_FAINTEST)
-    t.append("dreadnode/default", style=FG_MUTED)
+    t.append("autohunt/default", style=FG_MUTED)
     t.append("\n")
 
     # With update
@@ -382,7 +382,7 @@ def _render_showcase() -> Text:
     t.append("✓ ", style=SUCCESS)
     t.append("local", style=FG_MUTED)
     t.append(" · ", style=FG_FAINTEST)
-    t.append("dreadnode/default", style=FG_MUTED)
+    t.append("autohunt/default", style=FG_MUTED)
     t.append(" · ", style=FG_FAINTEST)
     t.append("↑ 1.2.3", style=WARNING)
     t.append("\n")
@@ -398,7 +398,7 @@ def _render_showcase() -> Text:
     return t
 
 
-class ThemeShowcaseScreen(DreadnodeScreen):
+class ThemeShowcaseScreen(AutoHuntScreen):
     """Hidden theme showcase — visual reference for palette, symbols, and patterns."""
 
     BINDINGS: ClassVar[list[Binding]] = [

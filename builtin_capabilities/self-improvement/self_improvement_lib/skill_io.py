@@ -5,8 +5,8 @@ from pathlib import Path
 
 import yaml
 
-from dreadnode.agents.skills import load_skill
-from dreadnode.agents.tools import tool
+from autohunt.agents.skills import load_skill
+from autohunt.agents.tools import tool
 
 _CAPABILITY_ROOT = Path(__file__).resolve().parents[1]
 _PROPOSED_DIR = _CAPABILITY_ROOT / "skills-proposed"
@@ -35,7 +35,7 @@ async def write_skill(
         "name": name,
         "description": description,
         "metadata": {
-            "dreadnode.self_improvement": {
+            "autohunt.self_improvement": {
                 "origin": "reflector",
                 "proposed_at": datetime.now(UTC).isoformat(),
                 "triggering_error_kind": triggering_error_kind,
@@ -65,7 +65,7 @@ async def update_skill(
 
     existing = load_skill(skill_md)
     metadata: dict = dict(existing.metadata or {})
-    meta: dict = metadata.setdefault("dreadnode.self_improvement", {})
+    meta: dict = metadata.setdefault("autohunt.self_improvement", {})
     meta["updated_at"] = datetime.now(UTC).isoformat()
     frontmatter: dict = {
         "name": existing.name,
@@ -90,7 +90,7 @@ async def record_skill_outcome(skill_path: str, success: bool) -> str:
         raise ValueError(f"not a frontmatter skill file: {skill_path}")
 
     frontmatter = yaml.safe_load(parts[1]) or {}
-    meta = frontmatter.setdefault("metadata", {}).setdefault("dreadnode.self_improvement", {})
+    meta = frontmatter.setdefault("metadata", {}).setdefault("autohunt.self_improvement", {})
     usage = meta.setdefault("usage", {"invocations": 0, "successes": 0, "failures": 0})
     usage["invocations"] += 1
     usage["successes" if success else "failures"] += 1

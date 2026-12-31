@@ -6,9 +6,9 @@ import typing as t
 from collections import defaultdict
 from pathlib import Path
 
-from dreadnode.agents.tools import tool
-from dreadnode.app.paths import resolve_local_path
-from dreadnode.tools._ripgrep import find_rg, run_rg
+from autohunt.agents.tools import tool
+from autohunt.app.paths import resolve_local_path
+from autohunt.tools._ripgrep import find_rg, run_rg
 
 MAX_FILES = 100
 """Hard cap on collected files before truncation."""

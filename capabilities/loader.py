@@ -22,8 +22,8 @@ from pathlib import Path
 import yaml
 from loguru import logger
 
-from dreadnode.app.paths import resolve_local_path
-from dreadnode.capabilities.types import (
+from autohunt.app.paths import resolve_local_path
+from autohunt.capabilities.types import (
     AgentDef,
     DependencySpec,
     HealthCheck,
@@ -34,17 +34,17 @@ from dreadnode.capabilities.types import (
     MCPServerDef,
     WorkerDef,
 )
-from dreadnode.core.util import valid_version
-from dreadnode.packaging.manifest import CapabilityManifest
-from dreadnode.storage.storage import Storage
+from autohunt.core.util import valid_version
+from autohunt.packaging.manifest import CapabilityManifest
+from autohunt.storage.storage import Storage
 
 if t.TYPE_CHECKING:
     from types import CodeType, ModuleType
 
 MANIFEST_FILE = "capability.yaml"
-PROJECT_CAPABILITIES_RELATIVE_DIR = Path(".dreadnode") / "capabilities"
-CAPABILITY_DIRS_ENV = "DREADNODE_CAPABILITY_DIRS"
-PROJECT_ROOT_ENV = "DREADNODE_PROJECT_ROOT"
+PROJECT_CAPABILITIES_RELATIVE_DIR = Path(".autohunt") / "capabilities"
+CAPABILITY_DIRS_ENV = "AUTOHUNT_CAPABILITY_DIRS"
+PROJECT_ROOT_ENV = "AUTOHUNT_PROJECT_ROOT"
 
 # CAP-VALID-002: name pattern
 _NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -55,9 +55,9 @@ _NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 # at parse time for clarity.
 _RESERVED_WORKER_ENV_KEYS: frozenset[str] = frozenset(
     {
-        "DREADNODE_RUNTIME_URL",
-        "DREADNODE_RUNTIME_TOKEN",
-        "DREADNODE_RUNTIME_ID",
+        "AUTOHUNT_RUNTIME_URL",
+        "AUTOHUNT_RUNTIME_TOKEN",
+        "AUTOHUNT_RUNTIME_ID",
     }
 )
 
@@ -71,7 +71,7 @@ _PYTHON_MODULE_LOCK = threading.RLock()
 
 def get_default_capabilities_dir() -> Path:
     """Get the default user capabilities directory."""
-    from dreadnode.app.main import DEFAULT_INSTANCE
+    from autohunt.app.main import DEFAULT_INSTANCE
 
     if DEFAULT_INSTANCE._storage is not None:
         return DEFAULT_INSTANCE.storage.capabilities_path
@@ -89,10 +89,10 @@ def resolve_search_paths(
     Resolve capability discovery search paths (CAP-LOAD-001).
 
     Precedence:
-    1. Project-local .dreadnode/capabilities
-    2. User-local ~/.dreadnode/capabilities
+    1. Project-local .autohunt/capabilities
+    2. User-local ~/.autohunt/capabilities
     3. Explicit dirs (CLI flags)
-    4. DREADNODE_CAPABILITY_DIRS env list
+    4. AUTOHUNT_CAPABILITY_DIRS env list
     """
     cwd = resolve_local_path(cwd or ".")
     project_dir = (_resolve_project_root(cwd) / PROJECT_CAPABILITIES_RELATIVE_DIR).resolve()
@@ -182,7 +182,7 @@ async def load_capability(
     """Load a capability from a directory.
 
     ``bundled`` is a loader-gated flag the SDK sets only for the built-in
-    platform capability shipped in ``dreadnode/builtin_capabilities``. Authors
+    platform capability shipped in ``autohunt/builtin_capabilities``. Authors
     cannot set it; the manifest contract has no corresponding field. Under
     CAP-IDENT-004/005, bundled capabilities are exempt from wire-name
     qualification and keep their bare tool names.
@@ -197,7 +197,7 @@ async def load_capability(
 
     resolved = _resolve_capability(capability_path, skip_checks_for=options.skip_checks_for)
 
-    from dreadnode.capabilities.capability import Capability
+    from autohunt.capabilities.capability import Capability
 
     # Python tools are lazily discovered on first `.tools` access (see
     # `Capability.tools`). Stamping happens at that point using the
@@ -241,8 +241,8 @@ def _stamp_tool_identities(
     """
     if tools is None:
         return None
-    from dreadnode.agents.tools import Tool
-    from dreadnode.capabilities.tool_rules import validate_wire_names
+    from autohunt.agents.tools import Tool
+    from autohunt.capabilities.tool_rules import validate_wire_names
 
     if bundled:
         namespace: tuple[str, ...] = ()
@@ -398,7 +398,7 @@ def _resolve_capability(
     component_health: list[dict[str, t.Any]] = []
 
     # Parse declared flags for when: validation (CAP-FLAG-001)
-    from dreadnode.capabilities.flags import validate_flags_block
+    from autohunt.capabilities.flags import validate_flags_block
 
     flag_defs = validate_flags_block(manifest.flags, manifest_path)
     declared_flags = {f.name for f in flag_defs}
@@ -714,7 +714,7 @@ def preload_dependency_specs(
 ) -> list[tuple[str, Path, DependencySpec]]:
     """Enumerate dependency specs for capabilities synced into ``workspace_dir``.
 
-    Used by the install pipeline (``dreadnode.capabilities.install``) before
+    Used by the install pipeline (``autohunt.capabilities.install``) before
     ``Capability.discover`` runs, so dependency installs land before preflight
     ``checks:`` execute. Parses ``capability.yaml`` only — does not resolve
     agents, tools, hooks, or workers.
@@ -778,7 +778,7 @@ def _run_preflight_check(
 
     env: dict[str, str] | None = None
     if path_dirs:
-        from dreadnode.capabilities.install import _expand_path_dir
+        from autohunt.capabilities.install import _expand_path_dir
 
         env = dict(os.environ)
         extra = [d for d in (_expand_path_dir(p) for p in path_dirs) if d]
@@ -967,11 +967,11 @@ def _resolve_skill_paths(
         # so nothing that escapes the capability root reaches this loop.
         # Record health for each skill subdirectory by attempting to parse its
         # SKILL.md. Mirrors `_load_agent_from_markdown` so frontmatter parse /
-        # validation failures surface to `dreadnode capability validate` instead
+        # validation failures surface to `autohunt capability validate` instead
         # of being silently dropped at runtime by `discover_skills`.
         if component_health is not None and resolved.is_dir():
             # Deferred: agents.skills -> capabilities.capability -> this module.
-            from dreadnode.agents.skills import load_skill
+            from autohunt.agents.skills import load_skill
 
             for skill_dir in sorted(resolved.iterdir()):
                 if not skill_dir.is_dir():
@@ -1026,6 +1026,8 @@ def _resolve_agent_definitions(
     refs: list[_ExportRef],
     component_health: list[dict[str, t.Any]],
 ) -> list[AgentDef]:
+    from autohunt._compat import is_legacy_asset_alias
+
     agents: list[AgentDef] = []
 
     for ref in refs:
@@ -1056,6 +1058,8 @@ def _resolve_agent_definitions(
             files = [resolved]
 
         for f in files:
+            if is_legacy_asset_alias(f):
+                continue
             agent, health = _load_agent_from_markdown(f, capability_name)
             component_health.append(health)
             if agent is not None:
@@ -1222,7 +1226,7 @@ class _CapabilityModuleFinder(importlib.abc.MetaPathFinder):
     ) -> importlib.machinery.ModuleSpec | None:
         if not fullname.startswith(
             tuple(
-                f"dreadnode.capabilities.{kind}." for kind in ("tool", "hook", "policy", "worker")
+                f"autohunt.capabilities.{kind}." for kind in ("tool", "hook", "policy", "worker")
             )
         ):
             return None
@@ -1247,20 +1251,20 @@ def _load_python_module(
     if _CAPABILITY_MODULE_FINDER not in sys.meta_path:
         sys.meta_path.insert(0, _CAPABILITY_MODULE_FINDER)
     relative = file_path.resolve().relative_to(capability_path.resolve())
-    namespace = f"dreadnode.capabilities.{kind}.{capability_name.replace('-', '_')}"
+    namespace = f"autohunt.capabilities.{kind}.{capability_name.replace('-', '_')}"
     created_modules: list[str] = []
     resolved_path = str(capability_path.resolve())
     existing_package = sys.modules.get(namespace)
     if (
         existing_package is not None
-        and getattr(existing_package, "__dreadnode_capability_path__", None) != resolved_path
+        and getattr(existing_package, "__autohunt_capability_path__", None) != resolved_path
     ):
         _clear_python_namespace(capability_name, kind)
 
     try:
-        _ensure_python_namespace(f"dreadnode.capabilities.{kind}", created_modules)
+        _ensure_python_namespace(f"autohunt.capabilities.{kind}", created_modules)
         package = _ensure_python_namespace(namespace, created_modules)
-        package.__dict__["__dreadnode_capability_path__"] = resolved_path
+        package.__dict__["__autohunt_capability_path__"] = resolved_path
 
         package_name = namespace
         package_path = capability_path
@@ -1355,7 +1359,7 @@ def _ensure_python_namespace(module_name: str, created_modules: list[str]) -> t.
 
 
 def _clear_python_namespace(capability_name: str, kind: str) -> None:
-    namespace = f"dreadnode.capabilities.{kind}.{capability_name.replace('-', '_')}"
+    namespace = f"autohunt.capabilities.{kind}.{capability_name.replace('-', '_')}"
     for loaded_name in list(sys.modules):
         if loaded_name == namespace or loaded_name.startswith(f"{namespace}."):
             sys.modules.pop(loaded_name, None)
@@ -1472,7 +1476,7 @@ def _discover_python_tools_unlocked(
     component_health: list[dict[str, t.Any]],
 ) -> list[t.Any]:
     """Discover Python tools from @tool and Toolset classes."""
-    from dreadnode.agents.tools import Tool, Toolset
+    from autohunt.agents.tools import Tool, Toolset
 
     tools: list[t.Any] = []
     seen: set[str] = set()
@@ -1601,7 +1605,7 @@ def _discover_python_tools_unlocked(
                     "tool",
                     file_path.stem,
                     f"{file_path.name} imported but defined no tools",
-                    "Check that @tool is imported from dreadnode and applied, or rename "
+                    "Check that @tool is imported from autohunt and applied, or rename "
                     "shared helpers with a leading underscore",
                 )
             )
@@ -1624,7 +1628,7 @@ def _discover_python_hooks_unlocked(
     component_health: list[dict[str, t.Any]],
 ) -> list[t.Any]:
     """Discover Python hooks from exported hook files."""
-    from dreadnode.core.hook import Hook
+    from autohunt.core.hook import Hook
 
     hooks: list[t.Any] = []
     seen: set[str] = set()
@@ -1703,7 +1707,7 @@ def _discover_python_hooks_unlocked(
                     "hook",
                     file_path.stem,
                     f"{file_path.name} imported but defined no hooks",
-                    "Check that @hook is imported from dreadnode and applied to a "
+                    "Check that @hook is imported from autohunt and applied to a "
                     "module-level function — a plain function is not a Hook",
                 )
             )
@@ -1730,19 +1734,19 @@ def _discover_python_policies_unlocked(
     Mirrors :func:`_discover_python_hooks` but scans the ``policies/``
     directory (or any paths configured in ``manifest.policies``) and
     returns a list of classes, not instances — they're registered by
-    name into :data:`dreadnode.policies._REGISTRY` at
+    name into :data:`autohunt.policies._REGISTRY` at
     :meth:`CapabilityRegistry.register_capability_policies` time so
     the runtime can instantiate them on demand with per-session
     parameters.
 
     A valid policy class is *any* top-level class that exposes a
     non-empty ``name`` class attribute. We duck-type rather than
-    ``isinstance``-check :class:`~dreadnode.policies.SessionPolicy`
+    ``isinstance``-check :class:`~autohunt.policies.SessionPolicy`
     because subclassing isn't required for the loader contract —
     although authors are expected to subclass it for the
     Pydantic-fields and ``@hook`` machinery to work.
     """
-    from dreadnode.policies import SessionPolicy
+    from autohunt.policies import SessionPolicy
 
     policies: list[t.Any] = []
     seen: set[str] = set()
@@ -1920,7 +1924,7 @@ def load_worker_from_def(
     the file exposes zero or multiple ``Worker`` instances, or when the
     constructor name conflicts with the manifest key.
     """
-    from dreadnode.capabilities.worker import Worker
+    from autohunt.capabilities.worker import Worker
 
     with _PYTHON_MODULE_LOCK:
         # An individual restart must not invalidate imports held by live siblings.
@@ -2148,7 +2152,7 @@ def parse_workers(
     validation produce a `component_health` error entry but don't abort
     the rest of the capability load (mirrors `CAP-MCP-007`).
     """
-    from dreadnode.capabilities.flags import validate_when
+    from autohunt.capabilities.flags import validate_when
 
     if not workers:
         return []
@@ -2329,7 +2333,7 @@ def _parse_subprocess_worker_entry(
             f"in {effective_manifest_path} [CAP-WTOP-004]"
         )
 
-    # CAP-WTOP-006 / CAP-WENV-002: the runtime owns DREADNODE_RUNTIME_{URL,TOKEN,ID}
+    # CAP-WTOP-006 / CAP-WENV-002: the runtime owns AUTOHUNT_RUNTIME_{URL,TOKEN,ID}
     # and injects them authoritatively. Setting them in the manifest is a silent
     # no-op at runtime, which is confusing — reject at parse time so the author
     # sees the conflict immediately.
@@ -2364,7 +2368,7 @@ def parse_mcp_servers(
     Returns empty list for mcp={} (explicit disable).
     Auto-discovers .mcp.json and mcp.json when mcp is None.
     """
-    from dreadnode.capabilities.flags import validate_when
+    from autohunt.capabilities.flags import validate_when
 
     # mcp={} -> explicit disable
     if isinstance(mcp, dict) and not mcp:

@@ -59,7 +59,7 @@ splits:
   test: ./splits/test.parquet
 ```
 
-The keys become the names you pass to `load_dataset(..., split="train")` and `dn dataset pull --split train`. Paths are relative to the directory root and must stay inside it.
+The keys become the names you pass to `load_dataset(..., split="train")` and `ah dataset pull --split train`. Paths are relative to the directory root and must stay inside it.
 
 Use `files:` instead when the dataset is one flat set of rows without named partitions:
 
@@ -94,21 +94,21 @@ data_schema:
 To bring a HuggingFace dataset into your local store without a source directory, use `dn.load_dataset` from the SDK:
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 local_ds = dn.load_dataset("squad", split="train[:500]")
 print(local_ds.to_pandas().head())
 ```
 
-That pulls from the HuggingFace Hub, stores the rows in Dreadnode’s content-addressable storage, and returns a `LocalDataset`. To **publish** a HuggingFace-sourced dataset back to the Dreadnode registry, re-emit it as a directory first — write the parquet files and a `dataset.yaml` — and push that. See [Using in code](../using/index.md) for the full mechanics of `LocalDataset`.
+That pulls from the HuggingFace Hub, stores the rows in AutoHunt’s content-addressable storage, and returns a `LocalDataset`. To **publish** a HuggingFace-sourced dataset back to the AutoHunt registry, re-emit it as a directory first — write the parquet files and a `dataset.yaml` — and push that. See [Using in code](../using/index.md) for the full mechanics of `LocalDataset`.
 
 <a id="inspect-before-pushing"></a>
 
 ## Inspect before pushing
 
 ```bash
-dn dataset inspect ./support-prompts
+ah dataset inspect ./support-prompts
 ```
 
 ```plaintext
@@ -140,7 +140,7 @@ Add `--json` when you want the same output as machine-readable JSON.
 
 > **Note**
 >
-> `dn dataset inspect` operates entirely locally. It does not reach the API, require authentication,
+> `ah dataset inspect` operates entirely locally. It does not reach the API, require authentication,
 > or modify anything — use it freely as a pre-flight.
 
 <a id="version-numbers"></a>

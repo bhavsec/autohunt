@@ -15,11 +15,11 @@ import typing as t
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 
-from dreadnode.agents.events import AgentEnd, AgentEvent, GenerationStep, ToolError, ToolStep
-from dreadnode.agents.trajectory import Trajectory, trajectory_to_openai_format
-from dreadnode.core.hook import Hook, hook
-from dreadnode.core.metric import MetricSeries
-from dreadnode.training.rollouts.types import (
+from autohunt.agents.events import AgentEnd, AgentEvent, GenerationStep, ToolError, ToolStep
+from autohunt.agents.trajectory import Trajectory, trajectory_to_openai_format
+from autohunt.core.hook import Hook, hook
+from autohunt.core.metric import MetricSeries
+from autohunt.training.rollouts.types import (
     Message,
     RolloutMetrics,
     RolloutResult,
@@ -27,7 +27,7 @@ from dreadnode.training.rollouts.types import (
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents import Agent
+    from autohunt.agents import Agent
 
 
 _HOST_DISCOVERY_PATTERN = re.compile(

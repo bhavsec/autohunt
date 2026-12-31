@@ -31,7 +31,7 @@ A new versioned item type registry backs structured agent output this week, givi
 - **Capabilities UI redesign.** The capabilities UI has been significantly redesigned with improved navigation, richer detail views for agents, skills, and MCP servers, and a new file browser for capability contents.
 - **Model slug visible by default.** The model slug is now visible by default in session metadata, so you can identify the exact model used without extra clicks.
 - **Reader-only orgs disabled in workspace picker.** Reader-role orgs are now visibly marked and disabled in the New Workspace dialog, preventing the 403 error that occurred when a reader submitted the form.
-- **Evaluation creation progress in the CLI.** Running `dn evaluation create` now shows a spinner (or plain status line in non-interactive output) while the evaluation is being submitted, so you can tell it’s working.
+- **Evaluation creation progress in the CLI.** Running `ah evaluation create` now shows a spinner (or plain status line in non-interactive output) while the evaluation is being submitted, so you can tell it’s working.
 - **Output details panel clarity.** The output details panel now labels provenance as “Recorded by,” renames “Origin” to “Session,” restores the session link’s brand color, and aligns severity badge colors with the main outputs page.
 - **Agent outputs project fallback.** The agent outputs page now falls back to a sensible default project when no project is explicitly selected, reducing dead-end states.
 - **Sandbox isolation reference.** A new sandbox isolation reference page covers Firecracker compute isolation, application authentication, public sandbox routing, outbound internet access, credential scope, and shared responsibility.

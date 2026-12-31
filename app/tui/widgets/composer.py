@@ -33,7 +33,7 @@ if t.TYPE_CHECKING:
     from textual.events import Key, Paste
     from textual.widgets.text_area import Edit, EditResult
 
-    from dreadnode.app.tui.widgets.overlay_mixin import OverlayMixin
+    from autohunt.app.tui.widgets.overlay_mixin import OverlayMixin
 
 
 @dataclass(slots=True)
@@ -436,18 +436,18 @@ class ComposerInput(TextArea):
     def _get_active_overlay(self) -> OverlayMixin | None:
         # ID-based lookup goes through Textual's _nodes_by_id index (O(1)
         # per call) instead of walking the screen DOM for each overlay
-        # class. Each overlay is a singleton mounted in DreadnodeTextualApp
+        # class. Each overlay is a singleton mounted in AutoHuntTextualApp
         # .compose with a stable id; if any later widget is added here,
         # mirror its id in this table.
         from textual.css.query import NoMatches
 
-        from dreadnode.app.tui.widgets.agent_dialog import AgentDialog
-        from dreadnode.app.tui.widgets.mention_overlay import MentionOverlay
-        from dreadnode.app.tui.widgets.profile_dialog import ProfileDialog
-        from dreadnode.app.tui.widgets.rewind_picker import RewindPickerOverlay
-        from dreadnode.app.tui.widgets.skills_dialog import SkillsDialog
-        from dreadnode.app.tui.widgets.slash_overlay import SlashOverlay
-        from dreadnode.app.tui.widgets.tools_dialog import ToolsDialog
+        from autohunt.app.tui.widgets.agent_dialog import AgentDialog
+        from autohunt.app.tui.widgets.mention_overlay import MentionOverlay
+        from autohunt.app.tui.widgets.profile_dialog import ProfileDialog
+        from autohunt.app.tui.widgets.rewind_picker import RewindPickerOverlay
+        from autohunt.app.tui.widgets.skills_dialog import SkillsDialog
+        from autohunt.app.tui.widgets.slash_overlay import SlashOverlay
+        from autohunt.app.tui.widgets.tools_dialog import ToolsDialog
 
         overlays: tuple[tuple[str, type[OverlayMixin]], ...] = (
             ("#slash-overlay", SlashOverlay),

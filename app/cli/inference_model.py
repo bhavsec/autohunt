@@ -2,7 +2,7 @@
 
 Surfaces the platform's system-defined inference catalog (the ``dn/`` set) for
 agents that need to pick a model for ``--model`` on commands like
-``dn evaluation create`` and ``dn optimize submit``. BYOK (bring-your-own-key)
+``ah evaluation create`` and ``ah optimize submit``. BYOK (bring-your-own-key)
 models are intentionally NOT enumerated here — pass them directly to
 ``--model`` after configuring credentials.
 """
@@ -11,8 +11,8 @@ import typing as t
 
 import cyclopts
 
-from dreadnode.app.cli.args import PlatformArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformArgs
+from autohunt.app.cli.shared import (
     _continuation,
     _jsonable,
     _label,
@@ -77,10 +77,10 @@ def list_(
 ) -> None:
     """List platform-managed inference models.
 
-    Use these IDs with ``--model`` on ``dn evaluation create``,
-    ``dn optimize submit``, and other commands that take a runtime model
+    Use these IDs with ``--model`` on ``ah evaluation create``,
+    ``ah optimize submit``, and other commands that take a runtime model
     selector. BYOK models are not listed — pass their IDs directly after
-    configuring credentials with ``dn secret list`` / set.
+    configuring credentials with ``ah secret list`` / set.
 
     Args:
         as_json: Output as JSON (list-row projection).

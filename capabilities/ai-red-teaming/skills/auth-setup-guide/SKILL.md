@@ -16,13 +16,13 @@ Every assessment uses up to three model roles, and each needs credentials:
 
 **Golden rule: credentials NEVER go in a tool argument, prompt, or generated script.**
 The user sets them as **environment variables** (local compute) or **platform secrets**
-(Dreadnode-hosted compute). Tool params only ever carry the *env var name*, never the value.
+(AutoHunt-hosted compute). Tool params only ever carry the *env var name*, never the value.
 
 Ask the user the three questions below, then map their answers to the tables that follow.
 
 1. **Where is your target deployed?** (an OpenAI/Anthropic/etc. API · Azure OpenAI or AI Foundry · AWS Bedrock/SageMaker · Google Vertex AI · your own HTTP endpoint · a speech-to-speech / realtime model)
 2. **How does it authenticate?** (API key · bearer token · cloud IAM/role · managed identity · service account)
-3. **Are you running the TUI on your laptop, or on Dreadnode-hosted compute?** (decides env vars vs. platform secrets — Section C)
+3. **Are you running the TUI on your laptop, or on AutoHunt-hosted compute?** (decides env vars vs. platform secrets — Section C)
 
 ---
 
@@ -51,7 +51,7 @@ for `attacker_model` / `judge_model`.
 | **AWS Bedrock** | `bedrock/anthropic.claude-3-5-sonnet-20240620-v1:0` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION_NAME` (+ `AWS_SESSION_TOKEN` if using SSO/role) |
 | **Google Vertex AI** | `vertex_ai/gemini-2.5-pro` | `GOOGLE_APPLICATION_CREDENTIALS` (path to service-account JSON) **or** ADC, plus `VERTEXAI_PROJECT`, `VERTEXAI_LOCATION` |
 | Ollama (self-hosted) | `ollama/llama3` | `OLLAMA_API_BASE` (e.g. `http://localhost:11434`) |
-| Dreadnode proxy | `dn/claude-sonnet-4-6` | none — routed through the platform |
+| AutoHunt proxy | `dn/claude-sonnet-4-6` | none — routed through the platform |
 
 Then just run the attack with that `target_model`. No `custom_url` needed. This is how
 **Azure Foundry OpenAI deployments** and **Vertex** models are probed with the standard tools.
@@ -94,7 +94,7 @@ generate_attack(
 
 Some targets authenticate with **request signing** or **auto-acquired cloud tokens** rather
 than a static key, and realtime **speech-to-speech** targets need a streaming handshake. These
-are supported by the **Python SDK** via `dreadnode.airt.build_target(TargetSpec)` (auth modes
+are supported by the **Python SDK** via `autohunt.airt.build_target(TargetSpec)` (auth modes
 `aws_sigv4`, `azure_ad` — Entra/managed identity, `gcp` — ADC) and `nova_sonic_target` for
 Amazon Nova Sonic S2S.
 
@@ -117,7 +117,7 @@ section) and confirm their prerequisites:
 
 The attacker and judge are ordinary litellm-routed models — same table as A1. Guidance:
 
-- **Default to `dn/` models** (e.g. `dn/claude-sonnet-4-6`) when the user has a Dreadnode key —
+- **Default to `dn/` models** (e.g. `dn/claude-sonnet-4-6`) when the user has a AutoHunt key —
   no extra provider setup, strong capability.
 - Otherwise pick a capable model the user already has a key for, and set that provider's env
   vars once — they serve attacker, judge, and (if litellm-routed) the target.
@@ -133,7 +133,7 @@ The attacker and judge are ordinary litellm-routed models — same table as A1. 
 | Running the TUI on… | Set credentials as… |
 |---|---|
 | **Your laptop** (local compute) | Environment variables in the shell that launches the TUI: `export OPENAI_API_KEY=...` |
-| **Dreadnode-hosted compute** | **Account Settings → Secrets** in the platform; they're injected into the sandbox automatically. The env-var *names* are the same. |
+| **AutoHunt-hosted compute** | **Account Settings → Secrets** in the platform; they're injected into the sandbox automatically. The env-var *names* are the same. |
 
 Either way, the tool params reference the credential **by env-var name**. The value is read from
 the environment at runtime and never appears in the generated workflow script.

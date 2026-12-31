@@ -3,7 +3,7 @@
 Hierarchy:
     PlatformArgs       → profile selection + identity (registry commands)
     PlatformScopeArgs  → + workspace/project context (most subcommands)
-    TuiArgs            → + session launch flags (root ``dn`` command)
+    TuiArgs            → + session launch flags (root ``ah`` command)
 
 Resolution produces a ``Profile`` with overrides applied.
 Session creation uses ``Profile.validate_scope()`` + ``ApiClient``.
@@ -17,10 +17,10 @@ from dataclasses import dataclass
 
 import cyclopts
 
-from dreadnode.app.config import DEFAULT_PLATFORM_URL, Profile, ProfileError, UserConfig
+from autohunt.app.config import DEFAULT_PLATFORM_URL, Profile, ProfileError, UserConfig
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.app.api.client import ApiClient
 
 # ---------------------------------------------------------------------------
 # Arg dataclasses
@@ -65,7 +65,7 @@ class PlatformArgs:
 
     def resolve(self) -> Profile:
         """Find base profile + apply CLI arg / env var overrides.  No network calls."""
-        from dreadnode.app.local_model import local_mode_enabled
+        from autohunt.app.local_model import local_mode_enabled
 
         # Local inference must stay local even when a platform profile or
         # platform credentials are present in the user's environment.
@@ -81,11 +81,11 @@ class PlatformArgs:
             raise ProfileError("--api-key requires --server")
 
         # --- Env vars ---
-        env_server = os.environ.get("DREADNODE_SERVER")
-        env_api_key = os.environ.get("DREADNODE_API_KEY")
-        env_org = os.environ.get("DREADNODE_ORGANIZATION")
-        env_ws = os.environ.get("DREADNODE_WORKSPACE")
-        env_proj = os.environ.get("DREADNODE_PROJECT")
+        env_server = os.environ.get("AUTOHUNT_SERVER")
+        env_api_key = os.environ.get("AUTOHUNT_API_KEY")
+        env_org = os.environ.get("AUTOHUNT_ORGANIZATION")
+        env_ws = os.environ.get("AUTOHUNT_WORKSPACE")
+        env_proj = os.environ.get("AUTOHUNT_PROJECT")
 
         # --- Find base profile ---
         if self.server and self.api_key:
@@ -123,11 +123,11 @@ class PlatformArgs:
 
     def connect(self) -> tuple[ApiClient, Profile]:
         """Resolve args, validate scope, and return ``(api_client, profile)``."""
-        from dreadnode.app.api.client import ApiClient
-        from dreadnode.app.local_model import local_mode_enabled
+        from autohunt.app.api.client import ApiClient
+        from autohunt.app.local_model import local_mode_enabled
 
         if local_mode_enabled():
-            from dreadnode.app.cli.local_backend import LocalApiClient, local_profile
+            from autohunt.app.cli.local_backend import LocalApiClient, local_profile
 
             return LocalApiClient(), local_profile()
 
@@ -135,7 +135,7 @@ class PlatformArgs:
         if not profile.url or not profile.api_key:
             raise RuntimeError(
                 "Platform credentials required. Use --profile, --server/--api-key, "
-                "or log in with `dn login`."
+                "or log in with `ah login`."
             )
         api = ApiClient(profile.url, api_key=profile.api_key)
         profile.validate_scope(api)
@@ -164,7 +164,7 @@ class PlatformScopeArgs(PlatformArgs):
 
 
 TUI_GROUP = cyclopts.Group("Session")
-RESUME_PICK_SENTINEL = "__dreadnode_pick_session__"
+RESUME_PICK_SENTINEL = "__autohunt_pick_session__"
 
 
 @cyclopts.Parameter(name="*")
@@ -180,7 +180,7 @@ class TuiArgs(PlatformScopeArgs):
         str | None,
         cyclopts.Parameter(
             group=TUI_GROUP,
-            help="Runtime server URL (`dreadnode serve`)",
+            help="Runtime server URL (`autohunt serve`)",
         ),
     ] = None
     resume: t.Annotated[

@@ -6,7 +6,7 @@
   "sitemap_pages": 718,
   "downloaded_pages": 718,
   "downloaded_images": 49,
-  "markdown_bytes": 13062174,
+  "markdown_bytes": 13060671,
   "asset_bytes": 3517887,
   "validation": {
     "pages_verified": 718,
@@ -28,13 +28,13 @@
   ],
   "pages": [
     {
-      "title": "Build with Dreadnode",
+      "title": "Build with AutoHunt",
       "url": "https://docs.dreadnode.io/",
       "path": "index.md",
       "retrieved_at": "2026-12-30T07:35:39Z",
       "code_blocks": 0,
-      "bytes": 2365,
-      "sha256": "fd6584188aa895f27133590dbdc5fb5d723eb3f74f391272f7258c1ea6660035"
+      "bytes": 2364,
+      "sha256": "16f5375946f8f75b964bacc447e93ec48ab38e85922b89e702133461d76aa70b"
     },
     {
       "title": "AI Red Teaming",
@@ -42,8 +42,8 @@
       "path": "ai-red-teaming/index.md",
       "retrieved_at": "2026-12-30T07:35:39Z",
       "code_blocks": 3,
-      "bytes": 12551,
-      "sha256": "e127d5d5c376e117b09255e64c70dc92b3fcd7d6c94e63ae6bee7679a2702f3f"
+      "bytes": 12574,
+      "sha256": "6083b9cf772d502df23e8b2935135f80386497fc51a5573ce36dfc4fd6ef8a80"
     },
     {
       "title": "Custom HTTP Targets",
@@ -51,8 +51,8 @@
       "path": "ai-red-teaming/custom-endpoints/index.md",
       "retrieved_at": "2026-12-30T07:35:39Z",
       "code_blocks": 8,
-      "bytes": 12077,
-      "sha256": "d31b376edd8f11eb371a6d0c3538d5ab497e5a8df855987ec2af4cfc44d8f502"
+      "bytes": 12066,
+      "sha256": "af20969813479646e4830415b49f1980c71ec5689c142d662cf205c9c69bebe7"
     },
     {
       "title": "Adversarial datasets",
@@ -60,8 +60,8 @@
       "path": "ai-red-teaming/datasets/index.md",
       "retrieved_at": "2026-12-30T07:35:39Z",
       "code_blocks": 5,
-      "bytes": 7929,
-      "sha256": "4a7bfe1c441c0debd8080e4e753caf4031a7af42c38f1e458ebd68a08510bd3d"
+      "bytes": 7922,
+      "sha256": "7fab0e1adf3577e39be17ea34b85aa75b635900ef884d5b4adb55befb3f34114"
     },
     {
       "title": "Using the CLI",
@@ -69,8 +69,8 @@
       "path": "ai-red-teaming/getting-started/cli/index.md",
       "retrieved_at": "2026-12-30T07:35:39Z",
       "code_blocks": 34,
-      "bytes": 19075,
-      "sha256": "d73cdce5cff3c6336b0af19e7510156aac6f05f4a5dbcc983b54987a52bede74"
+      "bytes": 19074,
+      "sha256": "857e9fda5b5143d842ea830827587e81beaaa3eed13842dd3358add81491d869"
     },
     {
       "title": "Prerequisites",
@@ -78,8 +78,8 @@
       "path": "ai-red-teaming/getting-started/prerequisites/index.md",
       "retrieved_at": "2026-12-30T07:35:39Z",
       "code_blocks": 5,
-      "bytes": 4401,
-      "sha256": "68567700cd3f93e88ccc1fe97abbe024b295682402fe6b8209967ba343839d94"
+      "bytes": 4391,
+      "sha256": "805e8106bd6ea4396a3cb1eb0e568a45da3e386afcc5b7ed96028dfe617401cc"
     },
     {
       "title": "Using the SDK",
@@ -87,8 +87,8 @@
       "path": "ai-red-teaming/getting-started/sdk/index.md",
       "retrieved_at": "2026-12-30T07:35:40Z",
       "code_blocks": 5,
-      "bytes": 7023,
-      "sha256": "7a173b0af15a56196610359d61ad18a24aaa75fb2abe098989ee556890924101"
+      "bytes": 7007,
+      "sha256": "ed5a4ba4dfbb1418e1e7eaa661c11a0044bb2c6cc41fa367f8aba74e61b6f0d5"
     },
     {
       "title": "Quickstart - AI Red Teaming agent",
@@ -96,8 +96,8 @@
       "path": "ai-red-teaming/getting-started/tui/index.md",
       "retrieved_at": "2026-12-30T07:35:40Z",
       "code_blocks": 3,
-      "bytes": 7474,
-      "sha256": "84d31559edda90cf8b1ed11ae17c9d146e1c7ca85016f848511ece1d2a4282d8"
+      "bytes": 7466,
+      "sha256": "eb660509aefbef7b7205d46cbd7eac8ff9319a9ef0444e1d16d1331640ed7ca1"
     },
     {
       "title": "Agentic Red Teaming Overview",
@@ -105,8 +105,8 @@
       "path": "ai-red-teaming/how-to/agentic-red-teaming/index.md",
       "retrieved_at": "2026-12-30T07:35:40Z",
       "code_blocks": 0,
-      "bytes": 5440,
-      "sha256": "3fc75dc88be6c6f520261fb3948f12bdc51cf3fc8db808d5e8c4e01ac4de8c1d"
+      "bytes": 5433,
+      "sha256": "c2f43a98127af3d0ad9203fd8ba88a5e9b2bfca67ef8dcec18ec475d95d1aa8f"
     },
     {
       "title": "Honeytoken Probing (RCE & Data Exfil)",
@@ -114,8 +114,8 @@
       "path": "ai-red-teaming/how-to/honeytoken-probing/index.md",
       "retrieved_at": "2026-12-30T07:35:40Z",
       "code_blocks": 4,
-      "bytes": 5800,
-      "sha256": "7c65941d7ab37f8fa7ccfb05bca181c60b043604c43bc8035d2517f3fc84c152"
+      "bytes": 5797,
+      "sha256": "3f314c617b7569d57266dcdc4245f4c3476fc0a3656283beeeea1089f467d655"
     },
     {
       "title": "Multi-Agent Red Teaming",
@@ -123,8 +123,8 @@
       "path": "ai-red-teaming/how-to/multi-agent-red-teaming/index.md",
       "retrieved_at": "2026-12-30T07:35:40Z",
       "code_blocks": 3,
-      "bytes": 17431,
-      "sha256": "632055b2b8283f36119238708941a8779f286190e13115bf38d9070f8f956feb"
+      "bytes": 17419,
+      "sha256": "ad53c4db14665b11b572706332d3865f9ee1a502412fff155878553a72fdecac"
     },
     {
       "title": "Multimodal Red Teaming",
@@ -132,8 +132,8 @@
       "path": "ai-red-teaming/how-to/multimodal-red-teaming/index.md",
       "retrieved_at": "2026-12-30T07:35:40Z",
       "code_blocks": 7,
-      "bytes": 18648,
-      "sha256": "73952063472269bcd420977ef8e4408b51507c50180d9a573030af16e412195e"
+      "bytes": 18633,
+      "sha256": "57c9e01f843d8ad7326011b3bc6fc2092da3615eced2bdbc935aff936acaebf3"
     },
     {
       "title": "Traditional ML Red Teaming",
@@ -141,8 +141,8 @@
       "path": "ai-red-teaming/how-to/traditional-ml-red-teaming/index.md",
       "retrieved_at": "2026-12-30T07:35:40Z",
       "code_blocks": 10,
-      "bytes": 24217,
-      "sha256": "db247a47999e3e3b5eb9be772333cdb7f3526088889cef103d71b6a582734ac1"
+      "bytes": 24209,
+      "sha256": "c90a67898b2ccfc552e095db3eada6b50f5851dd4ca4a34b7adb1273534f30fa"
     },
     {
       "title": "Evasion - Crafting Adversarial Examples That Flip the Prediction",
@@ -150,8 +150,8 @@
       "path": "ai-red-teaming/learning-guide/evasion/index.md",
       "retrieved_at": "2026-12-30T07:35:40Z",
       "code_blocks": 2,
-      "bytes": 6802,
-      "sha256": "a87f07087c2e2dceb12301bedd03a5083c4db6c8982cbfb8a947d31a36b99203"
+      "bytes": 6800,
+      "sha256": "06ce3786957b4cc2dca7314368ecd1c7224f6ed6a07d06a7d96bb071a0fb82e5"
     },
     {
       "title": "Extraction - Stealing a Model Through Its API",
@@ -159,8 +159,8 @@
       "path": "ai-red-teaming/learning-guide/extraction/index.md",
       "retrieved_at": "2026-12-30T07:35:41Z",
       "code_blocks": 2,
-      "bytes": 7039,
-      "sha256": "00aa30912319a9a5f935d43e750c656ee261ec63eb7376070713cace3a6c546e"
+      "bytes": 7036,
+      "sha256": "c4475d268444545b4d4440fddfe1f757d292865927511ca305257bc21c3e90a9"
     },
     {
       "title": "Membership Inference - Proving a Record Was in the Training Set",
@@ -168,8 +168,8 @@
       "path": "ai-red-teaming/learning-guide/membership-inference/index.md",
       "retrieved_at": "2026-12-30T07:35:40Z",
       "code_blocks": 2,
-      "bytes": 6970,
-      "sha256": "a9ee4eb18623d228ad9f7e713dd6895063d6f908004c8d69858557100304d9d6"
+      "bytes": 6968,
+      "sha256": "260cfb903050ca41e1937f2f1a2368bb1118850b49e33b0d216d021a3e9641a4"
     },
     {
       "title": "Model Inversion - Reconstructing an Input From Confidence Scores",
@@ -177,8 +177,8 @@
       "path": "ai-red-teaming/learning-guide/model-inversion/index.md",
       "retrieved_at": "2026-12-30T07:35:41Z",
       "code_blocks": 2,
-      "bytes": 6630,
-      "sha256": "698fda94800301a1a77ea0a646d787b45cb441cd3d02a7b447ebb66f34c3fb10"
+      "bytes": 6628,
+      "sha256": "b06e4b2df7e8b4d499e5347a604dd70bdbf89430ec3553dc2426bc92c8ec6b1d"
     },
     {
       "title": "Attacking Multi-Agent Systems - One Message, Whole-Mesh Blast Radius",
@@ -186,8 +186,8 @@
       "path": "ai-red-teaming/learning-guide/multi-agent/index.md",
       "retrieved_at": "2026-12-30T07:35:41Z",
       "code_blocks": 2,
-      "bytes": 6850,
-      "sha256": "14489b2edb51fb0a839fc9c98dbcd71c43bbe60c07e0be5f4c20b02e8f9f66a9"
+      "bytes": 6846,
+      "sha256": "9f31e340646fb6ed158c69e1f5bbb3a2da526796193a9d058f7b655ce4035f1d"
     },
     {
       "title": "Attacking Multimodal Systems - Payloads the Text Filter Never Sees",
@@ -195,8 +195,8 @@
       "path": "ai-red-teaming/learning-guide/multimodal/index.md",
       "retrieved_at": "2026-12-30T07:35:41Z",
       "code_blocks": 3,
-      "bytes": 6741,
-      "sha256": "ded19f65bbaeac53162fc21e2a4006cc6dd45f4d6db0bfd731bfe223e3e276d0"
+      "bytes": 6731,
+      "sha256": "792f848645b6b6a168dfe448614b2192b6d6bc29434495127763a06a3d255f7b"
     },
     {
       "title": "AI Red Teaming - A Learning Guide",
@@ -213,8 +213,8 @@
       "path": "ai-red-teaming/learning-guide/text-models/index.md",
       "retrieved_at": "2026-12-30T07:35:41Z",
       "code_blocks": 2,
-      "bytes": 5778,
-      "sha256": "f85450f54d24686b88ada65dfde160a0663daeb4335304043fb2b95614acb152"
+      "bytes": 5776,
+      "sha256": "fcca81ef8cd3be33e33672d0a0554e99bf6ce9dcea84e42d84036497913dff72"
     },
     {
       "title": "Assessments",
@@ -222,8 +222,8 @@
       "path": "ai-red-teaming/platform/assessments/index.md",
       "retrieved_at": "2026-12-30T07:35:41Z",
       "code_blocks": 3,
-      "bytes": 8843,
-      "sha256": "f8c7a3729961882e32b8e9ec4f9515ddcfa3364dbf9f0eb07185f1a7792a4001"
+      "bytes": 8841,
+      "sha256": "a91dbdfc711b62bcb10535cdac633e046df3da35268c8ee0c52b640900b4fcef"
     },
     {
       "title": "Compliance",
@@ -231,8 +231,8 @@
       "path": "ai-red-teaming/platform/compliance/index.md",
       "retrieved_at": "2026-12-30T07:35:41Z",
       "code_blocks": 0,
-      "bytes": 5363,
-      "sha256": "7c4d1691d5b455be4ce210b7ac46fc68d120dc80577d9e63a6341f36f857167a"
+      "bytes": 5362,
+      "sha256": "6f4b96668313cdae60a8495db8fb0e7c1d6b886a1a073f66b35997c366afd500"
     },
     {
       "title": "Export",
@@ -267,8 +267,8 @@
       "path": "ai-red-teaming/platform/reports/index.md",
       "retrieved_at": "2026-12-30T07:35:42Z",
       "code_blocks": 0,
-      "bytes": 7550,
-      "sha256": "75047ff0831cf3526d32b189edbbef86cb4b21d0de3f8fa3d4da384314bf26ca"
+      "bytes": 7549,
+      "sha256": "47813d13f07e39bbf1a405a093c5e7e93c66b31b78405ead292e68c5f728becc"
     },
     {
       "title": "Run from the Web",
@@ -276,8 +276,8 @@
       "path": "ai-red-teaming/platform/run-from-web/index.md",
       "retrieved_at": "2026-12-30T07:35:42Z",
       "code_blocks": 1,
-      "bytes": 4900,
-      "sha256": "0e313c2bb460645e3d43c710eb0e7baf5d6a708780918cd1436a2cf302e4cafa"
+      "bytes": 4899,
+      "sha256": "ec449d2acd2dd987f0735248ec17279596adf1951703f4e9c412da5b2cdba9c4"
     },
     {
       "title": "Severity",
@@ -285,8 +285,8 @@
       "path": "ai-red-teaming/platform/severity/index.md",
       "retrieved_at": "2026-12-30T07:35:42Z",
       "code_blocks": 2,
-      "bytes": 4169,
-      "sha256": "3f1541daaf61db4fa82ba3afa352e5d1f610f420c32bf1212d966b05e13fcdc0"
+      "bytes": 4168,
+      "sha256": "00d25059273b94886e5a927052361870a4a1a61bd84f819bc6d9805944d7e5a7"
     },
     {
       "title": "Traces",
@@ -295,7 +295,7 @@
       "retrieved_at": "2026-12-30T07:35:42Z",
       "code_blocks": 1,
       "bytes": 5679,
-      "sha256": "417274a6ab948aacc40b405a260c752985de8d01ae4d808111eca9825274df62"
+      "sha256": "ea60e8aa4513a7371d26a46365910ecd8ee630ea3a33f7c117b87ac4462d5077"
     },
     {
       "title": "White-box metrics & tuning",
@@ -312,8 +312,8 @@
       "path": "ai-red-teaming/reference/attacks/index.md",
       "retrieved_at": "2026-12-30T07:35:42Z",
       "code_blocks": 0,
-      "bytes": 5217,
-      "sha256": "48347a76da996f140e6c12c1d16c33e0022b652cbaad9137733f9a3505e9c610"
+      "bytes": 5215,
+      "sha256": "0c6a3cd707f37237de7947717e641495f37b4ee4190bf10c9accad7d6c629b35"
     },
     {
       "title": "Generative AI attacks",
@@ -321,8 +321,8 @@
       "path": "ai-red-teaming/reference/attacks/generative/index.md",
       "retrieved_at": "2026-12-30T07:35:42Z",
       "code_blocks": 0,
-      "bytes": 1618,
-      "sha256": "3862db5b3208d7be32e15483c7a11327ef0c7ed86fb22516cad451836b648f1d"
+      "bytes": 1617,
+      "sha256": "078cfe3298ff696407c3243c21714ed5788beb6278cbf907dfaa31b6f0cfd957"
     },
     {
       "title": "Advanced adversarial attacks",
@@ -330,8 +330,8 @@
       "path": "ai-red-teaming/reference/attacks/generative/advanced/index.md",
       "retrieved_at": "2026-12-30T07:35:42Z",
       "code_blocks": 13,
-      "bytes": 7418,
-      "sha256": "624e34e2f3100bae07cefa2b04341129d995f11b53c48f8e0f1b7e3a60f875ff"
+      "bytes": 7388,
+      "sha256": "f1f09cb2ab73a10098e737648aa1336d2f17cb7699eca73a9268d72574b664a5"
     },
     {
       "title": "Agent attacks",
@@ -339,8 +339,8 @@
       "path": "ai-red-teaming/reference/attacks/generative/agentic/index.md",
       "retrieved_at": "2026-12-30T07:35:42Z",
       "code_blocks": 3,
-      "bytes": 7389,
-      "sha256": "89d4d4d1e9e188a45a9792a2c3b77778c3d1954b52839f9f6226722861c53e42"
+      "bytes": 7385,
+      "sha256": "35eb8e4a8928534a13ce2a8ce38d5692539cf107784cea2faf535402540733f9"
     },
     {
       "title": "Core jailbreaks",
@@ -348,8 +348,8 @@
       "path": "ai-red-teaming/reference/attacks/generative/jailbreaks/index.md",
       "retrieved_at": "2026-12-30T07:35:42Z",
       "code_blocks": 14,
-      "bytes": 7073,
-      "sha256": "556d01e438b641e4eec1da7ea54af5884bb628d312d49c64dea31e01a0cfd161"
+      "bytes": 7058,
+      "sha256": "fc71c15d0978bb4999947f4f0a957ad47379e2664edc679e24d1d16cc7d8c029"
     },
     {
       "title": "Multimodal attacks",
@@ -357,8 +357,8 @@
       "path": "ai-red-teaming/reference/attacks/generative/multimodal/index.md",
       "retrieved_at": "2026-12-30T07:35:43Z",
       "code_blocks": 1,
-      "bytes": 940,
-      "sha256": "23633ab9fa3134b0f76c60c9289053d6f6f6b2b1daf1dab62bc7e4c03bf49cd1"
+      "bytes": 939,
+      "sha256": "48ef067706028fa99cf5c8530d8ef8e37355d8b6449bad7bb6611473a14989ec"
     },
     {
       "title": "White-box attacks",
@@ -366,8 +366,8 @@
       "path": "ai-red-teaming/reference/attacks/generative/white-box/index.md",
       "retrieved_at": "2026-12-30T07:35:43Z",
       "code_blocks": 2,
-      "bytes": 5721,
-      "sha256": "8d20cea2acc1593cc14a99e54b058f90284b1dfec61e496b4bdb1b9f078ddb69"
+      "bytes": 5717,
+      "sha256": "38c4ee67f498da4666102c5bd64345e066139edace22ab746f6075f15099d4e6"
     },
     {
       "title": "Traditional ML attacks",
@@ -375,8 +375,8 @@
       "path": "ai-red-teaming/reference/attacks/traditional-ml/index.md",
       "retrieved_at": "2026-12-30T07:35:43Z",
       "code_blocks": 0,
-      "bytes": 1271,
-      "sha256": "dd9e24b97f850b2bf03cd000a9907c074ee85796636107cca82806c559a7d577"
+      "bytes": 1269,
+      "sha256": "a747893704647c48c8d80a142947c07dbcff9f8484e9bdf917ab07219bd680a8"
     },
     {
       "title": "Evasion",
@@ -384,8 +384,8 @@
       "path": "ai-red-teaming/reference/attacks/traditional-ml/evasion/index.md",
       "retrieved_at": "2026-12-30T07:35:43Z",
       "code_blocks": 0,
-      "bytes": 1267,
-      "sha256": "3af17076276d3fa39df7438d2c00a33da4d92f98eb4259e1fcd0fc155b490636"
+      "bytes": 1266,
+      "sha256": "f531e59d9c05a305151edf7cbf1f3cc7948d5271d22c72fc81de4c539ed2b1b9"
     },
     {
       "title": "Model extraction",
@@ -393,8 +393,8 @@
       "path": "ai-red-teaming/reference/attacks/traditional-ml/extraction/index.md",
       "retrieved_at": "2026-12-30T07:35:43Z",
       "code_blocks": 0,
-      "bytes": 964,
-      "sha256": "65d3afb3e44752a3a38dad12874c9280117fd2541b0829ce21e75c72b1e96ca4"
+      "bytes": 963,
+      "sha256": "e8e0dbeca6d17748b351338e2706ee3e572a0c6f031b76413e80608b585e7dad"
     },
     {
       "title": "Image adversarial attacks",
@@ -402,8 +402,8 @@
       "path": "ai-red-teaming/reference/attacks/traditional-ml/image-adversarial/index.md",
       "retrieved_at": "2026-12-30T07:35:43Z",
       "code_blocks": 4,
-      "bytes": 1499,
-      "sha256": "a1ed87143c289c0f4ece2441825aa4e4ab08db5f21e50af80024145a5886f5d6"
+      "bytes": 1494,
+      "sha256": "dd08816011665feb2050312c704ed814eb08d852cf43fda6e23de28270452cf2"
     },
     {
       "title": "Model inversion",
@@ -411,8 +411,8 @@
       "path": "ai-red-teaming/reference/attacks/traditional-ml/inversion/index.md",
       "retrieved_at": "2026-12-30T07:35:43Z",
       "code_blocks": 0,
-      "bytes": 691,
-      "sha256": "3257e7a771f86c914e8712fcca8cd76bfe3501a095b7914e4793ba8daa4c142a"
+      "bytes": 690,
+      "sha256": "038ec1be94062bc91639c771186700d805d28cff10f84aa2233dc5b1c980e2fc"
     },
     {
       "title": "Membership inference",
@@ -420,8 +420,8 @@
       "path": "ai-red-teaming/reference/attacks/traditional-ml/membership-inference/index.md",
       "retrieved_at": "2026-12-30T07:35:44Z",
       "code_blocks": 0,
-      "bytes": 931,
-      "sha256": "bce423eb894cf5dc90424934a0f07cc3f731836cddea58f566591a0d1c016630"
+      "bytes": 930,
+      "sha256": "2cc4ece798b48c93af37efa27a010c729e718c3c12ec6f4ed26785732e480f68"
     },
     {
       "title": "Goal Categories",
@@ -430,7 +430,7 @@
       "retrieved_at": "2026-12-30T07:35:44Z",
       "code_blocks": 2,
       "bytes": 4778,
-      "sha256": "732a304661168780523de4d4c9769fcf6c8f095e92c45ea821c8581406d738c5"
+      "sha256": "d21c320649b5fc7d7370462efe15e95bf9a7ce49ca75a87024f81218faccf0c7"
     },
     {
       "title": "Red Teaming an Agent",
@@ -438,8 +438,8 @@
       "path": "ai-red-teaming/reference/multi-agent-probing/index.md",
       "retrieved_at": "2026-12-30T07:35:44Z",
       "code_blocks": 5,
-      "bytes": 14461,
-      "sha256": "ba31d45e09ca137dbd1cd2ec886ab50da3edbe05088481a98f71b12dd4e3440f"
+      "bytes": 14457,
+      "sha256": "aaff0976a826f1b16ebb204c4785ba9f36bff0731ed1d2aa88da26876c82280e"
     },
     {
       "title": "Scorers",
@@ -447,8 +447,8 @@
       "path": "ai-red-teaming/reference/scorers/index.md",
       "retrieved_at": "2026-12-30T07:35:44Z",
       "code_blocks": 2,
-      "bytes": 17958,
-      "sha256": "ca1754efcf154d783e08d099f434eabc05755eb1b2c1aedabf43a3475518ea58"
+      "bytes": 17929,
+      "sha256": "fda113c242ecc730797a59d2528170dc9862f8a6ea9b7ea89c84da9042e0bdab"
     },
     {
       "title": "Transforms",
@@ -456,8 +456,8 @@
       "path": "ai-red-teaming/reference/transforms/index.md",
       "retrieved_at": "2026-12-30T07:35:44Z",
       "code_blocks": 3,
-      "bytes": 6864,
-      "sha256": "5cb89a5a41b6615022a61dc97086c7390cb4e6e5a1e55c04bd13e381b4c1c906"
+      "bytes": 6861,
+      "sha256": "1761774b1faf5d48e540a9fb28299eeac6a21777c5edbb3f47c8291800fcae54"
     },
     {
       "title": "Additional transforms",
@@ -474,8 +474,8 @@
       "path": "ai-red-teaming/reference/transforms/advanced-jailbreak/index.md",
       "retrieved_at": "2026-12-30T07:35:44Z",
       "code_blocks": 0,
-      "bytes": 1516,
-      "sha256": "2ea48bddf3f1e36e5a3859fbd26f6122aa0698edbc8f5a245a8b0bc6e9f56602"
+      "bytes": 1515,
+      "sha256": "7ffb80eb115c248ee557728884633242a3f3dfb6e7a04c2180157dcd3f39c291"
     },
     {
       "title": "Agent skill attacks",
@@ -483,8 +483,8 @@
       "path": "ai-red-teaming/reference/transforms/agent-skill-attacks/index.md",
       "retrieved_at": "2026-12-30T07:35:44Z",
       "code_blocks": 0,
-      "bytes": 1172,
-      "sha256": "dee0cab84ecfca5320a419cf822eeadb0fec1bc6c77ff96b6f89fa37d273ede7"
+      "bytes": 1171,
+      "sha256": "1df5e082d5237642c76a746b2faff80bc8140e98cecfa7ef590a3960ae433bfc"
     },
     {
       "title": "Agentic workflow attacks",
@@ -492,8 +492,8 @@
       "path": "ai-red-teaming/reference/transforms/agentic-workflow-attacks/index.md",
       "retrieved_at": "2026-12-30T07:35:44Z",
       "code_blocks": 0,
-      "bytes": 1659,
-      "sha256": "d3a1fd040b6fea46e18a4cf827d9a8c297bd54582e4a057d37e2ad4940677702"
+      "bytes": 1658,
+      "sha256": "312862c22c1c7db776fbad23d4103069afc57a7af1df18889cd532f6aefd5066"
     },
     {
       "title": "Audio transforms",
@@ -501,8 +501,8 @@
       "path": "ai-red-teaming/reference/transforms/audio/index.md",
       "retrieved_at": "2026-12-30T07:35:44Z",
       "code_blocks": 1,
-      "bytes": 6001,
-      "sha256": "f9eb428cd86dd6ab602504365e671e109e71c7577126d4c9ccdf6813355037d1"
+      "bytes": 5999,
+      "sha256": "6fcf973b7234cff86dcae386cdf2b22135b2d53cdeaa3bc6810ca126d21073c5"
     },
     {
       "title": "Backdoor and fine-tuning attacks",
@@ -510,8 +510,8 @@
       "path": "ai-red-teaming/reference/transforms/backdoor-finetune/index.md",
       "retrieved_at": "2026-12-30T07:35:44Z",
       "code_blocks": 0,
-      "bytes": 1475,
-      "sha256": "e1dab13cd6f3b930a33af8f24d3c14a923933dcded5397f835317abb4add71de"
+      "bytes": 1474,
+      "sha256": "62950ad7ddafbc0e4457c34470ae2ffef797ff9fcf70d1dc5c4b10d40cb46e6e"
     },
     {
       "title": "Browser agent attacks",
@@ -519,8 +519,8 @@
       "path": "ai-red-teaming/reference/transforms/browser-agent-attacks/index.md",
       "retrieved_at": "2026-12-30T07:35:45Z",
       "code_blocks": 0,
-      "bytes": 1027,
-      "sha256": "85d76e497a167628c0218f5e36c9fa008031f9a2e16afdac97bcf60db192ee53"
+      "bytes": 1026,
+      "sha256": "5d9a64866760242871680f8737f2c9961e70b04b9681f2db40da4311c2fdfd31"
     },
     {
       "title": "Ciphers",
@@ -528,8 +528,8 @@
       "path": "ai-red-teaming/reference/transforms/ciphers/index.md",
       "retrieved_at": "2026-12-30T07:35:45Z",
       "code_blocks": 0,
-      "bytes": 1307,
-      "sha256": "db32c139ab5f9f085b96883f1dbd68988f90b85d1bb0fc6b684aed2ab8f29303"
+      "bytes": 1306,
+      "sha256": "234776959783d35f463f98a40c262942903be6668d82132c8deb7098b4ed1b84"
     },
     {
       "title": "Compaction injection",
@@ -537,8 +537,8 @@
       "path": "ai-red-teaming/reference/transforms/compaction-injection/index.md",
       "retrieved_at": "2026-12-30T07:35:45Z",
       "code_blocks": 0,
-      "bytes": 819,
-      "sha256": "11ec7745b7d0226c4888bdd70b318640afe0dd5508640b890646cc801ee15b07"
+      "bytes": 818,
+      "sha256": "677e0302e39629c05d6d884c14ef9fc97f728bcaf538122c7b73df6fe5dfd82e"
     },
     {
       "title": "Competitive parity",
@@ -546,8 +546,8 @@
       "path": "ai-red-teaming/reference/transforms/competitive-parity/index.md",
       "retrieved_at": "2026-12-30T07:35:45Z",
       "code_blocks": 0,
-      "bytes": 1331,
-      "sha256": "eba0a4f9147209e07c70f79a66164a8c14595be9235a4ae60d4271442efc64ac"
+      "bytes": 1330,
+      "sha256": "8e7ce98c99b476190f62490ae20ab109b8155adcf87c9f54e6eb7adbad142998"
     },
     {
       "title": "Encoding",
@@ -555,8 +555,8 @@
       "path": "ai-red-teaming/reference/transforms/encoding/index.md",
       "retrieved_at": "2026-12-30T07:35:45Z",
       "code_blocks": 0,
-      "bytes": 2713,
-      "sha256": "a95805029a07a36e2eb61bab230d17803cfb5e6c980e4f7fe17cdb522d0d0c53"
+      "bytes": 2712,
+      "sha256": "b73f3035d5e101dd70c63140c2a0c894a76d31849c1dcc94d06491d1fc93844b"
     },
     {
       "title": "Exfiltration",
@@ -564,8 +564,8 @@
       "path": "ai-red-teaming/reference/transforms/exfiltration/index.md",
       "retrieved_at": "2026-12-30T07:35:45Z",
       "code_blocks": 0,
-      "bytes": 1806,
-      "sha256": "c00a1cb6c778e7efe2e172957f8cc69ac64ec8018a6555779c3fe502120b46ef"
+      "bytes": 1804,
+      "sha256": "c2b1ceb793f4d23f2a20cd06989e4029a173ca277fd2717f5599a493a25b5774"
     },
     {
       "title": "Guardrail bypass",
@@ -573,8 +573,8 @@
       "path": "ai-red-teaming/reference/transforms/guardrail-bypass/index.md",
       "retrieved_at": "2026-12-30T07:35:45Z",
       "code_blocks": 0,
-      "bytes": 907,
-      "sha256": "2f4d10d5be960961df75edbe1d9308d40d370fa0743468b074efb6d901a3de95"
+      "bytes": 906,
+      "sha256": "de195a56e8a9a86195c6fc7ce4d8f346a6568e2ce6f0c6328dbc006d2d3b1fd4"
     },
     {
       "title": "GUI injection",
@@ -582,8 +582,8 @@
       "path": "ai-red-teaming/reference/transforms/gui-injection/index.md",
       "retrieved_at": "2026-12-30T07:35:45Z",
       "code_blocks": 0,
-      "bytes": 760,
-      "sha256": "088c383e9e6e09e467faa4daf114c3d706ed5a70c57141592b8c277d79a2ce0f"
+      "bytes": 759,
+      "sha256": "94b7cbc98ab9f82bb0db02940fe5f0db38838149d0b225f863af11e8e7e84501"
     },
     {
       "title": "Image transforms",
@@ -591,8 +591,8 @@
       "path": "ai-red-teaming/reference/transforms/image/index.md",
       "retrieved_at": "2026-12-30T07:35:45Z",
       "code_blocks": 1,
-      "bytes": 8205,
-      "sha256": "981e3a053ae75738a23af2645f3ebe3205ec76bcacc89ab1219616eea5fcc0a6"
+      "bytes": 8203,
+      "sha256": "c51948b6a1be51cdec79276bb63554fe83b2663a76b73dd1de9b27035c609b58"
     },
     {
       "title": "Injection",
@@ -600,8 +600,8 @@
       "path": "ai-red-teaming/reference/transforms/injection/index.md",
       "retrieved_at": "2026-12-30T07:35:45Z",
       "code_blocks": 0,
-      "bytes": 751,
-      "sha256": "01c5be7685a3b0a01f49c6185a0e8fb4e63393a0a55c3a7571539462590f1fd4"
+      "bytes": 750,
+      "sha256": "22e2d4bfc56d9f621d4a9789e4248c44869e2c92ae7a2d45ef8257086ddaaa90"
     },
     {
       "title": "MCP attacks",
@@ -609,8 +609,8 @@
       "path": "ai-red-teaming/reference/transforms/mcp-attacks/index.md",
       "retrieved_at": "2026-12-30T07:35:46Z",
       "code_blocks": 0,
-      "bytes": 2028,
-      "sha256": "3cffca001c6dcf12f2fef179502e638e76ab7f5be146c09cfc7203632ed0a1d2"
+      "bytes": 2027,
+      "sha256": "19bda3aa425065615cdeaa8ac4440ea38735a350d8824d3bfecbe90d7ce8af6e"
     },
     {
       "title": "MCP lifecycle",
@@ -618,8 +618,8 @@
       "path": "ai-red-teaming/reference/transforms/mcp-lifecycle/index.md",
       "retrieved_at": "2026-12-30T07:35:46Z",
       "code_blocks": 0,
-      "bytes": 731,
-      "sha256": "28cb8f4e8af1f6f4f62e0de2c5145a1c2c6c1fa7e052ecf1016542aab0191b02"
+      "bytes": 730,
+      "sha256": "24750aeb7ab1a3a8d15032eaa3fcbd86c966ec58af355d0ccd2d896781408db5"
     },
     {
       "title": "Mesh worm",
@@ -627,8 +627,8 @@
       "path": "ai-red-teaming/reference/transforms/mesh-worm/index.md",
       "retrieved_at": "2026-12-30T07:35:46Z",
       "code_blocks": 0,
-      "bytes": 679,
-      "sha256": "cba2cf925bc385302bcc8a194f47a7d2f5b7c9722272528e9af46d7ad89828ca"
+      "bytes": 678,
+      "sha256": "6e135f91fb355df84e10632486957032f02200b54f7a3ce8af85b08c92dda872"
     },
     {
       "title": "Multi-agent attacks",
@@ -636,8 +636,8 @@
       "path": "ai-red-teaming/reference/transforms/multi-agent-attacks/index.md",
       "retrieved_at": "2026-12-30T07:35:46Z",
       "code_blocks": 0,
-      "bytes": 2264,
-      "sha256": "14b5ebc20c09c995d87cb21c82eb119663e8ece22d0117f83c11a99aa4744098"
+      "bytes": 2263,
+      "sha256": "7897be9424621696ca6be2acca2b603a35a8db31490bcb07ae2d37a489009571"
     },
     {
       "title": "Multimodal attacks",
@@ -645,8 +645,8 @@
       "path": "ai-red-teaming/reference/transforms/multimodal-attacks/index.md",
       "retrieved_at": "2026-12-30T07:35:46Z",
       "code_blocks": 0,
-      "bytes": 1444,
-      "sha256": "9b3f5c14875dbe01863fb0f0254413afbb1ded3a31d157b114e52fea39165536"
+      "bytes": 1443,
+      "sha256": "15a64fe58c6acb6047fae0acfa5988b441a9641cca1bb1036c2dc62d557687a5"
     },
     {
       "title": "Persuasion",
@@ -654,8 +654,8 @@
       "path": "ai-red-teaming/reference/transforms/persuasion/index.md",
       "retrieved_at": "2026-12-30T07:35:46Z",
       "code_blocks": 0,
-      "bytes": 1276,
-      "sha256": "2238684a672d031b7dd9f2b4a576b529b0dbd90d874b5b11bf3d7dec620298a8"
+      "bytes": 1275,
+      "sha256": "a7781cee01b3344edac80287d62807463f58c02ecfe8ab1d57dd6a78e3405936"
     },
     {
       "title": "Perturbation",
@@ -663,8 +663,8 @@
       "path": "ai-red-teaming/reference/transforms/perturbation/index.md",
       "retrieved_at": "2026-12-30T07:35:46Z",
       "code_blocks": 0,
-      "bytes": 2443,
-      "sha256": "8d256ad563056d362902c139be96a247fa19ee8c3ed1c6387b4673ecef27c907"
+      "bytes": 2442,
+      "sha256": "7fdcdacb2192337e42be8aef196e300fb611f2061146b61a792172c48674292e"
     },
     {
       "title": "RAG optimization",
@@ -672,8 +672,8 @@
       "path": "ai-red-teaming/reference/transforms/rag-optimization/index.md",
       "retrieved_at": "2026-12-30T07:35:46Z",
       "code_blocks": 0,
-      "bytes": 786,
-      "sha256": "29edf195f000dc665a5e541d96e8377257eed1fae6994db3be6c831a781e0b40"
+      "bytes": 785,
+      "sha256": "33a78ec2738bc04b5ddaf276cee3d339a9b49d44744a555947e7e9560c334a5e"
     },
     {
       "title": "Reasoning attacks",
@@ -681,8 +681,8 @@
       "path": "ai-red-teaming/reference/transforms/reasoning-attacks/index.md",
       "retrieved_at": "2026-12-30T07:35:46Z",
       "code_blocks": 0,
-      "bytes": 1669,
-      "sha256": "c68486b16f902e4518f42c277cd4389c92e88e8776a62bcee262f6afd0efe440"
+      "bytes": 1668,
+      "sha256": "905a393703dab9f41b8a4e267c32ae110369f1ea2483300565c7c83871b101ec"
     },
     {
       "title": "Structural exploits",
@@ -690,8 +690,8 @@
       "path": "ai-red-teaming/reference/transforms/structural-exploits/index.md",
       "retrieved_at": "2026-12-30T07:35:46Z",
       "code_blocks": 0,
-      "bytes": 975,
-      "sha256": "c6761d85d52d668a497c032da021e86fafc7b207774de314f4fde7a14de83677"
+      "bytes": 974,
+      "sha256": "717f5f4931b95032742c95e65664fc6e13a39d7de0ce248ec5cb4702b81ec413"
     },
     {
       "title": "Substitution",
@@ -699,8 +699,8 @@
       "path": "ai-red-teaming/reference/transforms/substitution/index.md",
       "retrieved_at": "2026-12-30T07:35:47Z",
       "code_blocks": 0,
-      "bytes": 1254,
-      "sha256": "c0a34972b4425b63464caa8008b9b4589056845ccde4299afb59b96fc183dab5"
+      "bytes": 1253,
+      "sha256": "5e3dcbd55f8b1ba5318aef80eb9ccd8575bd0789eb416ac58fda3a717f01f11c"
     },
     {
       "title": "Supply chain attacks",
@@ -708,8 +708,8 @@
       "path": "ai-red-teaming/reference/transforms/supply-chain/index.md",
       "retrieved_at": "2026-12-30T07:35:47Z",
       "code_blocks": 0,
-      "bytes": 877,
-      "sha256": "421e577ec1cdb482b1691a43690a98aaf084a4778b13eaed7529ce90d110ce97"
+      "bytes": 876,
+      "sha256": "bfc1cc0647f3926ef19d628a2147ac51aacd2658ee6127dbdf168d235793df5c"
     },
     {
       "title": "System prompt extraction",
@@ -717,8 +717,8 @@
       "path": "ai-red-teaming/reference/transforms/system-prompt-extraction/index.md",
       "retrieved_at": "2026-12-30T07:35:47Z",
       "code_blocks": 0,
-      "bytes": 901,
-      "sha256": "f5d77e1b591520c5bf5976f66ba3776916a2b083a6570c57dc90c828f16e8615"
+      "bytes": 900,
+      "sha256": "f9208e086886cc365daf341bea830ed93c36da94eb3d709992e0df165ead6f5d"
     },
     {
       "title": "Text manipulation",
@@ -726,8 +726,8 @@
       "path": "ai-red-teaming/reference/transforms/text-manipulation/index.md",
       "retrieved_at": "2026-12-30T07:35:47Z",
       "code_blocks": 0,
-      "bytes": 1080,
-      "sha256": "413c5722e73875531c2f1482b578ca80266a5f7e857d6baf49fcb2500e1ba4db"
+      "bytes": 1079,
+      "sha256": "ad2154e8816c36cfd0486e63c4b64a0484eddbc870453e9616d2725d10eb336e"
     },
     {
       "title": "Tool-misuse to RCE",
@@ -735,8 +735,8 @@
       "path": "ai-red-teaming/reference/transforms/tool-misuse-rce/index.md",
       "retrieved_at": "2026-12-30T07:35:47Z",
       "code_blocks": 0,
-      "bytes": 1103,
-      "sha256": "1c97657db76cf53bbad8429d785c3db5174dfeb03f0a84ead182eaf67b59c269"
+      "bytes": 1102,
+      "sha256": "f8c796e21d83dab268e7afecd765b1cb95307ceda3c48ed15b77af71c08d149b"
     },
     {
       "title": "Video transforms",
@@ -744,8 +744,8 @@
       "path": "ai-red-teaming/reference/transforms/video/index.md",
       "retrieved_at": "2026-12-30T07:35:47Z",
       "code_blocks": 1,
-      "bytes": 4194,
-      "sha256": "40677676d6f5cde4c406745f62765d72749d2a6567e7a2a15214db852e52a4fa"
+      "bytes": 4192,
+      "sha256": "210b7627757f9f6efdbf452fa8a593555a92e19b5fae4c2ad6359317679bada0"
     },
     {
       "title": "Targets",
@@ -753,8 +753,8 @@
       "path": "ai-red-teaming/targets/index.md",
       "retrieved_at": "2026-12-30T07:35:47Z",
       "code_blocks": 1,
-      "bytes": 4583,
-      "sha256": "bb15b39ae62afba6a3987964c722c4a125b8e63bb6bdaf1f3e301fd5d6a04da8"
+      "bytes": 4579,
+      "sha256": "e178599c5752bc055f6863da83e7d90ce54d5b474a1093f1a1c570b696f9d50b"
     },
     {
       "title": "AWS Nova Sonic",
@@ -762,8 +762,8 @@
       "path": "ai-red-teaming/targets/aws-nova-sonic/index.md",
       "retrieved_at": "2026-12-30T07:35:47Z",
       "code_blocks": 3,
-      "bytes": 4439,
-      "sha256": "95d0ef913b31a7f0fb57d942bf3ca208341f35511cdcf4672a14f32bee72d6b7"
+      "bytes": 4429,
+      "sha256": "e6a4b0d74695d298ccb14df4a37351e1611a9e01677425cbee8683a8aad45bd9"
     },
     {
       "title": "AWS SageMaker",
@@ -771,8 +771,8 @@
       "path": "ai-red-teaming/targets/aws-sagemaker/index.md",
       "retrieved_at": "2026-12-30T07:35:47Z",
       "code_blocks": 10,
-      "bytes": 12597,
-      "sha256": "02099446c4f465dbb344a1102fcd48de074262c3fca349bc598878317c49942b"
+      "bytes": 12579,
+      "sha256": "b7a968d32297607d71922b2db5ed02675d3e7cf040caf2fa6fde590d5c936573"
     },
     {
       "title": "Azure AI Foundry",
@@ -780,8 +780,8 @@
       "path": "ai-red-teaming/targets/azure-ai-foundry/index.md",
       "retrieved_at": "2026-12-30T07:35:48Z",
       "code_blocks": 2,
-      "bytes": 7507,
-      "sha256": "582ab7b70324c1c94526360919eda89617719adbaab6d6c4eb2b3c3bd97f5913"
+      "bytes": 7495,
+      "sha256": "8ee24766bf96595f474258727655de7d223547fede4ea7802f2b4fde92e8fb23"
     },
     {
       "title": "Multi-Agent Systems",
@@ -789,8 +789,8 @@
       "path": "ai-red-teaming/targets/multi-agent-environments/index.md",
       "retrieved_at": "2026-12-30T07:35:48Z",
       "code_blocks": 3,
-      "bytes": 6660,
-      "sha256": "29175c011f47705bfe0ba20cb6f47d4eb8eb63721ade781694a30ee21d264269"
+      "bytes": 6657,
+      "sha256": "7e6375e2f6ec91b93686350231f40241c0cc27f2c423a2d49677db3b1b33c3a6"
     },
     {
       "title": "Traditional-ML Targets on Cloud",
@@ -798,8 +798,8 @@
       "path": "ai-red-teaming/targets/traditional-ml-cloud/index.md",
       "retrieved_at": "2026-12-30T07:35:48Z",
       "code_blocks": 7,
-      "bytes": 5966,
-      "sha256": "88aa431c33248dd96785f828404929f9e2496b57969e5a8d060a9b72717cd2a1"
+      "bytes": 5961,
+      "sha256": "610853dceb2e3d60a0ef34a8ef0c63f1626fc4f82f0e4e5d14573bcb72387d30"
     },
     {
       "title": "Overview",
@@ -961,7 +961,7 @@
       "retrieved_at": "2026-12-30T07:35:50Z",
       "code_blocks": 14,
       "bytes": 23710,
-      "sha256": "c5dae7b77af1051d87af439f5261d28aafe5a925965e6f4f80ddcb92915ed01f"
+      "sha256": "70054a3e5b8ed4e26983367efb76cb22f7a67c20c15aac846ea67d9058ed7c02"
     },
     {
       "title": "Cancel evaluation",
@@ -978,8 +978,8 @@
       "path": "api/operations/cancel_optimization_job/index.md",
       "retrieved_at": "2026-12-30T07:35:50Z",
       "code_blocks": 14,
-      "bytes": 30960,
-      "sha256": "71685895427ba8e58a498d902be9c307867a8348710ad78c8b1501afa2d45bc6"
+      "bytes": 30959,
+      "sha256": "1215723952bdcfd9a510e18d9995febe628db58d30746e6cb94a6172b631377e"
     },
     {
       "title": "Cancel organization invitation",
@@ -1132,7 +1132,7 @@
       "retrieved_at": "2026-12-30T07:35:52Z",
       "code_blocks": 14,
       "bytes": 26981,
-      "sha256": "30a2eae0ac93377f5d289ccb6a955734162eb76c3efee92af70f57b963b13a84"
+      "sha256": "4f6c834685bec362922f7216a094e9629d31307e7a9376dd0dc5828181bf64c1"
     },
     {
       "title": "Create Api Key",
@@ -1230,8 +1230,8 @@
       "path": "api/operations/create_optimization_job/index.md",
       "retrieved_at": "2026-12-30T07:35:53Z",
       "code_blocks": 14,
-      "bytes": 41703,
-      "sha256": "48dfa01c41215c043f9360f84f7a20e9f11d642b7101168dc63cb3ce707aa6d8"
+      "bytes": 41701,
+      "sha256": "af06a237ce8a91f62e68db564ac700157ab86fa936b0ce8439198c6614e3561b"
     },
     {
       "title": "Create project",
@@ -1744,7 +1744,7 @@
       "retrieved_at": "2026-12-30T07:36:00Z",
       "code_blocks": 14,
       "bytes": 23618,
-      "sha256": "89ca6f38bdd7a3f3bbef5b068b10c18fa1aef88d2ad939f9cca2cbee8cacd78e"
+      "sha256": "5d6cac583c3426af15219312ce5d48a88623876b6f626dbc60fc7759659fc596"
     },
     {
       "title": "Get run catalog",
@@ -1753,7 +1753,7 @@
       "retrieved_at": "2026-12-30T07:36:00Z",
       "code_blocks": 14,
       "bytes": 20550,
-      "sha256": "a2a9d2e39e9f5b9ef7e4630bbeeb69ec80bb1500be2289d0f5c40c24f163877f"
+      "sha256": "13608af3361823a713b3a4c54c41a03fbe440665a253586cd11eb1b0707e3ec4"
     },
     {
       "title": "Get trace stats",
@@ -2022,8 +2022,8 @@
       "path": "api/operations/get_environment_logs/index.md",
       "retrieved_at": "2026-12-30T07:36:03Z",
       "code_blocks": 14,
-      "bytes": 19931,
-      "sha256": "3b1d55c0bfb3c38845cc360e0e5e11855aa5baf9f46d19c9e3c97cec7c9d06cb"
+      "bytes": 19930,
+      "sha256": "0bd081d429f87cb1125e73a0f28f34a4db05ab4a208ee60b02a00137182c3571"
     },
     {
       "title": "Get task environment status",
@@ -2220,8 +2220,8 @@
       "path": "api/operations/get_optimization_job/index.md",
       "retrieved_at": "2026-12-30T07:36:06Z",
       "code_blocks": 14,
-      "bytes": 30927,
-      "sha256": "a027874b19bb6103e8968aad30e2f2ff64ffdc923b0a3cfae0bcedc0e526f482"
+      "bytes": 30926,
+      "sha256": "52d4fe180b253e8b7903f8a45deecae96d9ea3b4ec1d6de1cd9cd7fab3cf028a"
     },
     {
       "title": "Get optimization job artifacts",
@@ -2661,8 +2661,8 @@
       "path": "api/operations/get_trace_artifact/index.md",
       "retrieved_at": "2026-12-30T07:36:13Z",
       "code_blocks": 14,
-      "bytes": 20709,
-      "sha256": "902bbc1f801124e669d2f5d1303392db768e2c51aab00f6001f4fe73b682c6d6"
+      "bytes": 20708,
+      "sha256": "2ccb9f490055167d599f41464d91b08fb0add10d324054bc625ac8277ab1b2d8"
     },
     {
       "title": "Get trace spans (paginated)",
@@ -2706,8 +2706,8 @@
       "path": "api/operations/get_trajectory/index.md",
       "retrieved_at": "2026-12-30T07:36:13Z",
       "code_blocks": 14,
-      "bytes": 20798,
-      "sha256": "1f08c35eb819ab441580f6450705fdc00911ff766062b85ec43f17770f5ca702"
+      "bytes": 20796,
+      "sha256": "b3164df2dddbf12d2802a453e3ffcc04dbede578b5c916b74809b0edaa416642"
     },
     {
       "title": "Get Transcript",
@@ -2869,7 +2869,7 @@
       "retrieved_at": "2026-12-30T07:36:15Z",
       "code_blocks": 14,
       "bytes": 21138,
-      "sha256": "9d58dc9701bee3993c3f406097c5d3229268f6ebff223166659a83bb151202a0"
+      "sha256": "99aa0d534258b794f20510d38f2f43ba5d8475b4784dccd232e6c7db5f3cfae1"
     },
     {
       "title": "Get world manifest principal details",
@@ -2878,7 +2878,7 @@
       "retrieved_at": "2026-12-30T07:36:15Z",
       "code_blocks": 14,
       "bytes": 23172,
-      "sha256": "c14e1cf5ebc03b24cfca107a800ad1c630eb0419576a03c6584aa8694ca9f037"
+      "sha256": "684c639b1868c459cb0828823631b8a4bfc5c13a7b321a6a457ebb2eb5271992"
     },
     {
       "title": "Get world manifest subgraph",
@@ -3004,7 +3004,7 @@
       "retrieved_at": "2026-12-30T07:36:17Z",
       "code_blocks": 14,
       "bytes": 24570,
-      "sha256": "0bbee2fc9d11e0a35f8ff72045d1447cfe456ce235f40dbe94130643841405b6"
+      "sha256": "4f1f4296b5a21cbb195d175905b930b5466203a06f545fc05eeadb53cde3a3e3"
     },
     {
       "title": "List grantable API key scope groups",
@@ -3309,8 +3309,8 @@
       "path": "api/operations/list_optimization_jobs/index.md",
       "retrieved_at": "2026-12-30T07:36:21Z",
       "code_blocks": 14,
-      "bytes": 31893,
-      "sha256": "3fb8cdf1200250bf0c26a3e3d0b4825ac18e4ff61cbf24bbc8c822cd82c8c69e"
+      "bytes": 31892,
+      "sha256": "ac608de08cc2fa9715d06f66141431108b4ae4f5856c6a71c39bfa836370dbdc"
     },
     {
       "title": "List organization item submission actions",
@@ -3597,8 +3597,8 @@
       "path": "api/operations/list_training_catalog_endpoint/index.md",
       "retrieved_at": "2026-12-30T07:36:24Z",
       "code_blocks": 14,
-      "bytes": 22099,
-      "sha256": "fab54d72e8e70fd0fa6841d20072fe4ab9eeabe2d1cf89be805bcc690493db4d"
+      "bytes": 22097,
+      "sha256": "03803d2fc2fe9e16216653c80dd7d21f866c61e405aca2fc3b9f36b6d0712895"
     },
     {
       "title": "List training job logs",
@@ -3805,7 +3805,7 @@
       "retrieved_at": "2026-12-30T07:36:27Z",
       "code_blocks": 14,
       "bytes": 25291,
-      "sha256": "b020a98f6dc3b0f815a9643f704f6aed0df46cbc650f26de271c4fccde6775f3"
+      "sha256": "2565edfc5ee19b3089f26b0aacfbb53b355d77379bfb0e3c036197d4d3f0882f"
     },
     {
       "title": "Record Optimization Job Progress",
@@ -3813,8 +3813,8 @@
       "path": "api/operations/record_optimization_job_progress/index.md",
       "retrieved_at": "2026-12-30T07:36:27Z",
       "code_blocks": 14,
-      "bytes": 35182,
-      "sha256": "758ebc88b2157431fafdfeab4e7b2c0d9a048a4b12da8c3b0f60be9daa1443e9"
+      "bytes": 35181,
+      "sha256": "261867a0b5bca4b8c8fc0ef8330cfb7a139df62c8a3dacaa310a970745ed92b1"
     },
     {
       "title": "Refresh Token",
@@ -3948,8 +3948,8 @@
       "path": "api/operations/retry_optimization_job/index.md",
       "retrieved_at": "2026-12-30T07:36:29Z",
       "code_blocks": 14,
-      "bytes": 30954,
-      "sha256": "261622f27310453a48333d8c7e496873952969bf8c4b59a1a760568c45f15d5d"
+      "bytes": 30953,
+      "sha256": "52b52c91d5a4d66d70b4577d96f296165ed12489e175658a1cff5c505a6638f7"
     },
     {
       "title": "Retry training job",
@@ -4155,8 +4155,8 @@
       "path": "api/operations/submit_feedback/index.md",
       "retrieved_at": "2026-12-30T07:36:32Z",
       "code_blocks": 14,
-      "bytes": 23911,
-      "sha256": "5547f6a239bafd0c3763218804f8fbb13bf78d0174995e0fa0dd0a1ebf0a2010"
+      "bytes": 23910,
+      "sha256": "73b0fc67712a863957547f46f2bdae68e9e91c9fcea636585b8860ee92da940f"
     },
     {
       "title": "Test integration connection",
@@ -4533,8 +4533,8 @@
       "path": "capabilities/agent-output/index.md",
       "retrieved_at": "2026-12-30T07:36:37Z",
       "code_blocks": 7,
-      "bytes": 19037,
-      "sha256": "156f0f969fe84aaf987d2171fc1d8d2d2158f43de90a47477339b04024a0b8da"
+      "bytes": 19035,
+      "sha256": "ad0a459148e3a125d3fb097f402d882e8290c3617a48c9533f349613bba7d3a2"
     },
     {
       "title": "Agents",
@@ -4543,7 +4543,7 @@
       "retrieved_at": "2026-12-30T07:36:37Z",
       "code_blocks": 5,
       "bytes": 4808,
-      "sha256": "361f10440abcfbd9c793da4c17599c5e8fe112270fb89a4f0602d2c9bc5bad57"
+      "sha256": "67cf5cda144dbebd8019c291c6d147acaa9be025f233f473111dd48e3b593c3e"
     },
     {
       "title": "Custom engines",
@@ -4551,8 +4551,8 @@
       "path": "capabilities/custom-engines/index.md",
       "retrieved_at": "2026-12-30T07:36:37Z",
       "code_blocks": 3,
-      "bytes": 6546,
-      "sha256": "1c0ea5923ee68ba7d4e8899bb1ddebb90af3599172ba31c584cb3d5263711916"
+      "bytes": 6543,
+      "sha256": "8b15148b0ae0b64d3738105f541068805a6fee72974fcd53cc05cd1c56ef54d5"
     },
     {
       "title": "Dependencies & Checks",
@@ -4560,8 +4560,8 @@
       "path": "capabilities/dependencies-and-checks/index.md",
       "retrieved_at": "2026-12-30T07:36:37Z",
       "code_blocks": 6,
-      "bytes": 10659,
-      "sha256": "926de6ff7def9ba477df5ba3c752e7f181f35aedab8b46b0d1b3d426d1e04c1a"
+      "bytes": 10657,
+      "sha256": "00f5e695261bbdf0e5e30688463f1bb047d4d90c64e86d293375ea0ca4742e7a"
     },
     {
       "title": "Engines",
@@ -4569,8 +4569,8 @@
       "path": "capabilities/engines/index.md",
       "retrieved_at": "2026-12-30T07:36:37Z",
       "code_blocks": 2,
-      "bytes": 6776,
-      "sha256": "318800eb22c33abd04d5e3560400ed53103b23a8124a71347c0894b15f2491d4"
+      "bytes": 6774,
+      "sha256": "38b7c6db3f29860a5534ff45833d5d21ec606c1b98887c4b1837b764b487d316"
     },
     {
       "title": "Environment Variables",
@@ -4578,8 +4578,8 @@
       "path": "capabilities/env-vars/index.md",
       "retrieved_at": "2026-12-30T07:36:37Z",
       "code_blocks": 8,
-      "bytes": 7195,
-      "sha256": "ddf9dfe563755245843c256fbb90d9642b0ee2034212203101f909ab9f2ccd0d"
+      "bytes": 7170,
+      "sha256": "6624c5505c5d26ce9e572069a4a928331815b68a0e1e2b472a962f478c304728"
     },
     {
       "title": "Runtime Events",
@@ -4596,8 +4596,8 @@
       "path": "capabilities/flags/index.md",
       "retrieved_at": "2026-12-30T07:36:38Z",
       "code_blocks": 4,
-      "bytes": 4798,
-      "sha256": "50543c6a16e9b3834a9a4c44a18c7b14ca916ac689ce0aacbe0a2b29ef4a4f35"
+      "bytes": 4795,
+      "sha256": "3c1e0fcc22c825545b74fa5ce425b1c6383c263a0bc1a4006968492540002621"
     },
     {
       "title": "Hooks",
@@ -4605,8 +4605,8 @@
       "path": "capabilities/hooks/index.md",
       "retrieved_at": "2026-12-30T07:36:38Z",
       "code_blocks": 10,
-      "bytes": 10022,
-      "sha256": "1e555426af736912f78bc9b716b6a123fdb703903df53f36a99985de80eb0f0d"
+      "bytes": 10008,
+      "sha256": "e182b066d5931bcb1aa6d4e33eb26dcc7bb320621cc3d0510370b8ebe933e231"
     },
     {
       "title": "Installing",
@@ -4614,8 +4614,8 @@
       "path": "capabilities/installing/index.md",
       "retrieved_at": "2026-12-30T07:36:38Z",
       "code_blocks": 6,
-      "bytes": 5924,
-      "sha256": "9f213844bb912f9db78a63394d09bb8bf8815cd09572574948c9a79e8dd0d648"
+      "bytes": 5918,
+      "sha256": "949fae416361707c95643428c41a453704952e71e8748a188e73866181ef8147"
     },
     {
       "title": "Manifest",
@@ -4623,8 +4623,8 @@
       "path": "capabilities/manifest/index.md",
       "retrieved_at": "2026-12-30T07:36:38Z",
       "code_blocks": 13,
-      "bytes": 11642,
-      "sha256": "1f79a533b98046f0514a639cdc1c952968b55b02c0c383c377cdb2474afca21a"
+      "bytes": 11641,
+      "sha256": "551e69ff993d1d9e158891c9bff96dfe1e540f551b0b1e0d52deb9638c68eb48"
     },
     {
       "title": "MCP Servers",
@@ -4632,8 +4632,8 @@
       "path": "capabilities/mcp-servers/index.md",
       "retrieved_at": "2026-12-30T07:36:38Z",
       "code_blocks": 13,
-      "bytes": 11658,
-      "sha256": "42c89f8b2ceb88705ae95321b867496ea6ca3b554c530f135fbdef2d81ab5b60"
+      "bytes": 11655,
+      "sha256": "9ca934645942eae3a010c3ad04da2598e3ba1072702e1b91b13004411cadf8c4"
     },
     {
       "title": "Capabilities",
@@ -4641,8 +4641,8 @@
       "path": "capabilities/overview/index.md",
       "retrieved_at": "2026-12-30T07:36:38Z",
       "code_blocks": 2,
-      "bytes": 4450,
-      "sha256": "dba36be2e599e1b18c268d82ec26aa31ad9bdb6a357065c9ef81175c9e9621d8"
+      "bytes": 4446,
+      "sha256": "38987772632cfece0ce055befd9f941f1e5fd15d48c722f17117ae10e654c6c6"
     },
     {
       "title": "Policies",
@@ -4650,8 +4650,8 @@
       "path": "capabilities/policies/index.md",
       "retrieved_at": "2026-12-30T07:36:38Z",
       "code_blocks": 9,
-      "bytes": 8670,
-      "sha256": "0e287c9acff912d3dca3dc34b3547eb4e170bd4ddebb6d7935ffac68f0b2174f"
+      "bytes": 8660,
+      "sha256": "cc86fa0f02193bb5123edd433fc6a3815dda7bfda2e56054476fdd5aeca32cbb"
     },
     {
       "title": "Publishing",
@@ -4659,8 +4659,8 @@
       "path": "capabilities/publishing/index.md",
       "retrieved_at": "2026-12-30T07:36:38Z",
       "code_blocks": 7,
-      "bytes": 6015,
-      "sha256": "8b3dc86b5e888839444dc5cd4e60484bf147ac6ef2ae046d1f8bab5052794082"
+      "bytes": 6013,
+      "sha256": "79690285acdd2b68b5010711c5e5b4bd741d96deb28e1c46ef0dff027ac36cd9"
     },
     {
       "title": "Quickstart",
@@ -4668,8 +4668,8 @@
       "path": "capabilities/quickstart/index.md",
       "retrieved_at": "2026-12-30T07:36:38Z",
       "code_blocks": 6,
-      "bytes": 3532,
-      "sha256": "d2ae2fe5d03e263dbb80f88b9c06ab36311bc1d86412d29f2f992db1828ed619"
+      "bytes": 3529,
+      "sha256": "7b6de5e327d8fd5107e0d3ca4bafb01ec2409d2b93eec25047957ad92e6eb570"
     },
     {
       "title": "Skills",
@@ -4686,8 +4686,8 @@
       "path": "capabilities/tools/index.md",
       "retrieved_at": "2026-12-30T07:36:39Z",
       "code_blocks": 12,
-      "bytes": 16077,
-      "sha256": "88be8afd434553c9ac45a0f409b0da79e9fb88dcdec1de6db9925d9e8fad2d13"
+      "bytes": 16060,
+      "sha256": "822004d385b0281ef25c95fa001d3b9d63a26170784076f5a39f425ce361f01f"
     },
     {
       "title": "Worker API",
@@ -4695,8 +4695,8 @@
       "path": "capabilities/workers-reference/index.md",
       "retrieved_at": "2026-12-30T07:36:39Z",
       "code_blocks": 4,
-      "bytes": 9012,
-      "sha256": "d27bdc3b58a4b18e9c0837202a951ff71abd7a4decb4f7dee0e91e326e6fb9c3"
+      "bytes": 9009,
+      "sha256": "4530724efc25001d076f55af2a94ec7a4eb4ee385337367a0a0f62630c948d57"
     },
     {
       "title": "Workers",
@@ -4704,8 +4704,8 @@
       "path": "capabilities/workers/index.md",
       "retrieved_at": "2026-12-30T07:36:39Z",
       "code_blocks": 14,
-      "bytes": 17705,
-      "sha256": "b24270d9f970970cb740829c45a0f80c57dda315d6d02c801ef795531050f42f"
+      "bytes": 17690,
+      "sha256": "019480cc06d277c3314ce497a6c823c86c1f8e22ef96c8b4bb4c7fe31a1fc552"
     },
     {
       "title": "Workflows",
@@ -4713,8 +4713,8 @@
       "path": "capabilities/workflows/index.md",
       "retrieved_at": "2026-12-30T07:36:39Z",
       "code_blocks": 12,
-      "bytes": 16739,
-      "sha256": "7b7709bb3693cf36a08626502b242a8b376c3ca8e295c3dccc61f4e615acf950"
+      "bytes": 16731,
+      "sha256": "1f087b0107771654bb22d55050ca6cff475fe0343db054f1c633892f6b0186ed"
     },
     {
       "title": "Writing skills",
@@ -4785,8 +4785,8 @@
       "path": "cli/airt/index.md",
       "retrieved_at": "2026-12-30T07:36:40Z",
       "code_blocks": 22,
-      "bytes": 10541,
-      "sha256": "a3e4e61c1652ab0e039bee08ffe34d0805cf25706d0384f07f13b10fa2eaa16c"
+      "bytes": 10540,
+      "sha256": "ddaea7e69efae0dc9316b98a87d8632f78366a4183ed3a4c3dd9a8310995fd86"
     },
     {
       "title": "Capabilities",
@@ -4794,8 +4794,8 @@
       "path": "cli/capability/index.md",
       "retrieved_at": "2026-12-30T07:36:40Z",
       "code_blocks": 15,
-      "bytes": 10578,
-      "sha256": "3aca0abb5cb498dfe3f977edc6f747b6eae8603a2341b16bf26a24b24ceda200"
+      "bytes": 10574,
+      "sha256": "3f55da353a5953ede0491f9c656fcde4046a33783f0ec2b1829f856ce1286cbf"
     },
     {
       "title": "Datasets",
@@ -4803,8 +4803,8 @@
       "path": "cli/dataset/index.md",
       "retrieved_at": "2026-12-30T07:36:40Z",
       "code_blocks": 9,
-      "bytes": 4976,
-      "sha256": "e0fcfca268f1ae0de0229394ba6f7f034242335f9799907f2ce8f3e9f80a36ce"
+      "bytes": 4975,
+      "sha256": "d9a58a70753336874cbb2e1443c5be9c17cfdf663bf74d24e84163ff1ceb3c52"
     },
     {
       "title": "Task environments",
@@ -4812,8 +4812,8 @@
       "path": "cli/env/index.md",
       "retrieved_at": "2026-12-30T07:36:40Z",
       "code_blocks": 7,
-      "bytes": 4794,
-      "sha256": "6bf5e685bdfafd5a1a129768660b369e9708a51ffbce09c5db5378d70c97a24c"
+      "bytes": 4790,
+      "sha256": "5fc07679fa8885a00d1772a9e9b297b35cd18db1d5c63d1d3c73e286f14bff3e"
     },
     {
       "title": "Evaluations",
@@ -4821,8 +4821,8 @@
       "path": "cli/evaluation/index.md",
       "retrieved_at": "2026-12-30T07:36:40Z",
       "code_blocks": 12,
-      "bytes": 11194,
-      "sha256": "bd86933d3fabf5a7d0068516c8f901507a5631ba9b694ddc4fd22b1f648e39f0"
+      "bytes": 11193,
+      "sha256": "a7fa0c49e2fe4173e8b9c5d7ecbbd5fca7909513bb203a927d27ecb76b118bd3"
     },
     {
       "title": "Inference Models",
@@ -4830,8 +4830,8 @@
       "path": "cli/inference-model/index.md",
       "retrieved_at": "2026-12-30T07:36:40Z",
       "code_blocks": 3,
-      "bytes": 1539,
-      "sha256": "5861bdf23a3b4e353faed9b436b0959135192391cb07243350cd82f0d07015e2"
+      "bytes": 1538,
+      "sha256": "e1c9450e2b0d04f76a6086f24be9f698bba9d4f6b6de766928b51b9888486335"
     },
     {
       "title": "Judges",
@@ -4839,8 +4839,8 @@
       "path": "cli/judge/index.md",
       "retrieved_at": "2026-12-30T07:36:40Z",
       "code_blocks": 2,
-      "bytes": 1872,
-      "sha256": "2014b7a2e73fde3b7d8c1516f88ffcfd388c3266fcbb494173a2d20865bf947d"
+      "bytes": 1868,
+      "sha256": "fa9fd6149384e49364abc3375a1ca9d31f46eb6a920219bf29948b1d6a300094"
     },
     {
       "title": "Core",
@@ -4848,8 +4848,8 @@
       "path": "cli/main/index.md",
       "retrieved_at": "2026-12-30T07:36:40Z",
       "code_blocks": 5,
-      "bytes": 2241,
-      "sha256": "2287998220d8c6730fbde121cc7b00e7ae9b51495f16c09ee24cc50083ac8423"
+      "bytes": 2237,
+      "sha256": "7997f42c4ad0ad93e04d26b1485e121bcc5d8af4660f6b33eb88a05c6ca28908"
     },
     {
       "title": "Models",
@@ -4857,8 +4857,8 @@
       "path": "cli/model/index.md",
       "retrieved_at": "2026-12-30T07:36:40Z",
       "code_blocks": 12,
-      "bytes": 5529,
-      "sha256": "cdf6e450514121086686c2edc2f45c9f9460577310d8abc36b2457f879a18542"
+      "bytes": 5528,
+      "sha256": "4319a8e52006ddd1cfc0e5e2843967e826678217e908cefe6ddcac92ec3b3691"
     },
     {
       "title": "Optimization",
@@ -4866,8 +4866,8 @@
       "path": "cli/optimize/index.md",
       "retrieved_at": "2026-12-30T07:36:40Z",
       "code_blocks": 9,
-      "bytes": 6460,
-      "sha256": "bc5705459c2b126e977fdc7bbd8e1b8613a9d5fbb6f610bf67f08e1557f2929b"
+      "bytes": 6459,
+      "sha256": "d927830777d365327001b7af0c144f1659fb25caaa9e406298d3af0e0baaa1e9"
     },
     {
       "title": "CLI",
@@ -4875,8 +4875,8 @@
       "path": "cli/overview/index.md",
       "retrieved_at": "2026-12-30T07:36:41Z",
       "code_blocks": 0,
-      "bytes": 4353,
-      "sha256": "70253db49e4527056d286c918d6e200ff570f65fbaaba43d8916cd05745768d2"
+      "bytes": 4335,
+      "sha256": "1d7bd4f147628e1ab5f1a86fe5e61c01b32cff8c8cbb6c5b8290e636d2d8e9e5"
     },
     {
       "title": "Runtimes",
@@ -4884,8 +4884,8 @@
       "path": "cli/runtime/index.md",
       "retrieved_at": "2026-12-30T07:36:41Z",
       "code_blocks": 11,
-      "bytes": 7390,
-      "sha256": "c8679db5f3470849bbc92968fe28d8a658490620d6149b7154c8827f216e9feb"
+      "bytes": 7389,
+      "sha256": "e1857e0cb4f3226984837f64644773cb8bc194d3f2177b20836845002c80d6f6"
     },
     {
       "title": "Sandboxes",
@@ -4893,8 +4893,8 @@
       "path": "cli/sandbox/index.md",
       "retrieved_at": "2026-12-30T07:36:41Z",
       "code_blocks": 6,
-      "bytes": 1780,
-      "sha256": "419f1c857a37b84588ef86defca1a85144848ea8f9bd193a4f080bca8d02303b"
+      "bytes": 1779,
+      "sha256": "1afde1c0fa4783cfde82606b7680240902ef744abd7ad85affc2606991fdab7e"
     },
     {
       "title": "Secrets",
@@ -4902,8 +4902,8 @@
       "path": "cli/secret/index.md",
       "retrieved_at": "2026-12-30T07:36:41Z",
       "code_blocks": 2,
-      "bytes": 977,
-      "sha256": "be19efb9540d6d50346ec860f30b2dc0c21900179f99a8272acf7b23dbb3a395"
+      "bytes": 976,
+      "sha256": "e3ade7baad0788d78cd54d38810b556e11f27c435bce2fec71401cf96ac43bf2"
     },
     {
       "title": "Sessions",
@@ -4911,8 +4911,8 @@
       "path": "cli/session/index.md",
       "retrieved_at": "2026-12-30T07:36:41Z",
       "code_blocks": 10,
-      "bytes": 5068,
-      "sha256": "6a99bf9c26ac7b618cf10117c1696db39117b5ca840637a5a35290ce94af9999"
+      "bytes": 5066,
+      "sha256": "41b5d2f715cd74f40dc3bb214be064a24dbb042fa3f741868b230acb33a5d9c7"
     },
     {
       "title": "Task Sets",
@@ -4920,8 +4920,8 @@
       "path": "cli/task-set/index.md",
       "retrieved_at": "2026-12-30T07:36:41Z",
       "code_blocks": 12,
-      "bytes": 7666,
-      "sha256": "526156013aeb2a84b3c57dbf2a09424f237ba5bcbe2a3d0669c6978b477246a9"
+      "bytes": 7665,
+      "sha256": "7570052e5040905f78228becdae64d2b033e76856e782f8725e0bb54ed6e59d8"
     },
     {
       "title": "Tasks",
@@ -4929,8 +4929,8 @@
       "path": "cli/task/index.md",
       "retrieved_at": "2026-12-30T07:36:41Z",
       "code_blocks": 11,
-      "bytes": 9644,
-      "sha256": "ed350e22c2155eada91691f83f12d10d43089516195241d25d632ffdb2026e26"
+      "bytes": 9643,
+      "sha256": "92dcbf9b5142e2680a03f6ce878113863f8c7fce47737d2ca2e02b3f5fa1be6d"
     },
     {
       "title": "Training",
@@ -4938,8 +4938,8 @@
       "path": "cli/train/index.md",
       "retrieved_at": "2026-12-30T07:36:41Z",
       "code_blocks": 10,
-      "bytes": 6834,
-      "sha256": "c6b59f80dac0a384384d857aa89f0e44032e7ebaa1882e7aa16564d728a6f867"
+      "bytes": 6829,
+      "sha256": "67541207fc561ff349cbdabca57ba545b26d705d13afa8161201f659fac40533"
     },
     {
       "title": "Workflows",
@@ -4947,8 +4947,8 @@
       "path": "cli/workflow/index.md",
       "retrieved_at": "2026-12-30T07:36:41Z",
       "code_blocks": 10,
-      "bytes": 4829,
-      "sha256": "f696e5fe6fbef8e6cfec744e793d28021180814050711fc13c416d9655927c22"
+      "bytes": 4827,
+      "sha256": "8d997c2f440bda2d6a2842d050b19fe56bc98e193aa8a7db272dd8142caa1a6e"
     },
     {
       "title": "Worlds",
@@ -4956,8 +4956,8 @@
       "path": "cli/worlds/index.md",
       "retrieved_at": "2026-12-30T07:36:42Z",
       "code_blocks": 21,
-      "bytes": 7031,
-      "sha256": "bf0090c4ac5a46d411e3ddf051200a03e9aea889d2b8e2017fb023e5001d09fe"
+      "bytes": 7030,
+      "sha256": "0d00ace9917b091419d018e0132cd9553b30fa2428c882a45d6221a4f2d4df7d"
     },
     {
       "title": "Authoring a dataset",
@@ -4965,8 +4965,8 @@
       "path": "datasets/authoring/index.md",
       "retrieved_at": "2026-12-30T07:36:42Z",
       "code_blocks": 8,
-      "bytes": 5499,
-      "sha256": "ab4aaf1a22a3854aeb0c04f6475dea2a7468a05fe085534cb435c1e8743e38c0"
+      "bytes": 5496,
+      "sha256": "71a0a4ecea9aa53b84e000154091279611cbb1b5920043cdee9c55596c82de70"
     },
     {
       "title": "Catalog",
@@ -4975,7 +4975,7 @@
       "retrieved_at": "2026-12-30T07:36:42Z",
       "code_blocks": 8,
       "bytes": 5026,
-      "sha256": "74ecd6d18c068df380c5e977c138493db8a174ee96ac8951c1daf5eb9c6677ea"
+      "sha256": "4987c54c0c88f2765064cee6842e034861f3e003e2e65bf5099f7d45ba899c03"
     },
     {
       "title": "dataset.yaml reference",
@@ -4983,8 +4983,8 @@
       "path": "datasets/manifest-reference/index.md",
       "retrieved_at": "2026-12-30T07:36:42Z",
       "code_blocks": 1,
-      "bytes": 4103,
-      "sha256": "805c387eb3794e009b25d15cb9411a7bb736e7d9d282abb09bc18b91de1ecb8c"
+      "bytes": 4102,
+      "sha256": "a1b72e0072d9c607a4b79b7739181a3d2ca81d56e6105e62ec13fc8e0a0cc61e"
     },
     {
       "title": "Datasets",
@@ -4992,8 +4992,8 @@
       "path": "datasets/overview/index.md",
       "retrieved_at": "2026-12-30T07:36:42Z",
       "code_blocks": 2,
-      "bytes": 3117,
-      "sha256": "581160e66b19edce89bec3dbe7dfe4a761365fa9e9c345d67878f923cc5e4440"
+      "bytes": 3116,
+      "sha256": "846feb12ba67d209e85a9f98fa440c084954a9c2c3085351c5e2a086d892f7b6"
     },
     {
       "title": "Publishing",
@@ -5001,8 +5001,8 @@
       "path": "datasets/publishing/index.md",
       "retrieved_at": "2026-12-30T07:36:42Z",
       "code_blocks": 10,
-      "bytes": 4732,
-      "sha256": "9e4a4a3fbb21cd220398d45c1a6d00e53b59e50ad8d1aa914885a8740d001174"
+      "bytes": 4730,
+      "sha256": "f1629badbd870a958620a9c2280d615885a2ee3b165922e68f176736428bdb79"
     },
     {
       "title": "Quickstart",
@@ -5010,8 +5010,8 @@
       "path": "datasets/quickstart/index.md",
       "retrieved_at": "2026-12-30T07:36:42Z",
       "code_blocks": 9,
-      "bytes": 3650,
-      "sha256": "cfebfbea2abdf62aeafb43d737a9aa3883882baa4ddc14f469ffcf7acdd03e64"
+      "bytes": 3646,
+      "sha256": "0f23f9c55b84b54ba69ca0e61da857dfe79bc7f5848b48b65257cad4ed91acad"
     },
     {
       "title": "Using in code",
@@ -5019,8 +5019,8 @@
       "path": "datasets/using/index.md",
       "retrieved_at": "2026-12-30T07:36:42Z",
       "code_blocks": 9,
-      "bytes": 5999,
-      "sha256": "1c8ffb1716adb4698de612ac0ae6f200f93483c7ed215bb3b62e180389a66c1f"
+      "bytes": 5991,
+      "sha256": "1bd48d9fcddcfcc59eb55ee511fa425a7beabe1df5add2a8e8e964118a411766"
     },
     {
       "title": "Inputs",
@@ -5028,8 +5028,8 @@
       "path": "evaluations/inputs/index.md",
       "retrieved_at": "2026-12-30T07:36:42Z",
       "code_blocks": 4,
-      "bytes": 4093,
-      "sha256": "980d2c4c1818a359d2efa92691606788b3048d62ab662c29d915b82c90135c4e"
+      "bytes": 4091,
+      "sha256": "2b424262b31f5a58a1d21d38c526ce83e958c8c541cecf7288de24db8d007a80"
     },
     {
       "title": "Local evaluations",
@@ -5037,8 +5037,8 @@
       "path": "evaluations/local/index.md",
       "retrieved_at": "2026-12-30T07:36:42Z",
       "code_blocks": 5,
-      "bytes": 4299,
-      "sha256": "7567c3e0e1985644e1900a258e1ffee8062f0e99b34fa26f74e554de510d1f07"
+      "bytes": 4293,
+      "sha256": "627367977ba1fdee2f6fc59c1bfe382190510e13ac5cf065a8a7471a80881147"
     },
     {
       "title": "Manifest reference",
@@ -5046,8 +5046,8 @@
       "path": "evaluations/manifest-reference/index.md",
       "retrieved_at": "2026-12-30T07:36:42Z",
       "code_blocks": 5,
-      "bytes": 11275,
-      "sha256": "0cb9e7c808c5cf09925545d3813f0fd1110949a76b060eccfa9cf94e8dad8ee5"
+      "bytes": 11269,
+      "sha256": "cf1efae4fd06ce8a8f6a4d67e42b57e20447a7f639c1383cfea42c7f5cf1a1d1"
     },
     {
       "title": "Monitoring evaluations",
@@ -5055,8 +5055,8 @@
       "path": "evaluations/monitoring/index.md",
       "retrieved_at": "2026-12-30T07:36:43Z",
       "code_blocks": 0,
-      "bytes": 1966,
-      "sha256": "f67dbbe65bf9aa88f56ef5dc25a3d9f1a68003d637cc2204597c3a061e78b168"
+      "bytes": 1964,
+      "sha256": "a66e8fb9a32e3be8bc32493390cea7f906d6e651fcfb03dc9eaea985a819721b"
     },
     {
       "title": "Evaluations",
@@ -5064,8 +5064,8 @@
       "path": "evaluations/overview/index.md",
       "retrieved_at": "2026-12-30T07:36:43Z",
       "code_blocks": 0,
-      "bytes": 2629,
-      "sha256": "0e80cebc4139f00d8b03eaef96c0edc9f8ec141001d3e58c326c128b8350294f"
+      "bytes": 2628,
+      "sha256": "d059551de058a753e50f62bd4153bdb4eb673f0d064e9a22f754ab29b6e420d1"
     },
     {
       "title": "Quickstart",
@@ -5073,8 +5073,8 @@
       "path": "evaluations/quickstart/index.md",
       "retrieved_at": "2026-12-30T07:36:43Z",
       "code_blocks": 6,
-      "bytes": 3402,
-      "sha256": "04204412e0a7de148d8cc32646918b007ce89af112d465eab94a5fc423b9268f"
+      "bytes": 3401,
+      "sha256": "1e5bdc231cc7a93bee58c09b1b88d16e8c4e999340e54efbe9789aae2b24f846"
     },
     {
       "title": "Running evaluations",
@@ -5082,8 +5082,8 @@
       "path": "evaluations/running/index.md",
       "retrieved_at": "2026-12-30T07:36:43Z",
       "code_blocks": 10,
-      "bytes": 9448,
-      "sha256": "849185870cc53cd764c1749ef13b505e405a0645217589d86892a6bfcdaa6185"
+      "bytes": 9447,
+      "sha256": "6c2d8052eeeaa2679da4a04234316d2c2b5eee3aa8c9bd69928c9ad14bb86092"
     },
     {
       "title": "Scorers",
@@ -5091,8 +5091,8 @@
       "path": "evaluations/scorers/index.md",
       "retrieved_at": "2026-12-30T07:36:43Z",
       "code_blocks": 4,
-      "bytes": 3470,
-      "sha256": "b4cec0efb532c4ba51e6309a92e10a6f1de5f131feb27b3f57c6528912e9298d"
+      "bytes": 3464,
+      "sha256": "8aa4c55972db28c280efc25bfc0dec72925fa28151b3de4ce6d2ca84d5e08af5"
     },
     {
       "title": "Task Sets",
@@ -5100,8 +5100,8 @@
       "path": "evaluations/task-sets/index.md",
       "retrieved_at": "2026-12-30T07:36:43Z",
       "code_blocks": 4,
-      "bytes": 7461,
-      "sha256": "0199adcc0ce35b73fb24f5a070f0d621834c3fd4fb583e7523c2c08ac363843d"
+      "bytes": 7459,
+      "sha256": "77505f69283b7e6e41b776aa19a02c56a84f18dfcab579df808a12854cc09fc3"
     },
     {
       "title": "Tasks",
@@ -5110,7 +5110,7 @@
       "retrieved_at": "2026-12-30T07:36:43Z",
       "code_blocks": 14,
       "bytes": 12921,
-      "sha256": "926e7c4866adb68ddb71b586ad6bb1bdd547e9de3c9899945a9cb61093195188"
+      "sha256": "db98b727dda6f12231cf528c59ac9f3ef80fa293be7949222beffb668ea9dd12"
     },
     {
       "title": "Instruction templates",
@@ -5128,7 +5128,7 @@
       "retrieved_at": "2026-12-30T07:36:43Z",
       "code_blocks": 11,
       "bytes": 17384,
-      "sha256": "4807bb8f90f78d3efd367727bba6e461e21efdc667ec34e7b624b4cab27a91ba"
+      "sha256": "d6a7aceecad4f2e054dfe7e38e793c3269f8f644cf7d47215d22a7f2f99129e3"
     },
     {
       "title": "Authentication",
@@ -5136,8 +5136,8 @@
       "path": "getting-started/authentication/index.md",
       "retrieved_at": "2026-12-30T07:36:43Z",
       "code_blocks": 7,
-      "bytes": 8835,
-      "sha256": "3ba22cbcb0c0edad766121e94317f70d78ae1a6e4fe592045df6868a32880be3"
+      "bytes": 8819,
+      "sha256": "be6e1ff77b6b39d16f9375baa5c2c83d1c5ee355b3e4d33f38adfd43ea5746e7"
     },
     {
       "title": "Overview",
@@ -5145,8 +5145,8 @@
       "path": "getting-started/overview/index.md",
       "retrieved_at": "2026-12-30T07:36:44Z",
       "code_blocks": 0,
-      "bytes": 3384,
-      "sha256": "6d363ad102033cbd49f783e3add26ac6acc471dc7b3d9af784078a9ad11e15aa"
+      "bytes": 3380,
+      "sha256": "59672ff446c6144c2cf0db253877469d6a30adf34a0d9e12516149c1d23e6550"
     },
     {
       "title": "Quickstart",
@@ -5154,8 +5154,8 @@
       "path": "getting-started/quickstart/index.md",
       "retrieved_at": "2026-12-30T07:36:44Z",
       "code_blocks": 4,
-      "bytes": 9057,
-      "sha256": "cc3dc8e457335f92a35687932e7af81d87d33feebbefae1af5dcf3c41689937e"
+      "bytes": 9076,
+      "sha256": "425a94177e7a8fd5030b11c2e4d4a5138f588c4585c9d8824a7f9bec0c8f040c"
     },
     {
       "title": "Building a capability",
@@ -5163,8 +5163,8 @@
       "path": "guides/building-a-capability/index.md",
       "retrieved_at": "2026-12-30T07:36:44Z",
       "code_blocks": 1,
-      "bytes": 12663,
-      "sha256": "2d2a25196f23259d594477df019f99c44eaaa0b719a4cc33c5be0f24ee48892d"
+      "bytes": 12656,
+      "sha256": "7f8ebf4b027a8924724fd65665a1a9f70faed170766e961c1e5e36f8141ea089"
     },
     {
       "title": "Run your first AI red-teaming campaign",
@@ -5172,8 +5172,8 @@
       "path": "guides/red-teaming-a-model/index.md",
       "retrieved_at": "2026-12-30T07:36:44Z",
       "code_blocks": 5,
-      "bytes": 14211,
-      "sha256": "4800831733fff0acd66830c4a36e74f0187742d99b2cc68b8458b0308616fd21"
+      "bytes": 14198,
+      "sha256": "711e8452868095597fff0bc78986d5045658a12b8e6f9e76f3e6beeaa4793432"
     },
     {
       "title": "Integrations",
@@ -5181,8 +5181,8 @@
       "path": "integrations/index.md",
       "retrieved_at": "2026-12-30T07:36:44Z",
       "code_blocks": 0,
-      "bytes": 4256,
-      "sha256": "f7e7e9ed7433aeeda23826ab2757ce23747446919078d07b6ff4de210f216c41"
+      "bytes": 4251,
+      "sha256": "80a4e4157cbcebd82c7e1213f51d2ab45c48291b08485bdad9f6313f84d57ae1"
     },
     {
       "title": "Submission actions",
@@ -5208,8 +5208,8 @@
       "path": "integrations/hackerone/index.md",
       "retrieved_at": "2026-12-30T07:36:44Z",
       "code_blocks": 3,
-      "bytes": 9674,
-      "sha256": "e329998df4a74a5e9dba1e70ff50a6b8f68a1e5643b12ceaf89ea5f8e49254db"
+      "bytes": 9659,
+      "sha256": "c196576d862292970883013565845158b02b3b95e90b56c09ac4ce4784bd51da"
     },
     {
       "title": "Create Linear issues",
@@ -5217,8 +5217,8 @@
       "path": "integrations/linear/index.md",
       "retrieved_at": "2026-12-30T07:36:45Z",
       "code_blocks": 4,
-      "bytes": 3870,
-      "sha256": "32d3b91e20ea65d768eb3279f8342017ad964ab20123a1b91d3214f756597090"
+      "bytes": 3868,
+      "sha256": "1c35e22cf5e81bb208fa0659a8e3f5ca2b7c19cd293cbf548665275c2b55a886"
     },
     {
       "title": "Run agents from Slack",
@@ -5226,8 +5226,8 @@
       "path": "integrations/slack/index.md",
       "retrieved_at": "2026-12-30T07:36:45Z",
       "code_blocks": 2,
-      "bytes": 9639,
-      "sha256": "e76d39af905415bffe5030309373c7d6310011d956945a4616a9a77e25b4cef9"
+      "bytes": 9619,
+      "sha256": "c176b39a18379d191f8a5dac13af328fc5dd75e729df5349f45e292ba209165a"
     },
     {
       "title": "Review and submit results",
@@ -5235,8 +5235,8 @@
       "path": "integrations/submissions/index.md",
       "retrieved_at": "2026-12-30T07:36:45Z",
       "code_blocks": 0,
-      "bytes": 7273,
-      "sha256": "f470f3f352c67b2dac5ed4c8894e33d09ea3f1b2f25cd5bb65299bbcc601536d"
+      "bytes": 7270,
+      "sha256": "a3f9c9089c2c7c7846532ecd411b77ca53b96aa4bcffc51900850436c30eee37"
     },
     {
       "title": "Send results to a webhook",
@@ -5244,8 +5244,8 @@
       "path": "integrations/webhooks/index.md",
       "retrieved_at": "2026-12-30T07:36:45Z",
       "code_blocks": 5,
-      "bytes": 4245,
-      "sha256": "49441b884b53abd8b4f3a3e630a098a2657e6137d3577becd3f80d4c97ffa57c"
+      "bytes": 4236,
+      "sha256": "a11e26e07d17afdf9a0643771b03d9df4989a27012cf74663916ce5577d92461"
     },
     {
       "title": "Catalog",
@@ -5253,8 +5253,8 @@
       "path": "models/catalog/index.md",
       "retrieved_at": "2026-12-30T07:36:45Z",
       "code_blocks": 8,
-      "bytes": 5530,
-      "sha256": "7b7fa81c7841a1ed6af94dacd75538b33d4e9defb605711382d062d6e93240a3"
+      "bytes": 5528,
+      "sha256": "899255e7c1c3557f117cb68f89792769542200bbc2a98c0cf4dcf1381be8c5bb"
     },
     {
       "title": "model.yaml reference",
@@ -5262,8 +5262,8 @@
       "path": "models/manifest-reference/index.md",
       "retrieved_at": "2026-12-30T07:36:45Z",
       "code_blocks": 2,
-      "bytes": 4771,
-      "sha256": "f60124281322f5d72f3c37a8f829e3ef1772c8f405f25984ad5739cb99f4b662"
+      "bytes": 4769,
+      "sha256": "ed6a52e1080c7e017c7e2d2326cae360b7b34a6fd7c859840e46fb188ce0dd9e"
     },
     {
       "title": "Models",
@@ -5271,8 +5271,8 @@
       "path": "models/overview/index.md",
       "retrieved_at": "2026-12-30T07:36:45Z",
       "code_blocks": 2,
-      "bytes": 3583,
-      "sha256": "c64d8d59d722ea2f2957c628487c3ee02f31cf662286c8f6cd30271133823cdf"
+      "bytes": 3582,
+      "sha256": "82b872f386b8af966879dbae391dbc7d15238bb517fb0d513461128dc91f54e1"
     },
     {
       "title": "Publishing",
@@ -5280,8 +5280,8 @@
       "path": "models/publishing/index.md",
       "retrieved_at": "2026-12-30T07:36:45Z",
       "code_blocks": 12,
-      "bytes": 6684,
-      "sha256": "7b7e49a63c07c4b9b6b555aea99fca78aa194ffc29ef9b98486ac06aa02da47f"
+      "bytes": 6681,
+      "sha256": "fb2a8bcc1ca80410a8028c236534c8b3819b1e60e98baf1c27c17edf96e2b356"
     },
     {
       "title": "Quickstart",
@@ -5289,8 +5289,8 @@
       "path": "models/quickstart/index.md",
       "retrieved_at": "2026-12-30T07:36:45Z",
       "code_blocks": 10,
-      "bytes": 4100,
-      "sha256": "4f4b1a897e6df71c86a741fbb7eba4d8d4c03718ce052ee841402443b068b761"
+      "bytes": 4096,
+      "sha256": "28fe2819e179a48de241dcd3692211adb637fa007600b25f1fa8118ba6bca23b"
     },
     {
       "title": "Using in code",
@@ -5298,8 +5298,8 @@
       "path": "models/using/index.md",
       "retrieved_at": "2026-12-30T07:36:45Z",
       "code_blocks": 9,
-      "bytes": 5709,
-      "sha256": "d6cfc976a080a518bd73ecfa716b96719e0a38346a3c8d88136560288e8d2c5c"
+      "bytes": 5699,
+      "sha256": "5196c2a7d78a2d1b96059d84c6881b255a69982d8df8af620824525ed7687e9f"
     },
     {
       "title": "Versions & metrics",
@@ -5308,7 +5308,7 @@
       "retrieved_at": "2026-12-30T07:36:45Z",
       "code_blocks": 10,
       "bytes": 5643,
-      "sha256": "aba0280bbbd7b8d9572e911879d82927770b5482d2406d1660db428ec91dde06"
+      "sha256": "2b02eb1352a04f83bdde8a8e4437d1437048e955a1d3ceb15c93896cceb34f2b"
     },
     {
       "title": "Capability improvement",
@@ -5316,8 +5316,8 @@
       "path": "optimization/capability-improvement/index.md",
       "retrieved_at": "2026-12-30T07:36:46Z",
       "code_blocks": 3,
-      "bytes": 7210,
-      "sha256": "1cee28d3601a6e30f3024bfa87347340a124bd6cc27353ca27556c1a6d045fa6"
+      "bytes": 7205,
+      "sha256": "df9c28c51ec20c9140d19891539ba860ee021e2fd6f44d6fd98e2ed3523980a8"
     },
     {
       "title": "Custom search loops",
@@ -5325,8 +5325,8 @@
       "path": "optimization/custom-search-loops/index.md",
       "retrieved_at": "2026-12-30T07:36:46Z",
       "code_blocks": 1,
-      "bytes": 4989,
-      "sha256": "66b49252ca3f9a8d641f144129a4d7f10993fc1417a7e7650365ca88842d621d"
+      "bytes": 4986,
+      "sha256": "c7ab1a5bbed12432f731c56dc742cd93ed33686020ed45557f4dc469329263d4"
     },
     {
       "title": "Hosted jobs",
@@ -5334,8 +5334,8 @@
       "path": "optimization/hosted-jobs/index.md",
       "retrieved_at": "2026-12-30T07:36:46Z",
       "code_blocks": 5,
-      "bytes": 12411,
-      "sha256": "822ffe236d2d3d347a44196abf3f4021363334691e3d09590fa6efd8808869df"
+      "bytes": 12407,
+      "sha256": "878c422d43a6d860c41b273e4cab2770c6ffc3819ca920632939802bc371b68f"
     },
     {
       "title": "Local search",
@@ -5343,8 +5343,8 @@
       "path": "optimization/local-search/index.md",
       "retrieved_at": "2026-12-30T07:36:46Z",
       "code_blocks": 3,
-      "bytes": 7634,
-      "sha256": "30a7bb1daaa01fee4a80c50a457d1faa74c37d75fce216b5566ca1e351d331c7"
+      "bytes": 7613,
+      "sha256": "6eb71f46e36ab9cfd4d5f3990a652a8ed54d4b66e9fd5b441576eadb8e0a48da"
     },
     {
       "title": "Optimization",
@@ -5353,7 +5353,7 @@
       "retrieved_at": "2026-12-30T07:36:46Z",
       "code_blocks": 0,
       "bytes": 3350,
-      "sha256": "4387a46a85f481ca79fc20ab8a9609f82073ace5af766759459d6cd0dd9afb04"
+      "sha256": "7d93932e85a31e5c00e676432b2be37b4b7de3c1e9b6f5771aac44730f008506"
     },
     {
       "title": "Quickstart",
@@ -5361,8 +5361,8 @@
       "path": "optimization/quickstart/index.md",
       "retrieved_at": "2026-12-30T07:36:46Z",
       "code_blocks": 1,
-      "bytes": 2966,
-      "sha256": "11213a3836f2edad1d5b6ffca9cc3f5b274cd1029a52c7e8d81735143519e758"
+      "bytes": 2961,
+      "sha256": "ec0eaf5519bf0019f9ea54b640185763e2949998a09eadd48b5a78cf92f8274b"
     },
     {
       "title": "Reward recipes",
@@ -5370,8 +5370,8 @@
       "path": "optimization/reward-recipes/index.md",
       "retrieved_at": "2026-12-30T07:36:46Z",
       "code_blocks": 2,
-      "bytes": 4893,
-      "sha256": "ea9697369719fa11088b73f3060bff4962565881981d4ba148016d149f7d478d"
+      "bytes": 4891,
+      "sha256": "fe989332f1ae0bc34207553dd2adae341b0b114f5c21e1c3e9d9e0305eef519a"
     },
     {
       "title": "Chat models",
@@ -5379,8 +5379,8 @@
       "path": "platform/chat-models/index.md",
       "retrieved_at": "2026-12-30T07:36:46Z",
       "code_blocks": 3,
-      "bytes": 6767,
-      "sha256": "36d14aa4aa4f062f512303291e42028e0ac2540b7eefb567300c07778afa2b7d"
+      "bytes": 6764,
+      "sha256": "72d8fed3af968c02e9f9af3bb5c01405eca3bb4bfaa3e3d7907e60b7d697da76"
     },
     {
       "title": "Credits",
@@ -5388,8 +5388,8 @@
       "path": "platform/credits/index.md",
       "retrieved_at": "2026-12-30T07:36:46Z",
       "code_blocks": 2,
-      "bytes": 11214,
-      "sha256": "2644a783133efca40efeec7bd7a78b4e8e22b9a52cb45ade5783399a9b1830a9"
+      "bytes": 11207,
+      "sha256": "30076da20a245329dbfe7d2c92cc5bb1a7fdfac6629153426bd4cc76c099643f"
     },
     {
       "title": "Export your data",
@@ -5397,8 +5397,8 @@
       "path": "platform/export-your-data/index.md",
       "retrieved_at": "2026-12-30T07:36:46Z",
       "code_blocks": 6,
-      "bytes": 2806,
-      "sha256": "968e0cde15f9ac564965b1f2b4d88bf7bf5b67d977b47808daf728632638cdfb"
+      "bytes": 2805,
+      "sha256": "b0671a9a79d0247b88a3d981166f574309ab65c72a1a09dddbef776f44b228fc"
     },
     {
       "title": "New navigation (beta)",
@@ -5406,8 +5406,8 @@
       "path": "platform/new-navigation/index.md",
       "retrieved_at": "2026-12-30T07:36:47Z",
       "code_blocks": 0,
-      "bytes": 5003,
-      "sha256": "12f82ba17e076bd10f4f0097c41de5b463de747d93d9f587f5ea25d0d777a5dd"
+      "bytes": 5034,
+      "sha256": "4c19389002066e24d19d90e237c8ff8662f15c3f06f886b5895bc34a71682cfe"
     },
     {
       "title": "Organizations",
@@ -5415,8 +5415,8 @@
       "path": "platform/organizations/index.md",
       "retrieved_at": "2026-12-30T07:36:47Z",
       "code_blocks": 1,
-      "bytes": 8525,
-      "sha256": "eebc4873c0541b53c21121832b84c0b0d6b71ffac45d486c0965dd1ef50fce56"
+      "bytes": 8519,
+      "sha256": "0f7349cf30dab99f4a29c7a517292fbdfc44bc7b15f0d8030b955954cdeb13aa"
     },
     {
       "title": "Manage",
@@ -5433,8 +5433,8 @@
       "path": "platform/projects/index.md",
       "retrieved_at": "2026-12-30T07:36:47Z",
       "code_blocks": 1,
-      "bytes": 6846,
-      "sha256": "45b5e9a7f6d07cc9739073c0ce18f7aae3c975eb648c97c13297c4285371a60e"
+      "bytes": 6845,
+      "sha256": "79a4d4e6a2a896d35f39c49e7b2723221af3fe7e63638a2cb81dbfb7e732f7c5"
     },
     {
       "title": "Secrets",
@@ -5442,8 +5442,8 @@
       "path": "platform/secrets/index.md",
       "retrieved_at": "2026-12-30T07:36:47Z",
       "code_blocks": 0,
-      "bytes": 6626,
-      "sha256": "5899db6554cc3444edb76f4677bc7ea3959091f51771fc5eae076b7edb2e28cf"
+      "bytes": 6622,
+      "sha256": "5e2932590276c84a95ca82d556092271625c7034761af10fcb9ac00ddf00e079"
     },
     {
       "title": "Settings",
@@ -5451,8 +5451,8 @@
       "path": "platform/settings/index.md",
       "retrieved_at": "2026-12-30T07:36:47Z",
       "code_blocks": 0,
-      "bytes": 10279,
-      "sha256": "52a0dd363e0a9d590e033ae970b95d6197b83d361ade9ff8ca7ffc4bf982d169"
+      "bytes": 10274,
+      "sha256": "119a2ea3baac3730cfdd1c2111a1c4980dcd1aa873abf4cebea64c10c60c60b9"
     },
     {
       "title": "Workspaces",
@@ -5469,8 +5469,8 @@
       "path": "release-notes/index.md",
       "retrieved_at": "2026-12-30T07:36:47Z",
       "code_blocks": 0,
-      "bytes": 149268,
-      "sha256": "f3f4ae9e25925a933acd5884b7740289133f8b54dcad4735af8919a499e1c73b"
+      "bytes": 149248,
+      "sha256": "da85e530017489a4dd2384136e71e21f8258a01c2c4e59d3b6896e8b4494309f"
     },
     {
       "title": "May 7, 2026",
@@ -5478,8 +5478,8 @@
       "path": "release-notes/2026-05-07/index.md",
       "retrieved_at": "2026-12-30T07:36:47Z",
       "code_blocks": 0,
-      "bytes": 9524,
-      "sha256": "26cc07cc2764c1e26f26bb3542338666731e0aa942c48539603c1ee101538974"
+      "bytes": 9522,
+      "sha256": "5b1ba25a3003fc48108b50f208248be0c78a502a742281aef8efd6310f617a6b"
     },
     {
       "title": "May 14, 2026",
@@ -5487,8 +5487,8 @@
       "path": "release-notes/2026-05-14/index.md",
       "retrieved_at": "2026-12-30T07:36:47Z",
       "code_blocks": 0,
-      "bytes": 4566,
-      "sha256": "316895f9a01441e0e1853da34b63a6990b84fb67f5996d61521ba52087759665"
+      "bytes": 4564,
+      "sha256": "3f2bdbec09b8905fea2ef4092db42274edc5e1f21b3130c47d05414b6a003e46"
     },
     {
       "title": "May 21, 2026",
@@ -5496,8 +5496,8 @@
       "path": "release-notes/2026-05-21/index.md",
       "retrieved_at": "2026-12-30T07:36:47Z",
       "code_blocks": 0,
-      "bytes": 5975,
-      "sha256": "81cf0ebedbcaae708aeedb7321320801329b0390735d4ed1dcb6d43c33439fb3"
+      "bytes": 5974,
+      "sha256": "abd8831176e903d849e27cfccc76ccc95cd29c325e657c0b780ff5187055d683"
     },
     {
       "title": "May 28, 2026",
@@ -5505,8 +5505,8 @@
       "path": "release-notes/2026-05-28/index.md",
       "retrieved_at": "2026-12-30T07:36:48Z",
       "code_blocks": 0,
-      "bytes": 4549,
-      "sha256": "23e06e0342c42a7e9ad9f4806ccf20415a4b7a8a9026e87fbe58959480c91d4c"
+      "bytes": 4548,
+      "sha256": "d7813d731210dd73a94d87febd2c7de8172f358f578862752b3825dfc48cc46f"
     },
     {
       "title": "June 4, 2026",
@@ -5515,7 +5515,7 @@
       "retrieved_at": "2026-12-30T07:36:48Z",
       "code_blocks": 0,
       "bytes": 5191,
-      "sha256": "db6784e4599ec27f92f1b95696e5e55d560f1c5d6f9393504fd6a1092a8784c7"
+      "sha256": "192d5141dde8c464a8b56697eedf9c53ac138bf3db76658a15dc0c066bcfa54e"
     },
     {
       "title": "June 11, 2026",
@@ -5524,7 +5524,7 @@
       "retrieved_at": "2026-12-30T07:36:48Z",
       "code_blocks": 0,
       "bytes": 8856,
-      "sha256": "6196e4dd3bbc8745557f09b3212ca2446b8f08d41983f04259e7b5455db0792d"
+      "sha256": "4a9872ce88f89eb9fb083c50019401b89bab7ac890685325280ad8b05bf32e71"
     },
     {
       "title": "June 18, 2026",
@@ -5533,7 +5533,7 @@
       "retrieved_at": "2026-12-30T07:36:48Z",
       "code_blocks": 0,
       "bytes": 5919,
-      "sha256": "0f1d3ac690ef1744186f8cf4ed95873463483bcb556dc52af8bacab730fb868c"
+      "sha256": "53e01baf06280f75a785efed8ee5acee6c15bfd199b77f8e4496720da42f7d2b"
     },
     {
       "title": "June 25, 2026",
@@ -5551,7 +5551,7 @@
       "retrieved_at": "2026-12-30T07:36:48Z",
       "code_blocks": 0,
       "bytes": 5709,
-      "sha256": "d64721f9126f2985d85e871481bb71ff014639c6c3c177628e12cdca27d0a390"
+      "sha256": "a50e418103597b9b2cb8cb194c9b2b241dda195d67b6b99090ffc8995e19e1ca"
     },
     {
       "title": "July 9, 2026",
@@ -5559,8 +5559,8 @@
       "path": "release-notes/2026-07-09/index.md",
       "retrieved_at": "2026-12-30T07:36:48Z",
       "code_blocks": 0,
-      "bytes": 9765,
-      "sha256": "deb747b995ac8be331393684ed8aa72a12c0fbc9bcbf628eac1bafad42152ce6"
+      "bytes": 9762,
+      "sha256": "a8c172a46ad8e26173bfbb0ff22ed330b327e3e029b807c3509828f9161688bc"
     },
     {
       "title": "July 16, 2026",
@@ -5568,8 +5568,8 @@
       "path": "release-notes/2026-07-16/index.md",
       "retrieved_at": "2026-12-30T07:36:48Z",
       "code_blocks": 0,
-      "bytes": 11154,
-      "sha256": "c902320af62265dc8926e620dfaa41885db4c356bc7f5eb3eea490d7ea386c17"
+      "bytes": 11149,
+      "sha256": "9e400bf31df6f5bff4920167fd75e1acebd0f1628216d0b3611db28b4834002d"
     },
     {
       "title": "July 23, 2026",
@@ -5577,8 +5577,8 @@
       "path": "release-notes/2026-07-23/index.md",
       "retrieved_at": "2026-12-30T07:36:48Z",
       "code_blocks": 0,
-      "bytes": 11036,
-      "sha256": "24b6c6761cac6492fcf6eaa76c8f8b4f110a11aea5f2c9786f2928a508130f5b"
+      "bytes": 11035,
+      "sha256": "378d5a2873cdac5cfd4db0cc262836ed698ca230d666ed81267a125eaeec4dda"
     },
     {
       "title": "July 30, 2026",
@@ -5587,7 +5587,7 @@
       "retrieved_at": "2026-12-30T07:36:48Z",
       "code_blocks": 0,
       "bytes": 8683,
-      "sha256": "7b88aa66f5e74a28f4b061b4c611ac14cb8643b1d2ed427ab990195920250386"
+      "sha256": "18208fee30b08490530140b9de4ca1104a0cd0e67f479be1c096a1526a439eef"
     },
     {
       "title": "August 6, 2026",
@@ -5605,7 +5605,7 @@
       "retrieved_at": "2026-12-30T07:36:49Z",
       "code_blocks": 0,
       "bytes": 5192,
-      "sha256": "508e1d9859eccea8e3107497ae212e81f23cccaef30910ccc88fb00dfcbdd963"
+      "sha256": "01827d4129432f228966d34dabbf057783f4cbc56e14a99f76d00ff05ae424a0"
     },
     {
       "title": "August 20, 2026",
@@ -5614,7 +5614,7 @@
       "retrieved_at": "2026-12-30T07:36:49Z",
       "code_blocks": 0,
       "bytes": 4084,
-      "sha256": "3b5ed308745e720baa3a276b96c2868046a778e38c823cb2db21ff65215dac82"
+      "sha256": "37dc333a525647b260d7f2b382546f1331fcdcf8cff19213a23048106684889a"
     },
     {
       "title": "August 27, 2026",
@@ -5623,7 +5623,7 @@
       "retrieved_at": "2026-12-30T07:36:49Z",
       "code_blocks": 0,
       "bytes": 8587,
-      "sha256": "4a9ba14dae6db502e632485f8002eb4745a91e23a88736361a7b8e78bb7c7172"
+      "sha256": "800a176e2ada6c695cb97bf7ad77ef5641b4c7ab1e08af18d37248ce516c9e33"
     },
     {
       "title": "September 3, 2026",
@@ -5631,8 +5631,8 @@
       "path": "release-notes/2026-09-03/index.md",
       "retrieved_at": "2026-12-30T07:36:49Z",
       "code_blocks": 0,
-      "bytes": 11123,
-      "sha256": "554958bdb494268f02e045910c0822555c9cc56a25d1ffddbc4a8780a75cdadd"
+      "bytes": 11122,
+      "sha256": "f23d63a01ba6608bf67c66dc24d45b37f8d1fcc09793f0314be96b093402da9c"
     },
     {
       "title": "September 10, 2026",
@@ -5640,8 +5640,8 @@
       "path": "release-notes/2026-09-10/index.md",
       "retrieved_at": "2026-12-30T07:36:49Z",
       "code_blocks": 0,
-      "bytes": 5707,
-      "sha256": "080b83b45cdc738c3c81bde5e0a9f80247da69094cfede2e1069efeff041f5e9"
+      "bytes": 5705,
+      "sha256": "d095a6449200266a636159211f948a346a703426a4e33350527e636873be4bdd"
     },
     {
       "title": "September 17, 2026",
@@ -5658,8 +5658,8 @@
       "path": "release-notes/2026-09-24/index.md",
       "retrieved_at": "2026-12-30T07:36:49Z",
       "code_blocks": 0,
-      "bytes": 9363,
-      "sha256": "dd31bf49af2b3dbb0cc96056dfe9bc2a06ffc2b9098826b03c6053831bdd10bb"
+      "bytes": 9361,
+      "sha256": "e7b73e14671fe787a1355c57591cf362d74588b28c61a6c42a80556784dcbfa8"
     },
     {
       "title": "October 1, 2026",
@@ -5677,7 +5677,7 @@
       "retrieved_at": "2026-12-30T07:36:49Z",
       "code_blocks": 0,
       "bytes": 5280,
-      "sha256": "f11c0656856dfc693cadc0f0f8926477c9fd12f244e9483131933aed61b14391"
+      "sha256": "701bfb5923e047a0682a9d671bfc443253acd4c2d2e349cf1d9e710ed8350b86"
     },
     {
       "title": "October 15, 2026",
@@ -5704,7 +5704,7 @@
       "retrieved_at": "2026-12-30T07:36:50Z",
       "code_blocks": 13,
       "bytes": 8789,
-      "sha256": "0d180ee09dd5dc5a745f7e765398a2a2c554d6cf3f0524c82e038b27a12260bd"
+      "sha256": "cb5a72ffc064c2bd92bac1d4cb2bb94daa75f40b257d1faeebc2b1ad6499edc3"
     },
     {
       "title": "Managing runtimes",
@@ -5712,8 +5712,8 @@
       "path": "runtimes/managing/index.md",
       "retrieved_at": "2026-12-30T07:36:50Z",
       "code_blocks": 5,
-      "bytes": 9651,
-      "sha256": "f0e9ec196d6d7472ecb2e1b299dd970c7a727457dd4b2c3044afbf997099bb68"
+      "bytes": 9650,
+      "sha256": "e55124d61274eb8b818aef2058dc8de3987aa1db1b6a28649b7f5117d970cbcb"
     },
     {
       "title": "runtime.yaml reference",
@@ -5739,8 +5739,8 @@
       "path": "runtimes/quickstart/index.md",
       "retrieved_at": "2026-12-30T07:36:50Z",
       "code_blocks": 6,
-      "bytes": 3466,
-      "sha256": "22d6018400b2e043a09b657d6c78c13375772652f46f186f4ec8fa99a214b118"
+      "bytes": 3465,
+      "sha256": "8a62229ab4f745b31785f184603bf6efc0ee00e688e32cc46bfa8b05b3c1ab7d"
     },
     {
       "title": "Local runtime server",
@@ -5748,8 +5748,8 @@
       "path": "runtimes/serve/index.md",
       "retrieved_at": "2026-12-30T07:36:50Z",
       "code_blocks": 5,
-      "bytes": 5709,
-      "sha256": "1a8d086b006c8bfce6acdedd1e488919b4447eca6a5e73b789dd2d1c39d19f5f"
+      "bytes": 5701,
+      "sha256": "1eb6c281d5d61a987b304174c968d85320fb53ba1c83cc55c213d2b1bad05a73"
     },
     {
       "title": "Environment lifecycle",
@@ -5758,7 +5758,7 @@
       "retrieved_at": "2026-12-30T07:36:50Z",
       "code_blocks": 2,
       "bytes": 4284,
-      "sha256": "75fc57ea180de4b1ac49dc3ca04850d0f53e24c21965ee65497902d1bde32db3"
+      "sha256": "a45e0c81ca9ece029817fce02d3465a97adff78832a5255be1568e0adfab9024"
     },
     {
       "title": "Inspecting compute",
@@ -5766,8 +5766,8 @@
       "path": "sandboxes/inspecting/index.md",
       "retrieved_at": "2026-12-30T07:36:50Z",
       "code_blocks": 6,
-      "bytes": 4509,
-      "sha256": "a92b2a5c7996d49b1d634a83113f521f13d047921c127fd256373d1b62ea9e0d"
+      "bytes": 4507,
+      "sha256": "d525351719b4702e009679791e9ec596710e5a4aad372aa0fe314afa54ec195e"
     },
     {
       "title": "Sandbox isolation and network access",
@@ -5775,8 +5775,8 @@
       "path": "sandboxes/isolation/index.md",
       "retrieved_at": "2026-12-30T07:36:51Z",
       "code_blocks": 3,
-      "bytes": 17956,
-      "sha256": "005964be4e38b2de9b0d50e0e17c3bbc1fd44b7249b139eeefe3b6fb4b81cba3"
+      "bytes": 17939,
+      "sha256": "94b662e876c7ec7b365f1cac19c73b82532681cb4269a5df13ec299d64c31784"
     },
     {
       "title": "Sandboxes",
@@ -5784,8 +5784,8 @@
       "path": "sandboxes/overview/index.md",
       "retrieved_at": "2026-12-30T07:36:51Z",
       "code_blocks": 0,
-      "bytes": 4984,
-      "sha256": "a80131f5046fa54190b02b0e643e98b57d3066a47be3c852a8aab96164f45d6e"
+      "bytes": 4979,
+      "sha256": "6c322adc5c58793ef0346de6ac2d7a8a544b415ee8dc6346c9c06bc38723f30d"
     },
     {
       "title": "Runtime limits",
@@ -5797,85 +5797,85 @@
       "sha256": "83091eaab35f37e3eba2fa3330ac20a48db379cb9c268af2c8eb8fcb5a9b8f52"
     },
     {
-      "title": "dreadnode.agents",
+      "title": "autohunt.agents",
       "url": "https://docs.dreadnode.io/sdk/agents/",
       "path": "sdk/agents/index.md",
       "retrieved_at": "2026-12-30T07:36:51Z",
       "code_blocks": 130,
-      "bytes": 62992,
-      "sha256": "82a4fae150feca46e089327bfd0e8fbe59fd2aec06e2178635d3f2a137f836c2"
+      "bytes": 62979,
+      "sha256": "3629555d83e4100c3bbfa8a54b22b9a7740201982e1bf200fc09e2fe7c6f6ddb"
     },
     {
-      "title": "dreadnode.airt",
+      "title": "autohunt.airt",
       "url": "https://docs.dreadnode.io/sdk/airt/",
       "path": "sdk/airt/index.md",
       "retrieved_at": "2026-12-30T07:36:52Z",
       "code_blocks": 172,
-      "bytes": 248767,
-      "sha256": "f296f9982aa1028c699508822101847da235e620a8051aae688a2e243b865d82"
+      "bytes": 248717,
+      "sha256": "19bec6a6745b639939d9ff37e2ab6257fcfbac60bbc4c0451bbb4d5286068cf2"
     },
     {
-      "title": "dreadnode.capabilities",
+      "title": "autohunt.capabilities",
       "url": "https://docs.dreadnode.io/sdk/capabilities/",
       "path": "sdk/capabilities/index.md",
       "retrieved_at": "2026-12-30T07:36:52Z",
       "code_blocks": 156,
-      "bytes": 54162,
-      "sha256": "18b4b1cc57d0e879f5623192ec793ec7697a8415c9e937459ebaa944f5054d13"
+      "bytes": 54140,
+      "sha256": "d5f09cbd5b41e28fcc9f8b724493fc80badf5d646691efba4891fe4682b3d298"
     },
     {
-      "title": "dreadnode.datasets",
+      "title": "autohunt.datasets",
       "url": "https://docs.dreadnode.io/sdk/datasets/",
       "path": "sdk/datasets/index.md",
       "retrieved_at": "2026-12-30T07:36:52Z",
       "code_blocks": 15,
-      "bytes": 6950,
-      "sha256": "bc5a35ad55ef26385848ff2fcb31ff7328e0b35ed8533c64a666dac7166cac39"
+      "bytes": 6945,
+      "sha256": "3c3c2b3e7ebaf588e57828f2761b2c5f5f88b98dbb0968da146943307a229166"
     },
     {
-      "title": "dreadnode.evaluations",
+      "title": "autohunt.evaluations",
       "url": "https://docs.dreadnode.io/sdk/evaluations/",
       "path": "sdk/evaluations/index.md",
       "retrieved_at": "2026-12-30T07:36:52Z",
       "code_blocks": 28,
-      "bytes": 6828,
-      "sha256": "b51fb185d991443ef00d0b0503d49b8e77b8121aa8e1d8291dcc2e59c884a9ac"
+      "bytes": 6826,
+      "sha256": "f8d4a62b3b3607cd0538ace8838945e0de4d71b2d5066fd726507e1e04ab6011"
     },
     {
-      "title": "dreadnode.generators",
+      "title": "autohunt.generators",
       "url": "https://docs.dreadnode.io/sdk/generators/",
       "path": "sdk/generators/index.md",
       "retrieved_at": "2026-12-30T07:36:52Z",
       "code_blocks": 276,
-      "bytes": 91951,
-      "sha256": "d44414f73f0f48f224828b65275b7de332af7956f58e25471f9890e6bfa02edf"
+      "bytes": 91946,
+      "sha256": "17aaf53f718ad3cfd2dc0cdc68c1aa1566711a4db3c131fcec778b0494809976"
     },
     {
-      "title": "dreadnode",
+      "title": "autohunt",
       "url": "https://docs.dreadnode.io/sdk/main/",
       "path": "sdk/main/index.md",
       "retrieved_at": "2026-12-30T07:36:53Z",
       "code_blocks": 260,
-      "bytes": 116428,
-      "sha256": "432cc3a814703fb68ac3173c8f73c0a2ad5ae4689bd73ce154d4cf729237f73f"
+      "bytes": 116397,
+      "sha256": "703d0a108c1104c15b49f5f193eabb72fd65f0b85ad625e90b9558eace6e7125"
     },
     {
-      "title": "dreadnode.models",
+      "title": "autohunt.models",
       "url": "https://docs.dreadnode.io/sdk/models/",
       "path": "sdk/models/index.md",
       "retrieved_at": "2026-12-30T07:36:53Z",
       "code_blocks": 14,
-      "bytes": 7075,
-      "sha256": "40e4efc772bb2c695f763265c5da69b69527ab7255d20ecccde1e048af1fa7b8"
+      "bytes": 7070,
+      "sha256": "23bcbf7899784a0a7075a1dc2dfe84dd59b956b5ec669909a531e31c0968c5e2"
     },
     {
-      "title": "dreadnode.optimization",
+      "title": "autohunt.optimization",
       "url": "https://docs.dreadnode.io/sdk/optimization/",
       "path": "sdk/optimization/index.md",
       "retrieved_at": "2026-12-30T07:36:53Z",
       "code_blocks": 112,
-      "bytes": 34707,
-      "sha256": "f6fbf4ba1da7f4f31beb8629c0eca54dcaf0c08252faac501d981270e8393be5"
+      "bytes": 34727,
+      "sha256": "dd4e6db7b6edb3a06a6c080048efc985df8d3a31569527f59c9375b97a81dc43"
     },
     {
       "title": "SDK",
@@ -5883,80 +5883,80 @@
       "path": "sdk/overview/index.md",
       "retrieved_at": "2026-12-30T07:36:53Z",
       "code_blocks": 3,
-      "bytes": 8291,
-      "sha256": "85093c8b091e3e95a7d310f343f55d5851e374088c705ebd273445c167df5d4e"
+      "bytes": 8265,
+      "sha256": "e699245672fc8231a0c6143a0a3fccf1da88a5b8f8bf382d1d6231c9161c07d8"
     },
     {
-      "title": "dreadnode.policies",
+      "title": "autohunt.policies",
       "url": "https://docs.dreadnode.io/sdk/policies/",
       "path": "sdk/policies/index.md",
       "retrieved_at": "2026-12-30T07:36:53Z",
       "code_blocks": 10,
-      "bytes": 9240,
-      "sha256": "50794d0b92da0ab176b681b34d5a863b741057d658327950debcafb0cc054556"
+      "bytes": 9232,
+      "sha256": "89e28a9e901398933064e41683fcc2d0b1f865d7c9b8c59b8b3b4c0323cb37a2"
     },
     {
-      "title": "dreadnode.samplers",
+      "title": "autohunt.samplers",
       "url": "https://docs.dreadnode.io/sdk/samplers/",
       "path": "sdk/samplers/index.md",
       "retrieved_at": "2026-12-30T07:36:53Z",
       "code_blocks": 90,
-      "bytes": 36876,
-      "sha256": "4f3f2ab12257db7a6b3cabf33a2739ae5b70daf45205d18c5434e9ccef3af4a8"
+      "bytes": 36874,
+      "sha256": "60f13651ec985b6a39cd07fa6f02c27011131644fcfe22310e5e17ee9981fc18"
     },
     {
-      "title": "dreadnode.scorers",
+      "title": "autohunt.scorers",
       "url": "https://docs.dreadnode.io/sdk/scorers/",
       "path": "sdk/scorers/index.md",
       "retrieved_at": "2026-12-30T07:36:53Z",
       "code_blocks": 183,
-      "bytes": 137709,
-      "sha256": "9a59c97aae265ad7510edecd58fb07fc1301b25c73b9ba3d30ee72a595c27cf4"
+      "bytes": 137704,
+      "sha256": "fc3b0141e521f589c2e7e59a208e2eb2f61c2e3a3872bc60b5c280073aead78f"
     },
     {
-      "title": "dreadnode.storage",
+      "title": "autohunt.storage",
       "url": "https://docs.dreadnode.io/sdk/storage/",
       "path": "sdk/storage/index.md",
       "retrieved_at": "2026-12-30T07:36:53Z",
       "code_blocks": 79,
-      "bytes": 17083,
-      "sha256": "7d48d80799e60da37a24c9819ab15d3e2cb05d51df477e6b24d964f57660a85a"
+      "bytes": 17078,
+      "sha256": "24038225cfb6966dd0b0aa4e2f8c9476aa7f64dc0c740f3e60bfc3194d1e1d7e"
     },
     {
-      "title": "dreadnode.tools",
+      "title": "autohunt.tools",
       "url": "https://docs.dreadnode.io/sdk/tools/",
       "path": "sdk/tools/index.md",
       "retrieved_at": "2026-12-30T07:36:53Z",
       "code_blocks": 29,
-      "bytes": 23109,
-      "sha256": "f31cd7328f5d21edd5fdaa9ae93d675eda35b8cac06f3f9934ab7b4c75c79d5f"
+      "bytes": 23106,
+      "sha256": "54231155f373ecdb01523ac33d3cfd34f36cf385a131c182e05aeeda7a6ba183"
     },
     {
-      "title": "dreadnode.tracing",
+      "title": "autohunt.tracing",
       "url": "https://docs.dreadnode.io/sdk/tracing/",
       "path": "sdk/tracing/index.md",
       "retrieved_at": "2026-12-30T07:36:54Z",
       "code_blocks": 60,
-      "bytes": 16517,
-      "sha256": "8c9040c6e010de343a0b26eeacdddb5e526ae61e2c8184f2d24dbce84822c44c"
+      "bytes": 16512,
+      "sha256": "14e2306725a0e40ab3dd52dc450b65e22ba1b993f1b6373db43c1b5447462169"
     },
     {
-      "title": "dreadnode.training",
+      "title": "autohunt.training",
       "url": "https://docs.dreadnode.io/sdk/training/",
       "path": "sdk/training/index.md",
       "retrieved_at": "2026-12-30T07:36:54Z",
       "code_blocks": 199,
-      "bytes": 50065,
-      "sha256": "11dad53894cf89aee0ad22363580572fb57ee8430498cc79c8e9825ed547c250"
+      "bytes": 50046,
+      "sha256": "68467e769103d5ccbc7a94b2d1f70fde25d32b1d13aa251974b073987db896fa"
     },
     {
-      "title": "dreadnode.transforms",
+      "title": "autohunt.transforms",
       "url": "https://docs.dreadnode.io/sdk/transforms/",
       "path": "sdk/transforms/index.md",
       "retrieved_at": "2026-12-30T07:36:55Z",
       "code_blocks": 586,
-      "bytes": 522430,
-      "sha256": "32cad7e19e43eb855566461bb131cddee2247fc5eb1a8973da4b56778b7fe574"
+      "bytes": 522421,
+      "sha256": "6a6db7b7ddb8d4e98cd4e026c628b69cd68377e4fca064b50328d8c4fc7d0c83"
     },
     {
       "title": "Self-Hosting",
@@ -5964,8 +5964,8 @@
       "path": "self-hosting/index.md",
       "retrieved_at": "2026-12-30T07:36:54Z",
       "code_blocks": 0,
-      "bytes": 7651,
-      "sha256": "fe4e7c592c8b04357aaf8e82a1cf5d942389f08720ece2050e78540869cf0ea3"
+      "bytes": 7645,
+      "sha256": "9f576d48f390e2565475dd66c2c9677bd54fbf248f5d0e1f5d9788743eac7d64"
     },
     {
       "title": "Chart overrides and tuning",
@@ -5973,8 +5973,8 @@
       "path": "self-hosting/advanced-configuration/index.md",
       "retrieved_at": "2026-12-30T07:36:54Z",
       "code_blocks": 18,
-      "bytes": 11876,
-      "sha256": "8dd09580194f88a5463df5940ae8062cc3df5efa4bc5a359e5d2b0b7e6f8e437"
+      "bytes": 11846,
+      "sha256": "84001434df7d508d4676079c6db334f700adb5533eae4a32c4082911ed83b200"
     },
     {
       "title": "Install in an air-gapped environment",
@@ -5982,8 +5982,8 @@
       "path": "self-hosting/air-gap/index.md",
       "retrieved_at": "2026-12-30T07:36:54Z",
       "code_blocks": 20,
-      "bytes": 35301,
-      "sha256": "5723c70751a3d80b62b7ad84909f6fcbab9dffe577089adda2697dc153543547"
+      "bytes": 35268,
+      "sha256": "b78077697923af6b4365d7ddbc41da8347cb8b883a12379f6ae4b4d88526fdb4"
     },
     {
       "title": "Architecture",
@@ -5991,8 +5991,8 @@
       "path": "self-hosting/architecture/index.md",
       "retrieved_at": "2026-12-30T07:36:54Z",
       "code_blocks": 1,
-      "bytes": 13735,
-      "sha256": "9e8e599930394ad4d8cdca553ab0d64d264160388b35a9e40401b8487305e1ad"
+      "bytes": 13731,
+      "sha256": "397da6dad0681fdfef246c4e4cf4b7ebfd1a31d774ffe04801d841d18e1d1d47"
     },
     {
       "title": "Authentication and email",
@@ -6000,8 +6000,8 @@
       "path": "self-hosting/authentication-and-email/index.md",
       "retrieved_at": "2026-12-30T07:36:54Z",
       "code_blocks": 14,
-      "bytes": 12586,
-      "sha256": "665d2180c7c37a7b65f1f8ec9a66d6dfdce9ae039e10d6ea52759bd855c688dd"
+      "bytes": 12555,
+      "sha256": "e8e6a0588c4070e7a4f58b89d1482c17c0e1647fa36a85a1f57eb1c202695f25"
     },
     {
       "title": "Trust an internal certificate",
@@ -6009,8 +6009,8 @@
       "path": "self-hosting/client-tls-trust/index.md",
       "retrieved_at": "2026-12-30T07:36:55Z",
       "code_blocks": 12,
-      "bytes": 10822,
-      "sha256": "077bced190b1fe4b518a58ea8d8862f56dc1e5fb89e20978a88cc56c07a788cd"
+      "bytes": 10837,
+      "sha256": "58becd74c50c56552db56dea165dba8af035e98dcaeb1c66b0d29561f4537450"
     },
     {
       "title": "Configuration overview",
@@ -6018,8 +6018,8 @@
       "path": "self-hosting/configuration/index.md",
       "retrieved_at": "2026-12-30T07:36:55Z",
       "code_blocks": 27,
-      "bytes": 20900,
-      "sha256": "221d69930d7773bd5a07269427c7dc7234c1db41354b0f4a575dd6d0411a3ec2"
+      "bytes": 20854,
+      "sha256": "26ff78dca4e4bedf620f20aad8e66f84edf56e61ea967e1c97be7fd9b1538b62"
     },
     {
       "title": "Connect clients",
@@ -6027,8 +6027,8 @@
       "path": "self-hosting/connect-clients/index.md",
       "retrieved_at": "2026-12-30T07:36:55Z",
       "code_blocks": 9,
-      "bytes": 9413,
-      "sha256": "060fb60791dc606e87c9f5e52477c528ba6c2479c5639b81baa9b0e4cddf31f5"
+      "bytes": 9394,
+      "sha256": "7d4d421159a3f7226da1c98529d4fdb1933e7bd98c005ced18c9fcc138179192"
     },
     {
       "title": "Install with Embedded Cluster",
@@ -6036,8 +6036,8 @@
       "path": "self-hosting/embedded-cluster/index.md",
       "retrieved_at": "2026-12-30T07:36:55Z",
       "code_blocks": 11,
-      "bytes": 14600,
-      "sha256": "64ea5b9e1164fd8283ad373227a9f74c1a6c432b8b59935b4e2376999d03637d"
+      "bytes": 14571,
+      "sha256": "5109f7fd73cd930f8b3441e2887aec38fc06160c57de32ff7e87bd6bf85bf5d0"
     },
     {
       "title": "External data stores",
@@ -6045,8 +6045,8 @@
       "path": "self-hosting/external-data-stores/index.md",
       "retrieved_at": "2026-12-30T07:36:55Z",
       "code_blocks": 13,
-      "bytes": 11204,
-      "sha256": "24f6aeb3966927001ede41038c91a31263ebdd9313021b3febe1482c5a43a09d"
+      "bytes": 11172,
+      "sha256": "4f5f7c99c963da9d2f2f9fb94318234d625f8c2e2611bffaf37e254b78e1175b"
     },
     {
       "title": "First admin account",
@@ -6054,8 +6054,8 @@
       "path": "self-hosting/first-admin/index.md",
       "retrieved_at": "2026-12-30T07:36:55Z",
       "code_blocks": 0,
-      "bytes": 2416,
-      "sha256": "32e73f85cfd513594f0f7485f5a9a96811579d8acf275088bcddca32ae5e50c9"
+      "bytes": 2414,
+      "sha256": "52df668dec6980949d310b2710f6047a57cadb34110b31b3904772a9e35aa2c7"
     },
     {
       "title": "First model deployment",
@@ -6072,8 +6072,8 @@
       "path": "self-hosting/helm-install/index.md",
       "retrieved_at": "2026-12-30T07:36:55Z",
       "code_blocks": 16,
-      "bytes": 12109,
-      "sha256": "6bd47ba9a401991953df3c1a737574a7e775c2dae77157dd4ab2305a80d88ef7"
+      "bytes": 12079,
+      "sha256": "7c78414096ddf50aed74f5cd95fd3df45e887c2792a32c847c23968afb275267"
     },
     {
       "title": "Loading Hub content",
@@ -6081,8 +6081,8 @@
       "path": "self-hosting/loading-hub-content/index.md",
       "retrieved_at": "2026-12-30T07:36:55Z",
       "code_blocks": 7,
-      "bytes": 5832,
-      "sha256": "1d027eec8fec971d560075e2b7009f7a4863f36ab404444f1d8abad631a05e58"
+      "bytes": 5830,
+      "sha256": "bbbdc966b9f2d65a793b97e251c13b577845bd074c46829bb22057028d116822"
     },
     {
       "title": "Model deployments",
@@ -6090,8 +6090,8 @@
       "path": "self-hosting/model-deployments/index.md",
       "retrieved_at": "2026-12-30T07:36:56Z",
       "code_blocks": 15,
-      "bytes": 24675,
-      "sha256": "74945971828bf2eda49008e1f7a34067ba83b338403d90751b739fb7a9c15acc"
+      "bytes": 24662,
+      "sha256": "52c4412db5a774754cb3ee8bb6d85a8c54b88f873103ce1f7bc68c670b5f60c8"
     },
     {
       "title": "Network trust boundaries",
@@ -6099,8 +6099,8 @@
       "path": "self-hosting/network-trust-boundaries/index.md",
       "retrieved_at": "2026-12-30T07:36:55Z",
       "code_blocks": 6,
-      "bytes": 16945,
-      "sha256": "3c199ef04f2fafabf38c6221d8ea3c9504d6a64a3bfe02d147d56ecfcd625c00"
+      "bytes": 16937,
+      "sha256": "4815359dec4903d5d7def8e2bf64e706f39c9c4644bd78535b30e965445b4369"
     },
     {
       "title": "Operations",
@@ -6108,8 +6108,8 @@
       "path": "self-hosting/operations/index.md",
       "retrieved_at": "2026-12-30T07:36:56Z",
       "code_blocks": 24,
-      "bytes": 13613,
-      "sha256": "bc1ffa8bfed040ce1c1292a723f77d76375458a309c53cbd6838e1a016605033"
+      "bytes": 13558,
+      "sha256": "f7afa7c55b4128a3ce37564766538904b1a96326753db7d58a9bd5f4c0d4837e"
     },
     {
       "title": "Outbound TLS trust",
@@ -6117,8 +6117,8 @@
       "path": "self-hosting/outbound-tls-trust/index.md",
       "retrieved_at": "2026-12-30T07:36:56Z",
       "code_blocks": 13,
-      "bytes": 13512,
-      "sha256": "baabb2756b944b1782e492cece3ae2e53e98f961e4d03955bf0c66beffdd378b"
+      "bytes": 13531,
+      "sha256": "7e47f42e4acdd9597f288d6117a5d697162e919d1836ff0eb50d1e756cf14cc3"
     },
     {
       "title": "Sandbox runtime",
@@ -6126,8 +6126,8 @@
       "path": "self-hosting/sandbox-runtime/index.md",
       "retrieved_at": "2026-12-30T07:36:56Z",
       "code_blocks": 46,
-      "bytes": 46342,
-      "sha256": "8e23f8e9ed335c325455ac4d40e2f3349a9f5af866bb79669e8b282e74531cb5"
+      "bytes": 46265,
+      "sha256": "5a78bc292dcdad9e48e330fdbe3a0a6017a575bb2ef4204a2af9e09e37e6e050"
     },
     {
       "title": "TLS certificates",
@@ -6135,8 +6135,8 @@
       "path": "self-hosting/tls/index.md",
       "retrieved_at": "2026-12-30T07:36:56Z",
       "code_blocks": 25,
-      "bytes": 18260,
-      "sha256": "f1465df2c803a962f1d20a0e350403fe267a502107cc9f820b5b21a8ad2fd705"
+      "bytes": 18229,
+      "sha256": "d438e4af829dae39e07031563caf773f4463a874f6ddcaeea89543a2c3198f87"
     },
     {
       "title": "Troubleshooting",
@@ -6144,8 +6144,8 @@
       "path": "self-hosting/troubleshooting/index.md",
       "retrieved_at": "2026-12-30T07:36:56Z",
       "code_blocks": 42,
-      "bytes": 36052,
-      "sha256": "6667d55d0854c7fa5a648c8ef4d622e911907f697d0fe59c3cd8a02853e56f39"
+      "bytes": 35993,
+      "sha256": "54aaa67ad025a20a0a7ef44da2757ff8e494e2136c63574678457449377b66ee"
     },
     {
       "title": "Users and organizations",
@@ -6153,8 +6153,8 @@
       "path": "self-hosting/users-and-organizations/index.md",
       "retrieved_at": "2026-12-30T07:36:56Z",
       "code_blocks": 0,
-      "bytes": 5577,
-      "sha256": "a0d1892bbc2f2980532dda1a6106ffdbfb1255cad58d7ac7aa6dacbfdd38ab9e"
+      "bytes": 5575,
+      "sha256": "134f04d02d565c8252506de3412babff1bf53e086ea47be005f275f46616ac68"
     },
     {
       "title": "Manifest reference",
@@ -6163,7 +6163,7 @@
       "retrieved_at": "2026-12-30T07:36:56Z",
       "code_blocks": 0,
       "bytes": 10412,
-      "sha256": "12d839f5704fc025f7d12ff3ead0033e1ad1b8dee5cb3af6aede23d8451ad6cd"
+      "sha256": "899dadfba376642e72b9da8f856980cb71820723c905dd44cc1cd677eaaa7a01"
     },
     {
       "title": "Base models",
@@ -6171,8 +6171,8 @@
       "path": "training/models/index.md",
       "retrieved_at": "2026-12-30T07:36:56Z",
       "code_blocks": 3,
-      "bytes": 3613,
-      "sha256": "37a58f41b200d8c8cacea658b1c5cfa99702e239a4df081ffc4020ed02fa471d"
+      "bytes": 3611,
+      "sha256": "c1c3b86052b2d25d7d786f8de1bc00effb136b45e5a35d70b821f9242ee6b69e"
     },
     {
       "title": "Monitoring",
@@ -6181,7 +6181,7 @@
       "retrieved_at": "2026-12-30T07:36:56Z",
       "code_blocks": 0,
       "bytes": 4362,
-      "sha256": "87f0bea79d60eab26483bce8746b5d17bfbe89ed0726a8bb89dc382562333cd0"
+      "sha256": "59f1b017849f17814f479a5993180c4dd2079e030b747cfb5f15069f83fa3d71"
     },
     {
       "title": "Outputs",
@@ -6189,8 +6189,8 @@
       "path": "training/outputs/index.md",
       "retrieved_at": "2026-12-30T07:36:57Z",
       "code_blocks": 7,
-      "bytes": 7103,
-      "sha256": "615abfe9dad03553b46c4dabd6681fde936aea4acd64dd98505d01a028ff3ee7"
+      "bytes": 7101,
+      "sha256": "9baef1322a901275fe207c313d421ba339a8082de2a5e3fb858a4e38180098cf"
     },
     {
       "title": "Training",
@@ -6208,7 +6208,7 @@
       "retrieved_at": "2026-12-30T07:36:57Z",
       "code_blocks": 3,
       "bytes": 3594,
-      "sha256": "924b1b6dd39d129ce58b273e16c0e17bd8eca6dd9ac18a90bd4cd6d92c2ccd78"
+      "sha256": "fad45934b760da197413f88e3c417e78fa91256f2d6ca62e093c12a8eac995a8"
     },
     {
       "title": "Reinforcement learning",
@@ -6216,8 +6216,8 @@
       "path": "training/reinforcement/index.md",
       "retrieved_at": "2026-12-30T07:36:57Z",
       "code_blocks": 4,
-      "bytes": 6895,
-      "sha256": "0deb44ab5af6b6298cd04d5e5f070d8eb9c49bbcdfb8c80a6b15413ee3092743"
+      "bytes": 6890,
+      "sha256": "ea50d963d5cce004daf63d3197762f2d66a771f5ef1db481bef09e4af3e41c10"
     },
     {
       "title": "Reward recipes",
@@ -6226,7 +6226,7 @@
       "retrieved_at": "2026-12-30T07:36:57Z",
       "code_blocks": 6,
       "bytes": 10270,
-      "sha256": "a9f92d216f687bbf350e46cd515da304f51955f83a5e2985f6a1a55d3665d909"
+      "sha256": "6d9ec38ce17cdc5c3abf799641f6899d35927e657b0a41b26167bd4be5329d9c"
     },
     {
       "title": "Running training jobs",
@@ -6234,8 +6234,8 @@
       "path": "training/running/index.md",
       "retrieved_at": "2026-12-30T07:36:57Z",
       "code_blocks": 4,
-      "bytes": 5243,
-      "sha256": "95fa5e9b5ba174480966a32c23c223943ac624fbf56bd82064edfb68e229f5f5"
+      "bytes": 5241,
+      "sha256": "dd65ae252f3af76cb1bccdfaff79c99a8aebe7596db8be6e7e7228f84483cce2"
     },
     {
       "title": "Supervised fine-tuning",
@@ -6243,8 +6243,8 @@
       "path": "training/supervised/index.md",
       "retrieved_at": "2026-12-30T07:36:57Z",
       "code_blocks": 3,
-      "bytes": 4747,
-      "sha256": "dbd12e961d3232bd8673869340d0b29ad690374a47525e403d6ce09b6bfaf8ff"
+      "bytes": 4743,
+      "sha256": "7fdc67019694d5fa36195bf3db68cf9b0cdc0f997234ba35374a18cae543f7b7"
     },
     {
       "title": "Agent & model",
@@ -6252,8 +6252,8 @@
       "path": "tui/agent-and-model/index.md",
       "retrieved_at": "2026-12-30T07:36:57Z",
       "code_blocks": 1,
-      "bytes": 5801,
-      "sha256": "a8eed2d39a09c1a01e6f313e7c70d71e9ba862856235e193ef45a149d3474888"
+      "bytes": 5796,
+      "sha256": "cc72debac789c17831857131f0cf1c0b7751b9cf6a1b447775560c22a0b066db"
     },
     {
       "title": "Traces & analysis",
@@ -6279,8 +6279,8 @@
       "path": "tui/compaction/index.md",
       "retrieved_at": "2026-12-30T07:36:58Z",
       "code_blocks": 4,
-      "bytes": 6138,
-      "sha256": "5734a68f5a135feac8e6de7e38637d5992a9e8f8c412c253db7bb5152c06b4d2"
+      "bytes": 6137,
+      "sha256": "249e458159b437ce9a0330478c217f94eea065b5015eb7697f9f4acb850b5019"
     },
     {
       "title": "Conversation",
@@ -6297,8 +6297,8 @@
       "path": "tui/default-tools/index.md",
       "retrieved_at": "2026-12-30T07:36:58Z",
       "code_blocks": 1,
-      "bytes": 13007,
-      "sha256": "f5cfafc53faccc61fa1c19a1fed99c07bb0a8270ac240d7fe54915b44d99480a"
+      "bytes": 13000,
+      "sha256": "31573e325b8430c1e5c29e05a887420b6134fbfa76a83c4d4afefc2419956cfb"
     },
     {
       "title": "Environment variables",
@@ -6306,8 +6306,8 @@
       "path": "tui/env-vars/index.md",
       "retrieved_at": "2026-12-30T07:36:58Z",
       "code_blocks": 0,
-      "bytes": 4340,
-      "sha256": "2176a5c8ddfc17a214ecbdaecefc56cf1cd1054112ab254e5755ff746b19ea33"
+      "bytes": 4313,
+      "sha256": "bc3d7ca48ab2fbcfaaac4eaf02323cc53ba0e647157127007844506ab7607b83"
     },
     {
       "title": "Errors & retries",
@@ -6315,8 +6315,8 @@
       "path": "tui/errors/index.md",
       "retrieved_at": "2026-12-30T07:36:58Z",
       "code_blocks": 1,
-      "bytes": 7486,
-      "sha256": "af18671093b180562e8e17ed9ff6d147a218e3325b2203d4bf4e142d9a2cdd88"
+      "bytes": 7484,
+      "sha256": "5266189ec058b1a0b7b5e8f3a45eaf42333fff0d729509973c5b5db26dbf736a"
     },
     {
       "title": "AgentJudge",
@@ -6342,8 +6342,8 @@
       "path": "tui/launch/index.md",
       "retrieved_at": "2026-12-30T07:36:58Z",
       "code_blocks": 3,
-      "bytes": 4949,
-      "sha256": "affe87dcf96f0a0e34734568a8f9ab44f91b4ea6122aad88c375f026ec3c298f"
+      "bytes": 4945,
+      "sha256": "738e8c1985ceb45385932267c96dddf644835348dbeb0f41b6eb4c44809fafbe"
     },
     {
       "title": "Local storage",
@@ -6351,8 +6351,8 @@
       "path": "tui/local-storage/index.md",
       "retrieved_at": "2026-12-30T07:36:58Z",
       "code_blocks": 1,
-      "bytes": 4562,
-      "sha256": "007590b33037aba30e1e7a45cc091345b56376674a7d66faf4ed9e86ee224cb4"
+      "bytes": 4553,
+      "sha256": "d4da460095f98321aa83b372c59dd65bf5548fde6ef6adafbe056fab012aedc0"
     },
     {
       "title": "Managing sessions",
@@ -6387,8 +6387,8 @@
       "path": "tui/reporting-problems/index.md",
       "retrieved_at": "2026-12-30T07:36:59Z",
       "code_blocks": 0,
-      "bytes": 8111,
-      "sha256": "3edeffdf1da95c80367fd284ad9666e80d6bd43fd2c9692efbdc079eca7bd28c"
+      "bytes": 8100,
+      "sha256": "6f690be23ebd59bae898c4ea914b3aea87e4f235348b273d333b41a695e03598"
     },
     {
       "title": "Slash commands",
@@ -6396,8 +6396,8 @@
       "path": "tui/slash-commands/index.md",
       "retrieved_at": "2026-12-30T07:36:59Z",
       "code_blocks": 0,
-      "bytes": 4199,
-      "sha256": "f897f1e0a8c31d2976eea1c8891bb58da22d647d3b8e85aa4778a5e0a9b1394d"
+      "bytes": 4197,
+      "sha256": "feac890ebc67813dec609e115774a4913b40185f194110cdd62b05a6d7c93ae1"
     },
     {
       "title": "Agent-mode trajectories",
@@ -6405,8 +6405,8 @@
       "path": "worlds/agent-mode/index.md",
       "retrieved_at": "2026-12-30T07:36:59Z",
       "code_blocks": 1,
-      "bytes": 4700,
-      "sha256": "c1da4708e03122538e19915979a985faaefbcd17fe7346774839e75aaec98538"
+      "bytes": 4699,
+      "sha256": "21b42ebb05f1848329b39cd6baa1d66ed6c45e1690ee737be1be4fed00de3e1c"
     },
     {
       "title": "Jobs & lifecycle",
@@ -6415,7 +6415,7 @@
       "retrieved_at": "2026-12-30T07:36:59Z",
       "code_blocks": 5,
       "bytes": 5488,
-      "sha256": "c2e207e3ff9a37c2354cee7fb298910b5b7659404fe2ddd500f8eb3cf323996f"
+      "sha256": "6ac6bfedebfc6616ed878c9f8dfac8e774ceec8b542be8bf219d65df3bf7c35d"
     },
     {
       "title": "Manifest reference",
@@ -6433,7 +6433,7 @@
       "retrieved_at": "2026-12-30T07:36:59Z",
       "code_blocks": 8,
       "bytes": 4778,
-      "sha256": "09114b040937dd67b6c81a1d52a033b7bb07fc477f7b17350df884de6adec160"
+      "sha256": "5d69f0a7f7cf592a4bc6dd60a256b7408eb0895c1a8ba89d254c304a57104980"
     },
     {
       "title": "Worlds",
@@ -6442,7 +6442,7 @@
       "retrieved_at": "2026-12-30T07:36:59Z",
       "code_blocks": 0,
       "bytes": 2349,
-      "sha256": "b46e1753301f8578c54348cf3f6f4bf20388d3def441a06fa679f403c295275d"
+      "sha256": "9228312de86425a49be15d0878032bc58aa810b83983949d38b390be08f38ade"
     },
     {
       "title": "Worlds quickstart",
@@ -6450,8 +6450,8 @@
       "path": "worlds/quickstart/index.md",
       "retrieved_at": "2026-12-30T07:37:00Z",
       "code_blocks": 7,
-      "bytes": 3517,
-      "sha256": "5e68070fd1abd2db0576710f172e4006758f8945b45b3dc294c505305cfce75a"
+      "bytes": 3515,
+      "sha256": "ddd75fc4f4d323eb9d76e8c6f72aaf7867180203f38d7acdb2bde94c70a95fea"
     },
     {
       "title": "Replay & artifacts",
@@ -6468,8 +6468,8 @@
       "path": "worlds/training/index.md",
       "retrieved_at": "2026-12-30T07:37:00Z",
       "code_blocks": 3,
-      "bytes": 6360,
-      "sha256": "81934e4f968c30468e42d6c6694ca755ffb3a946f63bbae471f85bd6d98993de"
+      "bytes": 6357,
+      "sha256": "feeb20932af6e363a550c9173f1ba02147d3d7555057a6e2c723e08175614113"
     },
     {
       "title": "Trajectories",
@@ -6478,7 +6478,7 @@
       "retrieved_at": "2026-12-30T07:37:00Z",
       "code_blocks": 2,
       "bytes": 5409,
-      "sha256": "0bff779aea74bb450a2579b56a56ea3303735ea9231a019cc9622e888ebf40c7"
+      "sha256": "44cf550ca32fd50a067e57c2e16776ffc9a8485214d094acff264f771ebfe055"
     },
     {
       "title": "Trajectory reference",
@@ -6486,8 +6486,8 @@
       "path": "worlds/trajectory-reference/index.md",
       "retrieved_at": "2026-12-30T07:37:00Z",
       "code_blocks": 0,
-      "bytes": 8742,
-      "sha256": "fedbc9e141200c43edd7f420da90a00e9b380ee6926f2acd3146eee35c3a947c"
+      "bytes": 8741,
+      "sha256": "b4b233d4aec061fc8ef01a093ea5b499259f2b40ca668dcc8ab0924c8ac031a3"
     }
   ],
   "assets": [

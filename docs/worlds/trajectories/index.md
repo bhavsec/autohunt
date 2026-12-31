@@ -18,7 +18,7 @@ agent against a manifest instead, see [Agent-mode trajectories](../agent-mode/in
 ## Sample a trajectory
 
 ```bash
-dn worlds trajectory-create \
+ah worlds trajectory-create \
   --manifest-id <manifest-id> \
   --goal "Domain Admins" \
   --count 4 \
@@ -33,9 +33,9 @@ The command returns a job record. [Wait on it](../jobs/index.md#waiting) before 
 replaying:
 
 ```bash
-dn worlds job-wait <job-id>
-dn worlds trajectory-list --manifest-id <manifest-id>
-dn worlds trajectory-get <trajectory-id>
+ah worlds job-wait <job-id>
+ah worlds trajectory-list --manifest-id <manifest-id>
+ah worlds trajectory-get <trajectory-id>
 ```
 
 Each trajectory record carries `success`, `termination_reason`, `step_count`, and

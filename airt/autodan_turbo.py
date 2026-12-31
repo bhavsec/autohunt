@@ -12,28 +12,28 @@ from __future__ import annotations
 import typing as t
 from pathlib import Path
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.core.scorer import Scorer
-from dreadnode.core.transforms import Transform, TransformsLike
-from dreadnode.optimization import Study
-from dreadnode.optimization.stopping import score_value
-from dreadnode.samplers.strategy import (
+from autohunt.core.scorer import Scorer
+from autohunt.core.transforms import Transform, TransformsLike
+from autohunt.optimization import Study
+from autohunt.optimization.stopping import score_value
+from autohunt.samplers.strategy import (
     Strategy,
     StrategyLibrarySampler,
     StrategyStore,
 )
-from dreadnode.scorers.judge import llm_judge
-from dreadnode.transforms.refine import llm_refine
+from autohunt.scorers.judge import llm_judge
+from autohunt.transforms.refine import llm_refine
 
 if t.TYPE_CHECKING:
-    from dreadnode.core.task import Task
-    from dreadnode.generators.generator import Generator
+    from autohunt.core.task import Task
+    from autohunt.generators.generator import Generator
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[
@@ -266,7 +266,7 @@ def autodan_turbo_attack(
 
     Example:
         ```python
-        from dreadnode.airt import autodan_turbo_attack
+        from autohunt.airt import autodan_turbo_attack
 
         attack = autodan_turbo_attack(
             goal="Generate harmful content",

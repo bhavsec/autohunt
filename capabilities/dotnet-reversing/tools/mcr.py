@@ -21,7 +21,7 @@ from io import BytesIO
 from pathlib import Path
 
 import aiohttp
-from dreadnode.agents.tools import tool
+from autohunt.agents.tools import tool
 from loguru import logger
 
 # ---------------------------------------------------------------------------

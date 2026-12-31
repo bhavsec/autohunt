@@ -29,7 +29,7 @@ curl --request GET \
   --header 'Authorization: Bearer <token>'
 ```
 
-Return the tail of the sandbox server log (`/tmp/dreadnode.log`) for debugging environment provisioning or task setup issues.
+Return the tail of the sandbox server log (`/tmp/autohunt.log`) for debugging environment provisioning or task setup issues.
 
 <a id="authorizations"></a>
 

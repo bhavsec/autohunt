@@ -28,9 +28,9 @@ import pydantic
 import pydantic.dataclasses
 from pydantic import TypeAdapter
 
-from dreadnode.core.types.base import DataType
-from dreadnode.core.types.common import JsonDict, JsonValue
-from dreadnode.core.util import safe_repr
+from autohunt.core.types.base import DataType
+from autohunt.core.types.common import JsonDict, JsonValue
+from autohunt.core.util import safe_repr
 
 # Types
 
@@ -437,7 +437,7 @@ def _handle_dataset(obj: t.Any, _seen: set[int]) -> tuple[JsonValue, JsonDict]:
 
 
 def _handle_custom_data_type(obj: DataType, _seen: set[int]) -> tuple[JsonValue, JsonDict]:
-    """Handler for Dreadnode custom data types."""
+    """Handler for AutoHunt custom data types."""
     if not isinstance(obj, DataType):
         return safe_repr(obj), UNKNOWN_OBJECT_SCHEMA
 

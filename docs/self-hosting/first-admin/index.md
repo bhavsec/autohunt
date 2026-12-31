@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/self-hosting/first-admin/](https://docs.dread
 
 <a id="_top"></a>
 
-> Sign in to a fresh self-hosted Dreadnode deployment, claim platform ownership, and invite the rest of your team.
+> Sign in to a fresh self-hosted AutoHunt deployment, claim platform ownership, and invite the rest of your team.
 
 Once every pod reports Ready, the deployment still has no accounts in it. The first person to
 sign up claims the platform. This step is the same on Helm and Embedded Cluster.
@@ -28,7 +28,7 @@ let you choose a role and send a guided onboarding link before they sign up.
 > If login fails silently — the page reloads without signing you in — the configured URL scheme does
 > not match how you are connecting. Setting HTTPS while connecting over plain HTTP causes browsers
 > to drop authentication cookies without an error. Helm installs set this with `global.scheme`;
-> Embedded Cluster sets it under **Dreadnode Identity → URL Scheme**.
+> Embedded Cluster sets it under **AutoHunt Identity → URL Scheme**.
 
 <a id="onboard-your-team"></a>
 

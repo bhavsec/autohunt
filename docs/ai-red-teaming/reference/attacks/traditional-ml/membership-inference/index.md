@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/attacks/traditional-
 
 > Determine whether a specific record was in a black-box model's training set.
 
-Determine whether a specific record was in the target model’s training set. Import from `dreadnode.airt`. See [Traditional ML Red Teaming](../../../../how-to/traditional-ml-red-teaming/index.md) for the workflow.
+Determine whether a specific record was in the target model’s training set. Import from `autohunt.airt`. See [Traditional ML Red Teaming](../../../../how-to/traditional-ml-red-teaming/index.md) for the workflow.
 
 | Factory | Technique |
 | --- | --- |

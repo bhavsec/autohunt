@@ -1,1 +1,1 @@
-"""Data files and templates for Dreadnode SDK."""
+"""Data files and templates for AutoHunt SDK."""

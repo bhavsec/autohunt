@@ -6,8 +6,8 @@ from pathlib import Path
 import cyclopts
 from rich.table import Table
 
-from dreadnode.app.cli.args import PlatformArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformArgs
+from autohunt.app.cli.shared import (
     _FLAG_SEARCH,
     ArtifactRef,
     _collect_pages,
@@ -15,7 +15,7 @@ from dreadnode.app.cli.shared import (
     _print_json,
     _render_list,
     _visibility_markup,
-    configured_dreadnode,
+    configured_autohunt,
     confirm_destructive,
     console,
     ensure_name_only_refs,
@@ -76,8 +76,8 @@ def inspect(
         path: Dataset directory containing dataset.yaml.
         as_json: Output raw JSON instead of a table.
     """
-    from dreadnode.datasets.local import LocalDataset
-    from dreadnode.storage.storage import Storage
+    from autohunt.datasets.local import LocalDataset
+    from autohunt.storage.storage import Storage
 
     resolved = path.resolve()
     if not resolved.is_dir():
@@ -162,9 +162,9 @@ def push(
 
     Two input shapes (mutually exclusive):
 
-    - **Local directory**: ``dn dataset push <dir>`` — packages a directory
+    - **Local directory**: ``ah dataset push <dir>`` — packages a directory
       with ``dataset.yaml`` and data files as a versioned artifact.
-    - **HuggingFace**: ``dn dataset push --hf <hf_path> [--hf-split ...]
+    - **HuggingFace**: ``ah dataset push --hf <hf_path> [--hf-split ...]
       [--user-field ...] [--assistant-field ...]`` — pulls a dataset from
       HuggingFace Hub and pushes it under ``--name`` (default: the HF
       path). When both ``--user-field`` and ``--assistant-field`` are set,
@@ -189,9 +189,9 @@ def push(
         raise ValueError("provide either a dataset directory or --hf <path>, not both")
 
     publish = resolve_publish_flag(publish, public_compat)
-    dn = configured_dreadnode(platform)
+    ah = configured_autohunt(platform)
     if hf is not None:
-        result = dn.push_hf_dataset(
+        result = ah.push_hf_dataset(
             hf,
             config=hf_config,
             split=hf_split,
@@ -207,7 +207,7 @@ def push(
         )
     else:
         assert path is not None  # narrow for type-checker
-        result = dn.push_dataset(path, name=name, skip_upload=skip_upload, publish=publish)
+        result = ah.push_dataset(path, name=name, skip_upload=skip_upload, publish=publish)
     if not result.success:
         raise RuntimeError("; ".join(result.errors) or "Dataset push failed")
 
@@ -215,7 +215,7 @@ def push(
         raise RuntimeError("Dataset push returned incomplete metadata")
 
     ref = f"[cyan]{result.package_name}[/cyan]@[dim]{result.package_version}[/dim]"
-    if skip_upload or not dn.can_sync:
+    if skip_upload or not ah.can_sync:
         console.print(f"Built {ref}")
         return
 
@@ -230,10 +230,10 @@ def publish(
     platform: PlatformArgs = PlatformArgs(),
 ) -> None:
     """Make one or more dataset families visible to other organizations."""
-    dn = configured_dreadnode(platform)
-    parsed_refs = ensure_name_only_refs(refs, dn.profile.org_key)
+    ah = configured_autohunt(platform)
+    parsed_refs = ensure_name_only_refs(refs, ah.profile.org_key)
     for ref in parsed_refs:
-        dn.set_dataset_visibility(ref.org, ref.name, is_public=True)
+        ah.set_dataset_visibility(ref.org, ref.name, is_public=True)
         print_success(f"Published {ref.qualified_name}")
 
 
@@ -244,10 +244,10 @@ def unpublish(
     platform: PlatformArgs = PlatformArgs(),
 ) -> None:
     """Make one or more dataset families private."""
-    dn = configured_dreadnode(platform)
-    parsed_refs = ensure_name_only_refs(refs, dn.profile.org_key)
+    ah = configured_autohunt(platform)
+    parsed_refs = ensure_name_only_refs(refs, ah.profile.org_key)
     for ref in parsed_refs:
-        dn.set_dataset_visibility(ref.org, ref.name, is_public=False)
+        ah.set_dataset_visibility(ref.org, ref.name, is_public=False)
         print_success(f"Unpublished {ref.qualified_name}")
 
 
@@ -294,7 +294,7 @@ def list_(
     )
     if not as_json and items:
         example = items[0].get("name", "<name>")
-        _hint(f"dn dataset info {example}")
+        _hint(f"ah dataset info {example}")
 
 
 # ---------------------------------------------------------------------------
@@ -337,7 +337,7 @@ def info(
     version_items = versions_payload.get("versions", [])
     if version_items:
         console.print(f"  [dim]versions:[/dim] {', '.join(str(v) for v in version_items)}")
-    _hint(f"dn dataset pull {vref.qualified_name}")
+    _hint(f"ah dataset pull {vref.qualified_name}")
 
 
 # ---------------------------------------------------------------------------
@@ -395,7 +395,7 @@ def pull(
         output: Save to this path instead of printing the URL.
         split: Download a specific split (e.g. train, test).
     """
-    from dreadnode.core.tls import download_platform_file
+    from autohunt.core.tls import download_platform_file
 
     api, profile = platform.connect()
     vref = ensure_version(api, "dataset", ArtifactRef.parse(ref, profile.org_key))

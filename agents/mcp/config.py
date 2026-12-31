@@ -44,7 +44,7 @@ class OAuthConfig:
     when the OAuth callback server lands (Layer 3).
     """
 
-    client_name: str = "dreadnode"
+    client_name: str = "autohunt"
     scope: str | None = None
 
 

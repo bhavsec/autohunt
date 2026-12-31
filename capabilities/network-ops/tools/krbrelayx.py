@@ -1,9 +1,9 @@
 import sys
 from pathlib import Path
 
-from dreadnode import Config
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.tools.execute import execute
+from autohunt import Config
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.tools.execute import execute
 
 from ._relay import stream_listener
 

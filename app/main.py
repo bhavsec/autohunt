@@ -16,32 +16,32 @@ from opentelemetry import propagate
 from opentelemetry.exporter.otlp.proto.http import Compression
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-from dreadnode.app.api.client import ApiClient
-from dreadnode.app.config import Profile, UserConfig
-from dreadnode.core.exceptions import (
-    DreadnodeUsageWarning,
+from autohunt.app.api.client import ApiClient
+from autohunt.app.config import Profile, UserConfig
+from autohunt.core.exceptions import (
+    AutoHuntUsageWarning,
     handle_internal_errors,
     warn_at_user_stacklevel,
 )
-from dreadnode.core.load import load as load_package_util
-from dreadnode.core.metric import (
+from autohunt.core.load import load as load_package_util
+from autohunt.core.metric import (
     Metric,
     MetricAggMode,
     MetricDict,
     MetricsLike,
 )
-from dreadnode.core.tls import create_platform_http_session
-from dreadnode.core.types.common import (
+from autohunt.core.tls import create_platform_http_session
+from autohunt.core.types.common import (
     INHERITED,
     AnyDict,
     Inherited,
     JsonValue,
 )
-from dreadnode.core.util import (
+from autohunt.core.util import (
     clean_str,
     valid_version,
 )
-from dreadnode.packaging.package import (
+from autohunt.packaging.package import (
     BuildResult,
     Package,
     PackageInfo,
@@ -49,33 +49,33 @@ from dreadnode.packaging.package import (
     PullResult,
     PushResult,
 )
-from dreadnode.storage import Storage, StorageProvider
-from dreadnode.tracing.exporter import CustomOTLPSpanExporter
-from dreadnode.tracing.exporters import (
+from autohunt.storage import Storage, StorageProvider
+from autohunt.tracing.exporter import CustomOTLPSpanExporter
+from autohunt.tracing.exporters import (
     LocalStorageSpanExporter,
     TraceBackend,
     TraceExportConfig,
 )
-from dreadnode.tracing.span import (
+from autohunt.tracing.span import (
     Span,
     TaskContext,
     TaskSpan,
     current_task_span,
 )
-from dreadnode.version import VERSION
+from autohunt.version import VERSION
 
 if t.TYPE_CHECKING:
     from opentelemetry.sdk.trace import SpanProcessor
     from opentelemetry.trace import Tracer
 
-    from dreadnode.app.api.models import Organization, Project, Workspace
-    from dreadnode.capabilities.capability import Capability
-    from dreadnode.core.environment import TaskEnvironment
-    from dreadnode.core.scorer import ScorersLike
-    from dreadnode.core.task import P, R, ScoredTaskDecorator, Task, TaskDecorator
-    from dreadnode.optimization import Direction, OptimizationConfig
-    from dreadnode.optimization.backends import OptimizationAdapter, OptimizationBackend
-    from dreadnode.tracing.constants import SpanType
+    from autohunt.app.api.models import Organization, Project, Workspace
+    from autohunt.capabilities.capability import Capability
+    from autohunt.core.environment import TaskEnvironment
+    from autohunt.core.scorer import ScorersLike
+    from autohunt.core.task import P, R, ScoredTaskDecorator, Task, TaskDecorator
+    from autohunt.optimization import Direction, OptimizationConfig
+    from autohunt.optimization.backends import OptimizationAdapter, OptimizationBackend
+    from autohunt.tracing.constants import SpanType
 
 
 @dataclass
@@ -144,18 +144,18 @@ def _load_environment_metadata(source_dir: Path) -> tuple[str, str]:
 
 
 @dataclass
-class Dreadnode:
+class AutoHunt:
     """
-    The core Dreadnode SDK class.
+    The core AutoHunt SDK class.
 
-    A default instance is created and can be used directly with `dreadnode.*`.
-    Otherwise, create your own instance with `Dreadnode().configure()`.
+    A default instance is created and can be used directly with `autohunt.*`.
+    Otherwise, create your own instance with `AutoHunt().configure()`.
     """
 
     def __init__(self) -> None:
         self.server: str | None = None
         self.api_key: str | None = None
-        self.cache: Path = Path.home() / ".dreadnode"
+        self.cache: Path = Path.home() / ".autohunt"
         self.storage_provider: StorageProvider | None = None
         self.trace_backend: TraceBackend | None = None
 
@@ -163,7 +163,7 @@ class Dreadnode:
         self.workspace: str | uuid.UUID | None = None
         self.project: str | uuid.UUID | None = None
 
-        self.otel_scope: str = "dreadnode"
+        self.otel_scope: str = "autohunt"
         self.console: logfire.ConsoleOptions | bool = False
 
         self._api: ApiClient | None = None
@@ -196,7 +196,7 @@ class Dreadnode:
         import warnings
 
         warnings.warn(
-            "Dreadnode.session is deprecated, use .profile instead",
+            "AutoHunt.session is deprecated, use .profile instead",
             DeprecationWarning,
             stacklevel=2,
         )
@@ -226,9 +226,9 @@ class Dreadnode:
         storage_provider: StorageProvider | None = None,
         trace_backend: TraceBackend | None = None,
         console: logfire.ConsoleOptions | bool | None = None,
-        otel_scope: str = "dreadnode",
-    ) -> Dreadnode:
-        """Configure the Dreadnode SDK.
+        otel_scope: str = "autohunt",
+    ) -> AutoHunt:
+        """Configure the AutoHunt SDK.
 
         Credential resolution follows profile precedence:
         explicit args > environment variables > saved profile defaults.
@@ -237,24 +237,24 @@ class Dreadnode:
             server: Platform API URL.
             api_key: API key for authentication.
             network: Connection network context (cluster or public). Defaults to
-                DREADNODE_NETWORK, then public.
+                AUTOHUNT_NETWORK, then public.
             organization: Organization key/UUID override.
             workspace: Workspace key/UUID override.
             project: Project key/UUID override.
-            cache: Local cache directory (default: ~/.dreadnode).
+            cache: Local cache directory (default: ~/.autohunt).
             storage_provider: Remote storage provider (s3, r2, minio). Auto-detected if not specified.
             trace_backend: Controls remote OTLP streaming.
             console: Log span information to the console.
             otel_scope: The OpenTelemetry scope name.
 
         Returns:
-            Configured Dreadnode SDK instance.
+            Configured AutoHunt SDK instance.
         """
         if self._initialized:
             return self
         if cache:
             self.cache = Path(cache)
-        elif self.cache == Path.home() / ".dreadnode":
+        elif self.cache == Path.home() / ".autohunt":
             pass
         self.storage_provider = storage_provider
         self.trace_backend = trace_backend
@@ -262,8 +262,8 @@ class Dreadnode:
         self.otel_scope = otel_scope
 
         # Resolve credentials + context: explicit args > env vars > saved profile
-        from dreadnode.app.cli.args import PlatformScopeArgs
-        from dreadnode.core import startup_clock
+        from autohunt.app.cli.args import PlatformScopeArgs
+        from autohunt.core import startup_clock
 
         with startup_clock.timed("configure.resolve_profile"):
             resolved = PlatformScopeArgs(
@@ -303,16 +303,16 @@ class Dreadnode:
                 with startup_clock.timed("configure.validate_scope"):
                     resolved.validate_scope(self._api)
             except Exception as exc:
-                from dreadnode.app.config import _is_transient_network_error
+                from autohunt.app.config import _is_transient_network_error
 
                 if not _is_transient_network_error(exc):
                     raise
                 # Transient network error — proceed without validated scope
-                # so `dreadnode serve` can still start in sandbox environments
+                # so `autohunt serve` can still start in sandbox environments
                 # with flaky connectivity to the platform API.
                 import logging
 
-                logging.getLogger("dreadnode").warning(
+                logging.getLogger("autohunt").warning(
                     "validate_scope failed (%s: %s), proceeding without server validation",
                     type(exc).__name__,
                     exc,
@@ -336,7 +336,7 @@ class Dreadnode:
                             resolved.validate_scope(self._api)
                         self._profile = resolved
                     except Exception as proj_exc:
-                        logging.getLogger("dreadnode").debug(
+                        logging.getLogger("autohunt").debug(
                             "Auto-create project failed: %s", proj_exc
                         )
         else:
@@ -347,7 +347,7 @@ class Dreadnode:
         # platform LiteLLM gateway from a local SDK process - the same mechanism the
         # TUI uses. It mints a short-lived, credit-metered *virtual* key on first
         # `dn/` use (no provider keys ever reach the machine). In-memory only.
-        from dreadnode.generators.proxy import (
+        from autohunt.generators.proxy import (
             provision_platform_proxy,
             register_proxy_provisioner,
         )
@@ -356,7 +356,7 @@ class Dreadnode:
             _api = self._api
             _org = str(self.organization)
             register_proxy_provisioner(
-                lambda: provision_platform_proxy(_api, _org, "dreadnode-sdk")
+                lambda: provision_platform_proxy(_api, _org, "autohunt-sdk")
             )
         else:
             register_proxy_provisioner(None)
@@ -541,18 +541,18 @@ class Dreadnode:
         set_default_project: bool = True,
     ) -> Organization:
         """
-        Login to a Dreadnode server and save credentials to profile.
+        Login to a AutoHunt server and save credentials to profile.
 
         Authenticates with the server, resolves the organization, and saves
-        the profile to ~/.dreadnode/config.yaml for future use.
+        the profile to ~/.autohunt/config.yaml for future use.
 
         Args:
-            server: The Dreadnode server URL.
-            api_key: The Dreadnode API key.
+            server: The AutoHunt server URL.
+            api_key: The AutoHunt API key.
             organization: Organization key or ID to login to.
             workspace: Default workspace to use.
             project: Default project to use.
-            cache: Local cache directory (default: ~/.dreadnode).
+            cache: Local cache directory (default: ~/.autohunt).
             set_default_workspace: Save workspace as default in profile.
             set_default_project: Save project as default in profile.
 
@@ -562,7 +562,7 @@ class Dreadnode:
         Raises:
             RuntimeError: If authentication fails or organization not found.
         """
-        cache_path = Path(cache) if cache else Path.home() / ".dreadnode"
+        cache_path = Path(cache) if cache else Path.home() / ".autohunt"
 
         # Create API client and authenticate
         api = ApiClient(server, api_key=api_key)
@@ -703,7 +703,7 @@ class Dreadnode:
 
         Example:
             ```
-            with dreadnode.span("my_span") as span:
+            with autohunt.span("my_span") as span:
                 # do some work here
                 pass
             ```
@@ -739,7 +739,7 @@ class Dreadnode:
         entrypoint: bool = False,
     ) -> TaskDecorator | ScoredTaskDecorator[R] | Task[P, R]:
         """Create a new task from a function. See `task()` for details."""
-        from dreadnode.core.task import task as task_factory
+        from autohunt.core.task import task as task_factory
 
         return task_factory(  # ty: ignore[no-matching-overload]
             func,
@@ -773,7 +773,7 @@ class Dreadnode:
 
         Example:
             ```
-            async with dreadnode.task_span("my_task") as task:
+            async with autohunt.task_span("my_task") as task:
                 # do some work here
                 pass
             ```
@@ -810,7 +810,7 @@ class Dreadnode:
         attributes: AnyDict | None = None,
     ) -> t.Any:
         """Create a scorer decorator. See `scorer()` for details."""
-        from dreadnode.core.scorer import scorer as scorer_factory
+        from autohunt.core.scorer import scorer as scorer_factory
 
         return scorer_factory(func, name=name, assert_=assert_, attributes=attributes)
 
@@ -834,7 +834,7 @@ class Dreadnode:
         assert_scores: list[str] | t.Literal[True] | None = None,
     ) -> t.Any:
         """Decorator to create an Evaluation from a function. See `evaluation()` for details."""
-        from dreadnode.evaluations import evaluation as evaluation_factory
+        from autohunt.evaluations import evaluation as evaluation_factory
 
         return evaluation_factory(
             func,
@@ -870,7 +870,7 @@ class Dreadnode:
         stop_conditions: list[t.Any] | None = None,
     ) -> t.Any:
         """Decorator to create a Study from a task factory. See `study()` for details."""
-        from dreadnode.optimization import study as study_factory
+        from autohunt.optimization import study as study_factory
 
         return study_factory(  # ty: ignore[call-non-callable]
             func,
@@ -904,7 +904,7 @@ class Dreadnode:
         adapter: OptimizationAdapter[t.Any] | None = None,
     ) -> t.Any:
         """Create an optimize_anything executor. See `optimize_anything()` for details."""
-        from dreadnode.optimization import optimize_anything as optimize_anything_factory
+        from autohunt.optimization import optimize_anything as optimize_anything_factory
 
         return optimize_anything_factory(
             evaluator=evaluator,
@@ -946,26 +946,26 @@ class Dreadnode:
             learning_rate: 1e-6
             temperature: 0.7
 
-            # Dataset - supports dreadnode datasets, huggingface, jsonl, or inline
+            # Dataset - supports autohunt datasets, huggingface, jsonl, or inline
             dataset:
-              type: dreadnode  # or huggingface, jsonl, list
-              name: my-dataset  # dreadnode dataset name
+              type: autohunt  # or huggingface, jsonl, list
+              name: my-dataset  # autohunt dataset name
               prompt_field: question
 
-            # Reward - supports dreadnode scorers or built-in types
+            # Reward - supports autohunt scorers or built-in types
             reward:
-              type: scorer  # Use dreadnode scorer
+              type: scorer  # Use autohunt scorer
               # or type: correctness, length, contains
             ```
 
         Usage:
             ```python
-            import dreadnode as dn
+            import autohunt as dn
 
             # Train from YAML config
             result = dn.train("config/grpo.yaml")
 
-            # Train with dreadnode dataset and scorers
+            # Train with autohunt dataset and scorers
             @dn.scorer
             def correctness(completion: str) -> float:
                 return 1.0 if "answer" in completion else 0.0
@@ -988,15 +988,15 @@ class Dreadnode:
             config: Path to YAML config file, or dict with config values.
             prompts: Optional list of prompts (overrides dataset in config).
             reward_fn: Optional reward function (overrides reward/scorers).
-            scorers: Optional dreadnode Scorers to use as reward (converted to reward_fn).
+            scorers: Optional autohunt Scorers to use as reward (converted to reward_fn).
 
         Returns:
             Training result (trainer-specific).
         """
         import yaml
 
-        from dreadnode.core.scorer import Scorer
-        from dreadnode.training import (
+        from autohunt.core.scorer import Scorer
+        from autohunt.training import (
             _build_reward_fn,
             _load_training_dataset,
             _scorers_to_reward_fn,
@@ -1075,7 +1075,7 @@ class Dreadnode:
 
         Example:
             ```
-            with dreadnode.run("my_experiment"):
+            with autohunt.run("my_experiment"):
                 # Run an agent, evaluation, or other work
                 await agent.run("do something")
             ```
@@ -1214,8 +1214,8 @@ class Dreadnode:
 
         Example:
             ```
-            with dreadnode.run("my_run"):
-                dreadnode.tag("my_tag")
+            with autohunt.run("my_run"):
+                autohunt.tag("my_tag")
             ```
 
         Args:
@@ -1225,7 +1225,7 @@ class Dreadnode:
         if task is None:
             warn_at_user_stacklevel(
                 "tag() was called outside of a task or run.",
-                category=DreadnodeUsageWarning,
+                category=AutoHuntUsageWarning,
             )
             return
 
@@ -1269,16 +1269,16 @@ class Dreadnode:
 
         Example::
 
-            import dreadnode as dn
+            import autohunt as dn
 
             async with dn.task_env("acme/sqli@1.0.0", inputs={"host": "x"}) as env:
                 await env.execute("curl -sS $web_url/login")
         """
-        from dreadnode.core.environment import TaskEnvironment
+        from autohunt.core.environment import TaskEnvironment
 
         if self.organization is None or self.workspace is None:
             raise RuntimeError(
-                "No active organization/workspace — call dreadnode.configure() first."
+                "No active organization/workspace — call autohunt.configure() first."
             )
         return TaskEnvironment(
             api_client=self.api,
@@ -1319,11 +1319,11 @@ class Dreadnode:
             LocalDataset instance with the loaded data.
 
         Example:
-            >>> import dreadnode as dn
+            >>> import autohunt as dn
             >>> dn.configure(...)
             >>> ds = dn.load_dataset("glue", "cola", split="train[:100]")
         """
-        from dreadnode.datasets.local import load_dataset as local_load_dataset
+        from autohunt.datasets.local import load_dataset as local_load_dataset
 
         return local_load_dataset(
             path,
@@ -1362,11 +1362,11 @@ class Dreadnode:
             LocalModel instance with the loaded model.
 
         Example:
-            >>> import dreadnode as dn
+            >>> import autohunt as dn
             >>> dn.configure(...)
             >>> model = dn.load_model("bert-base-uncased", task="classification")
         """
-        from dreadnode.models.local import load_model as local_load_model
+        from autohunt.models.local import load_model as local_load_model
 
         return local_load_model(
             path,
@@ -1397,7 +1397,7 @@ class Dreadnode:
         Raises:
             FileNotFoundError: If no capability with the requested name can be found.
         """
-        from dreadnode.capabilities import Capability
+        from autohunt.capabilities import Capability
 
         return Capability(
             capability,
@@ -1427,7 +1427,7 @@ class Dreadnode:
         skip_upload: bool = False,
     ) -> PushResult:
         """
-        Build and push a local package to the Dreadnode OCI Registry.
+        Build and push a local package to the AutoHunt OCI Registry.
 
         Handles artifact upload to CAS (for datasets/models) and OCI image
         push automatically.
@@ -1483,7 +1483,7 @@ class Dreadnode:
         """
         import warnings
 
-        from dreadnode.packaging.oci import build_capability
+        from autohunt.packaging.oci import build_capability
 
         loaded = self.load_capability(capability)
 
@@ -1578,7 +1578,7 @@ class Dreadnode:
         Returns:
             :class:`CapabilitySyncResult` with uploaded/skipped/failed details.
         """
-        from dreadnode.packaging.oci import build_capability
+        from autohunt.packaging.oci import build_capability
 
         if not self.can_sync:
             raise RuntimeError(
@@ -1703,8 +1703,8 @@ class Dreadnode:
         import json
         import warnings
 
-        from dreadnode.datasets.local import LocalDataset
-        from dreadnode.packaging.oci import build_manifest_image
+        from autohunt.datasets.local import LocalDataset
+        from autohunt.packaging.oci import build_manifest_image
 
         source_dir = Path(dataset).expanduser().resolve()
         if not source_dir.is_dir():
@@ -1789,7 +1789,7 @@ class Dreadnode:
     ) -> PushResult:
         """Pull a HuggingFace dataset, package it locally, and push to the org registry.
 
-        Default format is ``parquet`` — matches the Dreadnode dataset-manifest
+        Default format is ``parquet`` — matches the AutoHunt dataset-manifest
         default and keeps the raw HF shape intact. When ``user_field`` AND
         ``assistant_field`` are both set, a ``messages`` column is added to
         each row in the OpenAI conversation shape Tinker SFT consumes:
@@ -1830,7 +1830,7 @@ class Dreadnode:
 
         import yaml
 
-        from dreadnode.datasets.hf import card_metadata, require_datasets
+        from autohunt.datasets.hf import card_metadata, require_datasets
 
         require_datasets()
         import datasets as hf_datasets
@@ -1942,8 +1942,8 @@ class Dreadnode:
         import json
         import warnings
 
-        from dreadnode.models.local import LocalModel
-        from dreadnode.packaging.oci import build_manifest_image
+        from autohunt.models.local import LocalModel
+        from autohunt.packaging.oci import build_manifest_image
 
         source_dir = Path(model).expanduser().resolve()
         if not source_dir.is_dir():
@@ -2039,8 +2039,8 @@ class Dreadnode:
         """
         import warnings
 
-        from dreadnode.packaging.oci import build_environment
-        from dreadnode.packaging.task_validation import (
+        from autohunt.packaging.oci import build_environment
+        from autohunt.packaging.task_validation import (
             TaskValidationError,
             assert_task_directory_valid,
         )
@@ -2154,14 +2154,14 @@ class Dreadnode:
         import concurrent.futures
         import threading
 
-        from dreadnode.packaging.oci import build_environment
+        from autohunt.packaging.oci import build_environment
 
         if not self.can_sync:
             raise RuntimeError(
                 "No remote credentials configured. Use dn.configure() with server and API key."
             )
 
-        from dreadnode.packaging.task_validation import (
+        from autohunt.packaging.task_validation import (
             assert_task_directory_valid,
             discover_task_directories,
         )
@@ -2364,17 +2364,17 @@ class Dreadnode:
 
         Example:
             ```
-            with dreadnode.run("my_run"):
-                dreadnode.log_params(...)
-                dreadnode.log_metric(...)
-                dreadnode.push_update()
+            with autohunt.run("my_run"):
+                autohunt.log_params(...)
+                autohunt.log_metric(...)
+                autohunt.push_update()
 
                 # do more work
         """
         if (run := current_task_span.get()) is None:
             warn_at_user_stacklevel(
                 "push_update() was called outside of a run.",
-                category=DreadnodeUsageWarning,
+                category=AutoHuntUsageWarning,
             )
             return
 
@@ -2395,8 +2395,8 @@ class Dreadnode:
 
         Example:
             ```
-            with dreadnode.run("my_run"):
-                dreadnode.log_param("param_name", "param_value")
+            with autohunt.run("my_run"):
+                autohunt.log_param("param_name", "param_value")
             ```
 
         Args:
@@ -2416,8 +2416,8 @@ class Dreadnode:
 
         Example:
             ```
-            with dreadnode.run("my_run"):
-                dreadnode.log_params(
+            with autohunt.run("my_run"):
+                autohunt.log_params(
                     param1="value1",
                     param2="value2"
                 )
@@ -2429,7 +2429,7 @@ class Dreadnode:
         if (run := current_task_span.get()) is None:
             warn_at_user_stacklevel(
                 "log_params() was called outside of a run.",
-                category=DreadnodeUsageWarning,
+                category=AutoHuntUsageWarning,
             )
             return
 
@@ -2455,8 +2455,8 @@ class Dreadnode:
 
         Example:
             ```
-            with dreadnode.run("my_run"):
-                dreadnode.log_metric("metric_name", 42.0)
+            with autohunt.run("my_run"):
+                autohunt.log_metric("metric_name", 42.0)
             ```
 
         Args:
@@ -2497,8 +2497,8 @@ class Dreadnode:
 
         Example:
             ```
-            with dreadnode.run("my_run"):
-                dreadnode.log_metric("metric_name", 42.0)
+            with autohunt.run("my_run"):
+                autohunt.log_metric("metric_name", 42.0)
             ```
 
         Args:
@@ -2539,16 +2539,16 @@ class Dreadnode:
         Examples:
             With a raw value:
             ```
-            with dreadnode.run("my_run"):
-                dreadnode.log_metric("accuracy", 0.95, step=10)
-                dreadnode.log_metric("loss", 0.05, step=10, aggregation="min")
+            with autohunt.run("my_run"):
+                autohunt.log_metric("accuracy", 0.95, step=10)
+                autohunt.log_metric("loss", 0.05, step=10, aggregation="min")
             ```
 
             With a Metric object:
             ```
-            with dreadnode.run("my_run"):
+            with autohunt.run("my_run"):
                 metric = Metric(0.95, step=10, timestamp=datetime.now(timezone.utc))
-                dreadnode.log_metric("accuracy", metric)
+                autohunt.log_metric("accuracy", metric)
             ```
 
         Args:
@@ -2586,7 +2586,7 @@ class Dreadnode:
         if task is None:
             warn_at_user_stacklevel(
                 "log_metric() was called outside of a task or run.",
-                category=DreadnodeUsageWarning,
+                category=AutoHuntUsageWarning,
             )
             return metric
 
@@ -2608,7 +2608,7 @@ class Dreadnode:
 
         Examples:
             ```
-            dreadnode.log_metrics(
+            autohunt.log_metrics(
                 {
                     "accuracy": 0.95,
                     "loss": 0.05,
@@ -2648,7 +2648,7 @@ class Dreadnode:
 
         Example:
             ```
-            dreadnode.log_metrics(
+            autohunt.log_metrics(
                 [
                     {"name": "accuracy", "value": 0.95},
                     {"name": "loss", "value": 0.05, "aggregation": "min"}
@@ -2685,7 +2685,7 @@ class Dreadnode:
         Examples:
             Log metrics from a dictionary:
             ```
-            dreadnode.log_metrics(
+            autohunt.log_metrics(
                 {
                     "accuracy": 0.95,
                     "loss": 0.05,
@@ -2697,7 +2697,7 @@ class Dreadnode:
 
             Log metrics from a list of MetricDicts:
             ```
-            dreadnode.log_metrics(
+            autohunt.log_metrics(
                 [
                     {"name": "accuracy", "value": 0.95},
                     {"name": "loss", "value": 0.05, "aggregation": "min"}
@@ -2723,7 +2723,7 @@ class Dreadnode:
         if task is None:
             warn_at_user_stacklevel(
                 "log_metrics() was called outside of a task or run.",
-                category=DreadnodeUsageWarning,
+                category=AutoHuntUsageWarning,
             )
             return []
 
@@ -2777,25 +2777,25 @@ class Dreadnode:
         Examples:
             Log a single file:
             ```
-            with dreadnode.run("my_run"):
+            with autohunt.run("my_run"):
                 # Save a file
                 with open("results.json", "w") as f:
                     json.dump(results, f)
 
                 # Log it as an artifact
-                dreadnode.log_artifact("results.json")
+                autohunt.log_artifact("results.json")
             ```
 
             Log a directory:
             ```
-            with dreadnode.run("my_run"):
+            with autohunt.run("my_run"):
                 # Create a directory with model files
                 os.makedirs("model_output", exist_ok=True)
                 save_model("model_output/model.pkl")
                 save_config("model_output/config.yaml")
 
                 # Log the entire directory as an artifact
-                dreadnode.log_artifact("model_output")
+                autohunt.log_artifact("model_output")
             ```
 
         Args:
@@ -2805,7 +2805,7 @@ class Dreadnode:
         if (run := current_task_span.get()) is None:
             warn_at_user_stacklevel(
                 "log_artifact() was called outside of a run.",
-                category=DreadnodeUsageWarning,
+                category=AutoHuntUsageWarning,
             )
             return
 
@@ -2834,7 +2834,7 @@ class Dreadnode:
         Log a single input to the current span.
 
         Inputs can be any runtime object, which are serialized, stored, and tracked
-        in the Dreadnode UI.
+        in the AutoHunt UI.
 
         Args:
             name: The name of the input.
@@ -2844,9 +2844,9 @@ class Dreadnode:
 
         Example:
             ```
-            @dreadnode.task
+            @autohunt.task
             async def my_task(x: int) -> int:
-                dreadnode.log_input("input_name", x)
+                autohunt.log_input("input_name", x)
                 return x * 2
             ```
         """
@@ -2854,7 +2854,7 @@ class Dreadnode:
         if task is None:
             warn_at_user_stacklevel(
                 "log_input() was called outside of a task or run.",
-                category=DreadnodeUsageWarning,
+                category=AutoHuntUsageWarning,
             )
             return
 
@@ -2883,7 +2883,7 @@ class Dreadnode:
         Log a single output to the current span.
 
         Outputs can be any runtime object, which are serialized, stored, and tracked
-        in the Dreadnode UI.
+        in the AutoHunt UI.
 
         Args:
             name: The name of the output.
@@ -2893,10 +2893,10 @@ class Dreadnode:
 
         Example:
             ```
-            @dreadnode.task
+            @autohunt.task
             async def my_task(x: int) -> int:
                 result = x * 2
-                dreadnode.log_output("result", result)
+                autohunt.log_output("result", result)
                 return result
             ```
         """
@@ -2904,7 +2904,7 @@ class Dreadnode:
         if task is None:
             warn_at_user_stacklevel(
                 "log_output() was called outside of a task or run.",
-                category=DreadnodeUsageWarning,
+                category=AutoHuntUsageWarning,
             )
             return
 
@@ -2958,7 +2958,7 @@ class Dreadnode:
 
         Example:
             ```
-            dreadnode.log_samples(
+            autohunt.log_samples(
                 "my_samples",
                 [
                     (input1, output1, {"accuracy": 0.95}),
@@ -3001,11 +3001,11 @@ class Dreadnode:
 
         Example:
             ```
-            with dreadnode.run("my_run"):
+            with autohunt.run("my_run"):
                 model = SomeModel()
                 data = SomeData()
 
-                dreadnode.link_objects(model, data)
+                autohunt.link_objects(model, data)
             ```
 
         Args:
@@ -3016,7 +3016,7 @@ class Dreadnode:
         if (run := current_task_span.get()) is None:
             warn_at_user_stacklevel(
                 "link_objects() was called outside of a run.",
-                category=DreadnodeUsageWarning,
+                category=AutoHuntUsageWarning,
             )
             return
 
@@ -3035,19 +3035,19 @@ class Dreadnode:
         for agent communication.
 
         Args:
-            host: Host to bind to. Defaults to DREADNODE_RUNTIME_HOST (legacy:
-                DREADNODE_SERVER_HOST) or 127.0.0.1.
-            port: Port to bind to. Defaults to DREADNODE_RUNTIME_PORT (legacy:
-                DREADNODE_SERVER_PORT) or 8787.
+            host: Host to bind to. Defaults to AUTOHUNT_RUNTIME_HOST (legacy:
+                AUTOHUNT_SERVER_HOST) or 127.0.0.1.
+            port: Port to bind to. Defaults to AUTOHUNT_RUNTIME_PORT (legacy:
+                AUTOHUNT_SERVER_PORT) or 8787.
 
         Example:
             ```python
-            import dreadnode as dn
+            import autohunt as dn
             dn.configure()
             dn.serve(port=8787)
             ```
         """
-        from dreadnode.app.server import run_server
+        from autohunt.app.server import run_server
 
         if not self._initialized:
             self.configure()
@@ -3055,4 +3055,4 @@ class Dreadnode:
         run_server(self, host=host, port=port)
 
 
-DEFAULT_INSTANCE = Dreadnode()
+DEFAULT_INSTANCE = AutoHunt()

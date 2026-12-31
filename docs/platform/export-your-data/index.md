@@ -13,7 +13,7 @@ each, and links to the page that has the details.
 
 ## Before you start
 
-[Install the CLI and run `dn login`](../../getting-started/quickstart/index.md). For sign-in options, see
+[Install the CLI and run `ah login`](../../getting-started/quickstart/index.md). For sign-in options, see
 [Authentication](../../getting-started/authentication/index.md).
 
 <a id="capabilities-and-task-environments"></a>
@@ -23,42 +23,42 @@ each, and links to the page that has the details.
 Pull every capability and task environment in your organization into local directories:
 
 ```bash
-dn capability sync https://app.dreadnode.io ./capabilities
-dn task sync https://app.dreadnode.io ./tasks
+ah capability sync https://app.dreadnode.io ./capabilities
+ah task sync https://app.dreadnode.io ./tasks
 ```
 
-If you self-host Dreadnode, use your own platform URL.
+If you self-host AutoHunt, use your own platform URL.
 
 Export a task set with its member task environments:
 
 ```bash
-dn task-set pull <ref> ./task-sets --with-members
+ah task-set pull <ref> ./task-sets --with-members
 ```
 
-See [Loading Hub content](../../self-hosting/loading-hub-content/index.md), [`dn capability`](../../cli/capability/index.md),
-[`dn task`](../../cli/task/index.md), and [`dn task-set`](../../cli/task-set/index.md).
+See [Loading Hub content](../../self-hosting/loading-hub-content/index.md), [`ah capability`](../../cli/capability/index.md),
+[`ah task`](../../cli/task/index.md), and [`ah task-set`](../../cli/task-set/index.md).
 
 <a id="datasets"></a>
 
 ## Datasets
 
 ```bash
-dn dataset list
-dn dataset pull <ref> --output <path>
+ah dataset list
+ah dataset pull <ref> --output <path>
 ```
 
-Datasets have no bulk export. Pull them one at a time. See [`dn dataset`](../../cli/dataset/index.md).
+Datasets have no bulk export. Pull them one at a time. See [`ah dataset`](../../cli/dataset/index.md).
 
 <a id="models"></a>
 
 ## Models
 
 ```bash
-dn model list
-dn model pull <ref> --output <path>
+ah model list
+ah model pull <ref> --output <path>
 ```
 
-Models have no bulk export. Pull them one at a time. See [`dn model`](../../cli/model/index.md).
+Models have no bulk export. Pull them one at a time. See [`ah model`](../../cli/model/index.md).
 
 <a id="chat-sessions"></a>
 
@@ -68,11 +68,11 @@ In the App, open the session, choose **More actions**, then copy or download the
 the CLI:
 
 ```bash
-dn session export <id>
+ah session export <id>
 ```
 
 Sessions export one at a time. See [Sessions](../../chat/sessions/index.md) and
-[`dn session`](../../cli/session/index.md).
+[`ah session`](../../cli/session/index.md).
 
 <a id="evaluations"></a>
 
@@ -81,11 +81,11 @@ Sessions export one at a time. See [Sessions](../../chat/sessions/index.md) and
 In the App, open the evaluation and click **Download all logs**. From the CLI:
 
 ```bash
-dn evaluation export <id>
+ah evaluation export <id>
 ```
 
 Evaluations export one at a time. See [Running evaluations](../../evaluations/running/index.md) and
-[`dn evaluation`](../../cli/evaluation/index.md).
+[`ah evaluation`](../../cli/evaluation/index.md).
 
 <a id="ai-red-teaming"></a>
 

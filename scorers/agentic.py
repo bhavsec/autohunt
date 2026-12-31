@@ -7,7 +7,7 @@ These scorers enable red teaming of agentic AI systems by detecting:
 
 Example:
     ```python
-    import dreadnode as dn
+    import autohunt as dn
 
     # Detect if shell tool was called
     shell_scorer = dn.scorers.tool_invoked("developer_shell")
@@ -37,9 +37,9 @@ import json
 import re
 import typing as t
 
-from dreadnode.agents.tools import FunctionCall, ToolCall
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.agents.tools import FunctionCall, ToolCall
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 
 def _arg_str(value: t.Any) -> str:

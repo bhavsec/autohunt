@@ -1,11 +1,11 @@
-from dreadnode.optimization.adapters.agent import DreadnodeAgentAdapter
-from dreadnode.optimization.adapters.env import CapabilityEnvAdapter
-from dreadnode.optimization.adapters.runtime import SessionRuntimeAdapter
-from dreadnode.optimization.adapters.stack import StackAwareCapabilityAdapter
+from autohunt.optimization.adapters.agent import AutoHuntAgentAdapter
+from autohunt.optimization.adapters.env import CapabilityEnvAdapter
+from autohunt.optimization.adapters.runtime import SessionRuntimeAdapter
+from autohunt.optimization.adapters.stack import StackAwareCapabilityAdapter
 
 __all__ = [
     "CapabilityEnvAdapter",
-    "DreadnodeAgentAdapter",
+    "AutoHuntAgentAdapter",
     "SessionRuntimeAdapter",
     "StackAwareCapabilityAdapter",
 ]

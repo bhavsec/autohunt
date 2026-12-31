@@ -6,11 +6,11 @@ Source: [https://docs.dreadnode.io/platform/secrets/](https://docs.dreadnode.io/
 
 > Name, store, and inject provider API keys and other sensitive credentials into remote sandboxes.
 
-`OPENROUTER_API_KEY` is more than a label. When you select that secret for a remote run, Dreadnode
+`OPENROUTER_API_KEY` is more than a label. When you select that secret for a remote run, AutoHunt
 creates an environment variable named `OPENROUTER_API_KEY` inside the sandbox. The software running
 there uses that exact name to find the credential.
 
-Secrets are encrypted, user-owned credentials. Dreadnode stores the value without returning it in
+Secrets are encrypted, user-owned credentials. AutoHunt stores the value without returning it in
 normal API reads, then injects it only into the remote runtimes and evaluations you select.
 
 <a id="what-secrets-are"></a>
@@ -33,7 +33,7 @@ select them for. See [Chat models](../chat-models/index.md).
 ## Name secrets for the software that reads them
 
 A custom secret name must match the environment variable expected by your model provider, tool, or
-application. Dreadnode does not translate a custom name such as `MY_OPENROUTER_KEY` into
+application. AutoHunt does not translate a custom name such as `MY_OPENROUTER_KEY` into
 `OPENROUTER_API_KEY`.
 
 Secret names:
@@ -114,7 +114,7 @@ into both compute units created for each evaluation sample:
 - the runtime sandbox that hosts the agent loop
 - the task environment sandbox derived from the task build
 
-From the CLI, `dn evaluation create` lets you choose secrets by environment variable name with
+From the CLI, `ah evaluation create` lets you choose secrets by environment variable name with
 repeatable `--secret` flags. Exact names such as `OPENROUTER_API_KEY` are strict. Glob selectors
 such as `OPENROUTER_*` are best-effort. The CLI resolves those selectors to concrete `secret_ids`
 before submitting the request. See [Running evaluations](../../evaluations/running/index.md#injecting-secrets)
@@ -141,7 +141,7 @@ or through the API and SDK; use the TUI to inspect configured secrets.
 | --- | --- |
 | Create | The value is encrypted and shown with a masked preview |
 | Select | You choose which secrets to inject for a runtime request |
-| Provision | Dreadnode decrypts the selected values and injects them |
+| Provision | AutoHunt decrypts the selected values and injects them |
 | Rotate | You update the value and reprovision or restart to apply it |
 
 <a id="common-pitfalls"></a>

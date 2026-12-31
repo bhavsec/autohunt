@@ -18,7 +18,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 # ---------------------------------------------------------------------------
-# Stub bootstrap (conftest installs the dreadnode.agents.tools stub)
+# Stub bootstrap (conftest installs the autohunt.agents.tools stub)
 # ---------------------------------------------------------------------------
 
 MODULE_PATH = Path(__file__).resolve().parent.parent / "tools" / "geo_resolvers.py"

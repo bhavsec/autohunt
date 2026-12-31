@@ -2,16 +2,16 @@ import re
 import typing as t
 from dataclasses import dataclass
 
-from dreadnode.core.tls import format_tls_error
+from autohunt.core.tls import format_tls_error
 
 ERROR_PREFIX_PATTERN = re.compile(
     r"^(?:litellm\.)?(?P<error_type>[A-Za-z_][\w]*)\s*:\s*(?P<message>.+)$"
 )
 PROXY_UNREACHABLE_MESSAGE = (
-    "Cannot reach Dreadnode model proxy. Check your connection or switch to a BYOK model."
+    "Cannot reach AutoHunt model proxy. Check your connection or switch to a BYOK model."
 )
 DN_LOGIN_MESSAGE = "Sign in to use dn/ models — run /login"
-DN_KEY_EXPIRED_MESSAGE = "Dreadnode model key expired — re-authenticating..."
+DN_KEY_EXPIRED_MESSAGE = "AutoHunt model key expired — re-authenticating..."
 INSUFFICIENT_CREDITS_MESSAGE = "Insufficient credits — top up your org or switch to a BYOK model."
 MEMBER_CREDIT_CAP_MESSAGE = (
     "Organization member credit cap reached — ask an owner to raise or remove it, "

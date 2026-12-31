@@ -16,7 +16,7 @@ import typing as t
 if t.TYPE_CHECKING:
     from rich.text import Text
 
-from dreadnode.app.model_catalog import infer_provider
+from autohunt.app.model_catalog import infer_provider
 
 # ---------------------------------------------------------------------------
 # Provider → effort → API params
@@ -176,7 +176,7 @@ def get_model_max_input_tokens(model: str) -> int | None:
         os.environ.setdefault("LITELLM_LOG", "ERROR")
         os.environ.setdefault("LITELLM_SUPPRESS_DEBUG_INFO", "1")
 
-        from dreadnode.app.model_catalog import resolve_model_info
+        from autohunt.app.model_catalog import resolve_model_info
 
         info = resolve_model_info(model)
         max_input = info.get("max_input_tokens") or info.get("max_tokens", 0)
@@ -233,7 +233,7 @@ def render_tokens(tokens: int, limit: int | None = None) -> Text:
     """
     from rich.text import Text
 
-    from dreadnode.app.tui.theme import ACCENT, FG_FAINTEST, FG_MUTED, FG_SUBTLE
+    from autohunt.app.tui.theme import ACCENT, FG_FAINTEST, FG_MUTED, FG_SUBTLE
 
     count_style = FG_MUTED
     if limit is not None and limit > 0:

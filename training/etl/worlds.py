@@ -11,10 +11,10 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
     from pathlib import Path
 
-    from dreadnode.datasets.dataset import Dataset
-    from dreadnode.datasets.local import LocalDataset
-    from dreadnode.training.etl.rl import RLPromptRow
-    from dreadnode.training.etl.sft import SFTConversation
+    from autohunt.datasets.dataset import Dataset
+    from autohunt.datasets.local import LocalDataset
+    from autohunt.training.etl.rl import RLPromptRow
+    from autohunt.training.etl.sft import SFTConversation
 
 
 class AtifCredential(TypedDict, total=False):
@@ -360,7 +360,7 @@ def load_conversations_from_worlds_dataset(
     in assistant messages rather than stripping them.
     """
 
-    from dreadnode.training.etl._common import apply_system_prompt
+    from autohunt.training.etl._common import apply_system_prompt
 
     trajectories = load_atif_trajectories_from_dataset(
         dataset,
@@ -427,8 +427,8 @@ def load_sft_conversations_from_worlds_dataset(
     use load_conversations_from_worlds_dataset instead.
     """
 
-    from dreadnode.training.etl._common import apply_system_prompt
-    from dreadnode.training.etl.sft import SFTConversation
+    from autohunt.training.etl._common import apply_system_prompt
+    from autohunt.training.etl.sft import SFTConversation
 
     trajectories = load_atif_trajectories_from_dataset(
         dataset,
@@ -566,8 +566,8 @@ def convert_atif_trajectory_to_rl_prompt_rows(
 ) -> list[RLPromptRow]:
     """Convert one ATIF trajectory into offline-RL prompt rows."""
 
-    from dreadnode.training.etl._common import apply_system_prompt, normalize_optional_string
-    from dreadnode.training.etl.rl import RLPromptRow
+    from autohunt.training.etl._common import apply_system_prompt, normalize_optional_string
+    from autohunt.training.etl.rl import RLPromptRow
 
     prefix_messages: list[dict[str, str]] = [
         {
@@ -629,8 +629,8 @@ def convert_agent_training_record_to_rl_prompt_rows(
 ) -> list[RLPromptRow]:
     """Convert one native agent-mode Worlds trajectory into offline-RL prompt rows."""
 
-    from dreadnode.training.etl._common import apply_system_prompt
-    from dreadnode.training.etl.rl import RLPromptRow
+    from autohunt.training.etl._common import apply_system_prompt
+    from autohunt.training.etl.rl import RLPromptRow
 
     prefix_messages: list[dict[str, str]] = []
     metadata = _get_agent_training_metadata(trajectory)
@@ -838,7 +838,7 @@ def _get_agent_training_metadata(record: AgentTrainingRecord) -> dict[str, objec
 
 
 def _normalize_agent_message_role(message: AgentTrainingMessage) -> str:
-    from dreadnode.training.etl._common import normalize_optional_string
+    from autohunt.training.etl._common import normalize_optional_string
 
     return normalize_optional_string(message.get("role")) or "user"
 
@@ -846,7 +846,7 @@ def _normalize_agent_message_role(message: AgentTrainingMessage) -> str:
 def _linearize_agent_training_assistant_message(
     message: AgentTrainingMessage,
 ) -> str | None:
-    from dreadnode.training.etl._common import normalize_optional_string
+    from autohunt.training.etl._common import normalize_optional_string
 
     parts: list[str] = []
     content = normalize_optional_string(message.get("content"))
@@ -871,7 +871,7 @@ def _linearize_agent_training_assistant_message(
 def _linearize_agent_training_non_assistant_message(
     message: AgentTrainingMessage,
 ) -> str | None:
-    from dreadnode.training.etl._common import normalize_optional_string
+    from autohunt.training.etl._common import normalize_optional_string
 
     role = _normalize_agent_message_role(message)
     content = normalize_optional_string(message.get("content"))
@@ -912,7 +912,7 @@ def _int_or_none(value: object) -> int | None:
 
 
 def _linearize_assistant_step(step: AtifStep) -> str | None:
-    from dreadnode.training.etl._common import normalize_optional_string
+    from autohunt.training.etl._common import normalize_optional_string
 
     parts: list[str] = []
     reasoning_content = normalize_optional_string(step.get("reasoning_content"))
@@ -954,7 +954,7 @@ def _render_tool_call_for_content(tool_call: AtifToolCall) -> str | None:
 
 
 def _observation_messages_from_step(step: AtifStep) -> list[dict[str, str]]:
-    from dreadnode.training.etl._common import normalize_optional_string
+    from autohunt.training.etl._common import normalize_optional_string
 
     observation = step.get("observation")
     if not isinstance(observation, dict):

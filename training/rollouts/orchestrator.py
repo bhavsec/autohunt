@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
-from dreadnode.training.rollouts.types import (
+from autohunt.training.rollouts.types import (
     Message,
     MessageLog,
     MessageRole,
@@ -123,8 +123,8 @@ class RolloutOrchestrator:
 
     Example:
         ```python
-        from dreadnode import Agent
-        from dreadnode.training import RolloutOrchestrator, AgentAdapter
+        from autohunt import Agent
+        from autohunt.training import RolloutOrchestrator, AgentAdapter
 
         agent = Agent(model="...", tools=[...])
         adapter = AgentAdapter(agent)

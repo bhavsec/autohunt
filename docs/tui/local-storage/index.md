@@ -4,12 +4,12 @@ Source: [https://docs.dreadnode.io/tui/local-storage/](https://docs.dreadnode.io
 
 <a id="_top"></a>
 
-> Every file Dreadnode writes under ~/.dreadnode/ — config, profiles, transcripts, spans, caches, and auth tokens.
+> Every file AutoHunt writes under ~/.autohunt/ — config, profiles, transcripts, spans, caches, and auth tokens.
 
-Dreadnode keeps its local state under `~/.dreadnode/`. Managed sessions also sync the state needed by the platform, while credentials and local caches remain in this directory. Back it up and you back up every local session, profile, and cached artifact.
+AutoHunt keeps its local state under `~/.autohunt/`. Managed sessions also sync the state needed by the platform, while credentials and local caches remain in this directory. Back it up and you back up every local session, profile, and cached artifact.
 
 ```text
-~/.dreadnode/
+~/.autohunt/
 ├── config.yaml               profiles and identity
 ├── prompt-history.jsonl      composer history (last 500 entries)
 ├── mcp-auth.json             OAuth tokens for MCP servers (0600)
@@ -47,7 +47,7 @@ Dreadnode keeps its local state under `~/.dreadnode/`. Managed sessions also syn
 | `reports/` | `report` tool | Saved deliverables (markdown / text). Filenames derive from the report title |
 | `logs/tui.log` | TUI | Current bounded TUI self-log (DEBUG and above, never TRACE); two newest rotations retained |
 | `logs/worker-*.log`, `logs/mcp-*.log` | Runtime services | Bounded component logs and their previous rotations |
-| `logs/dreadnode-report-*.zip` | Bug reporter | Diagnostic bundles you explicitly save for review or support |
+| `logs/autohunt-report-*.zip` | Bug reporter | Diagnostic bundles you explicitly save for review or support |
 | `tool-output/` | Agent runtime | Offloaded tool output when a single tool call exceeds the in-context threshold |
 | `projects/<project>/<run>/spans.jsonl` | Tracing | OpenTelemetry spans per run |
 | `projects/<project>/<run>/metrics.jsonl` | Tracing | Metrics per run |
@@ -70,13 +70,13 @@ Dreadnode keeps its local state under `~/.dreadnode/`. Managed sessions also syn
 
 > **Caution**
 >
-> Don’t check `~/.dreadnode/` into version control. `config.yaml` and `mcp-auth.json` contain
+> Don’t check `~/.autohunt/` into version control. `config.yaml` and `mcp-auth.json` contain
 > credentials.
 
 <a id="storage-in-managed-sandboxes"></a>
 
 ## Storage in managed sandboxes
 
-Inside a Dreadnode-managed sandbox, `~/.dreadnode/` and `/home/user/workspace` are local to that sandbox. They are not object-storage mounts. Pausing and resuming an E2B sandbox preserves its local filesystem because it resumes the same sandbox.
+Inside a AutoHunt-managed sandbox, `~/.autohunt/` and `/home/user/workspace` are local to that sandbox. They are not object-storage mounts. Pausing and resuming an E2B sandbox preserves its local filesystem because it resumes the same sandbox.
 
 Resetting, replacing, or deleting a sandbox discards files that were not synced elsewhere. Managed session state is synchronized through the platform API, and SDK remote-storage operations access object storage explicitly.

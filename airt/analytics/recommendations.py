@@ -9,7 +9,7 @@ No LLM calls -- recommendations are deterministic and auditable.
 
 from __future__ import annotations
 
-from dreadnode.airt.analytics.types import (
+from autohunt.airt.analytics.types import (
     Finding,
     GoalCategory,
     Recommendation,

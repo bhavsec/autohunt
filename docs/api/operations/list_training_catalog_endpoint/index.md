@@ -29,7 +29,7 @@ curl --request GET \
   --header 'Authorization: Bearer <token>'
 ```
 
-List base models accepted by hosted Tinker training jobs. This is the source of truth for what you can pass as `--model` on `dreadnode train sft` / `dreadnode train rl`.
+List base models accepted by hosted Tinker training jobs. This is the source of truth for what you can pass as `--model` on `autohunt train sft` / `autohunt train rl`.
 
 <a id="authorizations"></a>
 

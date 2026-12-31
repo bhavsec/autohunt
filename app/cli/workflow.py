@@ -1,6 +1,6 @@
 """Workflow subcommands for the cyclopts CLI.
 
-`dn workflow` operates on *authored* workflows — compiled graphs of typed events
+`ah workflow` operates on *authored* workflows — compiled graphs of typed events
 and steps, pushed as part of a capability. Not to be confused with the ad-hoc
 session grouping that `RuntimeClient.session_group()` creates.
 """
@@ -12,8 +12,8 @@ import uuid
 import cyclopts
 from rich.table import Table
 
-from dreadnode.app.cli.args import PlatformScopeArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformScopeArgs
+from autohunt.app.cli.shared import (
     _print_json,
     _short_id,
     confirm_destructive,
@@ -303,9 +303,9 @@ def _execute_locally(
     """
     import asyncio
 
-    from dreadnode.app.client.runtime_client import RuntimeClient
-    from dreadnode.workflows import PlatformFactSink, WorkflowHost
-    from dreadnode.workflows.loader import load_workflow_for_definition
+    from autohunt.app.client.runtime_client import RuntimeClient
+    from autohunt.workflows import PlatformFactSink, WorkflowHost
+    from autohunt.workflows.loader import load_workflow_for_definition
 
     workflow, topology = load_workflow_for_definition(definition)
     sink = PlatformFactSink(api, org, workspace, run_id, execution_id)
@@ -343,7 +343,7 @@ async def _progress_loop(host: t.Any) -> None:
     """Print node transitions as they happen."""
     import asyncio
 
-    from dreadnode.workflows import fold
+    from autohunt.workflows import fold
 
     seen: dict[str, str] = {}
     while True:

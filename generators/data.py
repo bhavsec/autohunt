@@ -6,8 +6,8 @@ import itertools
 import json
 import typing as t
 
-from dreadnode.generators.chat import Chat
-from dreadnode.generators.message import Message
+from autohunt.generators.chat import Chat
+from autohunt.generators.message import Message
 
 if t.TYPE_CHECKING:
     import elasticsearch  # type: ignore [import-not-found, unused-ignore]

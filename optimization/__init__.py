@@ -1,12 +1,12 @@
-from dreadnode.optimization import events, sampling, stopping
-from dreadnode.optimization.adapters import (
+from autohunt.optimization import events, sampling, stopping
+from autohunt.optimization.adapters import (
     CapabilityEnvAdapter,
-    DreadnodeAgentAdapter,
+    AutoHuntAgentAdapter,
     SessionRuntimeAdapter,
     StackAwareCapabilityAdapter,
 )
-from dreadnode.optimization.api import Optimization, optimize_anything
-from dreadnode.optimization.backends import (
+from autohunt.optimization.api import Optimization, optimize_anything
+from autohunt.optimization.backends import (
     GEPABackend,
     OptimizationAdapter,
     OptimizationBackend,
@@ -15,7 +15,7 @@ from dreadnode.optimization.backends import (
     OptimizationEvaluationBatch,
     OptimizationEvaluator,
 )
-from dreadnode.optimization.config import (
+from autohunt.optimization.config import (
     EngineConfig,
     MergeConfig,
     OptimizationConfig,
@@ -23,7 +23,7 @@ from dreadnode.optimization.config import (
     ReflectionConfig,
     TrackingConfig,
 )
-from dreadnode.optimization.events import (
+from autohunt.optimization.events import (
     BudgetUpdated,
     CandidateAccepted,
     CandidateRejected,
@@ -45,22 +45,22 @@ from dreadnode.optimization.events import (
     TrialStart,
     ValsetEvaluated,
 )
-from dreadnode.optimization.result import (
+from autohunt.optimization.result import (
     OptimizationEvaluation,
     OptimizationResult,
     StudyResult,
 )
-from dreadnode.optimization.sampler import Sample, Sampler
-from dreadnode.optimization.search import (
+from autohunt.optimization.sampler import Sample, Sampler
+from autohunt.optimization.search import (
     Categorical,
     Distribution,
     Float,
     Int,
     SearchSpace,
 )
-from dreadnode.optimization.stopping import StudyStopCondition
-from dreadnode.optimization.study import Direction, Study
-from dreadnode.optimization.trial import Trial, TrialStatus
+from autohunt.optimization.stopping import StudyStopCondition
+from autohunt.optimization.study import Direction, Study
+from autohunt.optimization.trial import Trial, TrialStatus
 
 # Backwards compatibility alias
 Attack = Study
@@ -83,7 +83,7 @@ __all__ = [
     "Categorical",
     "Direction",
     "Distribution",
-    "DreadnodeAgentAdapter",
+    "AutoHuntAgentAdapter",
     "EngineConfig",
     "Float",
     "GEPABackend",

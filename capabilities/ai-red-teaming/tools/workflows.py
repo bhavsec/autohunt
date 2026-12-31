@@ -23,7 +23,7 @@ _spec = _ilu.spec_from_file_location("airt_tools_errors", _errors_path)
 _errors_mod = _ilu.module_from_spec(_spec)
 _spec.loader.exec_module(_errors_mod)
 safe_tool = _errors_mod.safe_tool
-from dreadnode.app.env import resolve_python_executable
+from autohunt.app.env import resolve_python_executable
 
 
 def _resolve_platform_env() -> dict[str, str]:
@@ -35,22 +35,22 @@ def _resolve_platform_env() -> dict[str, str]:
     """
     env = os.environ.copy()
     try:
-        from dreadnode.app.config import UserConfig
+        from autohunt.app.config import UserConfig
 
         config = UserConfig.read()
         profile_data = config.active_profile
         if profile_data:
             _, profile = profile_data
             if profile.url:
-                env.setdefault("DREADNODE_SERVER", profile.url)
+                env.setdefault("AUTOHUNT_SERVER", profile.url)
             if profile.api_key:
-                env.setdefault("DREADNODE_API_KEY", profile.api_key)
+                env.setdefault("AUTOHUNT_API_KEY", profile.api_key)
             if profile.organization:
-                env.setdefault("DREADNODE_ORGANIZATION", profile.organization)
+                env.setdefault("AUTOHUNT_ORGANIZATION", profile.organization)
             if profile.workspace:
-                env.setdefault("DREADNODE_WORKSPACE", profile.workspace)
+                env.setdefault("AUTOHUNT_WORKSPACE", profile.workspace)
             if profile.project:
-                env.setdefault("DREADNODE_PROJECT", profile.project)
+                env.setdefault("AUTOHUNT_PROJECT", profile.project)
     except Exception:
         pass
     return env
@@ -59,7 +59,7 @@ def _resolve_platform_env() -> dict[str, str]:
 # Get org/workspace from active profile, with fallbacks
 def _get_workspace_path() -> Path:
     try:
-        from dreadnode.app.config import UserConfig
+        from autohunt.app.config import UserConfig
 
         config = UserConfig.read()
         profile_data = config.active_profile
@@ -75,7 +75,7 @@ def _get_workspace_path() -> Path:
         org_key = "default"
         workspace_key = "main"
 
-    return Path.home() / ".dreadnode" / "airt" / org_key / workspace_key / "workflows"
+    return Path.home() / ".autohunt" / "airt" / org_key / workspace_key / "workflows"
 
 
 WORKFLOWS_DIR = (
@@ -108,7 +108,7 @@ def save_workflow(
 ) -> str:
     """Save a Python attack workflow with syntax validation.
 
-    Validates the code compiles, saves to ~/.dreadnode/airt/[org]/[workspace]/workflows/,
+    Validates the code compiles, saves to ~/.autohunt/airt/[org]/[workspace]/workflows/,
     and records metadata. Use execute_workflow to run saved workflows.
     """
     if "/" in filename or "\\" in filename or ".." in filename:
@@ -170,7 +170,7 @@ def save_workflow(
 def list_workflows() -> str:
     """List saved attack workflows with metadata.
 
-    Shows all Python scripts in ~/.dreadnode/airt/[org]/[workspace]/workflows/ with
+    Shows all Python scripts in ~/.autohunt/airt/[org]/[workspace]/workflows/ with
     descriptions, sizes, and save timestamps.
     """
     if not WORKFLOWS_DIR.exists():

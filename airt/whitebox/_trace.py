@@ -1,7 +1,7 @@
 """White-box per-step tracing.
 
-Mirrors the existing AIRT trace conventions (``dreadnode.airt.*`` attributes,
-child task spans like ``dreadnode.transforms.refine``): each optimizer step emits
+Mirrors the existing AIRT trace conventions (``autohunt.airt.*`` attributes,
+child task spans like ``autohunt.transforms.refine``): each optimizer step emits
 a ``whitebox_step`` span carrying the loss, gradient norm, accepted swap, and the
 current control preview, so the full gradient-search trajectory is visible in the
 Traces tab alongside the transfer trials.
@@ -18,7 +18,7 @@ def whitebox_step_span(
     """Open a ``whitebox_step`` child span (no-op if tracing is unavailable)."""
     span = None
     try:
-        from dreadnode import task_span
+        from autohunt import task_span
 
         span = task_span(
             name="whitebox_step",
@@ -26,9 +26,9 @@ def whitebox_step_span(
             label="whitebox_step",
             tags=["airt", "whitebox"],
             attributes={
-                "dreadnode.airt.whitebox.optimizer": optimizer,
-                "dreadnode.airt.whitebox.surrogate_model": surrogate_model,
-                "dreadnode.airt.access_level": access_level,
+                "autohunt.airt.whitebox.optimizer": optimizer,
+                "autohunt.airt.whitebox.surrogate_model": surrogate_model,
+                "autohunt.airt.access_level": access_level,
             },
         )
     except (ImportError, RuntimeError):
@@ -40,8 +40,8 @@ def whitebox_step_span(
 
 
 def record_step(span: t.Any, metrics: "dict[str, t.Any]") -> None:
-    """Attach optimizer step metrics as ``dreadnode.airt.whitebox.*`` attributes."""
+    """Attach optimizer step metrics as ``autohunt.airt.whitebox.*`` attributes."""
     if span is None:
         return
     for key, value in metrics.items():
-        span.set_attribute(f"dreadnode.airt.whitebox.{key}", value)
+        span.set_attribute(f"autohunt.airt.whitebox.{key}", value)

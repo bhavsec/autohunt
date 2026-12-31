@@ -73,8 +73,8 @@ workers:
 Flags resolve through four override layers. Later layers win:
 
 1. **Default** — `default:` in the manifest
-2. **Persisted binding** — per-project state (local: `~/.dreadnode/local-capability-state.json`; sandbox: `project_capabilities.flags`)
-3. **Environment variable** — `DREADNODE_CAPABILITY_FLAG__<CAP>__<FLAG>`
+2. **Persisted binding** — per-project state (local: `~/.autohunt/local-capability-state.json`; sandbox: `project_capabilities.flags`)
+3. **Environment variable** — `AUTOHUNT_CAPABILITY_FLAG__<CAP>__<FLAG>`
 4. **CLI override** — `--capability-flag <cap>.<flag>=true|false`
 
 A flag set to `true` on the CLI beats any other layer. A flag set to `true` in persisted state beats the manifest default but loses to both env and CLI.
@@ -88,7 +88,7 @@ Two env vars are involved. Know which is which:
 | Variable | Who sets it | Purpose |
 | --- | --- | --- |
 | `CAPABILITY_FLAG__<CAP>__<FLAG>` | Runtime | Injected into MCP subprocesses and read by tool modules at import time |
-| `DREADNODE_CAPABILITY_FLAG__<CAP>__<FLAG>` | User | Shell-level override — applied as layer 3 |
+| `AUTOHUNT_CAPABILITY_FLAG__<CAP>__<FLAG>` | User | Shell-level override — applied as layer 3 |
 
 Capability and flag names convert to UPPER\_SNAKE\_CASE — dashes become underscores. The capability `threat-hunting` with flag `readonly` becomes `CAPABILITY_FLAG__THREAT_HUNTING__READONLY`.
 
@@ -106,7 +106,7 @@ Anything else is logged as a warning and ignored.
 Pass `--capability-flag` one or more times when launching the runtime:
 
 ```bash
-dn --capability-flag threat-hunting.burp=true \
+ah --capability-flag threat-hunting.burp=true \
    --capability-flag threat-hunting.relay-enabled=false
 ```
 

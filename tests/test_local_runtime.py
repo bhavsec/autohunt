@@ -7,12 +7,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
-from dreadnode.app.local_runtime import configure_local_tools
-from dreadnode.app.server.capability_manager import CapabilityRegistry, MCPLifecycleManager
-from dreadnode.app.tui.commands import visible_slash_commands
-from dreadnode.app.tui.widgets.help_panel import render_help
-from dreadnode.capabilities.capability import Capability, write_local_capability_state
-from dreadnode.capabilities.types import MCPServerDef
+from autohunt.app.local_runtime import configure_local_tools
+from autohunt.app.server.capability_manager import CapabilityRegistry, MCPLifecycleManager
+from autohunt.app.tui.commands import visible_slash_commands
+from autohunt.app.tui.widgets.help_panel import render_help
+from autohunt.capabilities.capability import Capability, write_local_capability_state
+from autohunt.capabilities.types import MCPServerDef
 
 
 class LocalRuntimeTests(unittest.TestCase):
@@ -85,8 +85,8 @@ class OptionalMCPTests(unittest.IsolatedAsyncioTestCase):
         client.connect = AsyncMock()
         client.disconnect = AsyncMock()
         with (
-            patch.dict(os.environ, {"DREADNODE_LOCAL": "1"}, clear=True),
-            patch("dreadnode.agents.mcp.client.MCPClient.from_config", return_value=client),
+            patch.dict(os.environ, {"AUTOHUNT_LOCAL": "1"}, clear=True),
+            patch("autohunt.agents.mcp.client.MCPClient.from_config", return_value=client),
         ):
             await manager.start(registry)
             await manager.wait_for_connects()

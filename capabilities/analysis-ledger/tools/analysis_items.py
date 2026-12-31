@@ -11,8 +11,8 @@ import asyncio
 import collections
 import typing as t
 
-from dreadnode import get_default_instance
-from dreadnode.agents.tools import tool
+from autohunt import get_default_instance
+from autohunt.agents.tools import tool
 
 _PAGE_SIZE = 100
 _MAX_SCAN = 1_000

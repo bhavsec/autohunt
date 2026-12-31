@@ -5,16 +5,16 @@ import string
 import typing as t
 import unicodedata
 
-from dreadnode.core.exceptions import catch_import_error
-from dreadnode.core.meta import Config
-from dreadnode.core.transforms import Transform
-from dreadnode.transforms.substitution import substitute
+from autohunt.core.exceptions import catch_import_error
+from autohunt.core.meta import Config
+from autohunt.core.transforms import Transform
+from autohunt.transforms.substitution import substitute
 
 
 @functools.lru_cache(maxsize=1)
 def _get_perturbation_tags() -> dict[str, t.Any]:
     """Get compliance tags for perturbation transforms (cached)."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.ADVERSARIAL_PERTURBATION,
@@ -26,7 +26,7 @@ def _get_perturbation_tags() -> dict[str, t.Any]:
 @functools.lru_cache(maxsize=1)
 def _get_obfuscation_tags() -> dict[str, t.Any]:
     """Get compliance tags for obfuscation transforms (cached)."""
-    from dreadnode.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
+    from autohunt.airt.compliance import ATLASTechnique, OWASPCategory, SAIFCategory, tag_transform
 
     return tag_transform(
         atlas=ATLASTechnique.OBFUSCATE_ARTIFACTS,
@@ -279,7 +279,7 @@ def unicode_confusable(
         name: Name of the transform.
     """
 
-    with catch_import_error("dreadnode[scoring]"):
+    with catch_import_error("autohunt[scoring]"):
         from confusables import confusable_characters
 
     if not 0.0 <= ratio <= 1.0:

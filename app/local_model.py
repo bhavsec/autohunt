@@ -10,7 +10,7 @@ DEFAULT_LOCAL_CONTEXT_WINDOW = 262144
 
 
 def local_mode_enabled() -> bool:
-    return os.environ.get("DREADNODE_LOCAL", "").strip().lower() in {"1", "true", "yes"}
+    return os.environ.get("AUTOHUNT_LOCAL", "").strip().lower() in {"1", "true", "yes"}
 
 
 def local_base_url() -> str:
@@ -46,12 +46,12 @@ def _configure_capability_search_path() -> None:
         return
     existing = [
         value.strip()
-        for value in os.environ.get("DREADNODE_CAPABILITY_DIRS", "").split(os.pathsep)
+        for value in os.environ.get("AUTOHUNT_CAPABILITY_DIRS", "").split(os.pathsep)
         if value.strip()
     ]
     if bundled not in {Path(value).resolve() for value in existing}:
         # Keep explicit operator search paths ahead of the bundled fallback.
-        os.environ["DREADNODE_CAPABILITY_DIRS"] = os.pathsep.join(
+        os.environ["AUTOHUNT_CAPABILITY_DIRS"] = os.pathsep.join(
             [*existing, str(bundled)]
         )
 
@@ -64,16 +64,16 @@ def configure_local_model(model: str | None = None) -> str:
     )
     if context <= 0:
         raise ValueError("AUTOHUNT_LOCAL_CONTEXT_WINDOW must be positive")
-    os.environ["DREADNODE_LOCAL"] = "1"
+    os.environ["AUTOHUNT_LOCAL"] = "1"
     os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
-    from dreadnode.app.local_runtime import configure_local_tools
+    from autohunt.app.local_runtime import configure_local_tools
 
     configure_local_tools()
     _configure_capability_search_path()
 
     import litellm
 
-    from dreadnode.app.opencode_go import (
+    from autohunt.app.opencode_go import (
         canonical_go_model_id,
         is_go_model,
         load_go_environment,

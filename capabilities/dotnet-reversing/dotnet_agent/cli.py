@@ -5,7 +5,7 @@ Install/uninstall the .NET analysis capability into dreadcode's
 capabilities directory so it gets auto-discovered at startup.
 
 Usage:
-    dotnet-capability install     # symlink into ~/.dreadnode/capabilities/dotnet/
+    dotnet-capability install     # symlink into ~/.autohunt/capabilities/dotnet/
     dotnet-capability uninstall   # remove the symlink
 """
 
@@ -16,7 +16,7 @@ from pathlib import Path
 
 def _capabilities_dir() -> Path:
     return Path(
-        os.environ.get("DREADNODE_CAPABILITIES_DIR", Path.home() / ".dreadnode" / "capabilities")
+        os.environ.get("AUTOHUNT_CAPABILITIES_DIR", Path.home() / ".autohunt" / "capabilities")
     )
 
 

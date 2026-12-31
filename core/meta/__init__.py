@@ -1,5 +1,5 @@
-from dreadnode.core.meta.config import Component, Config, ConfigInfo, Model, component
-from dreadnode.core.meta.context import (
+from autohunt.core.meta.config import Component, Config, ConfigInfo, Model, component
+from autohunt.core.meta.context import (
     AgentInput,
     AgentOutput,
     AgentParam,
@@ -22,8 +22,8 @@ from dreadnode.core.meta.context import (
     TrialOutput,
     TrialScore,
 )
-from dreadnode.core.meta.hydrate import hydrate
-from dreadnode.core.meta.introspect import (
+from autohunt.core.meta.hydrate import hydrate
+from autohunt.core.meta.introspect import (
     flatten_model,
     get_config_model,
     get_config_schema,

@@ -8,13 +8,13 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from dreadnode.tracing.constants import (
+from autohunt.tracing.constants import (
     TRAINING_ATTRIBUTE_CHECKPOINT_PATH,
     TRAINING_ATTRIBUTE_STEP,
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.tracing.span import TaskSpan
+    from autohunt.tracing.span import TaskSpan
 
 
 class TrainingEvent(BaseModel):

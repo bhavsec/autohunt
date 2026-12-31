@@ -5,7 +5,7 @@ capability's ``workflows/`` directory. Steps consume an event, do work (often
 running an agent), and emit the next — so the edges of the graph *are* the event
 types, and the topology is extractable without running any step body.
 
-    from dreadnode.workflows import Workflow, WorkflowEvent, StartEvent, Ctx
+    from autohunt.workflows import Workflow, WorkflowEvent, StartEvent, Ctx
 
     class Cloned(WorkflowEvent):
         repo_path: str
@@ -18,7 +18,7 @@ types, and the topology is extractable without running any step body.
 
 **Where the code lives.** The *authoring* surface and the compiler live here,
 because they introspect user code. The topology document, fact log, fold, and
-scheduler live in ``dreadnode-workflow-core`` — a tiny pure package shared with
+scheduler live in ``autohunt-workflow-core`` — a tiny pure package shared with
 the platform, so both execution hosts run the same scheduler and the same fold
 rather than two implementations that can drift. They are re-exported here so
 authors only ever import from one place.
@@ -26,7 +26,7 @@ authors only ever import from one place.
 See ``plans/workflows-prd.md`` for the full design.
 """
 
-from dreadnode_workflow_core import (
+from autohunt.workflow_core import (
     Action,
     ApprovalDecision,
     ApprovalOutcome,
@@ -58,10 +58,10 @@ from dreadnode_workflow_core import (
     unit_key,
 )
 
-from dreadnode.workflows.compile import compile_workflow
-from dreadnode.workflows.context import AgentResult, Ctx, ToolCall
-from dreadnode.workflows.errors import CompileError, WorkflowCompileError
-from dreadnode.workflows.host import (
+from autohunt.workflows.compile import compile_workflow
+from autohunt.workflows.context import AgentResult, Ctx, ToolCall
+from autohunt.workflows.errors import CompileError, WorkflowCompileError
+from autohunt.workflows.host import (
     FactSink,
     MemoryFactSink,
     PlatformFactSink,
@@ -69,7 +69,7 @@ from dreadnode.workflows.host import (
     WorkflowHost,
     WorkflowRunCancelled,
 )
-from dreadnode.workflows.workflow import StepDef, Workflow
+from autohunt.workflows.workflow import StepDef, Workflow
 
 __all__ = [
     "Action",

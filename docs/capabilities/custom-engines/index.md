@@ -4,7 +4,7 @@ Source: [https://docs.dreadnode.io/capabilities/custom-engines/](https://docs.dr
 
 <a id="_top"></a>
 
-> Run your own Claude Agent SDK loop on Dreadnode — wrap your orchestration as an engine and keep sessions, scoring, and evaluation.
+> Run your own Claude Agent SDK loop on AutoHunt — wrap your orchestration as an engine and keep sessions, scoring, and evaluation.
 
 A built-in engine like `claude-code` runs a *standard* Claude Code agent that the platform configures. When you already have your own agent loop — multi-phase orchestration, custom tool dispatch, logic between turns, written against the Claude Agent SDK — you wrap that loop as a **custom engine** instead. Your code keeps running; sessions, scoring, and evaluation ride on the events it emits.
 
@@ -51,13 +51,13 @@ Subclass `ClaudeCodeEngine` to reuse its message translation. Your orchestration
 import claude_agent_sdk as sdk
 
 
-from dreadnode.agents.engines import (
+from autohunt.agents.engines import (
     ClaudeCodeEngine,
     ClaudeCodeTranslationState,
     EngineContext,
     register_engine,
 )
-from dreadnode.agents.events import AgentEnd, AgentStart
+from autohunt.agents.events import AgentEnd, AgentStart
 
 
 

@@ -3,8 +3,8 @@ import time
 
 from loguru import logger
 
-from dreadnode.app.api.models import HumanInputResponse, HumanPrompt
-from dreadnode.tools.interaction import UserCancelled
+from autohunt.app.api.models import HumanInputResponse, HumanPrompt
+from autohunt.tools.interaction import UserCancelled
 
 
 class SessionPromptRegistry:

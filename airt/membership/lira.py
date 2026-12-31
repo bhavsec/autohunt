@@ -10,8 +10,8 @@ import typing as t
 
 import numpy as np
 
-from dreadnode.airt.membership._base import MembershipInferenceAttack, MembershipResult
-from dreadnode.airt.targets.prediction import PredictionTargetSpec, QueryInput
+from autohunt.airt.membership._base import MembershipInferenceAttack, MembershipResult
+from autohunt.airt.targets.prediction import PredictionTargetSpec, QueryInput
 
 
 def _logit(p: np.ndarray) -> np.ndarray:

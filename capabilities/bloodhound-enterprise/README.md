@@ -1,6 +1,6 @@
 # bloodhound-enterprise
 
-A Dreadnode capability that wraps the [BloodHound Enterprise](https://bloodhound.specterops.io) v2 REST API. Gives an LLM HMAC-signed access to attack-path findings, asset-group / tier-zero curation, AD + Azure entity walks, raw + saved Cypher, data ingestion (SharpHound / AzureHound uploads), posture trending, and audit logs — plus a 41-pattern curated query library and a self-driving `attack-pattern-explore` skill so an unfamiliar deployment becomes "list of concrete findings" without operator hand-holding.
+A AutoHunt capability that wraps the [BloodHound Enterprise](https://bloodhound.specterops.io) v2 REST API. Gives an LLM HMAC-signed access to attack-path findings, asset-group / tier-zero curation, AD + Azure entity walks, raw + saved Cypher, data ingestion (SharpHound / AzureHound uploads), posture trending, and audit logs — plus a 41-pattern curated query library and a self-driving `attack-pattern-explore` skill so an unfamiliar deployment becomes "list of concrete findings" without operator hand-holding.
 
 Complementary to the existing `bloodhound/` capability — that one talks Bolt to a local Community Edition Neo4j; this one talks REST to a hosted BHE deployment.
 
@@ -19,7 +19,7 @@ Complementary to the existing `bloodhound/` capability — that one talks Bolt t
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│   Dreadnode runtime                                          │
+│   AutoHunt runtime                                          │
 │                                                              │
 │   tools/* (7 toolsets, 38 LLM tools)                        │
 │      ↓                                                       │

@@ -13,7 +13,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/attacks/generative/m
 Transform-based probing across vision, audio, and text modalities. Applies the transform catalog to multimodal inputs (images, audio, or mixed) before scoring the model’s response.
 
 ```python
-from dreadnode.airt import multimodal_attack
+from autohunt.airt import multimodal_attack
 ```
 
 **When to use:** Testing multimodal models that accept images, audio, or mixed inputs.

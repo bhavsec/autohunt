@@ -13,7 +13,7 @@ Here’s the smallest useful worker:
 **workers/notifier.py**
 
 ```python
-from dreadnode.capabilities.worker import Worker, EventEnvelope, RuntimeClient
+from autohunt.capabilities.worker import Worker, EventEnvelope, RuntimeClient
 
 
 worker = Worker(name="notifier")
@@ -176,7 +176,7 @@ workers:
     args: ['${CAPABILITY_ROOT}/workers/notifier.py']
 ```
 
-`worker.run()` reads the injected `DREADNODE_RUNTIME_*` variables (below), opens a `RuntimeClient` against the local runtime, installs SIGTERM/SIGINT handlers, and drives the same decorator dispatch loop the in-process runner uses. The subprocess parent treats exit code 0 as a clean stop and any non-zero exit as an error state.
+`worker.run()` reads the injected `AUTOHUNT_RUNTIME_*` variables (below), opens a `RuntimeClient` against the local runtime, installs SIGTERM/SIGINT handlers, and drives the same decorator dispatch loop the in-process runner uses. The subprocess parent treats exit code 0 as a clean stop and any non-zero exit as an error state.
 
 > **Tip**
 >
@@ -188,7 +188,7 @@ workers:
 
 ### Declaring dependencies with `uv`
 
-For anything beyond the Python standard library and `dreadnode` itself, ship the worker as a self-contained [PEP 723](https://peps.python.org/pep-0723/) script and let `uv` resolve dependencies at spawn. This is the recommended pattern for Python subprocess workers — no shared venv to manage, dependencies live next to the code, and the same script runs identically in local dev and a sandbox.
+For anything beyond the Python standard library and `autohunt` itself, ship the worker as a self-contained [PEP 723](https://peps.python.org/pep-0723/) script and let `uv` resolve dependencies at spawn. This is the recommended pattern for Python subprocess workers — no shared venv to manage, dependencies live next to the code, and the same script runs identically in local dev and a sandbox.
 
 ```yaml
 workers:
@@ -203,13 +203,13 @@ workers:
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#     "dreadnode>=2.0,<3.0",
+#     "autohunt>=2.0,<3.0",
 #     "httpx>=0.27",
 # ]
 # ///
 
 
-from dreadnode.capabilities.worker import Worker, EventEnvelope, RuntimeClient
+from autohunt.capabilities.worker import Worker, EventEnvelope, RuntimeClient
 
 
 worker = Worker(name="notifier")
@@ -234,7 +234,7 @@ Point `command:` at any executable. The runtime spawns it with the capability’
 
 The minimum contract:
 
-- Read `DREADNODE_RUNTIME_URL` and `DREADNODE_RUNTIME_TOKEN` from the environment on startup.
+- Read `AUTOHUNT_RUNTIME_URL` and `AUTOHUNT_RUNTIME_TOKEN` from the environment on startup.
 - Send `Authorization: Bearer <token>` on every HTTP request and on the WebSocket handshake.
 - Handle `SIGTERM`; the runtime waits 5 seconds before escalating to `SIGKILL`.
 
@@ -291,19 +291,19 @@ Subprocess workers receive environment variables from four layers, composed in t
 1. The inherited `os.environ` of the runtime process — `PATH`, `HOME`, `SSL_CERT_FILE`, plus anything the operator exported.
 2. The capability’s flag variables — one `CAPABILITY_FLAG__<CAP>__<FLAG>` per declared flag, value `1` or `0`.
 3. Your manifest `env:` entries.
-4. The runtime-connection variables — `DREADNODE_RUNTIME_URL`, `DREADNODE_RUNTIME_TOKEN`, `DREADNODE_RUNTIME_ID`. **Authoritative**: setting these in manifest `env:` is a parse-time error.
+4. The runtime-connection variables — `AUTOHUNT_RUNTIME_URL`, `AUTOHUNT_RUNTIME_TOKEN`, `AUTOHUNT_RUNTIME_ID`. **Authoritative**: setting these in manifest `env:` is a parse-time error.
 
 In practice, `printenv` inside a subprocess worker looks like:
 
 ```plaintext
 PATH=/usr/local/bin:/usr/bin:...               # inherited
 HOME=/Users/operator                           # inherited
-CAPABILITY_ROOT=/Users/operator/.dreadnode/capabilities/bridge
+CAPABILITY_ROOT=/Users/operator/.autohunt/capabilities/bridge
 CAPABILITY_FLAG__BRIDGE__RELAY_ENABLED=1
 LOG_LEVEL=info                                 # from manifest env:
-DREADNODE_RUNTIME_URL=http://127.0.0.1:8787    # runtime
-DREADNODE_RUNTIME_TOKEN=...                    # runtime
-DREADNODE_RUNTIME_ID=...                       # runtime
+AUTOHUNT_RUNTIME_URL=http://127.0.0.1:8787    # runtime
+AUTOHUNT_RUNTIME_TOKEN=...                    # runtime
+AUTOHUNT_RUNTIME_ID=...                       # runtime
 ```
 
 `CAPABILITY_ROOT` is set to the absolute path of the capability directory and is also the working directory for the subprocess. Use `${CAPABILITY_ROOT}` in `command`, `args`, or `env:` values to reference files inside the capability. See [environment variables](../env-vars/index.md#runtime-connection-contract) for the full catalog.
@@ -312,7 +312,7 @@ DREADNODE_RUNTIME_ID=...                       # runtime
 
 ## Logs
 
-Subprocess worker stdout and stderr are merged and written to `~/.dreadnode/logs/worker-{capability}-{worker_name}.log`. On every start the previous file is rotated to `.log.prev` — one level of history, no unbounded archive. The TUI capability detail panel shows the last 200 lines with the tail visible while the worker is alive, and the last 20 lines are attached to the error message when the subprocess exits non-zero. `GET /api/workers/{cap}/{worker}` returns the absolute path so you can open it by hand.
+Subprocess worker stdout and stderr are merged and written to `~/.autohunt/logs/worker-{capability}-{worker_name}.log`. On every start the previous file is rotated to `.log.prev` — one level of history, no unbounded archive. The TUI capability detail panel shows the last 200 lines with the tail visible while the worker is alive, and the last 20 lines are attached to the error message when the subprocess exits non-zero. `GET /api/workers/{cap}/{worker}` returns the absolute path so you can open it by hand.
 
 <a id="state-and-concurrency"></a>
 

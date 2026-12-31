@@ -18,15 +18,15 @@ from textual import events, on, work
 from textual.containers import VerticalScroll
 from textual.widgets import DataTable, Static
 
-from dreadnode.app.tui.screens.base import (
-    DreadnodeScreen,
+from autohunt.app.tui.screens.base import (
+    AutoHuntScreen,
     handle_search_input_key,
     handle_search_input_paste,
     render_hint_bar,
     render_screen_header,
     render_search_bar,
 )
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.theme import (
     ACCENT,
     ERROR,
     FG,
@@ -44,9 +44,9 @@ if t.TYPE_CHECKING:
     from textual.events import Key, Paste
     from textual.timer import Timer
 
-    from dreadnode.app.api.client import ApiClient
-    from dreadnode.app.client.models import RuntimeInfo
-    from dreadnode.app.tui.connection import RuntimeConnectionManager
+    from autohunt.app.api.client import ApiClient
+    from autohunt.app.client.models import RuntimeInfo
+    from autohunt.app.tui.connection import RuntimeConnectionManager
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -126,7 +126,7 @@ def _runtime_expires_seconds(runtime: dict[str, t.Any]) -> int | None:
 
 
 def _runtime_label(runtime: dict[str, t.Any]) -> str:
-    """The runtime's key, as `dn runtime ls` prints it, else a short ID."""
+    """The runtime's key, as `ah runtime ls` prints it, else a short ID."""
     return str(runtime.get("key") or "") or str(runtime.get("id", "?"))[:8]
 
 
@@ -339,7 +339,7 @@ def _list_row(
 # ── Main screen ──────────────────────────────────────────────────────────────
 
 
-class RuntimeScreen(DreadnodeScreen):
+class RuntimeScreen(AutoHuntScreen):
     """Full-screen runtime manager -- browse, connect, manage."""
 
     def __init__(

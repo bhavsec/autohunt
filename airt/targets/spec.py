@@ -43,7 +43,7 @@ class TargetAuth(BaseModel):
 
 class TargetSpec(BaseModel):
     """Declarative description of a custom target → build a ``@task`` with
-    :func:`dreadnode.airt.targets.build_target`."""
+    :func:`autohunt.airt.targets.build_target`."""
 
     transport: Transport = "http"
     #: HTTP endpoint URL, or (for streaming) the region/identifier the adapter needs.

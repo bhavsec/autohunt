@@ -40,7 +40,7 @@ def download(args: argparse.Namespace) -> int:
     out = args.out or Path(f"gp-metadata-{args.kind}.jsonl.gz")
     out.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(
-        url, headers={"User-Agent": "dreadnode-android-apk-research/0.1"}
+        url, headers={"User-Agent": "autohunt-android-apk-research/0.1"}
     )
     with (
         urllib.request.urlopen(req, timeout=args.timeout) as resp,

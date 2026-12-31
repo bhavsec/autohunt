@@ -4,15 +4,15 @@ Source: [https://docs.dreadnode.io/optimization/capability-improvement/](https:/
 
 <a id="_top"></a>
 
-> Use `dn capability improve` to optimize a local capability against a local dataset and land a promotable candidate.
+> Use `ah capability improve` to optimize a local capability against a local dataset and land a promotable candidate.
 
-`dn capability improve` is the on-machine optimization loop for capabilities you haven’t published
+`ah capability improve` is the on-machine optimization loop for capabilities you haven’t published
 yet. You point it at a capability directory, a local dataset, and one or more scorers; it runs a
 GEPA search over the capability’s own prompt and skill files, keeps or discards the winner based
 on a holdout score, and writes an audit-friendly ledger to disk.
 
 ```bash
-dn capability improve ./capabilities/support-agent \
+ah capability improve ./capabilities/support-agent \
   --dataset ./datasets/support-train.jsonl \
   --holdout-dataset ./datasets/support-holdout.jsonl \
   --scorer ./scorers.py:answer_contains_expected \
@@ -21,8 +21,8 @@ dn capability improve ./capabilities/support-agent \
   --max-metric-calls 40
 ```
 
-The command runs in-process, so an LLM key (not a Dreadnode workspace) is all you need. Use it
-while the capability is still local — before you `dn capability push` — to keep the search loop
+The command runs in-process, so an LLM key (not a AutoHunt workspace) is all you need. Use it
+while the capability is still local — before you `ah capability push` — to keep the search loop
 fast and the scoring logic editable.
 
 <a id="when-to-use-this-loop"></a>
@@ -66,7 +66,7 @@ metrics. When you pass more than one, add `--score-name` to pick the one the opt
 actually maximize.
 
 ```bash
-dn capability improve ./capabilities/support-agent \
+ah capability improve ./capabilities/support-agent \
   --dataset ./datasets/support-train.jsonl \
   --scorer ./scorers.py:answer_contains_expected \
   --scorer ./scorers.py:answer_under_120_chars \
@@ -100,10 +100,10 @@ By default, proposals come from the GEPA backend’s own reflection. You can ove
 local proposer capability:
 
 ```bash
-dn capability improve ./capabilities/support-agent \
+ah capability improve ./capabilities/support-agent \
   --dataset ./datasets/support-train.jsonl \
   --scorer ./scorers.py:answer_contains_expected \
-  --proposer-capability dreadnode/capability-improver \
+  --proposer-capability autohunt/capability-improver \
   --proposer-model openai/gpt-4o-mini
 ```
 
@@ -112,7 +112,7 @@ accept/reject decision. Use `--proposer-agent` when the proposer capability expo
 agent.
 
 The loader resolves `--proposer-capability` against the directories in
-`DREADNODE_CAPABILITY_DIRS` (or `DREADNODE_CAPABILITIES_DIR`). When the ref can’t be resolved
+`AUTOHUNT_CAPABILITY_DIRS` (or `AUTOHUNT_CAPABILITIES_DIR`). When the ref can’t be resolved
 locally, the run falls back to the backend’s own reflection without a warning — install the
 proposer capability into one of those directories first if you need it active.
 
@@ -120,7 +120,7 @@ proposer capability into one of those directories first if you need it active.
 
 ## Reading the output
 
-Each run writes to `<capability>/.dreadnode/improve/<timestamp>/` (override with `--output-dir`).
+Each run writes to `<capability>/.autohunt/improve/<timestamp>/` (override with `--output-dir`).
 The output directory must not already exist — pick a new path when rerunning.
 
 | File | What’s in it |
@@ -135,7 +135,7 @@ The output directory must not already exist — pick a new path when rerunning.
 `ledger.json`’s `decision` block spells out accept or reject with a human-readable reason. The
 terminal output prints the same summary.
 
-Hand `best-capability/` to `dn capability push` once you’ve read the diff. Don’t push
+Hand `best-capability/` to `ah capability push` once you’ve read the diff. Don’t push
 automatically — the ledger tells you the candidate cleared the holdout gate, but it can’t tell you
 whether the new instructions are ones you’d want to ship.
 
@@ -154,7 +154,7 @@ defaults; raise `--max-metric-calls` when the search is still finding new bests 
 
 Other useful flags not covered above: `--agent` (pick which capability agent to optimize when the
 capability exports more than one), `--reflection-model` (override the model GEPA uses for
-reflection proposals), `--seed`, and `--json`. Run `dn capability improve --help` for the full
+reflection proposals), `--seed`, and `--json`. Run `ah capability improve --help` for the full
 list.
 
 <a id="next"></a>

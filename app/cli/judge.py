@@ -31,14 +31,14 @@ from pathlib import Path
 import cyclopts
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from dreadnode.judges import (
+from autohunt.judges import (
     JudgeContext,
     MaxStepsExhaustedError,
     OutcomeJudge,
     OutcomeJudgement,
     TrajectoryOutcomeJudge,
 )
-from dreadnode.judges.outcome import VerdictParseError
+from autohunt.judges.outcome import VerdictParseError
 
 cli = cyclopts.App(
     name="judge",
@@ -141,7 +141,7 @@ TrajectoryInputFormat = t.Literal["native", "openai"]
 def _load_trajectory(path: Path, *, input_format: TrajectoryInputFormat) -> t.Any:
     """Deserialize a `Trajectory` from disk. Imported lazily so help text
     doesn't pay the import cost."""
-    from dreadnode.agents.trajectory import Trajectory, trajectory_from_openai_format
+    from autohunt.agents.trajectory import Trajectory, trajectory_from_openai_format
 
     data = json.loads(path.read_text())
     if input_format == "openai":
@@ -161,8 +161,8 @@ class _SessionFetchConfigError(RuntimeError):
 def _fetch_trajectory_by_session_id(session_id: str, *, include_compacted: bool) -> t.Any:
     """Fetch a session's trajectory from the platform API and deserialize.
 
-    Reads ``DREADNODE_SERVER``, ``DREADNODE_API_KEY``, ``DREADNODE_ORGANIZATION``,
-    ``DREADNODE_WORKSPACE`` from the environment (all four are injected into
+    Reads ``AUTOHUNT_SERVER``, ``AUTOHUNT_API_KEY``, ``AUTOHUNT_ORGANIZATION``,
+    ``AUTOHUNT_WORKSPACE`` from the environment (all four are injected into
     evaluation sandboxes; SESSIONS_READ scope is granted for the sandbox key).
     Calls ``ApiClient.get_session_trajectory`` with ``format="openai"`` and
     converts the result to a ``Trajectory`` via the same helper used for
@@ -172,20 +172,20 @@ def _fetch_trajectory_by_session_id(session_id: str, *, include_compacted: bool)
     ConfigError envelope) and re-raises any HTTP/parse failure as-is (caller
     maps to RuntimeError envelope).
     """
-    from dreadnode.agents.trajectory import trajectory_from_openai_format
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.agents.trajectory import trajectory_from_openai_format
+    from autohunt.app.api.client import ApiClient
 
-    base_url = os.environ.get("DREADNODE_SERVER")
-    api_key = os.environ.get("DREADNODE_API_KEY")
-    org = os.environ.get("DREADNODE_ORGANIZATION")
-    workspace = os.environ.get("DREADNODE_WORKSPACE")
+    base_url = os.environ.get("AUTOHUNT_SERVER")
+    api_key = os.environ.get("AUTOHUNT_API_KEY")
+    org = os.environ.get("AUTOHUNT_ORGANIZATION")
+    workspace = os.environ.get("AUTOHUNT_WORKSPACE")
     missing = [
         name
         for name, value in (
-            ("DREADNODE_SERVER", base_url),
-            ("DREADNODE_API_KEY", api_key),
-            ("DREADNODE_ORGANIZATION", org),
-            ("DREADNODE_WORKSPACE", workspace),
+            ("AUTOHUNT_SERVER", base_url),
+            ("AUTOHUNT_API_KEY", api_key),
+            ("AUTOHUNT_ORGANIZATION", org),
+            ("AUTOHUNT_WORKSPACE", workspace),
         )
         if not value
     ]
@@ -246,8 +246,8 @@ def outcome(
             help=(
                 "Session UUID to fetch the trajectory for via the platform "
                 "API. Mutually exclusive with --trajectory. Requires "
-                "DREADNODE_SERVER, DREADNODE_API_KEY, DREADNODE_ORGANIZATION, "
-                "and DREADNODE_WORKSPACE in the environment."
+                "AUTOHUNT_SERVER, AUTOHUNT_API_KEY, AUTOHUNT_ORGANIZATION, "
+                "and AUTOHUNT_WORKSPACE in the environment."
             )
         ),
     ] = None,

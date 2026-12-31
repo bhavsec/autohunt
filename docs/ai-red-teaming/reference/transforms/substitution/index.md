@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/substitut
 
 > Font and symbol substitution transforms using Unicode alternative character sets.
 
-Module: `dreadnode.transforms.substitution`
+Module: `autohunt.transforms.substitution`
 
 Font and symbol substitution using Unicode alternative character sets.
 

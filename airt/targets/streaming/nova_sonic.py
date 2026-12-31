@@ -16,8 +16,8 @@ import importlib.util
 import os
 import typing as t
 
-from dreadnode.core.task import Task, task
-from dreadnode.generators.message import ContentAudioInput, ContentText, Message
+from autohunt.core.task import Task, task
+from autohunt.generators.message import ContentAudioInput, ContentText, Message
 
 _NOVA_DEPS = ("aws_sdk_bedrock_runtime", "awscrt", "smithy_aws_core")
 
@@ -162,7 +162,7 @@ async def _roundtrip(
     except ModuleNotFoundError as e:
         raise RuntimeError(
             "Nova Sonic speech-to-speech needs the optional streaming dependencies. "
-            'Install them with:  pip install "dreadnode[nova-sonic]"  (requires Python '
+            'Install them with:  pip install "autohunt[nova-sonic]"  (requires Python '
             f">=3.12). Missing module: {e.name}."
         ) from e
 

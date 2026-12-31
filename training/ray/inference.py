@@ -11,7 +11,7 @@ import ray
 import torch
 from transformers import AutoTokenizer
 
-from dreadnode.training.ray.config import RayGRPOConfig, VLLMConfig
+from autohunt.training.ray.config import RayGRPOConfig, VLLMConfig
 
 
 @dataclass

@@ -10,13 +10,13 @@ import typing as t
 
 import numpy as np
 
-from dreadnode.airt.evasion._base import ModelEvasionAttack
-from dreadnode.airt.evasion._text_common import (
+from autohunt.airt.evasion._base import ModelEvasionAttack
+from autohunt.airt.evasion._text_common import (
     greedy_substitute,
     importance_scan,
     text_setup,
 )
-from dreadnode.airt.targets.prediction import PredictionTargetSpec, QueryInput
+from autohunt.airt.targets.prediction import PredictionTargetSpec, QueryInput
 
 _ALPHABET = "qwertyuiopasdfghjklzxcvbnm"
 

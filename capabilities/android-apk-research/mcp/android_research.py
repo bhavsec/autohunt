@@ -31,7 +31,7 @@ Per-APK artifacts (inventory, findings, hypotheses, reports) are operator-owned
 and live under the path the caller supplies (typically `findings/<run>/`). The
 MCP itself does not own any cache. If the capability later grows a derived-
 artifact cache, follow the sibling convention
-`${ANDROID_RESEARCH_CACHE_ROOT:-~/.dreadnode/cache/android-apk-research/}`.
+`${ANDROID_RESEARCH_CACHE_ROOT:-~/.autohunt/cache/android-apk-research/}`.
 
 Script invocation style: scripts with third-party deps (`protector_detect.py`,
 `dexprotector_unpack.py`) carry a `uv run --script` shebang + PEP 723 block and

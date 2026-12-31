@@ -1,21 +1,21 @@
 import typing as t
 
-from dreadnode.core.scorer import ScorersLike
-from dreadnode.evaluations import events
-from dreadnode.evaluations.evaluation import (
+from autohunt.core.scorer import ScorersLike
+from autohunt.evaluations import events
+from autohunt.evaluations.evaluation import (
     DatasetLike,
     Evaluation,
     InputDataset,
     InputDatasetProcessor,
 )
-from dreadnode.evaluations.events import (
+from autohunt.evaluations.events import (
     EvalEnd,
     EvalEvent,
     EvalSample,
     EvalStart,
 )
-from dreadnode.evaluations.result import EvalResult
-from dreadnode.evaluations.sample import Sample
+from autohunt.evaluations.result import EvalResult
+from autohunt.evaluations.sample import Sample
 
 # Rebuild models to resolve forward references
 EvalEnd.model_rebuild()
@@ -67,7 +67,7 @@ def evaluation(
     Returns:
         An Evaluation instance (if func provided) or a decorator.
     """
-    from dreadnode.core.task import task as task_factory
+    from autohunt.core.task import task as task_factory
 
     def make_evaluation(fn: t.Callable[..., t.Any]) -> Evaluation:
         task = task_factory(fn)

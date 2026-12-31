@@ -15,8 +15,8 @@ from uuid import UUID
 from jsonschema import Draft202012Validator
 from loguru import logger
 
-from dreadnode.agents.tools import Tool
-from dreadnode.packaging.manifest import SHELL_EXECUTABLE_NAMES, CommandWrapperManifest
+from autohunt.agents.tools import Tool
+from autohunt.packaging.manifest import SHELL_EXECUTABLE_NAMES, CommandWrapperManifest
 
 RESOLVED_COMMANDS_FILE = ".resolved_commands.json"
 _MAX_OUTPUT_BYTES = 16_384

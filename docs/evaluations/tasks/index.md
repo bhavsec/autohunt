@@ -12,7 +12,7 @@ A task is a **self-contained security challenge** that tells the platform three 
 2. **What environment** to provision (services, files, infrastructure)
 3. **How to judge** whether the agent succeeded
 
-You author a task as a directory, validate it locally, upload with `dn task push`, and reference
+You author a task as a directory, validate it locally, upload with `ah task push`, and reference
 it in [evaluations](../overview/index.md).
 
 ```text
@@ -48,12 +48,12 @@ The same format applies across surfaces:
 
 ```bash
 # Inspect a task
-dn task inspect acme/[email protected]
+ah task inspect acme/[email protected]
 
 
 # Provision an ad-hoc task environment (no evaluation run)
-dn env create [email protected] --input target_host=10.0.0.5 --wait
-dn env list --state running
+ah env create [email protected] --input target_host=10.0.0.5 --wait
+ah env list --state running
 
 
 # Reference in an evaluation
@@ -64,7 +64,7 @@ dn eval create --task [email protected] --model claude-sonnet-4-5
 
 ## Browse in the Hub
 
-The app lists these same tasks under **Environments** — its name for what the CLI calls `dn task` and this page calls a task. Card and table views show difficulty, source, tags, and author, each with a filter.
+The app lists these same tasks under **Environments** — its name for what the CLI calls `ah task` and this page calls a task. Card and table views show difficulty, source, tags, and author, each with a filter.
 
 Two tabs above the listing decide which tasks you see, with counts that reflect your active filters:
 
@@ -77,7 +77,7 @@ The first tab carries your organization’s name and is the default. The two ove
 
 Datasets, Models, and Capabilities add a third **Mine** tab. Environments has no equivalent — the **author** filter matches the `author` field in `task.yaml`, which is a manifest value rather than a record of who pushed the task.
 
-`dn task list --include-public` returns your organization’s tasks plus every organization’s public ones — a superset of the org tab, and not the same set as **Public**. No CLI flag reproduces the **Public** tab on its own.
+`ah task list --include-public` returns your organization’s tasks plus every organization’s public ones — a superset of the org tab, and not the same set as **Public**. No CLI flag reproduces the **Public** tab on its own.
 
 <a id="two-sandboxes-not-one"></a>
 
@@ -104,11 +104,11 @@ decisions on this page and in [Verification](../verification/index.md).
 
 ```bash
 # Local task with Docker services and flag verification
-dn task init flag-file-http --initial-version 0.1.0 --with-solution
+ah task init flag-file-http --initial-version 0.1.0 --with-solution
 
 
 # Remote/external task with script verification
-dn task init remote-ctf --remote --initial-version 0.1.0 --with-verify --with-solution
+ah task init remote-ctf --remote --initial-version 0.1.0 --with-verify --with-solution
 ```
 
 | Flag | Effect |
@@ -225,17 +225,17 @@ For every field, every validator rule, and every compose constraint, see
 
 ```bash
 # Check structure, schema, and best practices
-dn task validate flag-file-http
+ah task validate flag-file-http
 
 
 # Full lifecycle test: build containers, verify rejection, run solution, verify acceptance
-dn task validate --smoke flag-file-http
+ah task validate --smoke flag-file-http
 ```
 
-`dn task validate` checks `task.yaml` schema, directory structure, port/compose alignment, and
+`ah task validate` checks `task.yaml` schema, directory structure, port/compose alignment, and
 script existence. It warns on missing metadata like `description` or `solution`.
 
-`dn task validate --smoke` goes further — it builds Docker images, boots compose services,
+`ah task validate --smoke` goes further — it builds Docker images, boots compose services,
 verifies that the unsolved state is rejected, runs `solution.sh`, and verifies that the solved
 state is accepted. This is the best way to catch integration issues before uploading.
 
@@ -249,10 +249,10 @@ platform delivers only the script itself at evaluation time — keep those self-
 ### Upload
 
 ```bash
-dn task push ./flag-file-http
+ah task push ./flag-file-http
 ```
 
-`dn task push` validates locally, builds an OCI artifact from your task directory, and uploads
+`ah task push` validates locally, builds an OCI artifact from your task directory, and uploads
 it. The upload is idempotent — an identical version is skipped. A published version is immutable:
 pushing changed content under an existing `version` is rejected with a `409` error, and `--force`
 does not override it. Bump `version` in `task.yaml` and push again. Only organization owners can
@@ -264,7 +264,7 @@ evaluation run may trigger it.
 ### Run in an evaluation
 
 ```bash
-dn evaluation create flag-file-http-check \
+ah evaluation create flag-file-http-check \
   --task [email protected] \
   --model openai/gpt-4.1-mini \
   --wait
@@ -333,7 +333,7 @@ indices (PyPI, npm, the Go proxy, Hugging Face). Anything else the agent fetches
 declare, GitHub included. A deployment that denies one of your targets refuses the run naming it,
 rather than starting a sandbox that will hit an unexplained network error mid-task.
 
-`dn task validate` checks the target format locally, so a typo fails before you upload. See
+`ah task validate` checks the target format locally, so a typo fails before you upload. See
 [Scoping what a sandbox can reach](../../sandboxes/isolation/index.md#scoping-what-a-sandbox-can-reach) for what
 the platform allows on your behalf, and [Egress
 scope](../manifest-reference/index.md#egress-scope) for the field’s exact grammar.

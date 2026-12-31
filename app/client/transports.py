@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 import httpx
 from loguru import logger
 
-from dreadnode.app.api.client import AuthenticationError
+from autohunt.app.api.client import AuthenticationError
 
 if t.TYPE_CHECKING:
     import concurrent.futures

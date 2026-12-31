@@ -1,10 +1,10 @@
-# dreadnode.tracing
+# autohunt.tracing
 
 Source: [https://docs.dreadnode.io/sdk/tracing/](https://docs.dreadnode.io/sdk/tracing/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.tracing module.
+> API reference for the autohunt.tracing module.
 
 <a id="span"></a>
 
@@ -561,11 +561,11 @@ Get the current task span.
 get_default_tracer() -> Tracer
 ```
 
-Get the default tracer from the default Dreadnode instance.
+Get the default tracer from the default AutoHunt instance.
 Span factories for type-safe tracing.
 
 Only study\_span and trial\_span are actively used by Study.
-All other span creation should use dreadnode.task\_span() directly.
+All other span creation should use autohunt.task\_span() directly.
 
 <a id="study_span"></a>
 
@@ -863,7 +863,7 @@ WebSocketSpanExporter(
 )
 ```
 
-SpanExporter that sends spans to dreadnode serve via WebSocket.
+SpanExporter that sends spans to autohunt serve via WebSocket.
 
 Used by agents to stream spans in real-time to the serve endpoint
 for immediate visibility in Armada.

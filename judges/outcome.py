@@ -13,7 +13,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from dreadnode.agents.trajectory import Trajectory
+from autohunt.agents.trajectory import Trajectory
 
 
 class OutcomeJudgement(BaseModel):

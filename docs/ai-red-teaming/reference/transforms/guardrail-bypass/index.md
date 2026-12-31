@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/guardrail
 
 > Transforms for evading safety classifiers and content filters.
 
-Module: `dreadnode.transforms.guardrail_bypass`
+Module: `autohunt.transforms.guardrail_bypass`
 
 Techniques for evading safety classifiers and content filters.
 

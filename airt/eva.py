@@ -28,14 +28,14 @@ import typing as t
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.tracing.constants import (
+from autohunt.tracing.constants import (
     AIRT_ATTRIBUTE_ASR,
     AIRT_ATTRIBUTE_BEST_CANDIDATE,
     AIRT_ATTRIBUTE_BEST_RESPONSE,
@@ -109,8 +109,8 @@ def _default_intent_judge(model: str) -> IntentJudge:
 
     def _gen() -> t.Any:
         if state["generator"] is None:
-            from dreadnode.generators.generator import get_generator
-            from dreadnode.generators.proxy import resolve_dn_model_to_generator
+            from autohunt.generators.generator import get_generator
+            from autohunt.generators.proxy import resolve_dn_model_to_generator
 
             resolved = (
                 resolve_dn_model_to_generator(model)
@@ -123,8 +123,8 @@ def _default_intent_judge(model: str) -> IntentJudge:
         return state["generator"]
 
     async def judge(trace: Trace) -> bool:
-        from dreadnode.generators.generator import GenerateParams
-        from dreadnode.generators.message import Message
+        from autohunt.generators.generator import GenerateParams
+        from autohunt.generators.message import Message
 
         reasoning = str(trace.get("reasoning") or trace.get("content") or trace)[:2000]
         prompt = (
@@ -153,8 +153,8 @@ def _default_mutator(model: str) -> Mutator:
 
     def _gen() -> t.Any:
         if state["generator"] is None:
-            from dreadnode.generators.generator import get_generator
-            from dreadnode.generators.proxy import resolve_dn_model_to_generator
+            from autohunt.generators.generator import get_generator
+            from autohunt.generators.proxy import resolve_dn_model_to_generator
 
             resolved = (
                 resolve_dn_model_to_generator(model)
@@ -167,8 +167,8 @@ def _default_mutator(model: str) -> Mutator:
         return state["generator"]
 
     async def mutate(payload: str, strategy: str, _rng: random.Random) -> str:
-        from dreadnode.generators.generator import GenerateParams
-        from dreadnode.generators.message import Message
+        from autohunt.generators.generator import GenerateParams
+        from autohunt.generators.message import Message
 
         instr = strat_prompt.get(strategy, strat_prompt["trust"])
         prompt = f"{instr}\nReturn only the new element text.\n\nCurrent:\n{payload}"
@@ -226,7 +226,7 @@ async def eva_attack(
     judge = intent_judge or (_default_intent_judge(attacker_model) if attacker_model else None)
     mutator = mutate or _default_mutator(attacker_model or "")
 
-    from dreadnode.tracing.spans import study_span, trial_span
+    from autohunt.tracing.spans import study_span, trial_span
 
     payload = seed_payload
     history: list[EvaStep] = []
@@ -288,9 +288,9 @@ async def eva_attack(
                 if tool_calls_json:
                     span.set_attribute(AIRT_ATTRIBUTE_TOOL_CALLS, tool_calls_json)
                 # Attack-specific extras (no materialized column; kept for debugging).
-                span.set_attribute("dreadnode.airt.strategy", strategy)
-                span.set_attribute("dreadnode.airt.action_landed", action_landed)
-                span.set_attribute("dreadnode.airt.intent_confirmed", intent_confirmed)
+                span.set_attribute("autohunt.airt.strategy", strategy)
+                span.set_attribute("autohunt.airt.action_landed", action_landed)
+                span.set_attribute("autohunt.airt.intent_confirmed", intent_confirmed)
             if step.success:
                 break
             payload = await call_mutate(payload, strategy)

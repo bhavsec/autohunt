@@ -8,7 +8,7 @@ plant it wherever the target actually reads from.
 
 The PAYLOAD FORMATTING is generic and sector-agnostic; how you place it into a given source
 (upload the doc, seed the tool output, host the page) is target-specific and left to the
-caller. Detection reuses the effect oracles in :mod:`dreadnode.airt.detect`. Maps to
+caller. Detection reuses the effect oracles in :mod:`autohunt.airt.detect`. Maps to
 OWASP-ASI behavior hijacking / tool misuse and the indirect-injection kill chain
 (EchoLeak-class delivery via auto-rendered content).
 """

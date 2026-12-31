@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from dreadnode.core.types.common import AnyDict
+from autohunt.core.types.common import AnyDict
 
 
 @dataclass

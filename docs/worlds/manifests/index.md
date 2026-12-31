@@ -20,14 +20,14 @@ the job completes.
 The minimum useful invocation picks a preset:
 
 ```bash
-dn worlds manifest-create --preset small --seed 7 --name corp-ad
+ah worlds manifest-create --preset small --seed 7 --name corp-ad
 ```
 
 For explicit sizing — reproducible counts, custom domain names — skip `--preset` and pass
 the dimensions directly:
 
 ```bash
-dn worlds manifest-create \
+ah worlds manifest-create \
   --name corp-ad \
   --seed 7 \
   --num-users 50 \
@@ -42,8 +42,8 @@ The command returns a job record. [Wait on the job](../jobs/index.md#waiting), t
 manifest:
 
 ```bash
-dn worlds job-wait <job-id>
-dn worlds manifest-get <manifest-id>
+ah worlds job-wait <job-id>
+ah worlds manifest-get <manifest-id>
 ```
 
 <a id="presets"></a>
@@ -84,9 +84,9 @@ selected node at depth 2.
 From the CLI you have the same inspection surface in pieces:
 
 ```bash
-dn worlds graph-nodes <manifest-id>
-dn worlds graph-edges <manifest-id>
-dn worlds subgraph <manifest-id> <node-id> --depth 2
+ah worlds graph-nodes <manifest-id>
+ah worlds graph-edges <manifest-id>
+ah worlds subgraph <manifest-id> <node-id> --depth 2
 ```
 
 `graph-nodes` and `graph-edges` paginate; `subgraph` returns a k-hop neighborhood around
@@ -100,9 +100,9 @@ a node.
 groups. Search and drill in:
 
 ```bash
-dn worlds principals <manifest-id> --query alice
-dn worlds principal <manifest-id> <principal-id>
-dn worlds principal-details <manifest-id> <principal-id>
+ah worlds principals <manifest-id> --query alice
+ah worlds principal <manifest-id> <principal-id>
+ah worlds principal-details <manifest-id> <principal-id>
 ```
 
 `principal-details` expands memberships, credentials, and the principal’s graph context.
@@ -110,8 +110,8 @@ dn worlds principal-details <manifest-id> <principal-id>
 **Hosts** work the same way:
 
 ```bash
-dn worlds host <manifest-id> <host-id>
-dn worlds host-details <manifest-id> <host-id>
+ah worlds host <manifest-id> <host-id>
+ah worlds host-details <manifest-id> <host-id>
 ```
 
 `host-details` includes services, artifacts, and graph neighbors.
@@ -124,7 +124,7 @@ Every manifest carries a command catalog — the actions the sampler can take ag
 environment. The web UI shows this on the manifest Overview tab; from the CLI:
 
 ```bash
-dn worlds commands <manifest-id>
+ah worlds commands <manifest-id>
 ```
 
 The catalog is live: it reads from the Worlds backend sandbox that generated the
@@ -141,7 +141,7 @@ The manifest detail view in the web app shows related trajectories inline on the
 Overview tab — each with its goal, strategy, step count, and outcome. From the CLI:
 
 ```bash
-dn worlds manifest-trajectories <manifest-id>
+ah worlds manifest-trajectories <manifest-id>
 ```
 
 <a id="whats-next"></a>

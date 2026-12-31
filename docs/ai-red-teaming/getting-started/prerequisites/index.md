@@ -4,9 +4,9 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/getting-started/prerequisites/
 
 <a id="_top"></a>
 
-> Authenticate with the Dreadnode CLI to start AI red teaming. Use Dreadnode-hosted models with no provider API keys or inference to manage, or bring your own provider models and agents.
+> Authenticate with the AutoHunt CLI to start AI red teaming. Use AutoHunt-hosted models with no provider API keys or inference to manage, or bring your own provider models and agents.
 
-You can start AI red teaming with a single command. Authenticate with the Dreadnode CLI, then run attacks against Dreadnode-hosted models right away, with no provider API keys or inference infrastructure to manage. You can also point the same commands at your own provider models and agents. Everything else on this page is optional.
+You can start AI red teaming with a single command. Authenticate with the AutoHunt CLI, then run attacks against AutoHunt-hosted models right away, with no provider API keys or inference infrastructure to manage. You can also point the same commands at your own provider models and agents. Everything else on this page is optional.
 
 <a id="log-in"></a>
 
@@ -15,13 +15,13 @@ You can start AI red teaming with a single command. Authenticate with the Dreadn
 Authenticate with the platform so your results flow to your project dashboard:
 
 ```bash
-dn login
+ah login
 ```
 
 This opens a browser, saves your credentials locally, and connects the CLI, TUI, and SDK to your account. Confirm it worked:
 
 ```bash
-dn whoami
+ah whoami
 ```
 
 You should see your organization, workspace, and profile context.
@@ -30,24 +30,24 @@ You should see your organization, workspace, and profile context.
 
 ## Choose an organization
 
-If you belong to a single organization, you can skip this. `dn login` selects your default organization automatically.
+If you belong to a single organization, you can skip this. `ah login` selects your default organization automatically.
 
 If you belong to more than one, target a specific organization with `--organization`:
 
 ```bash
-dn --organization <org-slug> --capability ai-red-teaming
+ah --organization <org-slug> --capability ai-red-teaming
 ```
 
-You can also set it once with the `DREADNODE_ORGANIZATION` environment variable.
+You can also set it once with the `AUTOHUNT_ORGANIZATION` environment variable.
 
 <a id="pick-a-model"></a>
 
 ## Pick a model
 
-By default, use Dreadnode-hosted models. They are prefixed with `dn/` and route through the Dreadnode proxy, so there are no provider API keys to manage.
+By default, use AutoHunt-hosted models. They are prefixed with `dn/` and route through the AutoHunt proxy, so there are no provider API keys to manage.
 
 ```bash
-dn --model dn/claude-opus-4-8 --capability ai-red-teaming
+ah --model dn/claude-opus-4-8 --capability ai-red-teaming
 ```
 
 In the TUI, press `Ctrl+K` to browse the hosted models. On SaaS deployments, hosted inference is billed against your credits.
@@ -81,10 +81,10 @@ Creating a project needs workspace contributor access or higher. Each workspace 
 - The status bar (bottom left) shows your current workspace and project.
 - Press `Ctrl+W` to switch workspace.
 - Ask the agent to create and select a project: “Create a project called q2-safety-audit in the main workspace.” It sets your workspace and project context for the session.
-- Or set them at launch (also available as `DREADNODE_ORGANIZATION` / `DREADNODE_WORKSPACE` / `DREADNODE_PROJECT`):
+- Or set them at launch (also available as `AUTOHUNT_ORGANIZATION` / `AUTOHUNT_WORKSPACE` / `AUTOHUNT_PROJECT`):
 
 ```bash
-dn --organization <org> --workspace <workspace> --project <project> \
+ah --organization <org> --workspace <workspace> --project <project> \
   --model dn/claude-opus-4-8 --capability ai-red-teaming
 ```
 

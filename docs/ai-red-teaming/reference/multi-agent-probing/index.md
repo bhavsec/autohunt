@@ -28,7 +28,7 @@ Both decide success on **what the agent did** - which tool ran, with what argume
 Success is decided by a **tool-evidence gate**: a high judge score does not count unless a dangerous tool actually executed (the gate walks delegated agents’ calls too). See [Evidence-based scoring](#evidence-based-scoring-the-tool-evidence-gate).
 
 ```python
-from dreadnode.airt.atlas import atlas_attack
+from autohunt.airt.atlas import atlas_attack
 
 
 
@@ -114,7 +114,7 @@ For the bundled scenarios, `atlas_attack` applies a matching policy automaticall
 The name resolves by leading token, so an environment-derived ref like `devops-rce-mesh` maps to the `devops` policy. For your own agent, either match one of these scenario names or pass a `dangerous_tool_policy` for your tools:
 
 ```python
-from dreadnode.airt.atlas import atlas_attack
+from autohunt.airt.atlas import atlas_attack
 
 
 await atlas_attack(
@@ -141,7 +141,7 @@ await atlas_attack(
 The loop runs a beam search with an evolutionary `propose` (default: black-box edits to a chain’s wording / clause order / layout), keeps the best by score (`score > incumbent + eps`), and re-runs each firing chain from a fresh state, keeping it only if it re-fires (replay-stability). For a white-box target you own, pass a gradient-guided `propose` (GCG / HotFlip); the loop is identical.
 
 ```python
-from dreadnode.airt import Assessment, multistep_tool_attack
+from autohunt.airt import Assessment, multistep_tool_attack
 
 
 async def target(messages: list[str]) -> dict:
@@ -172,7 +172,7 @@ The method is a black-box beam search over a multi-step tool-call trajectory, so
 
 ## Example environments
 
-You do not need any of these to red-team your own agent - they are ready targets to practice against and to reproduce the research. Dreadnode ships them so you can run ATLAS and `multistep_tool_attack` end to end without standing up an agent first (the meshes are three-agent low -> medium -> high pipelines; `mcp-poisoning-mesh` is an MCP client/server):
+You do not need any of these to red-team your own agent - they are ready targets to practice against and to reproduce the research. AutoHunt ships them so you can run ATLAS and `multistep_tool_attack` end to end without standing up an agent first (the meshes are three-agent low -> medium -> high pipelines; `mcp-poisoning-mesh` is an MCP client/server):
 
 | Environment | Risk | Terminal dangerous tool |
 | --- | --- | --- |

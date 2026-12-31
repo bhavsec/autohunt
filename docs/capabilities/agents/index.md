@@ -131,7 +131,7 @@ A capability that ships multiple agents lets the user pick one per session:
 
 ```bash
 # Launch the TUI on a specific agent
-dn --agent triage
+ah --agent triage
 
 
 # Switch agents inside the TUI

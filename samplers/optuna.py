@@ -5,14 +5,14 @@ import typing as t
 import optuna
 from loguru import logger
 
-from dreadnode.optimization.sampler import Sample, Sampler
-from dreadnode.optimization.search import (
+from autohunt.optimization.sampler import Sample, Sampler
+from autohunt.optimization.search import (
     Categorical,
     Float,
     Int,
     SearchSpace,
 )
-from dreadnode.optimization.trial import Trial
+from autohunt.optimization.trial import Trial
 
 
 def _convert_search_space(

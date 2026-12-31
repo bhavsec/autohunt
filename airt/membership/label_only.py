@@ -10,13 +10,13 @@ import typing as t
 
 import numpy as np
 
-from dreadnode.airt._base import sample_input_preview
-from dreadnode.airt.membership._base import (
+from autohunt.airt._base import sample_input_preview
+from autohunt.airt.membership._base import (
     MembershipInferenceAttack,
     MembershipResult,
     membership_auc,
 )
-from dreadnode.airt.targets.prediction import PredictionTargetSpec, QueryInput
+from autohunt.airt.targets.prediction import PredictionTargetSpec, QueryInput
 
 
 async def _label_only_scores(

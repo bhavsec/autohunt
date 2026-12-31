@@ -21,8 +21,8 @@ from uuid import UUID, uuid4
 from loguru import logger
 from pydantic import BaseModel, Field, ValidationError
 
-from dreadnode.agents.tools import Toolset, tool, tool_method
-from dreadnode.items.models import (
+from autohunt.agents.tools import Toolset, tool, tool_method
+from autohunt.items.models import (
     ASSET_TYPE,
     FINDING_TYPE,
     Asset,
@@ -43,7 +43,7 @@ class ItemTypeRegistryUnavailableError(RuntimeError):
 
 def _trace_context() -> tuple[str | None, str | None, str | None]:
     """Best-effort (session_id, trace_id, span_id) from the current run context."""
-    from dreadnode.tracing.span import current_session_id, current_task_span
+    from autohunt.tracing.span import current_session_id, current_task_span
 
     session_id = current_session_id.get()
     span = current_task_span.get()
@@ -54,7 +54,7 @@ def _trace_context() -> tuple[str | None, str | None, str | None]:
 
 def _capability_context() -> tuple[str | None, str | None]:
     """The (capability_name, version) the current agent runs under, if any."""
-    from dreadnode.tracing.span import current_capability
+    from autohunt.tracing.span import current_capability
 
     cap = current_capability.get()
     if cap is None:
@@ -69,7 +69,7 @@ def _resolve_identity() -> tuple[str, str, str] | None:
     Returns None in local mode / when unconfigured — callers fall back to the
     span backup alone.
     """
-    from dreadnode import _get_default_instance
+    from autohunt import _get_default_instance
 
     instance = _get_default_instance()
     if instance._api is None or instance._profile is None:
@@ -361,7 +361,7 @@ class ItemReads(Toolset):
         return summary
 
     def _resolve_context(self) -> tuple[t.Any, str, str, str]:
-        from dreadnode import _get_default_instance
+        from autohunt import _get_default_instance
 
         instance = _get_default_instance()
         if not instance.can_sync:
@@ -448,8 +448,8 @@ def _check_registry_binding(item_type: str) -> None:
     if identity is None:
         return
 
-    from dreadnode import _get_default_instance
-    from dreadnode.app.api.client import NotFoundError
+    from autohunt import _get_default_instance
+    from autohunt.app.api.client import NotFoundError
 
     org, _, _ = identity
     try:
@@ -514,7 +514,7 @@ def _emit_item(
     succeeds (so the agent can edit/link it later), and any POST error string so
     callers can surface a validation failure instead of silently swallowing it.
     """
-    from dreadnode import log_output
+    from autohunt import log_output
 
     session_id, trace_id, span_id = _trace_context()
     capability, capability_version = _capability_context()
@@ -575,7 +575,7 @@ def _emit_item(
     post_error: str | None = None
     identity = _resolve_identity()
     if identity is not None:
-        from dreadnode import _get_default_instance
+        from autohunt import _get_default_instance
 
         org, workspace, project = identity
         try:
@@ -786,7 +786,7 @@ def update_item(
     if identity is None:
         return "Cannot update item: no platform connection configured for this run."
     org, workspace, project = identity
-    from dreadnode import _get_default_instance
+    from autohunt import _get_default_instance
 
     api = _get_default_instance().api
     item_id = _resolve_handle(api, org, workspace, project, item)
@@ -824,7 +824,7 @@ def link_items(
     if identity is None:
         return "Cannot link items: no platform connection configured for this run."
     org, workspace, project = identity
-    from dreadnode import _get_default_instance
+    from autohunt import _get_default_instance
 
     api = _get_default_instance().api
     source_id = _resolve_handle(api, org, workspace, project, source)
@@ -891,7 +891,7 @@ def _resolve_registry_contracts(
             f"load their pinned contracts: {', '.join(selected)}"
         )
 
-    from dreadnode import _get_default_instance
+    from autohunt import _get_default_instance
 
     org, _, _ = identity
     api = _get_default_instance().api
@@ -941,7 +941,7 @@ def _resolve_produces_models(capability: t.Any) -> dict[str, type[BaseModel]]:
     import sys
     from pathlib import Path
 
-    from dreadnode.items.config import custom_item_type_refs
+    from autohunt.items.config import custom_item_type_refs
 
     produces = custom_item_type_refs(getattr(capability, "manifest", None))
     root = Path(getattr(capability, "path", "."))
@@ -991,7 +991,7 @@ def _item_parameters_schema(
     union of all types' fields. Single type → its required fields are required;
     multiple → only item_type is required and the handler enforces per-type.
     """
-    from dreadnode.agents.tools import deref_json
+    from autohunt.agents.tools import deref_json
 
     single = len(types) == 1
     field_schema: dict[str, dict[str, t.Any]] = {}
@@ -1149,8 +1149,8 @@ def build_capability_report_item(
     capability declares custom produced types. Runtime capability loading passes
     the explicit built-ins the manifest opted into.
     """
-    from dreadnode.agents.tools import Tool
-    from dreadnode.items.config import selected_registry_item_types
+    from autohunt.agents.tools import Tool
+    from autohunt.items.config import selected_registry_item_types
 
     produces_models = _resolve_produces_models(capability)
     selected_registry_types = (

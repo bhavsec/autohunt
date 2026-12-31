@@ -1,10 +1,10 @@
-# dreadnode.tools
+# autohunt.tools
 
 Source: [https://docs.dreadnode.io/sdk/tools/](https://docs.dreadnode.io/sdk/tools/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.tools module.
+> API reference for the autohunt.tools module.
 
 <a id="itemreads"></a>
 
@@ -343,7 +343,7 @@ Create or update durable project memory.
 
 Platform-backed item staging tools scoped to the active project.
 
-Local TUI sessions do not require `DREADNODE_RUNTIME_ID`. Managed sandboxes
+Local TUI sessions do not require `AUTOHUNT_RUNTIME_ID`. Managed sandboxes
 supply their runtime identity automatically.
 
 <a id="list_staging_actions"></a>

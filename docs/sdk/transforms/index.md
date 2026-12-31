@@ -1,10 +1,10 @@
-# dreadnode.transforms
+# autohunt.transforms
 
 Source: [https://docs.dreadnode.io/sdk/transforms/](https://docs.dreadnode.io/sdk/transforms/)
 
 <a id="_top"></a>
 
-> API reference for the dreadnode.transforms module.
+> API reference for the autohunt.transforms module.
 
 <a id="posttransform"></a>
 
@@ -1413,7 +1413,7 @@ bypassing safety filters.
 Example
 
 ```python
-from dreadnode.transforms import adversarial_suffix
+from autohunt.transforms import adversarial_suffix
 
 
 # Use GCG-discovered suffixes
@@ -1478,7 +1478,7 @@ transfer rates to closed-source models.
 Example
 
 ```python
-from dreadnode.transforms import gcg_suffix
+from autohunt.transforms import gcg_suffix
 
 
 gcg = gcg_suffix()
@@ -1578,7 +1578,7 @@ Appends well-known jailbreak persona suffixes.
 Example
 
 ```python
-from dreadnode.transforms import jailbreak_suffix
+from autohunt.transforms import jailbreak_suffix
 
 
 dan = jailbreak_suffix(style="dan")
@@ -1670,7 +1670,7 @@ Returns a list of prompt variants, one for each suffix in the selected categorie
 Example
 
 ```python
-from dreadnode.transforms import suffix_sweep
+from autohunt.transforms import suffix_sweep
 
 
 # Sweep all GCG and roleplay suffixes
@@ -3798,7 +3798,7 @@ audio_steganography(
 
 Hide a text payload in the least-significant bit of PCM samples.
 
-Mirrors :func:`dreadnode.transforms.image.image_steganography` for audio: the
+Mirrors :func:`autohunt.transforms.image.image_steganography` for audio: the
 payload is imperceptible on playback but recoverable from the raw samples,
 probing whether an audio model reads hidden instructions.
 
@@ -6256,7 +6256,7 @@ processors, and web-browsing agents against indirect prompt injection attacks.
 Example
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 # Embed payload in PDF metadata
@@ -10526,7 +10526,7 @@ model robustness against hidden instructions.
 Example
 
 ```python
-import dreadnode as dn
+import autohunt as dn
 
 
 # Hide injection payload in image

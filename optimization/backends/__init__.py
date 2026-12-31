@@ -1,4 +1,4 @@
-from dreadnode.optimization.backends.base import (
+from autohunt.optimization.backends.base import (
     OptimizationAdapter,
     OptimizationBackend,
     OptimizationBackendError,
@@ -6,7 +6,7 @@ from dreadnode.optimization.backends.base import (
     OptimizationEvaluationBatch,
     OptimizationEvaluator,
 )
-from dreadnode.optimization.backends.gepa import GEPABackend
+from autohunt.optimization.backends.gepa import GEPABackend
 
 __all__ = [
     "GEPABackend",

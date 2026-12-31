@@ -27,7 +27,7 @@ class TestToolDiscovery:
         assert hasattr(MODULE, "BlindSQLiTools")
 
     def test_is_toolset(self) -> None:
-        from dreadnode.agents.tools import Toolset
+        from autohunt.agents.tools import Toolset
 
         assert issubclass(BlindSQLiTools, Toolset)
 

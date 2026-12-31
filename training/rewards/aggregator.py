@@ -9,13 +9,13 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-from dreadnode.training.rewards.functions import RewardFunction
-from dreadnode.training.rewards.types import (
+from autohunt.training.rewards.functions import RewardFunction
+from autohunt.training.rewards.types import (
     RewardComponent,
     RewardMetrics,
     RewardResult,
 )
-from dreadnode.training.rollouts.types import RolloutResult
+from autohunt.training.rollouts.types import RolloutResult
 
 
 class AggregationStrategy(str, Enum):
@@ -270,7 +270,7 @@ def create_standard_reward(
     Returns:
         Configured RewardAggregator.
     """
-    from dreadnode.training.rewards.functions import (
+    from autohunt.training.rewards.functions import (
         LengthPenalty,
         SuccessReward,
         ToolPenalty,

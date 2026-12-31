@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/browser-a
 
 > Adversarial transforms targeting browser-using and computer-use agents through DOM, navigation, and UI manipulation.
 
-Module: `dreadnode.transforms.browser_agent_attacks`
+Module: `autohunt.transforms.browser_agent_attacks`
 
 Attacks targeting browser-using and computer-use agents.
 

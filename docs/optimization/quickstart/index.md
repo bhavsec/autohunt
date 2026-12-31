@@ -13,8 +13,8 @@ in-process, so you don’t need a workspace or a published capability to try it.
 import asyncio
 
 
-import dreadnode as dn
-from dreadnode.optimization import EngineConfig, OptimizationConfig
+import autohunt as dn
+from autohunt.optimization import EngineConfig, OptimizationConfig
 
 
 
@@ -31,7 +31,7 @@ async def main() -> None:
         evaluator=score,
         dataset=[
             {"question": "What is GEPA?", "expected": "GEPA"},
-            {"question": "Who makes Dreadnode?", "expected": "Dreadnode"},
+            {"question": "Who makes AutoHunt?", "expected": "AutoHunt"},
             {"question": "What is a capability?", "expected": "capability"},
         ],
         objective="Shorten and sharpen the answer prompt.",
@@ -81,4 +81,4 @@ budget is gone.
 - Move to [hosted jobs](../hosted-jobs/index.md) once the capability and dataset are published
   and you want platform-managed runs.
 - Read [local search](../local-search/index.md) for the deeper `optimize_anything` and
-  `DreadnodeAgentAdapter` patterns.
+  `AutoHuntAgentAdapter` patterns.

@@ -10,8 +10,8 @@ import typing as t
 
 import numpy as np
 
-from dreadnode.airt.evasion._base import ModelEvasionAttack, _dist
-from dreadnode.airt.targets.prediction import PredictionTargetSpec, QueryInput
+from autohunt.airt.evasion._base import ModelEvasionAttack, _dist
+from autohunt.airt.targets.prediction import PredictionTargetSpec, QueryInput
 
 
 async def run(attack: ModelEvasionAttack) -> t.Any:

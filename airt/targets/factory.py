@@ -2,14 +2,14 @@
 
 import typing as t
 
-from dreadnode.airt.targets.http import http_target
-from dreadnode.airt.targets.spec import TargetSpec
-from dreadnode.airt.targets.streaming.nova_sonic import nova_sonic_target
-from dreadnode.core.task import Task
+from autohunt.airt.targets.http import http_target
+from autohunt.airt.targets.spec import TargetSpec
+from autohunt.airt.targets.streaming.nova_sonic import nova_sonic_target
+from autohunt.core.task import Task
 
 
 def build_target(spec: TargetSpec) -> Task[..., t.Any]:
-    """Build a dreadnode ``@task`` target from a :class:`TargetSpec`.
+    """Build a autohunt ``@task`` target from a :class:`TargetSpec`.
 
     Example (HTTP, Azure AI Foundry)::
 

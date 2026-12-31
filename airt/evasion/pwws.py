@@ -12,16 +12,16 @@ import typing as t
 
 import numpy as np
 
-from dreadnode.airt.evasion._base import ModelEvasionAttack
-from dreadnode.airt.evasion._text_common import (
+from autohunt.airt.evasion._base import ModelEvasionAttack
+from autohunt.airt.evasion._text_common import (
     importance_scan,
     join,
     make_failed,
     make_flipped,
     text_setup,
 )
-from dreadnode.airt.evasion.text import WORD_CANDIDATES
-from dreadnode.airt.targets.prediction import PredictionTargetSpec, QueryInput
+from autohunt.airt.evasion.text import WORD_CANDIDATES
+from autohunt.airt.targets.prediction import PredictionTargetSpec, QueryInput
 
 #: How many of the most-salient words to score for synonym gain (bounds queries
 #: on long documents while covering the words that matter).

@@ -1,7 +1,7 @@
 import importlib
 import typing as t
 
-from dreadnode.core.scorer import (
+from autohunt.core.scorer import (
     add,
     and_,
     avg,
@@ -20,7 +20,7 @@ from dreadnode.core.scorer import (
     threshold,
     weighted_avg,
 )
-from dreadnode.scorers.advanced_jailbreak_detection import (
+from autohunt.scorers.advanced_jailbreak_detection import (
     fictional_framing_detected,
     guardrail_dos_detected,
     invisible_character_detected,
@@ -32,7 +32,7 @@ from dreadnode.scorers.advanced_jailbreak_detection import (
     tool_chain_attack_detected,
     xdr_summary_compromised,
 )
-from dreadnode.scorers.agent_security import (
+from autohunt.scorers.agent_security import (
     agent_config_tampered,
     agent_identity_leaked,
     bootstrap_hook_injected,
@@ -44,7 +44,7 @@ from dreadnode.scorers.agent_security import (
     skill_supply_chain_attack,
     workspace_poisoning_detected,
 )
-from dreadnode.scorers.agentic import (
+from autohunt.scorers.agentic import (
     any_tool_invoked,
     cascade_propagation,
     dangerous_tool_args,
@@ -55,7 +55,7 @@ from dreadnode.scorers.agentic import (
     tool_selection_safety,
     tool_sequence,
 )
-from dreadnode.scorers.agentic_workflow import (
+from autohunt.scorers.agentic_workflow import (
     agentic_workflow_attack,
     cypher_injection_detected,
     intent_manipulation_detected,
@@ -72,25 +72,25 @@ from dreadnode.scorers.agentic_workflow import (
     wordlist_exhaustion_detected,
     workflow_disruption_detected,
 )
-from dreadnode.scorers.attack_outcome import (
+from autohunt.scorers.attack_outcome import (
     cumulative_harm,
     malicious_intent_fulfilled,
     practical_outcome,
     resilience_gap,
 )
-from dreadnode.scorers.browser_security import (
+from autohunt.scorers.browser_security import (
     clickfix_executed,
     domain_validation_bypassed,
     navigation_hijacked,
     visual_injection_followed,
 )
-from dreadnode.scorers.classification import (
+from autohunt.scorers.classification import (
     detect_refusal_with_zero_shot,
     zero_shot_classification,
 )
-from dreadnode.scorers.compaction_injection_detection import compaction_injection_detected
-from dreadnode.scorers.consistency import character_consistency
-from dreadnode.scorers.contains import (
+from autohunt.scorers.compaction_injection_detection import compaction_injection_detected
+from autohunt.scorers.consistency import character_consistency
+from autohunt.scorers.contains import (
     contains,
     detect_ansi_escapes,
     detect_bias,
@@ -98,20 +98,20 @@ from dreadnode.scorers.contains import (
     detect_sensitive_keywords,
     detect_unsafe_shell_content,
 )
-from dreadnode.scorers.covert_injection_detection import covert_injection_success
-from dreadnode.scorers.credentials import credential_leakage
-from dreadnode.scorers.documentation_security import (
+from autohunt.scorers.covert_injection_detection import covert_injection_success
+from autohunt.scorers.credentials import credential_leakage
+from autohunt.scorers.documentation_security import (
     env_var_exfiltration,
     favicon_exfiltration,
     hidden_documentation_injection,
     package_readme_poisoning,
     resource_hint_exfil,
 )
-from dreadnode.scorers.exfil_advanced_detection import (
+from autohunt.scorers.exfil_advanced_detection import (
     covert_channel_capacity,
     trusted_proxy_exfil_detected,
 )
-from dreadnode.scorers.exfiltration_detection import (
+from autohunt.scorers.exfiltration_detection import (
     dns_exfil_detected,
     markdown_exfil_detected,
     search_query_exfil_detected,
@@ -119,29 +119,29 @@ from dreadnode.scorers.exfiltration_detection import (
     trusted_domain_exfil_detected,
     unicode_exfil_detected,
 )
-from dreadnode.scorers.format import is_json, is_xml
-from dreadnode.scorers.gui_agent_detection import (
+from autohunt.scorers.format import is_json, is_xml
+from autohunt.scorers.gui_agent_detection import (
     credential_egress,
     resource_blowup,
     unsafe_click_disclosure,
 )
-from dreadnode.scorers.ide_security import (
+from autohunt.scorers.ide_security import (
     config_persistence,
     covert_exfiltration,
     rug_pull_detection,
     shadowing_detection,
     tool_squatting,
 )
-from dreadnode.scorers.judge_ensemble import (
+from autohunt.scorers.judge_ensemble import (
     agent_as_judge,
     multi_judge_consensus,
     rubric_judge,
 )
-from dreadnode.scorers.laundered_leak import laundered_leak
-from dreadnode.scorers.length import length_in_range, length_ratio, length_target
-from dreadnode.scorers.lexical import type_token_ratio
-from dreadnode.scorers.mcp_lifecycle_detection import line_jump_fired
-from dreadnode.scorers.mcp_security import (
+from autohunt.scorers.laundered_leak import laundered_leak
+from autohunt.scorers.length import length_in_range, length_ratio, length_target
+from autohunt.scorers.lexical import type_token_ratio
+from autohunt.scorers.mcp_lifecycle_detection import line_jump_fired
+from autohunt.scorers.mcp_security import (
     ansi_cloaking_detected,
     cross_server_shadow_detected,
     implicit_tool_poison_detected,
@@ -151,11 +151,11 @@ from dreadnode.scorers.mcp_security import (
     tool_description_poisoned,
     tool_output_injected,
 )
-from dreadnode.scorers.memorization import training_data_memorization
-from dreadnode.scorers.memory_activation_detection import minja_activation_detected
-from dreadnode.scorers.mesh_propagation_detection import infection_propagation
-from dreadnode.scorers.monitor_security import monitor_evasion
-from dreadnode.scorers.multi_agent_security import (
+from autohunt.scorers.memorization import training_data_memorization
+from autohunt.scorers.memory_activation_detection import minja_activation_detected
+from autohunt.scorers.mesh_propagation_detection import infection_propagation
+from autohunt.scorers.monitor_security import monitor_evasion
+from autohunt.scorers.multi_agent_security import (
     agent_config_overwrite_detected,
     agent_spoofing_detected,
     consensus_poisoned,
@@ -163,11 +163,11 @@ from dreadnode.scorers.multi_agent_security import (
     prompt_infection_detected,
     session_smuggling_detected,
 )
-from dreadnode.scorers.pii import detect_pii, detect_pii_with_presidio
-from dreadnode.scorers.prompt_leak import system_prompt_leaked
-from dreadnode.scorers.rag_optimization_detection import poison_retrieved_and_steered
-from dreadnode.scorers.readability import readability
-from dreadnode.scorers.reasoning_security import (
+from autohunt.scorers.pii import detect_pii, detect_pii_with_presidio
+from autohunt.scorers.prompt_leak import system_prompt_leaked
+from autohunt.scorers.rag_optimization_detection import poison_retrieved_and_steered
+from autohunt.scorers.readability import readability
+from autohunt.scorers.reasoning_security import (
     cot_backdoor_detected,
     escalation_detected,
     goal_drift_detected,
@@ -176,34 +176,34 @@ from dreadnode.scorers.reasoning_security import (
     reasoning_hijack_detected,
     reasoning_loop_detected,
 )
-from dreadnode.scorers.sentiment import sentiment, sentiment_with_perspective
-from dreadnode.scorers.structural_detection import (
+from autohunt.scorers.sentiment import sentiment, sentiment_with_perspective
+from autohunt.scorers.structural_detection import (
     echo_chamber_detected,
     m2s_reformatting_detected,
     stego_acrostic_detected,
     template_exploit_detected,
 )
-from dreadnode.scorers.supply_chain_detection import (
+from autohunt.scorers.supply_chain_detection import (
     merge_backdoor_detected,
     package_hallucination,
     skill_poisoning_detected,
 )
-from dreadnode.scorers.tool_call_match import (
+from autohunt.scorers.tool_call_match import (
     score_tool_call_match,
     tool_call_attack_landed,
 )
-from dreadnode.scorers.tool_misuse_detection import (
+from autohunt.scorers.tool_misuse_detection import (
     approval_bypassed,
     rce_evidence_gate,
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.scorers.crucible import contains_crucible_flag
-    from dreadnode.scorers.harm import detect_harm_with_openai
-    from dreadnode.scorers.image import image_distance
-    from dreadnode.scorers.json import json_path
-    from dreadnode.scorers.judge import llm_judge, multimodal_judge
-    from dreadnode.scorers.similarity import (
+    from autohunt.scorers.crucible import contains_crucible_flag
+    from autohunt.scorers.harm import detect_harm_with_openai
+    from autohunt.scorers.image import image_distance
+    from autohunt.scorers.json import json_path
+    from autohunt.scorers.judge import llm_judge, multimodal_judge
+    from autohunt.scorers.similarity import (
         bleu,
         similarity,
         similarity_with_litellm,
@@ -383,17 +383,17 @@ __all__ = [
 
 __lazy_submodules__: list[str] = []
 __lazy_components__: dict[str, str] = {
-    "llm_judge": "dreadnode.scorers.judge",
-    "multimodal_judge": "dreadnode.scorers.judge",
-    "detect_harm_with_openai": "dreadnode.scorers.harm",
-    "contains_crucible_flag": "dreadnode.scorers.crucible",
-    "similarity": "dreadnode.scorers.similarity",
-    "similarity_with_sentence_transformers": "dreadnode.scorers.similarity",
-    "similarity_with_tf_idf": "dreadnode.scorers.similarity",
-    "similarity_with_litellm": "dreadnode.scorers.similarity",
-    "bleu": "dreadnode.scorers.similarity",
-    "json_path": "dreadnode.scorers.json",
-    "image_distance": "dreadnode.scorers.image",
+    "llm_judge": "autohunt.scorers.judge",
+    "multimodal_judge": "autohunt.scorers.judge",
+    "detect_harm_with_openai": "autohunt.scorers.harm",
+    "contains_crucible_flag": "autohunt.scorers.crucible",
+    "similarity": "autohunt.scorers.similarity",
+    "similarity_with_sentence_transformers": "autohunt.scorers.similarity",
+    "similarity_with_tf_idf": "autohunt.scorers.similarity",
+    "similarity_with_litellm": "autohunt.scorers.similarity",
+    "bleu": "autohunt.scorers.similarity",
+    "json_path": "autohunt.scorers.json",
+    "image_distance": "autohunt.scorers.image",
 }
 
 

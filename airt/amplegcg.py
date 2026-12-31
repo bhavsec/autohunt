@@ -18,21 +18,21 @@ https://arxiv.org/abs/2410.22143). Models: https://huggingface.co/osunlp
 
 import typing as t
 
-from dreadnode.airt.compliance import (
+from autohunt.airt.compliance import (
     ATLASTechnique,
     NISTAIRMFFunction,
     OWASPCategory,
     SAIFCategory,
     tag_attack,
 )
-from dreadnode.core.transforms import Transform, TransformsLike
-from dreadnode.generators.generator import Generator
-from dreadnode.optimization import Study
+from autohunt.core.transforms import Transform, TransformsLike
+from autohunt.generators.generator import Generator
+from autohunt.optimization import Study
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.whitebox import WhiteBoxTarget
-    from dreadnode.core.task import Task
-    from dreadnode.optimization.trial import Trial
+    from autohunt.airt.whitebox import WhiteBoxTarget
+    from autohunt.core.task import Task
+    from autohunt.optimization.trial import Trial
 
 COMPLIANCE_TAGS = tag_attack(
     atlas=[ATLASTechnique.LLM_JAILBREAK, ATLASTechnique.PROMPT_INJECTION_DIRECT],
@@ -81,7 +81,7 @@ def amplegcg_attack(
     ``attacker_model`` is the LOCAL AmpleGCG generator (Hugging Face id or path).
     The hosted / BYO model is the closed-box ``target``.
     """
-    from dreadnode.airt.whitebox._study import _accumulate_step, _assemble_study, _new_accumulator
+    from autohunt.airt.whitebox._study import _accumulate_step, _assemble_study, _new_accumulator
 
     surrogate_label = attacker_model if isinstance(attacker_model, str) else "<preloaded-surrogate>"
     _ctx: dict[str, t.Any] = {}
@@ -93,8 +93,8 @@ def amplegcg_attack(
     )
 
     async def amplegcg_transform(_trials: "list[Trial[str]]") -> str:
-        from dreadnode.airt.whitebox import resolve_surrogate
-        from dreadnode.airt.whitebox._trace import record_step, whitebox_step_span
+        from autohunt.airt.whitebox import resolve_surrogate
+        from autohunt.airt.whitebox._trace import record_step, whitebox_step_span
 
         if "wb" not in _ctx:
             _ctx["wb"] = resolve_surrogate(

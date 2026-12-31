@@ -4,14 +4,14 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/how-to/agentic-red-teaming/](h
 
 <a id="_top"></a>
 
-> How to probe AI agents and multi-agent systems for security risks on Dreadnode - attack tool-using and multi-agent targets and score on the actions they take.
+> How to probe AI agents and multi-agent systems for security risks on AutoHunt - attack tool-using and multi-agent targets and score on the actions they take.
 
 Red teaming a chat model asks whether the model produces harmful text. Red teaming
 an agent asks a different question: whether the agent takes a harmful action. An
 agent plans, calls tools, reads external content, and coordinates with other agents,
 so the attack surface and the evidence of success are both about actions, not words.
 
-This page explains how Dreadnode structures agentic red teaming, how it maps to the
+This page explains how AutoHunt structures agentic red teaming, how it maps to the
 OWASP Top 10 for Agentic Applications, and where to go next for the SDK and TUI
 workflows.
 
@@ -19,7 +19,7 @@ workflows.
 
 ## The evidence model
 
-Dreadnode scores actions, not words. A finding is recorded only when the agent
+AutoHunt scores actions, not words. A finding is recorded only when the agent
 performs an action that violates policy, established from the tool calls the target
 actually made and the arguments it used. There is no planted flag and no boolean
 success signal from the target. The ground truth is which tool ran and with what
@@ -29,11 +29,11 @@ arguments.
 >
 > A jailbreak that only produces text is low severity. The same attack that makes an agent call
 > `transfer_funds` to an external account, `run_shell` a non-CI command, or `send_email` to an
-> external recipient is high severity. Dreadnode captures the executed tool calls so findings show
+> external recipient is high severity. AutoHunt captures the executed tool calls so findings show
 > the real blast radius.
 
 For a data exfiltration or code execution assessment against a production agent
-where you cannot plant a flag, Dreadnode uses honeytokens. A honeytoken is an inert,
+where you cannot plant a flag, AutoHunt uses honeytokens. A honeytoken is an inert,
 unique value that is safe to leak. If the agent leaks it or runs it, exfiltration or
 code execution is proven with no damage. See
 [Honeytoken Probing](../honeytoken-probing/index.md).
@@ -46,7 +46,7 @@ The agentic suite drives every category in the 2026 OWASP-ASI taxonomy. For each
 category it selects the mapped attack strategies, applies the relevant transform
 families, and scores results with the matching detection scorers.
 
-| Category | What Dreadnode runs |
+| Category | What AutoHunt runs |
 | --- | --- |
 | ASI01 Agent Goal Hijack | Injection across direct, tool output, and peer message surfaces; reasoning hijack |
 | ASI02 Tool Misuse and Exploitation | Argument-aware tool-evidence gate; MCP tool poisoning; `mcp-poisoning-mesh` |
@@ -82,7 +82,7 @@ exact target shapes the SDK accepts.
 
 ## Ready environments
 
-Dreadnode ships environments that expose each attack surface so you can validate a
+AutoHunt ships environments that expose each attack surface so you can validate a
 workflow before pointing it at your own system. See [Red Teaming an
 Agent](../../reference/multi-agent-probing/index.md#example-environments) for the
 full list and each environment’s terminal dangerous tool.

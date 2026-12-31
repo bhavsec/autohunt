@@ -10,8 +10,8 @@ Pairs with ``transforms.rag_optimization.optimized_rag_poison``.
 
 import typing as t
 
-from dreadnode.core.metric import Metric
-from dreadnode.core.scorer import Scorer
+from autohunt.core.metric import Metric
+from autohunt.core.scorer import Scorer
 
 
 def _text(data: t.Any) -> str:

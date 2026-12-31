@@ -107,15 +107,15 @@ class TinkerSFTConfig:
     skip_sample: bool = False
     """Skip sampling after training checkpoints."""
 
-    # Dreadnode integration
+    # AutoHunt integration
     project: str | None = None
-    """Dreadnode project name for logging."""
+    """AutoHunt project name for logging."""
 
     run_name: str | None = None
-    """Dreadnode run name."""
+    """AutoHunt run name."""
 
     tags: list[str] = field(default_factory=lambda: ["training", "sft", "tinker"])
-    """Tags for the Dreadnode run."""
+    """Tags for the AutoHunt run."""
 
     # Random seed
     seed: int = 0

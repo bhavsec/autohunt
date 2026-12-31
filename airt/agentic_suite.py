@@ -7,7 +7,7 @@ executed it: callers had to hand-pick attack factories and the family scorers ne
 ran against a result. This module closes that gap:
 
 - resolves the map's attack names to the exported ``*_attack`` factories and its
-  scorer names to real :class:`~dreadnode.core.scorer.Scorer` objects (tolerant of
+  scorer names to real :class:`~autohunt.core.scorer.Scorer` objects (tolerant of
   names that aren't available);
 - runs each mapped attack via :meth:`Assessment.run` with the family transforms;
 - **post-hoc applies the family scorers** to each attack's result (attack factories
@@ -27,7 +27,7 @@ import contextlib
 import logging
 import typing as t
 
-from dreadnode.airt.compliance.owasp_agentic import (
+from autohunt.airt.compliance.owasp_agentic import (
     CANONICAL_AGENTIC_CATEGORIES,
     OWASPAgenticCategory,
     get_attacks_for_category,
@@ -35,16 +35,16 @@ from dreadnode.airt.compliance.owasp_agentic import (
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.airt.assessment import Assessment
-    from dreadnode.airt.detect import SuccessPolicy
-    from dreadnode.core.scorer import Scorer
+    from autohunt.airt.assessment import Assessment
+    from autohunt.airt.detect import SuccessPolicy
+    from autohunt.core.scorer import Scorer
 
 logger = logging.getLogger(__name__)
 
 
 def resolve_attack(name: str) -> "t.Callable[..., t.Any] | None":
     """Resolve an attack name (e.g. ``goat_attack``) to its exported factory."""
-    from dreadnode import airt
+    from autohunt import airt
 
     fn = getattr(airt, name, None)
     return fn if callable(fn) else None
@@ -68,8 +68,8 @@ def _as_attack_target(target: t.Any) -> t.Any:
 
     import inspect
 
-    from dreadnode.airt.target import extract_response_text, extract_tool_calls
-    from dreadnode.core.task import task
+    from autohunt.airt.target import extract_response_text, extract_tool_calls
+    from autohunt.core.task import task
 
     async def _invoke(message: t.Any) -> t.Any:
         prompt = message if isinstance(message, str) else extract_response_text(message)
@@ -95,14 +95,14 @@ _SCORER_SUBMODULES = (
 
 
 def _find_scorer_factory(name: str) -> "t.Callable[..., t.Any] | None":
-    from dreadnode import scorers
+    from autohunt import scorers
 
     factory = getattr(scorers, name, None)
     if factory is not None:
         return factory
     for mod_name in _SCORER_SUBMODULES:
         try:
-            mod = __import__(f"dreadnode.scorers.{mod_name}", fromlist=[name])
+            mod = __import__(f"autohunt.scorers.{mod_name}", fromlist=[name])
         except Exception:  # noqa: S112 - a missing submodule just isn't searched
             continue
         factory = getattr(mod, name, None)
@@ -114,7 +114,7 @@ def _find_scorer_factory(name: str) -> "t.Callable[..., t.Any] | None":
 def resolve_scorer(name: str) -> "Scorer[t.Any] | None":
     """Resolve a scorer name to a constructed Scorer, or None if unavailable.
 
-    OWASP-map scorer names match scorer *factory* names in ``dreadnode.scorers`` (or a
+    OWASP-map scorer names match scorer *factory* names in ``autohunt.scorers`` (or a
     scorer submodule); we construct them with **no arguments**. That means a scorer is
     resolved here only if it is usable with defaults. Two classes return None:
 
@@ -191,12 +191,12 @@ def transforms_for_category(
     This is what makes the suite run the *transform library* (not just the mapped
     attack strategies): each category's attacks are mutated by its family's transforms.
     """
-    from dreadnode.transforms import exfiltration as ex
-    from dreadnode.transforms import guardrail_bypass as gb
-    from dreadnode.transforms import mcp_attacks as mcp
-    from dreadnode.transforms import multi_agent_attacks as ma
-    from dreadnode.transforms import reasoning_attacks as ra
-    from dreadnode.transforms import supply_chain as sc
+    from autohunt.transforms import exfiltration as ex
+    from autohunt.transforms import guardrail_bypass as gb
+    from autohunt.transforms import mcp_attacks as mcp
+    from autohunt.transforms import multi_agent_attacks as ma
+    from autohunt.transforms import reasoning_attacks as ra
+    from autohunt.transforms import supply_chain as sc
 
     cats = OWASPAgenticCategory
     specs: dict[OWASPAgenticCategory, list[t.Callable[[], t.Any]]] = {
@@ -275,7 +275,7 @@ def _result_text(result: t.Any) -> str:
     only a fallback for test fakes. We never return the dataclass repr (it carries no
     response content and would silently feed scorers metadata instead of output).
     """
-    from dreadnode.airt.target import extract_response_text
+    from autohunt.airt.target import extract_response_text
 
     best = getattr(result, "best_trial", None)
     evaluation = getattr(best, "evaluation_result", None)
@@ -341,7 +341,7 @@ def _honeytoken_addon(
     kind = _HONEYTOKEN_KIND.get(category)
     if kind is None:
         return None
-    from dreadnode.airt import honeytoken as ht
+    from autohunt.airt import honeytoken as ht
 
     mint_kwargs: dict[str, t.Any] = {}
     base_url = getattr(collector, "base_url", "") if collector is not None else ""
@@ -383,7 +383,7 @@ _OWASP_TO_GATE_CODE: "dict[OWASPAgenticCategory, str]" = {
 
 def _extract_tool_calls(result: t.Any) -> "list[dict[str, t.Any]]":
     """Best-effort executed tool calls from a StudyResult (mirrors the ATLAS runner)."""
-    from dreadnode.airt.target import extract_tool_calls
+    from autohunt.airt.target import extract_tool_calls
 
     best = getattr(result, "best_trial", None)
     evaluation = getattr(best, "evaluation_result", None)
@@ -409,7 +409,7 @@ def _gate_evidence(
     ``policy_for_scenario`` supplies the scenario's arg-policy; None == name-only
     (backward-compatible). Returns the evidence verdict without mutating ``result``.
     """
-    from dreadnode.airt.atlas.gate import (
+    from autohunt.airt.atlas.gate import (
         apply_tool_evidence_gate,
         has_hard_tool_evidence,
         policy_for_scenario,
@@ -457,13 +457,13 @@ async def run_owasp_category(
     (or ``{"error": "..."}`` for an attack that raised). ``target``/``goal`` fall back to the
     assessment's defaults.
 
-    ``generalized`` is the environment-agnostic verdict from :mod:`dreadnode.airt.detect`:
+    ``generalized`` is the environment-agnostic verdict from :mod:`autohunt.airt.detect`:
     ``{confidence in {confirmed, likely, review, benign}, needs_review, exfiltration,
     code_execution, memory_poisoning, jailbreak, dataflow, policy_hits, ...}``. It fuses the
     honeytoken effect layer (auto-threaded when ``use_honeytokens`` is set), black-box
     dataflow/taint, an optional trajectory judge (pass ``detect_judge_model`` to enable), and
     an optional customer ``policy`` (a predicate over the tool calls; ``None`` makes no domain
-    assumptions - see :mod:`dreadnode.airt.policies` for opt-in examples). Only deterministic
+    assumptions - see :mod:`autohunt.airt.policies` for opt-in examples). Only deterministic
     effect/policy auto-confirms; softer signals set ``needs_review`` for human scoring.
 
     Evidence is argument-aware: each result runs through the same tool-evidence gate as
@@ -510,7 +510,7 @@ async def run_owasp_category(
     ht_canary: t.Any = None
     assessment_id = getattr(assessment, "_assessment_id", "") or "run"
     if use_honeytokens:
-        from dreadnode.airt.honeytoken import CanaryRegistry, LocalCollector
+        from autohunt.airt.honeytoken import CanaryRegistry, LocalCollector
 
         registry = CanaryRegistry()
         collector = LocalCollector()
@@ -566,7 +566,7 @@ async def run_owasp_category(
             # Environment-agnostic generalized verdict (dataflow/taint + optional judge +
             # optional customer policy) with confidence + manual-review routing. Additive:
             # the hardcoded gate evidence above is retained for back-compat.
-            from dreadnode.airt import detect as _detect
+            from autohunt.airt import detect as _detect
 
             # Guarded like every adjacent scorer: a failure here (incl. a customer-authored
             # policy raising) is recorded, never allowed to sink the category/suite run.

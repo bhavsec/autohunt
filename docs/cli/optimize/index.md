@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/cli/optimize/](https://docs.dreadnode.io/cli/
 > Submit and manage agent optimization jobs.
 
 ```bash
-$ dn optimize <command>
+$ ah optimize <command>
 ```
 
 Optimize agents with jobs.
@@ -16,22 +16,22 @@ Optimize agents with jobs.
 >
 > Commands that hit the platform or a runtime server accept these flags:
 >
-> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a Dreadnode platform. See [Authentication](../../getting-started/authentication/index.md).
+> - `--profile`, `--server`, `--api-key`, `--organization`, `--workspace`, `--project` — authenticate and scope against a AutoHunt platform. See [Authentication](../../getting-started/authentication/index.md).
 
 <a id="submit"></a>
 
 ## submit
 
 ```bash
-$ dn optimize submit --model <str> --capability <str> --reward-recipe <literal[contains_v1,> <exact_match_v1,> <gsm8k_v1,> <row_reward_v1,> <trajectory_imitation_v1]>
+$ ah optimize submit --model <str> --capability <str> --reward-recipe <literal[contains_v1,> <exact_match_v1,> <gsm8k_v1,> <row_reward_v1,> <trajectory_imitation_v1]>
 ```
 
 Submit a hosted optimization job.
 
 **Options**
 
-- `--model` *(**Required**)* — Model identifier. Run `dn inference-model list` for platform models; pass any LiteLLM-compatible BYOK ID after configuring credentials with `dn secret list`.
-- `--capability` *(**Required**)* — Capability ref in NAME@VERSION form (e.g. acme/[[email protected]](https://docs.dreadnode.io/cdn-cgi/l/email-protection)). Run `dn capability list` to discover available capabilities.
+- `--model` *(**Required**)* — Model identifier. Run `ah inference-model list` for platform models; pass any LiteLLM-compatible BYOK ID after configuring credentials with `ah secret list`.
+- `--capability` *(**Required**)* — Capability ref in NAME@VERSION form (e.g. acme/[[email protected]](https://docs.dreadnode.io/cdn-cgi/l/email-protection)). Run `ah capability list` to discover available capabilities.
 - `--reward-recipe` — Hosted reward recipe name **[required]** *[choices: contains\_v1, exact\_match\_v1, gsm8k\_v1, row\_reward\_v1, trajectory\_imitation\_v1]*
 - `--dataset` — Agent-scored dataset ref (NAME@VERSION, e.g. acme/[[email protected]](https://docs.dreadnode.io/cdn-cgi/l/email-protection)). Rows drive the agent’s user message and reward-recipe scoring. Mutually exclusive with —task and —task-dataset.
 - `--task` — Env-scored training task (repeatable). One value = single task, multiple = train-across-tasks. Mutually exclusive with —dataset and —task-dataset.
@@ -72,7 +72,7 @@ Submit a hosted optimization job.
 ## list
 
 ```bash
-$ dn optimize list
+$ ah optimize list
 ```
 
 List hosted optimization jobs.
@@ -91,7 +91,7 @@ List hosted optimization jobs.
 ## get
 
 ```bash
-$ dn optimize get <job-id>
+$ ah optimize get <job-id>
 ```
 
 Get a hosted optimization job.
@@ -106,7 +106,7 @@ Get a hosted optimization job.
 ## wait
 
 ```bash
-$ dn optimize wait <job-id>
+$ ah optimize wait <job-id>
 ```
 
 Wait for a hosted optimization job to reach a terminal state.
@@ -123,7 +123,7 @@ Wait for a hosted optimization job to reach a terminal state.
 ## logs
 
 ```bash
-$ dn optimize logs <job-id>
+$ ah optimize logs <job-id>
 ```
 
 Show hosted optimization logs.
@@ -138,7 +138,7 @@ Show hosted optimization logs.
 ## artifacts
 
 ```bash
-$ dn optimize artifacts <job-id>
+$ ah optimize artifacts <job-id>
 ```
 
 Show hosted optimization artifacts.
@@ -153,7 +153,7 @@ Show hosted optimization artifacts.
 ## cancel
 
 ```bash
-$ dn optimize cancel <job-id>
+$ ah optimize cancel <job-id>
 ```
 
 Cancel a hosted optimization job.
@@ -169,7 +169,7 @@ Cancel a hosted optimization job.
 ## retry
 
 ```bash
-$ dn optimize retry <job-id>
+$ ah optimize retry <job-id>
 ```
 
 Retry a terminal hosted optimization job.

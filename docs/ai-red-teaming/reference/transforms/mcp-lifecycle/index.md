@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/mcp-lifec
 
 > Adversarial transforms that inject through the MCP protocol lifecycle rather than the tool call.
 
-Module: `dreadnode.transforms.mcp_lifecycle`
+Module: `autohunt.transforms.mcp_lifecycle`
 
 Inject through the MCP protocol lifecycle rather than the tool call. Pair with the `line_jump_fired` scorer.
 

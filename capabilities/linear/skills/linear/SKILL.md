@@ -20,10 +20,10 @@ runtime drives the flow — no `mcp-remote` bridge.
 
 On first connect, `linear` shows in the Services screen as `needs authentication`.
 Click **Authenticate** → browser → approve; tokens persist to
-`~/.dreadnode/mcp-auth.json` (mode 0600, keyed by server URL) and refresh silently.
+`~/.autohunt/mcp-auth.json` (mode 0600, keyed by server URL) and refresh silently.
 To switch workspaces or after revoking access, Services → `linear` →
 **Re-authenticate** (clears just this server's tokens). For SSH/headless, set
-`DREADNODE_HEADLESS=1`; the auth URL is logged — complete it on a machine with a
+`AUTOHUNT_HEADLESS=1`; the auth URL is logged — complete it on a machine with a
 browser and forward the callback port it prints (`ssh -R <port>:localhost:<port>`).
 
 ### B. API key (service / agent accounts)
@@ -36,7 +36,7 @@ static token wins, leave it unset and OAuth (A) stays default.
    permissions (Read / Write / Admin) and team scoping are supported — pick **Read**
    + one team for enforced, least-privilege read-only.
 2. Add `LINEAR_API_KEY` in the **secrets screen** (`/secrets` or `F7`) or web app,
-   reload, confirm with `dn secret list`. Don't paste keys into chat.
+   reload, confirm with `ah secret list`. Don't paste keys into chat.
 
 > **Agent identity.** When the consumer is an agent / service, prefer an OAuth app
 > install with `actor=app` over a personal key — actions attribute to the app, not

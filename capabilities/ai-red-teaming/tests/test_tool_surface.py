@@ -3,8 +3,8 @@
 Regression tests for ENG-8467. A tool written in ``tools/*.py`` that is
 documented as a tool (agent prompt, skill ``allowed-tools``) but missing the
 ``@safe_tool`` (``@tool``) decorator is silently dropped by the capability
-loader: ``_discover_python_tools`` (dreadnode-tiger
-``packages/sdk/dreadnode/capabilities/loader.py``) only registers module
+loader: ``_discover_python_tools`` (autohunt-tiger
+``packages/sdk/autohunt/capabilities/loader.py``) only registers module
 attributes that are ``Tool`` instances or ``Toolset`` instances. A bare
 function is skipped with no error, so the agent is instructed to call a tool
 that does not exist (``Tool '...' not found``).
@@ -22,9 +22,9 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("dreadnode.agents.tools")
+pytest.importorskip("autohunt.agents.tools")
 
-from dreadnode.agents.tools import Tool
+from autohunt.agents.tools import Tool
 
 TOOLS_DIR = Path(__file__).resolve().parents[1] / "tools"
 CAP_DIR = Path(__file__).resolve().parents[1]
@@ -193,9 +193,9 @@ class TestProvisionErrorContract:
 
     def test_not_found_returns_error_string_with_hint(self, monkeypatch) -> None:
         env = _REGISTERED["environments.py"]
-        pytest.importorskip("dreadnode.app.api.client")
-        pytest.importorskip("dreadnode.core.environment")
-        from dreadnode.app.api.client import NotFoundError
+        pytest.importorskip("autohunt.app.api.client")
+        pytest.importorskip("autohunt.core.environment")
+        from autohunt.app.api.client import NotFoundError
 
         class _FakeEnv:
             def setup(self):
@@ -204,7 +204,7 @@ class TestProvisionErrorContract:
         def _fake_configured():
             return None, object(), "my-org", "main"
 
-        import dreadnode.core.environment as core_env
+        import autohunt.core.environment as core_env
 
         monkeypatch.setattr(env, "_configured", _fake_configured)
         monkeypatch.setattr(core_env, "TaskEnvironment", lambda api, **kw: _FakeEnv())
@@ -216,7 +216,7 @@ class TestProvisionErrorContract:
 
     def test_other_failures_surface_via_safe_tool_not_raise(self, monkeypatch) -> None:
         env = _REGISTERED["environments.py"]
-        pytest.importorskip("dreadnode.core.environment")
+        pytest.importorskip("autohunt.core.environment")
 
         class _BoomEnv:
             def setup(self):
@@ -225,7 +225,7 @@ class TestProvisionErrorContract:
         def _fake_configured():
             return None, object(), "my-org", "main"
 
-        import dreadnode.core.environment as core_env
+        import autohunt.core.environment as core_env
 
         monkeypatch.setattr(env, "_configured", _fake_configured)
         monkeypatch.setattr(core_env, "TaskEnvironment", lambda api, **kw: _BoomEnv())

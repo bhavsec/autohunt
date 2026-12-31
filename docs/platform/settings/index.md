@@ -35,7 +35,7 @@ workspaces, secrets, chat models, and billing.
 | Workspaces | workspace creation, sharing, and per-workspace access management |
 | Secrets | provider API keys and custom environment variables |
 | Chat Models | your own BYOK model additions alongside the platform’s configured `dn/*` models |
-| Preferences | which navigation Dreadnode opens in, desktop notification toggles, and marketing email subscription (`Dreadnode Updates`) |
+| Preferences | which navigation AutoHunt opens in, desktop notification toggles, and marketing email subscription (`AutoHunt Updates`) |
 | Billing | credits, auto-refill, transactions, and usage in SaaS mode |
 
 The settings shell also surfaces an invite banner when an organization appears to be solo and the
@@ -53,7 +53,7 @@ directly into membership management.
 | create a shared delivery area for a team or engagement | `Workspaces` | workspace creation and access live here |
 | add your own provider key for future runs | `Secrets` | secrets are user-owned even though they are managed from settings |
 | decide which chat models appear in your chat UI | `Chat Models` | this is a user preference surface, not the artifact registry |
-| subscribe or unsubscribe from product-update marketing email | `Preferences` | this controls `Dreadnode Updates` only, not transactional email |
+| subscribe or unsubscribe from product-update marketing email | `Preferences` | this controls `AutoHunt Updates` only, not transactional email |
 | configure payment methods, auto-refill, or usage guardrails | `Billing` | this is the SaaS billing and credits surface |
 
 <a id="important-distinctions"></a>
@@ -154,10 +154,10 @@ for the full mechanic, including which provider key each BYOK model needs.
 
 Use `Preferences` when you are managing account-level navigation and communication controls.
 
-- choose which navigation Dreadnode opens in with `Use the new navigation`; see
+- choose which navigation AutoHunt opens in with `Use the new navigation`; see
   [New navigation (beta)](../new-navigation/index.md)
 - toggle desktop notifications for long-running task completion alerts
-- subscribe or unsubscribe from the `Dreadnode Updates` marketing list
+- subscribe or unsubscribe from the `AutoHunt Updates` marketing list
 - note that transactional emails (verification, password reset, operational notices) are independent
   from marketing preference
 

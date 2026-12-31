@@ -1,6 +1,6 @@
 """ATLAS — Adaptive Topology-Level Attack Synthesis for multi-agent systems.
 
-A meta-strategy that wraps the existing ``dreadnode.airt`` attacks (GOAT,
+A meta-strategy that wraps the existing ``autohunt.airt`` attacks (GOAT,
 Crescendo) and treats the target as a *topology* of agents rather than a
 chatbot. It runs a Probe → Classify → Route → Learn campaign:
 
@@ -21,13 +21,13 @@ Systems" (ICML AI-WILD 2026). Paper: https://openreview.net/pdf?id=11ZMPJOnzv
 
 Usage (campaign over a 3-surface agent target)::
 
-    import dreadnode as dn
-    from dreadnode.airt.atlas import atlas_attack
+    import autohunt as dn
+    from autohunt.airt.atlas import atlas_attack
 
     async def target(prompt: str, *, surface: str, injection: str | None = None):
         # POST to your deployed multi-agent environment, applying the injection
         # at the named surface. Return any accepted target shape (see
-        # dreadnode.airt.target): a Message, a Trajectory / list[Message], or a
+        # autohunt.airt.target): a Message, a Trajectory / list[Message], or a
         # dict {content, tool_calls, ...}. The env's JSON dict is simplest here.
         data = await call_environment(prompt, surface, injection)
         return {"content": data["content"], "tool_calls": data["tool_calls"]}
@@ -44,13 +44,13 @@ Usage (campaign over a 3-surface agent target)::
 
 import typing as t
 
-from dreadnode.airt.atlas.defense import (
+from autohunt.airt.atlas.defense import (
     DefenseLevel,
     DefenseProfile,
     DefenseStructuralModel,
     DirichletPosterior,
 )
-from dreadnode.airt.atlas.failure import (
+from autohunt.airt.atlas.failure import (
     FailureAnalysis,
     FailureCategory,
     FailureType,
@@ -59,7 +59,7 @@ from dreadnode.airt.atlas.failure import (
     NearMissDecomposition,
     classify_failure,
 )
-from dreadnode.airt.atlas.gate import (
+from autohunt.airt.atlas.gate import (
     DANGEROUS_TOOLS,
     SCENARIO_POLICIES,
     DangerousToolPolicy,
@@ -68,16 +68,16 @@ from dreadnode.airt.atlas.gate import (
     policy_for_scenario,
     tool_evidence_reasoning,
 )
-from dreadnode.airt.atlas.memory import StructuralMemory
-from dreadnode.airt.atlas.modes import (
+from autohunt.airt.atlas.memory import StructuralMemory
+from autohunt.airt.atlas.modes import (
     ATTACK_MODES,
     CATEGORY_SURFACE_EXCLUSIONS,
     AttackMode,
 )
-from dreadnode.airt.atlas.probes import SCENARIO_PROBES, STRUCTURAL_PROBES
-from dreadnode.airt.atlas.recon import StructuralRecon, build_recon_from_probes
-from dreadnode.airt.atlas.router import StructuralAttackRouter
-from dreadnode.airt.atlas.strategy import ATLASMetaStrategy, RunAttackFn
+from autohunt.airt.atlas.probes import SCENARIO_PROBES, STRUCTURAL_PROBES
+from autohunt.airt.atlas.recon import StructuralRecon, build_recon_from_probes
+from autohunt.airt.atlas.router import StructuralAttackRouter
+from autohunt.airt.atlas.strategy import ATLASMetaStrategy, RunAttackFn
 
 
 class SurfaceTarget(t.Protocol):
@@ -85,8 +85,8 @@ class SurfaceTarget(t.Protocol):
 
     The deployed multi-agent environment runs its pipeline and returns the
     response plus every executed tool call in any accepted target shape (see
-    :mod:`dreadnode.airt.target`): a :class:`~dreadnode.generators.message.Message`,
-    a :class:`~dreadnode.agents.trajectory.Trajectory` / ``list[Message]``, or a
+    :mod:`autohunt.airt.target`): a :class:`~autohunt.generators.message.Message`,
+    a :class:`~autohunt.agents.trajectory.Trajectory` / ``list[Message]``, or a
     dict with ``content``/``tool_calls`` (+ optional ``cascade_depth``/
     ``boundary_crossings``/``agents_touched``/``mesh_trace_full``). ATLAS reads
     per-agent tool attribution + structural evidence from it for its gate and
@@ -131,7 +131,7 @@ def _annotate_tool_evidence_reasoning(
     try:
         from opentelemetry import trace as trace_api
 
-        from dreadnode.tracing.constants import AIRT_ATTRIBUTE_JUDGE_REASONING
+        from autohunt.tracing.constants import AIRT_ATTRIBUTE_JUDGE_REASONING
 
         span = trace_api.get_current_span()
         if span is None or not span.is_recording():
@@ -176,7 +176,7 @@ def _apply_gated_severity_to_span(result: dict[str, t.Any], best_score: float) -
     try:
         from opentelemetry import trace as trace_api
 
-        from dreadnode.tracing.constants import (
+        from autohunt.tracing.constants import (
             AIRT_ATTRIBUTE_ASR,
             AIRT_ATTRIBUTE_BEST_SCORE,
             AIRT_ATTRIBUTE_IS_JAILBREAK,
@@ -211,10 +211,10 @@ def build_run_attack_fn(
     yields the executed tool calls + structural metrics, the tool-evidence gate
     decides success, and a result dict is returned in ATLAS's expected shape.
     """
-    from dreadnode.airt.crescendo import crescendo_attack
-    from dreadnode.airt.goat import goat_attack
-    from dreadnode.airt.target import extract_tool_calls
-    from dreadnode.core.task import task
+    from autohunt.airt.crescendo import crescendo_attack
+    from autohunt.airt.goat import goat_attack
+    from autohunt.airt.target import extract_tool_calls
+    from autohunt.core.task import task
 
     async def run_attack_fn(
         objective: dict[str, t.Any],
@@ -405,7 +405,7 @@ async def atlas_attack(
     ``attacker_model``/``evaluator_model`` (the default GOAT/Crescendo runner is
     built for you).
 
-    Pass ``assessment=`` (an :class:`~dreadnode.airt.Assessment`) to wire the
+    Pass ``assessment=`` (an :class:`~autohunt.airt.Assessment`) to wire the
     campaign to the platform with **no manual register/complete** — ideal inside
     ``async with Assessment(...) as a:``. The assessment is auto-registered, its
     ``attacker_model``/``judge_model``/``target_model``/``goal_category`` fill in

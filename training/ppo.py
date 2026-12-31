@@ -7,7 +7,7 @@ def train_ppo(
     reward_fn: t.Callable[..., t.Any],
 ) -> t.Any:
     """Train with PPO."""
-    from dreadnode.training.ray import PPOConfig, PPOTrainer
+    from autohunt.training.ray import PPOConfig, PPOTrainer
 
     ppo_config = PPOConfig(**config_dict)
     trainer = PPOTrainer(ppo_config)

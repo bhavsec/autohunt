@@ -3,11 +3,11 @@ import typing as t
 
 from loguru import logger
 
-from dreadnode.app.api.client import AuthenticationError
-from dreadnode.app.config import Profile
-from dreadnode.app.tui.auth_flow import _platform_client
-from dreadnode.app.tui.bug_report import BugReportContext
-from dreadnode.app.tui.screens import (
+from autohunt.app.api.client import AuthenticationError
+from autohunt.app.config import Profile
+from autohunt.app.tui.auth_flow import _platform_client
+from autohunt.app.tui.bug_report import BugReportContext
+from autohunt.app.tui.screens import (
     CapabilitiesScreen,
     ConsoleScreen,
     EnvironmentScreen,
@@ -21,9 +21,9 @@ from dreadnode.app.tui.screens import (
     TracesScreen,
     WorkspaceScreen,
 )
-from dreadnode.app.tui.screens.services import ServicesScreen
-from dreadnode.core.log import log_buffer
-from dreadnode.storage.storage import Storage
+from autohunt.app.tui.screens.services import ServicesScreen
+from autohunt.core.log import log_buffer
+from autohunt.storage.storage import Storage
 
 SCREEN_TYPES: dict[str, type] = {
     "traces": TracesScreen,
@@ -134,7 +134,7 @@ class ScreenRouter:
         )
 
     def open_theme_showcase(self) -> None:
-        from dreadnode.app.tui.screens.theme_showcase import ThemeShowcaseScreen
+        from autohunt.app.tui.screens.theme_showcase import ThemeShowcaseScreen
 
         if self._host.is_screen_open(ThemeShowcaseScreen):
             return
@@ -224,7 +224,7 @@ class ScreenRouter:
         ends up calling the synchronous platform API client; running it
         on the TUI's event loop without ``asyncio.to_thread`` froze the
         whole UI for the duration of the HTTP round-trip. Callers in
-        :mod:`dreadnode.app.tui.app` schedule this through the app's
+        :mod:`autohunt.app.tui.app` schedule this through the app's
         command worker so the key handler returns immediately.
         """
         screen_type = SCREEN_TYPES.get(screen_name)

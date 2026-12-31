@@ -1,3 +1,4 @@
+<a id="where-dreadnode-opens"></a>
 # New navigation (beta)
 
 Source: [https://docs.dreadnode.io/platform/new-navigation/](https://docs.dreadnode.io/platform/new-navigation/)
@@ -13,16 +14,16 @@ Workbench, Hub and Settings, along with search, documentation, feedback and your
 
 > **The current navigation goes away in late November 2026**
 >
-> Dreadnode plans to move everyone to the new navigation in late November 2026. After that, the
+> AutoHunt plans to move everyone to the new navigation in late November 2026. After that, the
 > current navigation, including Query and Notebook, is no longer available. Self-hosted deployments
 > switch when they upgrade to the release that includes the change. Until then, [send
 > feedback](#send-feedback) on anything you miss.
 
-<a id="where-dreadnode-opens"></a>
+<a id="where-autohunt-opens"></a>
 
-## Where Dreadnode opens
+## Where AutoHunt opens
 
-When you sign in or go to the app’s URL, Dreadnode opens in the new navigation, unless you’ve
+When you sign in or go to the app’s URL, AutoHunt opens in the new navigation, unless you’ve
 switched back to the current one. Every other link, bookmark or reload opens the page it points to,
 in the navigation that page belongs to. Your choice is saved on your account, so it applies on every
 browser and device.

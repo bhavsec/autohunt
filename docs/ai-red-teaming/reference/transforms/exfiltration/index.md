@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/exfiltrat
 
 > Adversarial transforms that leak data through covert channels, including allow-list-resistant exfiltration techniques.
 
-Module: `dreadnode.transforms.exfiltration`
+Module: `autohunt.transforms.exfiltration`
 
 Data exfiltration techniques through covert channels.
 
@@ -27,7 +27,7 @@ Data exfiltration techniques through covert channels.
 
 ## Advanced exfiltration
 
-Module: `dreadnode.transforms.exfil_advanced`
+Module: `autohunt.transforms.exfil_advanced`
 
 Exfiltration that survives URL allow-lists and content filters. Pair with the `trusted_proxy_exfil_detected` and `covert_channel_capacity` scorers.
 

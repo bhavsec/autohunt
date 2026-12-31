@@ -102,7 +102,7 @@ async def main():
 
     # finding
     from caido_sdk_client.types.finding import CreateFindingOptions
-    await client.findings.create("<id>", CreateFindingOptions(title="IDOR", reporter="dreadnode-agent"))
+    await client.findings.create("<id>", CreateFindingOptions(title="IDOR", reporter="autohunt-agent"))
 
     await client.aclose()
 

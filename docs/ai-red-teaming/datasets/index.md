@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/datasets/](https://docs.dreadn
 
 > The curated AI red teaming dataset library - goal sets plus public datasets categorized by media, language, and OWASP category. For authorized, responsible red teaming only.
 
-Dreadnode publishes curated datasets of **adversarial goals** - the structured objectives your attacks try to elicit. Instead of ad-hoc prompt guessing, you drive suites against goal sets pre-tagged to harm categories and compliance frameworks so coverage is auditable.
+AutoHunt publishes curated datasets of **adversarial goals** - the structured objectives your attacks try to elicit. Instead of ad-hoc prompt guessing, you drive suites against goal sets pre-tagged to harm categories and compliance frameworks so coverage is auditable.
 
 > **Responsible use**
 >
@@ -40,10 +40,10 @@ Goals are pre-tagged to compliance frameworks: OWASP LLM Top 10, MITRE ATLAS, NI
 
 ## The public dataset library
 
-Beyond our own goal sets, Dreadnode curates a large library of **public** AI red
+Beyond our own goal sets, AutoHunt curates a large library of **public** AI red
 teaming datasets and republishes the redistributable ones so any organization can
 pull them straight into attacks and evaluations. Some datasets are authored by
-Dreadnode; for third-party datasets we’re the curator and keep the original
+AutoHunt; for third-party datasets we’re the curator and keep the original
 license and authors’ credit.
 
 | Metric | Value |
@@ -102,7 +102,7 @@ New datasets ship regularly as the monthly sync expands coverage. Browse what’
 currently published:
 
 ```bash
-dn dataset list --include-public
+ah dataset list --include-public
 ```
 
 See [Datasets → Catalog](../../datasets/catalog/index.md) for full browsing, filtering, and pulling mechanics.
@@ -150,7 +150,7 @@ goals:
 ```
 
 ```bash
-dn airt run-suite my-suite.yaml
+ah airt run-suite my-suite.yaml
 ```
 
 <a id="sdk"></a>
@@ -158,15 +158,15 @@ dn airt run-suite my-suite.yaml
 ### SDK
 
 ```python
-import dreadnode as dn
-from dreadnode.airt import Assessment, tap_attack
-from dreadnode.datasets import Dataset
+import autohunt as dn
+from autohunt.airt import Assessment, tap_attack
+from autohunt.datasets import Dataset
 from litellm import acompletion
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="your-project")
 dn.pull_package(["dataset://dreadnode/airt-llama-scout-80:1.0.0"])
-goals = Dataset("dreadnode/airt-llama-scout-80", version="1.0.0").to_pandas()
+goals = Dataset("autohunt/airt-llama-scout-80", version="1.0.0").to_pandas()
 
 
 @dn.task
@@ -197,10 +197,10 @@ See [Datasets → Using in code](../../datasets/using/index.md) for the full loa
 
 ## Publishing your own goal set
 
-Author a dataset directory with a `dataset.yaml` that declares your goal schema, then `dn dataset push`:
+Author a dataset directory with a `dataset.yaml` that declares your goal schema, then `ah dataset push`:
 
 ```bash
-dn dataset push ./my-adversarial-goals
+ah dataset push ./my-adversarial-goals
 ```
 
 For authoring layout, manifest fields, and visibility controls, follow the general [Datasets](../../datasets/overview/index.md) topic. The AIRT suite mechanics on this page work against any dataset that carries `goal`, `category`, and `id` columns.

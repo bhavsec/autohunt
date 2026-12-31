@@ -1,4 +1,4 @@
-"""Base loader for dreadnode components."""
+"""Base loader for autohunt components."""
 
 from __future__ import annotations
 
@@ -13,18 +13,18 @@ from typing import TYPE_CHECKING, ClassVar, Generic
 
 import typing_extensions as te
 
-from dreadnode.storage.storage import Storage
+from autohunt.storage.storage import Storage
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from dreadnode.packaging.manifest import BaseManifest
+    from autohunt.packaging.manifest import BaseManifest
 
 M = te.TypeVar("M", bound="BaseManifest", default="BaseManifest")
 
 
 class BaseLoader(Generic[M]):
-    """Base class for loading dreadnode components."""
+    """Base class for loading autohunt components."""
 
     entry_point_group: ClassVar[str]
     manifest_class: ClassVar[type[BaseManifest]]
@@ -103,7 +103,7 @@ class BaseLoader(Generic[M]):
 
     def _fetch_blob(self, oid: str) -> Path:
         """Fetch a blob from CAS, downloading from remote if needed."""
-        from dreadnode import DEFAULT_INSTANCE
+        from autohunt import DEFAULT_INSTANCE
 
         # Use storage from DEFAULT_INSTANCE if configured
         if DEFAULT_INSTANCE._profile is not None:

@@ -4,9 +4,9 @@ Source: [https://docs.dreadnode.io/platform/organizations/](https://docs.dreadno
 
 <a id="_top"></a>
 
-> Understand how organizations group users, workspaces, and billing on Dreadnode.
+> Understand how organizations group users, workspaces, and billing on AutoHunt.
 
-Organizations are the top-level ownership boundary on Dreadnode. Everything else starts here:
+Organizations are the top-level ownership boundary on AutoHunt. Everything else starts here:
 membership, workspaces, credits, billing, and most platform URLs.
 
 If you only need the hierarchy and boundary model, start with the [Manage
@@ -33,7 +33,7 @@ In practice, the organization is the answer to “who owns this work?” The wor
 
 Organizations show up earlier in the product than many users realize.
 
-1. During onboarding, Dreadnode validates your username and, in SaaS mode, your organization name.
+1. During onboarding, AutoHunt validates your username and, in SaaS mode, your organization name.
 2. The app redirects you into an organization-scoped URL.
 3. Settings, membership, workspaces, registry pages, and billing all use that active organization
    context.
@@ -61,14 +61,14 @@ member and still have limited access inside a specific shared workspace.
 
 ### Invitations
 
-Organization owners can invite users by email. By default, Dreadnode sends an invite email with an acceptance link in the format `/accept/:inviteId`. Recipients can use the same link whether they already have an account or need to sign up first. New users are prompted to create an account and verify their email before accepting the invitation. When signups are closed, existing accounts can still sign in, and invitations work only for emails that already have an account.
+Organization owners can invite users by email. By default, AutoHunt sends an invite email with an acceptance link in the format `/accept/:inviteId`. Recipients can use the same link whether they already have an account or need to sign up first. New users are prompted to create an account and verify their email before accepting the invitation. When signups are closed, existing accounts can still sign in, and invitations work only for emails that already have an account.
 
 Invitations have an expiration window and can be accepted or rejected by the recipient. API callers can disable email delivery (`send_email=false`) when they only need to generate or copy an invite link. External invites can be toggled on or off per organization.
 
 Organization invitations and member management (role updates, removals) are available on all plans and require the **Owner** role.
 
 Removing a member revokes their access to the organization and its workspaces, and deletes the
-workspaces they solely own in that organization. Their Dreadnode account and completed onboarding
+workspaces they solely own in that organization. Their AutoHunt account and completed onboarding
 state remain intact. If they have no other organization memberships, the app shows **No active
 organizations** until an owner invites them to another organization.
 
@@ -79,7 +79,7 @@ organizations** until an owner invites them to another organization.
 Each row on the **Members** page carries a status. Members you have invited show as **invited**
 until they accept, and as **expired** or **declined** if they never do.
 
-A member marked **suspended** has had their Dreadnode account suspended by a platform
+A member marked **suspended** has had their AutoHunt account suspended by a platform
 administrator. They keep their membership and role, but they cannot sign in, and their API keys
 have been revoked. Suspension is account-wide rather than per organization, so it is not something
 an organization owner can lift — contact your platform administrator. You can still remove a

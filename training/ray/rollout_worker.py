@@ -12,7 +12,7 @@ Key features:
 
 Usage:
     import ray
-    from dreadnode.training.ray.rollout_worker import RolloutWorker
+    from autohunt.training.ray.rollout_worker import RolloutWorker
 
     worker = RolloutWorker.remote(
         model_name="Qwen/Qwen2.5-1.5B-Instruct",
@@ -45,8 +45,8 @@ if TYPE_CHECKING:
 
 import contextlib
 
-from dreadnode.training.ray.config import RayGRPOConfig, VLLMConfig
-from dreadnode.training.ray.experience import Experience, ExperienceBatch
+from autohunt.training.ray.config import RayGRPOConfig, VLLMConfig
+from autohunt.training.ray.experience import Experience, ExperienceBatch
 
 
 @dataclass

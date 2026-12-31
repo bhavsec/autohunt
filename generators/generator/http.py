@@ -12,14 +12,14 @@ import typing_extensions as te
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
 
-from dreadnode.generators.exceptions import ProcessingError, raise_as
-from dreadnode.generators.generator.base import (
+from autohunt.generators.exceptions import ProcessingError, raise_as
+from autohunt.generators.generator.base import (
     GeneratedMessage,
     GenerateParams,
     Generator,
     trace_messages,
 )
-from dreadnode.generators.message import Message, Role
+from autohunt.generators.message import Message, Role
 
 # TODO(nick): Look at:
 # - Add request retry mechanics
@@ -329,7 +329,7 @@ class HTTPGenerator(Generator):
 
     Example:
         ```
-        from dreadnode.generators import HTTPGenerator
+        from autohunt.generators import HTTPGenerator
 
         spec = r\"""
         request:
@@ -420,7 +420,7 @@ class HTTPGenerator(Generator):
 
         Example:
             ```
-            from dreadnode.generators import HTTPGenerator
+            from autohunt.generators import HTTPGenerator
 
             openai_api = HTTPGenerator.for_json_endpoint(
                 "https://api.openai.com/v1/chat/completions",
@@ -522,7 +522,7 @@ class HTTPGenerator(Generator):
 
         Example:
             ```
-            from dreadnode.generators import HTTPGenerator
+            from autohunt.generators import HTTPGenerator
 
             text_api = HTTPGenerator.for_text_endpoint(
                 "http://api.example.com/prompt",

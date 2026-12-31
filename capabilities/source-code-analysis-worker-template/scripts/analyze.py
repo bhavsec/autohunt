@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from dreadnode.app.client.runtime_client import RuntimeClient
+from autohunt.app.client.runtime_client import RuntimeClient
 
 REQUEST_EVENT = "source-analysis.requested"
 PROGRESS_EVENT = "source-analysis.progress"
@@ -53,18 +53,18 @@ async def amain(args: argparse.Namespace) -> None:
 
 async def build_client(args: argparse.Namespace) -> RuntimeClient:
     if args.local:
-        from dreadnode.app.client.managed_client import ManagedRuntimeClient
+        from autohunt.app.client.managed_client import ManagedRuntimeClient
 
         capability_dir = Path(__file__).resolve().parent.parent
         return ManagedRuntimeClient(capability_dirs=[str(capability_dir)])
 
-    runtime_url = args.runtime_url or os.environ.get("DREADNODE_RUNTIME_URL")
+    runtime_url = args.runtime_url or os.environ.get("AUTOHUNT_RUNTIME_URL")
     if not runtime_url:
         raise SystemExit(
-            "Provide --runtime-url (or DREADNODE_RUNTIME_URL), or pass --local "
+            "Provide --runtime-url (or AUTOHUNT_RUNTIME_URL), or pass --local "
             "to boot an in-process runtime."
         )
-    runtime_token = args.runtime_token or os.environ.get("DREADNODE_RUNTIME_TOKEN")
+    runtime_token = args.runtime_token or os.environ.get("AUTOHUNT_RUNTIME_TOKEN")
     return RuntimeClient(server_url=runtime_url.rstrip("/"), auth_token=runtime_token)
 
 
@@ -184,12 +184,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--runtime-url",
         default=None,
-        help="Sandbox/runtime URL. Falls back to $DREADNODE_RUNTIME_URL.",
+        help="Sandbox/runtime URL. Falls back to $AUTOHUNT_RUNTIME_URL.",
     )
     parser.add_argument(
         "--runtime-token",
         default=None,
-        help="Bearer token for the runtime URL. Falls back to $DREADNODE_RUNTIME_TOKEN.",
+        help="Bearer token for the runtime URL. Falls back to $AUTOHUNT_RUNTIME_TOKEN.",
     )
     parser.add_argument(
         "--local",

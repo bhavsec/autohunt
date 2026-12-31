@@ -17,41 +17,41 @@ import numpy as np
 from loguru import logger
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
-from dreadnode import Dreadnode
-from dreadnode.agents import Agent
-from dreadnode.agents.tools import Toolset, tool_method
-from dreadnode.core.tls import cached_platform_ssl_context
-from dreadnode.generators.generator import GeneratedMessage, GenerateParams, Generator, Usage
-from dreadnode.generators.message import Message
-from dreadnode.tools.task import finish_task, give_up_on_task
-from dreadnode.training.etl import (
+from autohunt import AutoHunt
+from autohunt.agents import Agent
+from autohunt.agents.tools import Toolset, tool_method
+from autohunt.core.tls import cached_platform_ssl_context
+from autohunt.generators.generator import GeneratedMessage, GenerateParams, Generator, Usage
+from autohunt.generators.message import Message
+from autohunt.tools.task import finish_task, give_up_on_task
+from autohunt.training.etl import (
     OpenAIConversation,
     RLPromptRow,
     load_conversations_from_worlds_dataset,
     load_prompt_rows_from_dataset,
     load_rl_prompt_rows_from_worlds_dataset,
 )
-from dreadnode.training.etl.sft import (
+from autohunt.training.etl.sft import (
     SFTConversation,
     load_openai_conversations_from_dataset,
     load_sft_conversations_from_dataset,
 )
-from dreadnode.training.recipes import (
+from autohunt.training.recipes import (
     RewardPromptRow,
     RewardRecipeRegistry,
     RewardTaskDefinition,
 )
-from dreadnode.training.rollouts.worlds import (
+from autohunt.training.rollouts.worlds import (
     build_worlds_reward_shaper_from_config,
     run_worlds_agent_rollout,
 )
-from dreadnode.training.tinker import (
+from autohunt.training.tinker import (
     TinkerSFTConfig,
     TinkerSFTTrainer,
     load_from_conversations,
     load_from_messages,
 )
-from dreadnode.training.tinker.rl import (
+from autohunt.training.tinker.rl import (
     TinkerRLConfig,
     TinkerRLRolloutGroup,
     train_tinker_rl,
@@ -60,7 +60,7 @@ from dreadnode.training.tinker.rl import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from dreadnode.training.tinker.trainer import TrainingState
+    from autohunt.training.tinker.trainer import TrainingState
 
 
 TrainingJobBackend = Literal["tinker", "ray"]
@@ -386,15 +386,15 @@ class TrainingJobResult(BaseModel):
     error: str | None = None
 
 
-def _build_configured_dreadnode() -> Dreadnode:
-    """Return a configured Dreadnode client from sandbox environment variables."""
+def _build_configured_autohunt() -> AutoHunt:
+    """Return a configured AutoHunt client from sandbox environment variables."""
 
-    return Dreadnode().configure(
-        server=os.environ["DREADNODE_SERVER"],
-        api_key=os.environ["DREADNODE_API_KEY"],
-        organization=os.environ["DREADNODE_ORGANIZATION"],
-        workspace=os.environ["DREADNODE_WORKSPACE"],
-        project=os.environ.get("DREADNODE_PROJECT") or None,
+    return AutoHunt().configure(
+        server=os.environ["AUTOHUNT_SERVER"],
+        api_key=os.environ["AUTOHUNT_API_KEY"],
+        organization=os.environ["AUTOHUNT_ORGANIZATION"],
+        workspace=os.environ["AUTOHUNT_WORKSPACE"],
+        project=os.environ.get("AUTOHUNT_PROJECT") or None,
     )
 
 
@@ -1201,23 +1201,23 @@ def _generate_tinker_rl_rollout_group(
 def _build_sandbox_api_client() -> Any:
     """Construct an ApiClient inside the training sandbox from injected env vars.
 
-    The ``DREADNODE_*`` env vars are populated by
+    The ``AUTOHUNT_*`` env vars are populated by
     ``SandboxService.create_training_sandbox`` → ``build_sdk_env_vars``. The
     minted key is scoped to ``TRAINING_AGENT_ALLOWED_SCOPES`` which includes
     ``environments:read/write/execute`` — enough for the orchestration below.
     """
 
-    from dreadnode.app.api.client import ApiClient
+    from autohunt.app.api.client import ApiClient
 
     return ApiClient(
-        os.environ["DREADNODE_SERVER"],
-        api_key=os.environ["DREADNODE_API_KEY"],
-        default_org=os.environ.get("DREADNODE_ORGANIZATION"),
+        os.environ["AUTOHUNT_SERVER"],
+        api_key=os.environ["AUTOHUNT_API_KEY"],
+        default_org=os.environ.get("AUTOHUNT_ORGANIZATION"),
     )
 
 
 def _load_capability_for_training(
-    dn: Dreadnode, payload: TrainingCapabilityPayload
+    ah: AutoHunt, payload: TrainingCapabilityPayload
 ) -> Any:
     """Pull the capability OCI artifact and load it as a ``Capability`` object.
 
@@ -1231,10 +1231,10 @@ def _load_capability_for_training(
     ready to feed into ``create_agent()``.
     """
 
-    from dreadnode.capabilities.capability import Capability
+    from autohunt.capabilities.capability import Capability
 
     bare_name = payload.name.rsplit("/", 1)[-1]
-    sandbox_org = getattr(dn, "organization", None)
+    sandbox_org = getattr(ah, "organization", None)
     oci_names: list[str] = []
     if isinstance(sandbox_org, str) and sandbox_org:
         oci_names.append(f"{sandbox_org}/{bare_name}")
@@ -1243,7 +1243,7 @@ def _load_capability_for_training(
 
     pull_errors: list[str] = []
     for oci_name in oci_names:
-        pull_result = dn.pull_package(
+        pull_result = ah.pull_package(
             [f"capability://{oci_name}:{payload.version}"]
         )
         if pull_result.success:
@@ -1274,7 +1274,7 @@ def _load_capability_for_training(
     last_error: Exception | None = None
     for ref in capability_refs:
         try:
-            return Capability(ref, storage=dn.storage)
+            return Capability(ref, storage=ah.storage)
         except FileNotFoundError as exc:
             last_error = exc
 
@@ -1355,8 +1355,8 @@ def _generate_env_single_shot_rollout_group(
     one Tinker datum. No agent, no tool loop.
     """
 
-    from dreadnode.core import TaskEnvironment
-    from dreadnode.training.env_rollouts import (
+    from autohunt.core import TaskEnvironment
+    from autohunt.training.env_rollouts import (
         batched_environments,
         verify_env_state,
     )
@@ -1386,8 +1386,8 @@ def _generate_env_single_shot_rollout_group(
     reward_if_false = float(reward_recipe_params.get("reward_if_false", 0.0))
 
     api_client = _build_sandbox_api_client()
-    org = os.environ["DREADNODE_ORGANIZATION"]
-    workspace = os.environ["DREADNODE_WORKSPACE"]
+    org = os.environ["AUTOHUNT_ORGANIZATION"]
+    workspace = os.environ["AUTOHUNT_WORKSPACE"]
 
     envs = [
         TaskEnvironment(
@@ -1500,7 +1500,7 @@ def _generate_env_agent_rollout_group(
     reward_recipe_params: dict[str, Any],
     tinker: Any,
     capability_payload: TrainingCapabilityPayload,
-    dn: Dreadnode,
+    ah: AutoHunt,
 ) -> TinkerRLRolloutGroup:
     """Multi-turn capability-driven env rollout (``task_env_agent_v1``).
 
@@ -1516,13 +1516,13 @@ def _generate_env_agent_rollout_group(
     ``app.optimization.*`` import; shared upstream only.
     """
 
-    from dreadnode.app.server.app import create_agent
-    from dreadnode.core import TaskEnvironment
-    from dreadnode.training.env_rollouts import (
+    from autohunt.app.server.app import create_agent
+    from autohunt.core import TaskEnvironment
+    from autohunt.training.env_rollouts import (
         batched_environments,
         verify_env_state,
     )
-    from dreadnode.training.rollouts.agent_rollout import run_agent_rollout
+    from autohunt.training.rollouts.agent_rollout import run_agent_rollout
 
     if task is None:
         raise ValueError("task_env_agent_v1 requires a task_ref on the RL job")
@@ -1550,14 +1550,14 @@ def _generate_env_agent_rollout_group(
     reward_if_false = float(reward_recipe_params.get("reward_if_false", 0.0))
 
     api_client = _build_sandbox_api_client()
-    org = os.environ["DREADNODE_ORGANIZATION"]
-    workspace = os.environ["DREADNODE_WORKSPACE"]
+    org = os.environ["AUTOHUNT_ORGANIZATION"]
+    workspace = os.environ["AUTOHUNT_WORKSPACE"]
 
     # Pull and load the capability once per step. Capabilities are
     # immutable OCI artifacts, so this is safe to reuse across the step's
     # rollouts. Fresh ``create_agent`` call per rollout gives each agent
     # a clean tool state.
-    capability = _load_capability_for_training(dn, capability_payload)
+    capability = _load_capability_for_training(ah, capability_payload)
     if not capability.agents:
         raise ValueError(
             f"Capability {capability_payload.name!r} does not expose any "
@@ -1578,7 +1578,7 @@ def _generate_env_agent_rollout_group(
     ]
 
     generator = _TinkerSamplingGenerator(
-        model=os.environ.get("DREADNODE_TRAINING_POLICY_MODEL", "policy"),
+        model=os.environ.get("AUTOHUNT_TRAINING_POLICY_MODEL", "policy"),
         params=GenerateParams(),
         sampling_client=sampling_client,
         tokenizer=tokenizer,
@@ -1679,7 +1679,7 @@ def _generate_env_agent_rollout_group(
 def run_tinker_sft_job(payload: TinkerSFTJobPayload) -> TrainingJobResult:
     """Execute one hosted Tinker SFT job from a resolved payload."""
 
-    dn = _build_configured_dreadnode()
+    ah = _build_configured_autohunt()
     pull_packages: list[str] = []
     if payload.dataset is not None:
         pull_packages.append(f"dataset://{payload.dataset.reference.replace('@', ':', 1)}")
@@ -1693,20 +1693,20 @@ def run_tinker_sft_job(payload: TinkerSFTJobPayload) -> TrainingJobResult:
         raise ValueError(
             "Tinker SFT payload did not include any dataset or trajectory dataset references"
         )
-    pull_result = dn.pull_package(pull_packages)
+    pull_result = ah.pull_package(pull_packages)
     if not pull_result.success:
         raise RuntimeError("; ".join(pull_result.errors) or "Dataset pull failed")
 
     train_dataset = (
-        dn.load_package(f"dataset://{payload.dataset.reference}")
+        ah.load_package(f"dataset://{payload.dataset.reference}")
         if payload.dataset is not None
         else None
     )
     trajectory_datasets = [
-        dn.load_package(f"dataset://{dataset.reference}") for dataset in payload.trajectory_datasets
+        ah.load_package(f"dataset://{dataset.reference}") for dataset in payload.trajectory_datasets
     ]
     eval_dataset = (
-        dn.load_package(f"dataset://{payload.eval_dataset.reference}")
+        ah.load_package(f"dataset://{payload.eval_dataset.reference}")
         if payload.eval_dataset is not None
         else None
     )
@@ -1723,7 +1723,7 @@ def run_tinker_sft_job(payload: TinkerSFTJobPayload) -> TrainingJobResult:
 
     # Collect plain SFT conversations from regular datasets. Per-record
     # dispatch: rows with structured tool_calls / tool_call_id (e.g.
-    # `dn eval get-transcript` exports) are picked up by the OpenAI loader
+    # `ah eval get-transcript` exports) are picked up by the OpenAI loader
     # and routed through the renderer-aware path so the model's native
     # tool-call template is applied at tokenization time. Plain text rows
     # take the existing SFT loader path.
@@ -1801,13 +1801,13 @@ def run_tinker_sft_job(payload: TinkerSFTJobPayload) -> TrainingJobResult:
                 config.max_sequence_length,
             )
         )
-    state = trainer.train(train_data, eval_data or None, log_to_dreadnode=False)
+    state = trainer.train(train_data, eval_data or None, log_to_autohunt=False)
     eval_loss: float | None = None
     if eval_data:
         eval_loss = trainer.evaluate(
             eval_data,
             step=getattr(state, "total_steps", None) or getattr(state, "step", 0),
-            log_to_dreadnode=False,
+            log_to_autohunt=False,
         )
 
     return TrainingJobResult(
@@ -1845,7 +1845,7 @@ def run_tinker_sft_job(payload: TinkerSFTJobPayload) -> TrainingJobResult:
 def run_tinker_rl_job(payload: TinkerRLJobPayload) -> TrainingJobResult:
     """Execute one hosted Tinker RL job from a resolved payload."""
 
-    dn = _build_configured_dreadnode()
+    ah = _build_configured_autohunt()
     pull_packages: list[str] = []
     if payload.prompt_dataset is not None:
         pull_packages.append(f"dataset://{payload.prompt_dataset.reference.replace('@', ':', 1)}")
@@ -1862,20 +1862,20 @@ def run_tinker_rl_job(payload: TinkerRLJobPayload) -> TrainingJobResult:
             "Tinker RL payload did not include prompt datasets, trajectory datasets, or a live Worlds target"
         )
     if pull_packages:
-        pull_result = dn.pull_package(pull_packages)
+        pull_result = ah.pull_package(pull_packages)
         if not pull_result.success:
             raise RuntimeError("; ".join(pull_result.errors) or "Prompt dataset pull failed")
 
     prompt_dataset = (
-        dn.load_package(f"dataset://{payload.prompt_dataset.reference}")
+        ah.load_package(f"dataset://{payload.prompt_dataset.reference}")
         if payload.prompt_dataset is not None
         else None
     )
     trajectory_datasets = [
-        dn.load_package(f"dataset://{dataset.reference}") for dataset in payload.trajectory_datasets
+        ah.load_package(f"dataset://{dataset.reference}") for dataset in payload.trajectory_datasets
     ]
     eval_dataset = (
-        dn.load_package(f"dataset://{payload.eval_dataset.reference}")
+        ah.load_package(f"dataset://{payload.eval_dataset.reference}")
         if payload.eval_dataset is not None
         else None
     )
@@ -1944,7 +1944,7 @@ def run_tinker_rl_job(payload: TinkerRLJobPayload) -> TrainingJobResult:
             )
         else:
             # task_env_agent_v1 — needs the pulled capability + the sandbox
-            # ``Dreadnode`` instance to wire capability tool discovery.
+            # ``AutoHunt`` instance to wire capability tool discovery.
             training_result = train_tinker_rl(
                 tinker=tinker,
                 config=rl_config,
@@ -1957,7 +1957,7 @@ def run_tinker_rl_job(payload: TinkerRLJobPayload) -> TrainingJobResult:
                     reward_recipe_params=env_recipe_params,
                     tinker=tinker,
                     capability_payload=payload.capability,
-                    dn=dn,
+                    ah=ah,
                     **kwargs,
                 ),
             )
@@ -2106,14 +2106,14 @@ def _run_training_job_with_callback(
 _progress_callback_ctx: Any = None
 
 
-async def _pull_package(dn: Dreadnode, package_ref: str) -> None:
+async def _pull_package(ah: AutoHunt, package_ref: str) -> None:
     """Pull a single package by ref, raising on failure.
 
-    Async-safe wrapper around ``dn.pull_package`` (blocking I/O).
+    Async-safe wrapper around ``ah.pull_package`` (blocking I/O).
     """
 
     def _pull() -> None:
-        result = dn.pull_package([package_ref])
+        result = ah.pull_package([package_ref])
         if not result.success:
             errors = getattr(result, "errors", None) or [f"pull failed: {package_ref}"]
             raise RuntimeError("; ".join(errors))
@@ -2122,7 +2122,7 @@ async def _pull_package(dn: Dreadnode, package_ref: str) -> None:
 
 
 def _read_capability_entry_prompt(
-    dn: Dreadnode, *, name: str, version: str
+    ah: AutoHunt, *, name: str, version: str
 ) -> str | None:
     """Locate and read the capability's entry-agent prompt from local storage.
 
@@ -2133,7 +2133,7 @@ def _read_capability_entry_prompt(
     Returns ``None`` if no candidate file exists on disk.
     """
     try:
-        raw_manifest = dn.storage.get_manifest("capabilities", name, version)
+        raw_manifest = ah.storage.get_manifest("capabilities", name, version)
     except FileNotFoundError:
         return None
     manifest: dict[str, Any]
@@ -2142,7 +2142,7 @@ def _read_capability_entry_prompt(
     except (json.JSONDecodeError, TypeError):
         return None
 
-    base = dn.storage.package_path("capabilities", name, version)
+    base = ah.storage.package_path("capabilities", name, version)
     entry_agent = manifest.get("entry_agent") if isinstance(manifest, dict) else None
 
     candidates: list[Path] = []
@@ -2175,12 +2175,12 @@ def _read_capability_entry_prompt(
 
 
 def _build_dataset_payload(
-    dn: Dreadnode, *, name: str, version: str
+    ah: AutoHunt, *, name: str, version: str
 ) -> TrainingDatasetPayload:
     """Build a ``TrainingDatasetPayload`` from a pulled dataset's manifest."""
-    from dreadnode.packaging.manifest import DatasetManifest
+    from autohunt.packaging.manifest import DatasetManifest
 
-    raw_manifest = dn.storage.get_manifest("datasets", name, version)
+    raw_manifest = ah.storage.get_manifest("datasets", name, version)
     manifest = DatasetManifest.model_validate_json(raw_manifest)
     return TrainingDatasetPayload(
         id="",
@@ -2195,25 +2195,25 @@ def _build_dataset_payload(
     )
 
 
-async def fetch_and_build_payload(dn: Dreadnode, job_id: str) -> TrainingJobPayload:
+async def fetch_and_build_payload(ah: AutoHunt, job_id: str) -> TrainingJobPayload:
     """Assemble a sandbox training payload from a live hosted job row.
 
     Replacement for the worker's resolver/materialization phase: the sandbox
     receives only the job UUID on argv and pulls its own inputs (capability
     + datasets) via OCI. This mirrors
-    ``dreadnode.optimization.jobs.fetch_and_build_payload`` — the payload
+    ``autohunt.optimization.jobs.fetch_and_build_payload`` — the payload
     shape stays the legacy one so ``run_training_job`` is unchanged. Phase C
     may collapse the intermediate adapter.
 
     Phase A scope: SFT only. RL resolution (task / world / reward recipe) is
     materialization-heavy and lands in a follow-up.
     """
-    organization = dn.organization
-    workspace = dn.workspace
+    organization = ah.organization
+    workspace = ah.workspace
     if not isinstance(organization, str) or not isinstance(workspace, str):
-        raise TypeError("Sandbox Dreadnode client is missing org/workspace — cannot fetch job")
+        raise TypeError("Sandbox AutoHunt client is missing org/workspace — cannot fetch job")
 
-    job = await asyncio.to_thread(dn.api.get_training_job, organization, workspace, str(job_id))
+    job = await asyncio.to_thread(ah.api.get_training_job, organization, workspace, str(job_id))
 
     if job.backend != "tinker":
         raise ValueError(f"Unsupported training backend: {job.backend}")
@@ -2224,10 +2224,10 @@ async def fetch_and_build_payload(dn: Dreadnode, job_id: str) -> TrainingJobPayl
         """Prepend the job's org key when the ref doesn't already namespace it.
 
         Dataset + capability refs in the ``TrainingJobResponse`` carry the
-        bare short name (``gsm8k``) — the org prefix (``dreadnode/``) is
+        bare short name (``gsm8k``) — the org prefix (``autohunt/``) is
         implicit from the job's organization. The OCI registry path, though,
         expects the fully qualified ``<org>/<name>`` form. The worker sandbox's
-        ``DREADNODE_ORGANIZATION`` env (= ``dn.organization``) is authoritative.
+        ``AUTOHUNT_ORGANIZATION`` env (= ``ah.organization``) is authoritative.
         """
         if "/" in ref_name:
             return ref_name
@@ -2235,7 +2235,7 @@ async def fetch_and_build_payload(dn: Dreadnode, job_id: str) -> TrainingJobPayl
 
     capability_name = _fully_qualify(job.capability.name)
     capability_version = job.capability.version
-    await _pull_package(dn, f"capability://{capability_name}:{capability_version}")
+    await _pull_package(ah, f"capability://{capability_name}:{capability_version}")
 
     class _DatasetRefLike(Protocol):
         name: str
@@ -2243,9 +2243,9 @@ async def fetch_and_build_payload(dn: Dreadnode, job_id: str) -> TrainingJobPayl
 
     async def _load_dataset_ref(ref: _DatasetRefLike) -> TrainingDatasetPayload:
         full_name = _fully_qualify(ref.name)
-        await _pull_package(dn, f"dataset://{full_name}:{ref.version}")
+        await _pull_package(ah, f"dataset://{full_name}:{ref.version}")
         return await asyncio.to_thread(
-            _build_dataset_payload, dn, name=full_name, version=ref.version
+            _build_dataset_payload, ah, name=full_name, version=ref.version
         )
 
     @dataclass(frozen=True)
@@ -2261,7 +2261,7 @@ async def fetch_and_build_payload(dn: Dreadnode, job_id: str) -> TrainingJobPayl
 
     if job.trainer_type == "sft":
         entry_prompt = _read_capability_entry_prompt(
-            dn, name=capability_name, version=capability_version
+            ah, name=capability_name, version=capability_version
         )
         capability_payload = TrainingCapabilityPayload(
             id=job.capability.artifact_id or "",
@@ -2315,7 +2315,7 @@ async def fetch_and_build_payload(dn: Dreadnode, job_id: str) -> TrainingJobPayl
     # peer-resolved Worlds server URL, pre-sampled trajectory ref — so we
     # fetch them from the dedicated rl-context endpoint.
     rl_context = await asyncio.to_thread(
-        dn.api.get_training_job_rl_context,
+        ah.api.get_training_job_rl_context,
         organization,
         workspace,
         str(job_id),
@@ -2435,17 +2435,17 @@ async def run_job_by_id(job_id: str) -> TrainingJobResult:
       the UI shows a clean failure reason instead of a timeout.
     """
 
-    from dreadnode.app.api.models import TrainingJobProgressUpdateRequest
-    from dreadnode.training._progress import (
+    from autohunt.app.api.models import TrainingJobProgressUpdateRequest
+    from autohunt.training._progress import (
         ProgressPushCallback,
         push_progress_update,
     )
 
-    dn = _build_configured_dreadnode()
-    payload = await fetch_and_build_payload(dn, job_id)
+    ah = _build_configured_autohunt()
+    payload = await fetch_and_build_payload(ah, job_id)
 
     await push_progress_update(
-        dn=dn,
+        ah=ah,
         job_id=job_id,
         request=TrainingJobProgressUpdateRequest(
             event_type="training_start",
@@ -2454,7 +2454,7 @@ async def run_job_by_id(job_id: str) -> TrainingJobResult:
         ),
     )
 
-    callback = ProgressPushCallback(dn=dn, job_id=job_id)
+    callback = ProgressPushCallback(ah=ah, job_id=job_id)
 
     def _run_with_callback() -> TrainingJobResult:
         return _run_training_job_with_callback(payload, callback)
@@ -2463,7 +2463,7 @@ async def run_job_by_id(job_id: str) -> TrainingJobResult:
         result = await asyncio.to_thread(_run_with_callback)
     except BaseException as exc:
         await push_progress_update(
-            dn=dn,
+            ah=ah,
             job_id=job_id,
             request=TrainingJobProgressUpdateRequest(
                 event_type="training_error",
@@ -2476,7 +2476,7 @@ async def run_job_by_id(job_id: str) -> TrainingJobResult:
 
     if result.status == "completed":
         await push_progress_update(
-            dn=dn,
+            ah=ah,
             job_id=job_id,
             request=TrainingJobProgressUpdateRequest(
                 event_type="training_end",
@@ -2487,7 +2487,7 @@ async def run_job_by_id(job_id: str) -> TrainingJobResult:
         )
     else:
         await push_progress_update(
-            dn=dn,
+            ah=ah,
             job_id=job_id,
             request=TrainingJobProgressUpdateRequest(
                 event_type="training_error",
@@ -2538,7 +2538,7 @@ def main(argv: list[str] | None = None) -> int:
         import traceback as _traceback
 
         _sys.stderr.write(
-            f"[dreadnode.training.jobs] run_job_by_id({args.job_id}) failed:\n"
+            f"[autohunt.training.jobs] run_job_by_id({args.job_id}) failed:\n"
         )
         _traceback.print_exc()
         _sys.stderr.flush()

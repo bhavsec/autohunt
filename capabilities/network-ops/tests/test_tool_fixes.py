@@ -17,7 +17,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 # ---------------------------------------------------------------------------
-# Bootstrap: stub dreadnode + loguru so we can import the tool modules
+# Bootstrap: stub autohunt + loguru so we can import the tool modules
 # ---------------------------------------------------------------------------
 
 _STUBS_INSTALLED = False
@@ -29,17 +29,17 @@ def _install_stubs():
         return
     _STUBS_INSTALLED = True
 
-    # dreadnode stubs — only create and populate modules that don't exist yet
-    # to avoid clobbering a real dreadnode installation in the test env.
+    # autohunt stubs — only create and populate modules that don't exist yet
+    # to avoid clobbering a real autohunt installation in the test env.
     _stub_modules: list[str] = []
     for mod_name in [
-        "dreadnode",
-        "dreadnode.agents",
-        "dreadnode.agents.tools",
-        "dreadnode.tools",
-        "dreadnode.tools.execute",
-        "dreadnode.app",
-        "dreadnode.app.env",
+        "autohunt",
+        "autohunt.agents",
+        "autohunt.agents.tools",
+        "autohunt.tools",
+        "autohunt.tools.execute",
+        "autohunt.app",
+        "autohunt.app.env",
     ]:
         if mod_name not in sys.modules:
             sys.modules[mod_name] = types.ModuleType(mod_name)
@@ -51,8 +51,8 @@ def _install_stubs():
             self.default = kwargs.get("default")
             self.default_factory = kwargs.get("default_factory")
 
-    if "dreadnode" in _stub_modules:
-        sys.modules["dreadnode"].Config = Config  # type: ignore[attr-defined]
+    if "autohunt" in _stub_modules:
+        sys.modules["autohunt"].Config = Config  # type: ignore[attr-defined]
 
     # Toolset stub
     class Toolset:
@@ -64,16 +64,16 @@ def _install_stubs():
 
         return decorator
 
-    if "dreadnode.agents.tools" in _stub_modules:
-        sys.modules["dreadnode.agents.tools"].Toolset = Toolset  # type: ignore[attr-defined]
-        sys.modules["dreadnode.agents.tools"].tool_method = tool_method  # type: ignore[attr-defined]
+    if "autohunt.agents.tools" in _stub_modules:
+        sys.modules["autohunt.agents.tools"].Toolset = Toolset  # type: ignore[attr-defined]
+        sys.modules["autohunt.agents.tools"].tool_method = tool_method  # type: ignore[attr-defined]
 
     # execute stub
     async def execute(cmd, **kwargs):
         return f"executed: {' '.join(cmd)}"
 
-    if "dreadnode.tools.execute" in _stub_modules:
-        sys.modules["dreadnode.tools.execute"].execute = execute  # type: ignore[attr-defined]
+    if "autohunt.tools.execute" in _stub_modules:
+        sys.modules["autohunt.tools.execute"].execute = execute  # type: ignore[attr-defined]
 
     # loguru stub
     if "loguru" not in sys.modules:

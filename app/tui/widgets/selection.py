@@ -23,7 +23,7 @@ from textual.visual import RenderOptions, RichVisual, Visual
 from textual.widget import Widget
 from textual.widgets import Static
 
-from dreadnode.app.tui.theme import BG, FG
+from autohunt.app.tui.theme import BG, FG
 
 _SELECTION_STYLE = Style(color=BG, bgcolor=FG, dim=False, reverse=False, conceal=False)
 _COPY_LINES = count()

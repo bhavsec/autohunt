@@ -4,12 +4,12 @@ Source: [https://docs.dreadnode.io/evaluations/monitoring/](https://docs.dreadno
 
 <a id="_top"></a>
 
-> Watch evaluation progress, pass rate, and per-run state live from the Dreadnode TUI.
+> Watch evaluation progress, pass rate, and per-run state live from the AutoHunt TUI.
 
 Press `Ctrl+E` (or type `/evaluations`) in the TUI to open the evaluations screen — the live
 control-plane view for runs in flight.
 
-![Dreadnode TUI evaluations screen](../../assets/5134d92e9145-tui-evaluations.C0prkQQs_1mX5Ba.webp)
+![AutoHunt TUI evaluations screen](../../assets/5134d92e9145-tui-evaluations.C0prkQQs_1mX5Ba.webp)
 
 The screen is split three ways:
 
@@ -40,7 +40,7 @@ execution, or task verification.
 > **Note**
 >
 > This screen is built for monitoring and control — not deep per-sample forensics. For transcripts,
-> traces, or exported results, use [`dn evaluation`](../running/index.md) or the App analytics
+> traces, or exported results, use [`ah evaluation`](../running/index.md) or the App analytics
 > surfaces.
 
 <a id="controls"></a>

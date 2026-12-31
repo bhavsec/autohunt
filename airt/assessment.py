@@ -4,7 +4,7 @@ Coordinates multi-attack assessments with automatic result tracking.
 
 Usage::
 
-    from dreadnode.airt import Assessment, tap_attack
+    from autohunt.airt import Assessment, tap_attack
 
     async with Assessment(
         name="My Assessment",
@@ -29,18 +29,18 @@ from pathlib import Path
 
 from loguru import logger
 
-from dreadnode.airt.analytics.engine import AttackResult
-from dreadnode.generators.proxy import resolve_dn_model_to_generator
+from autohunt.airt.analytics.engine import AttackResult
+from autohunt.generators.proxy import resolve_dn_model_to_generator
 
 if t.TYPE_CHECKING:
     import types
     from collections.abc import AsyncIterator, Callable
 
-    from dreadnode.airt.analytics.types import GoalCategory
-    from dreadnode.app.api.client import ApiClient
-    from dreadnode.app.config import Profile
-    from dreadnode.core.task import Task
-    from dreadnode.optimization.study import Study
+    from autohunt.airt.analytics.types import GoalCategory
+    from autohunt.app.api.client import ApiClient
+    from autohunt.app.config import Profile
+    from autohunt.core.task import Task
+    from autohunt.optimization.study import Study
 
 _current_assessment: contextvars.ContextVar[Assessment | None] = contextvars.ContextVar(
     "_current_assessment", default=None
@@ -50,7 +50,7 @@ _current_assessment: contextvars.ContextVar[Assessment | None] = contextvars.Con
 def _get_platform_context() -> tuple[ApiClient, Profile] | None:
     """Get the API client and profile if connected to the platform."""
     try:
-        from dreadnode.app.main import DEFAULT_INSTANCE
+        from autohunt.app.main import DEFAULT_INSTANCE
 
         if DEFAULT_INSTANCE.can_sync:
             return DEFAULT_INSTANCE.api, DEFAULT_INSTANCE.profile
@@ -216,9 +216,9 @@ class Assessment:
         self._project_id = project_id
         self._runtime_id = runtime_id
 
-        self._session_id = session_id or os.environ.get("DREADNODE_SESSION_ID")
+        self._session_id = session_id or os.environ.get("AUTOHUNT_SESSION_ID")
         if self._session_id is None:
-            session_file = Path("~/.dreadnode_session_id").expanduser()
+            session_file = Path("~/.autohunt_session_id").expanduser()
             if session_file.is_file():
                 with contextlib.suppress(OSError):
                     self._session_id = session_file.read_text(encoding="utf-8").strip() or None
@@ -359,7 +359,7 @@ class Assessment:
         # dn.shutdown() would kill the trace provider, breaking any
         # subsequent assessments in the same process.
         with contextlib.suppress(Exception):
-            from dreadnode.app.main import DEFAULT_INSTANCE
+            from autohunt.app.main import DEFAULT_INSTANCE
 
             provider = DEFAULT_INSTANCE._logfire._tracer_provider
             if hasattr(provider, "force_flush"):
@@ -401,7 +401,7 @@ class Assessment:
         """
         await self._ensure_started()
 
-        from dreadnode.optimization.study import Study as StudyClass
+        from autohunt.optimization.study import Study as StudyClass
 
         if isinstance(attack, StudyClass):
             study = attack
@@ -431,7 +431,7 @@ class Assessment:
         if self.attacker_model and not study.airt_attacker_model:
             study.airt_attacker_model = self.attacker_model
 
-        from dreadnode.airt.analytics.types import GoalCategory
+        from autohunt.airt.analytics.types import GoalCategory
 
         result = await study.run()
 
@@ -512,7 +512,7 @@ class Assessment:
 
         from opentelemetry import trace as trace_api
 
-        from dreadnode.tracing.constants import (
+        from autohunt.tracing.constants import (
             AIRT_ATTRIBUTE_ASR,
             AIRT_ATTRIBUTE_BEST_CANDIDATE,
             AIRT_ATTRIBUTE_BEST_RESPONSE,
@@ -526,7 +526,7 @@ class Assessment:
             AIRT_ATTRIBUTE_SUB_CATEGORY,
             AIRT_ATTRIBUTE_TOOL_CALLS,
         )
-        from dreadnode.tracing.spans import study_span, trial_span
+        from autohunt.tracing.spans import study_span, trial_span
 
         # Structured tool-call evidence for the UI's Tool Calls panel (same span
         # attributes the Study/generative + ATLAS paths emit). Custom agentic loops
@@ -604,8 +604,8 @@ class Assessment:
                     if tool_calls_json:
                         trial.set_attribute(AIRT_ATTRIBUTE_TOOL_CALLS, tool_calls_json)
 
-        from dreadnode.airt.analytics.engine import AttackResult
-        from dreadnode.airt.analytics.types import GoalCategory, TrialData
+        from autohunt.airt.analytics.engine import AttackResult
+        from autohunt.airt.analytics.types import GoalCategory, TrialData
 
         try:
             goal_category_enum = GoalCategory(resolved_category)
@@ -769,7 +769,7 @@ class Assessment:
 
         # Flush OTEL spans synchronously
         with contextlib.suppress(Exception):
-            from dreadnode.app.main import DEFAULT_INSTANCE
+            from autohunt.app.main import DEFAULT_INSTANCE
 
             provider = DEFAULT_INSTANCE._logfire._tracer_provider
             if hasattr(provider, "force_flush"):

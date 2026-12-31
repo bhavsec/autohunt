@@ -4,7 +4,7 @@
 view the final assistant output, list tool-role messages, look up the
 assistant message that planned a specific tool call, regex-search content.
 
-It is a `Toolset` subclass — the dreadnode `Agent` accepts it directly in
+It is a `Toolset` subclass — the autohunt `Agent` accepts it directly in
 its `tools=` list and discovers the `@tool_method`-decorated methods via
 MRO walk.
 """
@@ -14,9 +14,9 @@ import typing as t
 
 from pydantic import ConfigDict
 
-from dreadnode.agents.tools import ToolCall, Toolset, tool_method
-from dreadnode.agents.trajectory import Trajectory
-from dreadnode.generators.message import Message
+from autohunt.agents.tools import ToolCall, Toolset, tool_method
+from autohunt.agents.trajectory import Trajectory
+from autohunt.generators.message import Message
 
 # Cap individual tool returns so a judge can't blow its own context window by
 # calling view_tool_calls() once on a 200-step trajectory. The judge can

@@ -12,11 +12,11 @@ from pydantic import BaseModel, Field, PrivateAttr
 if t.TYPE_CHECKING:
     from concurrent.futures import Future
 
-    from dreadnode.app.api.client import ApiClient
-    from dreadnode.app.api.models import Organization, Project, User, Workspace
+    from autohunt.app.api.client import ApiClient
+    from autohunt.app.api.models import Organization, Project, User, Workspace
 
 # Default path for user configuration
-DEFAULT_CONFIG_PATH = Path.home() / ".dreadnode" / "config.yaml"
+DEFAULT_CONFIG_PATH = Path.home() / ".autohunt" / "config.yaml"
 
 # Default platform URL when no profile or override is set
 DEFAULT_PLATFORM_URL = "https://app.dreadnode.io"
@@ -273,7 +273,7 @@ class Profile(BaseModel):
         from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
         from threading import Event
 
-        from dreadnode.core.util import valid_key
+        from autohunt.core.util import valid_key
 
         org_key = self.organization
         if not org_key:
@@ -316,7 +316,7 @@ class Profile(BaseModel):
                     if remaining <= 0:
                         raise TimeoutError("Scope validation deadline exceeded") from exc
                     sleep_for = min(delay * (0.5 + random.random()), remaining)
-                    logging.getLogger("dreadnode").warning(
+                    logging.getLogger("autohunt").warning(
                         "Scope read failed (%s: %s), retrying in %.2fs",
                         type(exc).__name__,
                         exc,
@@ -602,7 +602,7 @@ class UserConfig(BaseModel):
         """Get the server configuration for the given profile."""
         profile = profile or self.active
         if not profile:
-            raise RuntimeError("No profile is set, use [bold]dreadnode login[/] to authenticate")
+            raise RuntimeError("No profile is set, use [bold]autohunt login[/] to authenticate")
 
         if profile not in self.servers:
             raise RuntimeError(f"No server configuration for profile: {profile}")

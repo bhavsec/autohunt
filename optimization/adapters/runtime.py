@@ -10,17 +10,17 @@ Where :class:`StackAwareCapabilityAdapter` (parent) and
   with capability hooks, policy hooks, MCP servers, worker manager,
   compaction — everything production wires up.
 * Per trial, materializes the candidate to a deterministic path under
-  :class:`~dreadnode.storage.Storage`'s ``optimization_candidate_path``,
+  :class:`~autohunt.storage.Storage`'s ``optimization_candidate_path``,
   registers the materialized :class:`Capability` in the live registry
   under a transient name, opens a session against that name, drives
   turns, and unregisters on teardown.
 * Optional ``task_ref`` mirrors :class:`CapabilityEnvAdapter`: when set,
-  each row provisions a ``dn.task_env(...)`` and uses the rendered
+  each row provisions a ``ah.task_env(...)`` and uses the rendered
   instruction as the agent prompt; otherwise the dataset's
   ``goal_field`` is used (parent behavior).
 
 Runtime client mapping (verified against
-:mod:`dreadnode.app.client.runtime_client`):
+:mod:`autohunt.app.client.runtime_client`):
 
 * ``run_turn(session_id=..., message=...)`` — drives one turn to
   completion.
@@ -43,21 +43,21 @@ import typing as t
 
 from pydantic import Field, PrivateAttr
 
-from dreadnode.app.config import DEFAULT_AUTONOMOUS_MAX_STEPS
-from dreadnode.optimization.adapters._env_eval import (
+from autohunt.app.config import DEFAULT_AUTONOMOUS_MAX_STEPS
+from autohunt.optimization.adapters._env_eval import (
     build_trajectory_record,
     numeric_metrics,
     score_from_metrics,
 )
-from dreadnode.optimization.adapters.stack import (
+from autohunt.optimization.adapters.stack import (
     MaterializedCapabilityCandidate,
     StackAwareCapabilityAdapter,
 )
-from dreadnode.optimization.backends.base import OptimizationEvaluationBatch
-from dreadnode.optimization.result import OptimizationEvaluation
+from autohunt.optimization.backends.base import OptimizationEvaluationBatch
+from autohunt.optimization.result import OptimizationEvaluation
 
 if t.TYPE_CHECKING:
-    from dreadnode.app.client.managed_client import ManagedRuntimeClient
+    from autohunt.app.client.managed_client import ManagedRuntimeClient
 
 # --------------------------------------------------------------------------- #
 # helpers
@@ -107,7 +107,7 @@ class SessionRuntimeAdapter(StackAwareCapabilityAdapter):
 
     # --- Sandbox controls ---------------------------------------------------
     task_ref: str | None = None
-    """Optional task reference; if set, each row provisions ``dn.task_env``.
+    """Optional task reference; if set, each row provisions ``ah.task_env``.
     Mirrors :class:`CapabilityEnvAdapter`."""
     timeout_sec: int | None = None
     parallel_rows: int = Field(default=1, ge=1)
@@ -152,7 +152,7 @@ class SessionRuntimeAdapter(StackAwareCapabilityAdapter):
         if self._client is not None:
             return self._client
 
-        from dreadnode.app.client.managed_client import ManagedRuntimeClient
+        from autohunt.app.client.managed_client import ManagedRuntimeClient
 
         client = ManagedRuntimeClient(
             auto_start=True,
@@ -200,8 +200,8 @@ class SessionRuntimeAdapter(StackAwareCapabilityAdapter):
 
         from shutil import copytree
 
-        from dreadnode import _get_default_instance
-        from dreadnode.capabilities.capability import Capability
+        from autohunt import _get_default_instance
+        from autohunt.capabilities.capability import Capability
 
         self._validate_candidate(candidate)
         storage = _get_default_instance().storage
@@ -256,7 +256,7 @@ class SessionRuntimeAdapter(StackAwareCapabilityAdapter):
         capture_traces: bool = False,
     ) -> OptimizationEvaluationBatch:
         """Materialize → register transient capability → drive trial sessions."""
-        from dreadnode.app.server.app import get_state
+        from autohunt.app.server.app import get_state
 
         client = await self._ensure_runtime()
         if not self.optimization_job_id:
@@ -439,12 +439,12 @@ class SessionRuntimeAdapter(StackAwareCapabilityAdapter):
         the user's scorers (which can read ``current_task_environment``
         while the env is still open).
         """
-        from dreadnode import _get_default_instance
+        from autohunt import _get_default_instance
 
-        dn = _get_default_instance()
+        ah = _get_default_instance()
         task_ref = str(row.get("task_ref") or self.task_ref)
         inputs = row.get("inputs") if isinstance(row.get("inputs"), dict) else None
-        env = dn.task_env(task_ref, inputs=inputs, timeout_sec=self.timeout_sec)
+        env = ah.task_env(task_ref, inputs=inputs, timeout_sec=self.timeout_sec)
 
         session = await client.create_session(
             capability=capability_name,
@@ -595,7 +595,7 @@ class SessionRuntimeAdapter(StackAwareCapabilityAdapter):
         session's ``Trajectory`` is the same object the agent populated
         during the turn we just drove.
         """
-        from dreadnode.app.server.app import get_state
+        from autohunt.app.server.app import get_state
 
         session = get_state().get_session(session_id)
         if session is None:
@@ -620,7 +620,7 @@ class SessionRuntimeAdapter(StackAwareCapabilityAdapter):
         # When called from the task-env path, ``current_task_environment`` is
         # set by the caller's ``async with env`` so scorers can probe the live
         # sandbox; same as CapabilityEnvAdapter._score_row.
-        from dreadnode.core.scorer import Scorer
+        from autohunt.core.scorer import Scorer
 
         fitted = Scorer.fit_many(self.scorers)
         metric_map = await Scorer.evaluate(output, fitted, assert_scores=False)

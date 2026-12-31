@@ -4,7 +4,7 @@ from collections import Counter
 from loguru import logger
 from pydantic import BaseModel, Field
 
-from dreadnode.agents.tools import tool
+from autohunt.agents.tools import tool
 
 
 class TodoItem(BaseModel):
@@ -80,7 +80,7 @@ def todo(todos: t.Annotated[list[TodoItem], "The full, updated list of todo item
 
     When in doubt, use this tool. Being proactive with task management demonstrates attentiveness and ensures you complete all requirements successfully.
     """
-    from dreadnode import log_metric, log_output
+    from autohunt import log_metric, log_output
 
     status_counts = Counter(t.status for t in todos)
 

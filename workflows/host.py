@@ -8,7 +8,7 @@ A thin loop around two pure functions::
         facts += await execute(action)     # the only impure part
 
 Everything that decides *what happens next* lives in
-``dreadnode-workflow-core`` and is shared with the platform, so the two hosts
+``autohunt-workflow-core`` and is shared with the platform, so the two hosts
 cannot disagree about control flow. This module owns only the *doing*: running
 step bodies, calling agents, assigning ``seq``, and shipping facts.
 
@@ -26,7 +26,7 @@ import typing as t
 from datetime import UTC, datetime
 from pathlib import Path
 
-from dreadnode_workflow_core import (
+from autohunt.workflow_core import (
     Collect,
     CompleteRun,
     Fact,
@@ -46,9 +46,9 @@ from dreadnode_workflow_core import (
 from loguru import logger
 from pydantic import BaseModel
 
-from dreadnode.app.config import DEFAULT_AUTONOMOUS_MAX_STEPS
-from dreadnode.workflows.context import AgentResult
-from dreadnode.workflows.workflow import StepDef, Workflow
+from autohunt.app.config import DEFAULT_AUTONOMOUS_MAX_STEPS
+from autohunt.workflows.context import AgentResult
+from autohunt.workflows.workflow import StepDef, Workflow
 
 __all__ = [
     "FactSink",
@@ -776,7 +776,7 @@ def _bare_capability(capability: str | None) -> str | None:
     """Drop the org prefix from a capability ref.
 
     The platform stores a definition's capability org-qualified
-    (``dreadnode/source-code-analysis``), because that is how it is published.
+    (``autohunt/source-code-analysis``), because that is how it is published.
     A runtime resolves what is *installed on it*, which is a flat namespace —
     so it only ever knows the bare name, and hands back a 409 for the qualified
     one. Normalizing here keeps the run from failing on every agent step.

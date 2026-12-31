@@ -1,8 +1,8 @@
 import typing as t
 from collections import deque
 
-from dreadnode.core.meta import Config, component
-from dreadnode.optimization.trial import CandidateT, Trial
+from autohunt.core.meta import Config, component
+from autohunt.optimization.trial import CandidateT, Trial
 
 if t.TYPE_CHECKING:
     from uuid import UUID

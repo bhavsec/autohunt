@@ -1,4 +1,4 @@
-"""Dreadnode Agent Server.
+"""AutoHunt Agent Server.
 
 FastAPI server with REST endpoints and websocket-first interactive transport.
 """
@@ -26,7 +26,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 from starlette.responses import JSONResponse
 
-from dreadnode.app.api.models import (
+from autohunt.app.api.models import (
     HealthResponse,
     HumanInputResponse,
     HumanPrompt,
@@ -47,22 +47,22 @@ from dreadnode.app.api.models import (
     ToolsResponse,
     WsTicketResponse,
 )
-from dreadnode.app.api.models import (
+from autohunt.app.api.models import (
     SkillInfo as SkillInfoModel,
 )
-from dreadnode.app.env import read_env_with_deprecation
-from dreadnode.app.server import (
+from autohunt.app.env import read_env_with_deprecation
+from autohunt.app.server import (
     capability_manager,
     model_resolution,
     runtime_events,
     uploads,
     ws_auth,
 )
-from dreadnode.app.server.auth import (
+from autohunt.app.server.auth import (
     SandboxAuthMiddleware,
     validated_runtime_bearer,
 )
-from dreadnode.app.server.prompt import (
+from autohunt.app.server.prompt import (
     get_core_system_prompt,
     get_platform_context,
     get_project_memory_background_context,
@@ -70,48 +70,48 @@ from dreadnode.app.server.prompt import (
     get_tooling_health_context,
     render_project_memory_preload_xml,
 )
-from dreadnode.app.server.prompt_registry import SessionPromptRegistry
-from dreadnode.app.server.runtime_credentials import (
+from autohunt.app.server.prompt_registry import SessionPromptRegistry
+from autohunt.app.server.runtime_credentials import (
     get_credential_source,
     materialize_runtime_token_file,
     read_runtime_token,
 )
-from dreadnode.app.server.runtime_events import (
+from autohunt.app.server.runtime_events import (
     RuntimeSessionSnapshot,
     RuntimeSessionSyncStatus,
 )
-from dreadnode.app.server.session_hydrator import SessionHydrator
-from dreadnode.app.server.session_persistence import SessionPersistenceCoordinator
-from dreadnode.app.server.turn_coordinator import (
+from autohunt.app.server.session_hydrator import SessionHydrator
+from autohunt.app.server.session_persistence import SessionPersistenceCoordinator
+from autohunt.app.server.turn_coordinator import (
     QueuedTurnRequest,
     SessionTurnCoordinator,
     TurnExecutionContext,
 )
-from dreadnode.app.server.websocket import (
+from autohunt.app.server.websocket import (
     WebSocketConnectionRegistry,
     serve_runtime_event_stream,
     serve_runtime_websocket,
 )
-from dreadnode.core import startup_clock
-from dreadnode.core.log import LogLevel, enable_runtime_capture
-from dreadnode.core.redaction import redact_tool_arguments
-from dreadnode.core.runtime_logs import RuntimeLogPage, runtime_log_buffer
-from dreadnode.tracing.span import bind_object_storage_timing, bind_session_id, bind_workflow
+from autohunt.core import startup_clock
+from autohunt.core.log import LogLevel, enable_runtime_capture
+from autohunt.core.redaction import redact_tool_arguments
+from autohunt.core.runtime_logs import RuntimeLogPage, runtime_log_buffer
+from autohunt.tracing.span import bind_object_storage_timing, bind_session_id, bind_workflow
 
 if t.TYPE_CHECKING:
-    from dreadnode.agents import Agent
-    from dreadnode.agents.events import AgentEvent
-    from dreadnode.capabilities.capability import Capability
-    from dreadnode.capabilities.types import AgentDef
-    from dreadnode.core.hook import Hook
-    from dreadnode.generators.generator import Generator
-    from dreadnode.generators.message import Message
-    from dreadnode.policies import SessionPolicy
-    from dreadnode.storage import SessionRecord, SessionStore, Storage
+    from autohunt.agents import Agent
+    from autohunt.agents.events import AgentEvent
+    from autohunt.capabilities.capability import Capability
+    from autohunt.capabilities.types import AgentDef
+    from autohunt.core.hook import Hook
+    from autohunt.generators.generator import Generator
+    from autohunt.generators.message import Message
+    from autohunt.policies import SessionPolicy
+    from autohunt.storage import SessionRecord, SessionStore, Storage
 
 EventPayload = dict[str, t.Any]
 DEFAULT_MODEL = "anthropic/claude-sonnet-4-20250514"
-_BUNDLED_DEFAULT_CAPABILITY = "dreadnode"
+_BUNDLED_DEFAULT_CAPABILITY = "autohunt"
 _PROJECT_MEMORY_SCOPE_PROJECT = "project"
 
 
@@ -194,21 +194,21 @@ _ITEM_WRITE_TOOL_NAMES = {"report_item", "update_item", "link_items"}
 
 def _selected_builtin_item_types(capability: Capability) -> set[str]:
     """Built-in item types a capability explicitly opted into."""
-    from dreadnode.items.config import selected_builtin_item_types
+    from autohunt.items.config import selected_builtin_item_types
 
     return selected_builtin_item_types(getattr(capability, "manifest", None))
 
 
 def _selected_registry_item_types(capability: Capability) -> set[str]:
     """Identifier-only specialized item types selected by a capability."""
-    from dreadnode.items.config import selected_registry_item_types
+    from autohunt.items.config import selected_registry_item_types
 
     return selected_registry_item_types(getattr(capability, "manifest", None))
 
 
 def _capability_items_enabled(capability: Capability) -> bool:
     """True when the capability opted into built-ins or declares custom types."""
-    from dreadnode.items.config import item_tools_enabled
+    from autohunt.items.config import item_tools_enabled
 
     return item_tools_enabled(getattr(capability, "manifest", None))
 
@@ -224,7 +224,7 @@ def _make_agent_link_tool(
     runtime_registry: t.Callable[[], capability_manager.CapabilityRegistry | None] | None = None,
 ) -> t.Any:
     """Create a synthetic tool that delegates work to another capability agent."""
-    from dreadnode.agents.tools import Tool
+    from autohunt.agents.tools import Tool
 
     async def _link_tool(task: str) -> str:
         delegated_agent = create_agent(
@@ -273,7 +273,7 @@ def _final_assistant_in_events(events: t.Iterable[t.Any]) -> str | None:
     (CAP-WEVT-008/009). Returns ``None`` when the turn produced no assistant
     text yet.
     """
-    from dreadnode.agents.events import AgentStep
+    from autohunt.agents.events import AgentStep
 
     for event in reversed(list(events)):
         if not isinstance(event, AgentStep) or not event.messages:
@@ -307,7 +307,7 @@ def _turn_tool_calls_completed(events: t.Iterable[t.Any]) -> list[dict[str, t.An
     Walks ``ToolStep`` entries — one per completed tool round-trip. Builds the
     ``tool_calls`` field of ``turn.completed`` per CAP-WEVT-007.
     """
-    from dreadnode.agents.events import ToolStep
+    from autohunt.agents.events import ToolStep
 
     calls: list[dict[str, t.Any]] = []
     for event in events:
@@ -331,7 +331,7 @@ def _turn_tool_calls_attempted(events: t.Iterable[t.Any]) -> list[dict[str, t.An
     a call the model made, regardless of whether it executed. Builds
     ``tool_calls_attempted`` on ``turn.failed`` per CAP-WEVT-008.
     """
-    from dreadnode.agents.events import GenerationStep
+    from autohunt.agents.events import GenerationStep
 
     attempts: list[dict[str, t.Any]] = []
     for event in events:
@@ -352,7 +352,7 @@ def _turn_tool_calls_attempted(events: t.Iterable[t.Any]) -> list[dict[str, t.An
 
 def _turn_usage(events: t.Iterable[t.Any]) -> dict[str, int]:
     """Aggregate input/output tokens across generation steps in a turn slice."""
-    from dreadnode.agents.events import GenerationStep
+    from autohunt.agents.events import GenerationStep
 
     input_tokens = 0
     output_tokens = 0
@@ -383,7 +383,7 @@ def _turn_generation_stop_reason(events: t.Iterable[t.Any], *, produced_output: 
     is not missing any. Per-message ``generation_stop_reason`` metadata keeps
     the full step-by-step record either way.
     """
-    from dreadnode.agents.events import GenerationStep
+    from autohunt.agents.events import GenerationStep
 
     last: str | None = None
     for event in events:
@@ -455,15 +455,15 @@ def create_agent(
     as middleware on every turn; they're not filtered by agent tool
     rules since hooks aren't agent-scoped.
     """
-    from dreadnode.agents import Agent
-    from dreadnode.agents.tools import Tool
-    from dreadnode.app.server.runtime_inspection import RuntimeInspection
-    from dreadnode.capabilities.tool_rules import filter_tools
-    from dreadnode.tools import default_tools
+    from autohunt.agents import Agent
+    from autohunt.agents.tools import Tool
+    from autohunt.app.server.runtime_inspection import RuntimeInspection
+    from autohunt.capabilities.tool_rules import filter_tools
+    from autohunt.tools import default_tools
 
     if not model or model == "inherit":
         raise ValueError(
-            f"Agent '{agent_def.name if agent_def else 'dreadnode-agent'}' does not define a model"
+            f"Agent '{agent_def.name if agent_def else 'autohunt-agent'}' does not define a model"
         )
 
     cwd = Path.cwd()
@@ -513,17 +513,17 @@ def create_agent(
     pool.append(inspection_tool)
     pool_names.add(inspection_tool.name)
 
-    # Bundled @dreadnode gets the CLI helper, but it is not a global inherent tool.
+    # Bundled @autohunt gets the CLI helper, but it is not a global inherent tool.
     if (
         capability is not None
         and agent_def is not None
         and capability.name == _BUNDLED_DEFAULT_CAPABILITY
         and agent_def.name == _BUNDLED_DEFAULT_CAPABILITY
     ):
-        from dreadnode.tools.dreadnode_cli import dreadnode_cli
+        from autohunt.tools.autohunt_cli import autohunt_cli
 
-        pool.append(dreadnode_cli)
-        pool_names.add(dreadnode_cli.name)
+        pool.append(autohunt_cli)
+        pool_names.add(autohunt_cli.name)
 
     # 2. Extra tools from global capability pool — skip duplicates
     for tool in extra_tools or []:
@@ -586,7 +586,7 @@ def create_agent(
 
         if _capability_items_enabled(capability):
             try:
-                from dreadnode.tools.report_items import (
+                from autohunt.tools.report_items import (
                     ItemTypeRegistryUnavailableError,
                     build_capability_report_item,
                     link_items,
@@ -634,7 +634,7 @@ def create_agent(
     )
 
     agent = Agent(
-        name=agent_def.name if agent_def else "dreadnode-agent",
+        name=agent_def.name if agent_def else "autohunt-agent",
         model=model,
         instructions=instructions,
         tools=tools,
@@ -671,7 +671,7 @@ def _configure_litellm_env() -> None:
 
     ``LITELLM_LOCAL_MODEL_COST_MAP`` stops litellm fetching its model-cost map
     over the network on first import. The platform sets it in the sandbox
-    environment; this covers a local ``dreadnode serve``.
+    environment; this covers a local ``autohunt serve``.
     """
     os.environ.setdefault("LITELLM_DROP_PARAMS", "True")
     os.environ.setdefault("LITELLM_MODIFY_PARAMS", "True")
@@ -748,14 +748,14 @@ def _start_litellm_warm(state: ServerState) -> Future[None]:
 
 
 def _is_synchronous_startup() -> bool:
-    """Resolve the ``DREADNODE_SYNCHRONOUS_STARTUP`` env-var flag.
+    """Resolve the ``AUTOHUNT_SYNCHRONOUS_STARTUP`` env-var flag.
 
     When set, ``server_lifecycle()`` blocks on every backgrounded
     initialization (MCP connects, litellm warmup) before yielding —
     trading TUI-style fast startup for the deterministic toolset that
     eval orchestrators and other non-interactive callers need.
     """
-    return os.environ.get("DREADNODE_SYNCHRONOUS_STARTUP", "").strip().lower() in (
+    return os.environ.get("AUTOHUNT_SYNCHRONOUS_STARTUP", "").strip().lower() in (
         "1",
         "true",
         "yes",
@@ -774,7 +774,7 @@ async def server_lifecycle() -> t.AsyncIterator[None]:
 
     Backgrounded initializations (MCP connects, litellm warmup) normally
     proceed without blocking the lifespan so the runtime becomes ready
-    immediately. Set ``DREADNODE_SYNCHRONOUS_STARTUP=1`` to wait for
+    immediately. Set ``AUTOHUNT_SYNCHRONOUS_STARTUP=1`` to wait for
     every backgrounded init to settle before yielding — eval runs and
     other non-interactive contexts want this so their first agent turn
     sees the full toolset rather than racing it.
@@ -798,7 +798,7 @@ async def server_lifecycle() -> t.AsyncIterator[None]:
 
     # Workers start AFTER MCP servers (CAP-WLIF-002)
     if registry and registry.worker_manager is None:
-        from dreadnode.app.server.worker_manager import WorkerLifecycleManager
+        from autohunt.app.server.worker_manager import WorkerLifecycleManager
 
         registry.worker_manager = WorkerLifecycleManager(state.event_bus, app)
     if registry and registry.worker_manager:
@@ -806,10 +806,10 @@ async def server_lifecycle() -> t.AsyncIterator[None]:
     state.startup.mark("workers_started")
 
     # Hosted runtimes own Release 1 workflow execution. Local/TUI servers have
-    # no runtime id and keep using the explicit ``dn workflow run --local`` path.
-    runtime_id = state.runtime_id or os.environ.get("DREADNODE_RUNTIME_ID", "").strip()
+    # no runtime id and keep using the explicit ``ah workflow run --local`` path.
+    runtime_id = state.runtime_id or os.environ.get("AUTOHUNT_RUNTIME_ID", "").strip()
     if runtime_id and state.workflow_manager is None:
-        from dreadnode.app.server.workflow_manager import WorkflowLifecycleManager
+        from autohunt.app.server.workflow_manager import WorkflowLifecycleManager
 
         state.runtime_id = runtime_id
         state.workflow_manager = WorkflowLifecycleManager(
@@ -940,7 +940,7 @@ async def _deferred_startup(stack: AsyncExitStack, startup: StartupState) -> Non
     try:
         startup.advance(StartupStage.CONFIGURING)
         if state.instance is None:
-            from dreadnode import _get_default_instance
+            from autohunt import _get_default_instance
 
             state.instance = _get_default_instance()
         instance = state.instance
@@ -1015,8 +1015,8 @@ async def _lifespan(_app_instance: t.Any) -> t.AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Dreadnode Agent Server",
-    description="REST + WebSocket server for Dreadnode agents",
+    title="AutoHunt Agent Server",
+    description="REST + WebSocket server for AutoHunt agents",
     version="1.0.0",
     lifespan=_lifespan,
 )
@@ -1331,7 +1331,7 @@ class ServerState:
         working_dir: Path | None = None,
         recreate_missing_working_dir: bool | None = None,
     ) -> None:
-        configured_root = os.environ.get("DREADNODE_PROJECT_ROOT")
+        configured_root = os.environ.get("AUTOHUNT_PROJECT_ROOT")
         if working_dir is None:
             if configured_root:
                 working_dir = Path(configured_root).expanduser()
@@ -1352,7 +1352,7 @@ class ServerState:
             else recreate_missing_working_dir
         )
         self.capability_registry: capability_manager.CapabilityRegistry | None = None
-        # Authoritative Dreadnode instance for this server. ``run_server`` may
+        # Authoritative AutoHunt instance for this server. ``run_server`` may
         # receive a non-default instance, so deferred configuration and registry
         # discovery must never rediscover the module singleton independently.
         self.instance: t.Any | None = None
@@ -1379,7 +1379,7 @@ class ServerState:
         # Authoritative connection identity for subprocess workers (and any
         # other capability subprocess that uses RuntimeClient). Populated by
         # whoever owns the bound socket — ManagedRuntimeClient for the TUI's
-        # in-process runtime, run_server() for `dn serve`. Workers read these
+        # in-process runtime, run_server() for `ah serve`. Workers read these
         # via WorkerLifecycleManager._runtime_contract_env instead of
         # re-deriving from env, so the URL always matches the real bind.
         self.runtime_url: str | None = None
@@ -1396,7 +1396,7 @@ class ServerState:
     def ensure_working_directory(self) -> Path:
         """Restore the process to the runtime's authoritative working directory.
 
-        Managed sandboxes declare ``DREADNODE_PROJECT_ROOT`` and can safely
+        Managed sandboxes declare ``AUTOHUNT_PROJECT_ROOT`` and can safely
         recreate that directory if an agent removes it. Local runtimes fail
         explicitly: relocating them to HOME or recreating an emptied project
         directory would silently change workspace semantics.
@@ -1428,8 +1428,8 @@ class ServerState:
         Never creates a new database — new sessions go to the platform API.
         """
         try:
-            from dreadnode import _get_default_instance
-            from dreadnode.storage import SessionStore
+            from autohunt import _get_default_instance
+            from autohunt.storage import SessionStore
 
             storage = _get_default_instance().storage
             # Check if the SQLite file exists without triggering creation
@@ -1458,7 +1458,7 @@ class ServerState:
     ) -> SessionInfo:
         session_dir: str | None = None
         try:
-            from dreadnode import _get_default_instance
+            from autohunt import _get_default_instance
 
             session_dir = str(_get_default_instance().storage.session_path(record.session_id))
         except Exception:
@@ -1513,7 +1513,7 @@ class ServerState:
         the missing-user branch is a safety net, not a routine path.
         """
         try:
-            from dreadnode import _get_default_instance
+            from autohunt import _get_default_instance
 
             instance = _get_default_instance()
             if not instance.can_sync:
@@ -1709,14 +1709,14 @@ class ServerState:
         sessions = {session.session_id: session.to_info() for session in self._sessions.values()}
 
         # Platform-scoped list — scoped to the current user via ``user_id``
-        # and to this SDK runtime via ``DREADNODE_RUNTIME_ID`` (None on
+        # and to this SDK runtime via ``AUTOHUNT_RUNTIME_ID`` (None on
         # local, the sandbox id on remote). ``save_session`` tags new rows
         # with the same env so the filter stays consistent. Without the
         # runtime scope a local SDK server surfaces sessions from every
         # runtime the user has connected to, and the TUI swap-back lands
         # on a stray remote session. Stop-gap until the platform endpoint
         # gains a first-class runtime_id filter.
-        own_runtime_id = os.environ.get("DREADNODE_RUNTIME_ID", "").strip() or None
+        own_runtime_id = os.environ.get("AUTOHUNT_RUNTIME_ID", "").strip() or None
         ctx = self._get_api_context()
         if include_platform and ctx is not None:
             api, org, ws, user_id = ctx
@@ -1839,7 +1839,7 @@ class ServerState:
         else:
             capability_name, capability_obj, agent_def = (None, None, None)
 
-        from dreadnode.policies import resolve_policy
+        from autohunt.policies import resolve_policy
 
         resolved_policy = resolve_policy(policy)
         session = SessionRuntime(
@@ -1944,7 +1944,7 @@ class ServerState:
 
 def _is_sandbox_mode() -> bool:
     """True when running inside a platform sandbox (not local TUI)."""
-    return bool(os.environ.get("DREADNODE_RUNTIME_ID", "").strip())
+    return bool(os.environ.get("AUTOHUNT_RUNTIME_ID", "").strip())
 
 
 def _resolve_platform_api() -> tuple[t.Any, str, str] | None:
@@ -1955,7 +1955,7 @@ def _resolve_platform_api() -> tuple[t.Any, str, str] | None:
     raising, so unauthenticated TUI use keeps working.
     """
     try:
-        from dreadnode import _get_default_instance
+        from autohunt import _get_default_instance
 
         instance = _get_default_instance()
         if not instance.can_sync:
@@ -1978,7 +1978,7 @@ def _resolve_platform_project_id(
     project_key: str | None = None,
 ) -> str | None:
     """Resolve the active platform project UUID for session/group writes."""
-    from dreadnode import _get_default_instance
+    from autohunt import _get_default_instance
 
     instance = _get_default_instance()
     if project_key is None:
@@ -2015,7 +2015,7 @@ def _delete_session_on_platform(session_id: str) -> bool:
     if resolved is None:
         return False
     api, org, ws = resolved
-    from dreadnode.app.api.client import NotFoundError
+    from autohunt.app.api.client import NotFoundError
 
     try:
         api.delete_session(org, ws, session_id)
@@ -2068,7 +2068,7 @@ def _create_session_group_on_platform(
     )
     if project_id is None:
         raise ValueError("Session group creation requires a platform project")
-    runtime_id = request.runtime_id or os.environ.get("DREADNODE_RUNTIME_ID", "").strip() or None
+    runtime_id = request.runtime_id or os.environ.get("AUTOHUNT_RUNTIME_ID", "").strip() or None
     return api.create_session_group(
         org,
         ws,
@@ -2114,7 +2114,7 @@ def _register_session_with_platform(
     Runs whenever the SDK can sync (authenticated profile), not just in sandbox mode.
     """
     try:
-        from dreadnode import _get_default_instance
+        from autohunt import _get_default_instance
 
         instance = _get_default_instance()
         if not instance.can_sync:
@@ -2142,7 +2142,7 @@ def _register_session_with_platform(
             project_key=project_key,
         )
 
-        runtime_id = os.environ.get("DREADNODE_RUNTIME_ID", "").strip() or None
+        runtime_id = os.environ.get("AUTOHUNT_RUNTIME_ID", "").strip() or None
 
         # SES-LBL-022: stamp capability-owned reserved labels when the session
         # runs inside a capability. Worker-bound RuntimeClients
@@ -2156,7 +2156,7 @@ def _register_session_with_platform(
             if isinstance(capability_name, str) and isinstance(capability_version, str):
                 # SES-LBL-013 requires capability label values to be
                 # ``{org}/{name}``. The local manifest's ``name`` may be bare
-                # (e.g. ``airt``) or already qualified (e.g. ``dreadnode/airt``)
+                # (e.g. ``airt``) or already qualified (e.g. ``autohunt/airt``)
                 # depending on how it was authored. Compose against the active
                 # org so platform validation accepts either shape.
                 qualified_name = (
@@ -2221,14 +2221,14 @@ def _sync_accepted_turn_with_platform(
 
     try:
         # Lazy registration: if the session wasn't registered during creation
-        # (e.g. because the Dreadnode instance wasn't fully configured yet),
+        # (e.g. because the AutoHunt instance wasn't fully configured yet),
         # register it now before attempting the update.
         if not session._platform_registered:
             _register_session_with_platform(session, bootstrap_model=model or session.model)
             if not session._platform_registered:
                 return  # Still can't register — give up silently
 
-        from dreadnode import _get_default_instance
+        from autohunt import _get_default_instance
 
         instance = _get_default_instance()
 
@@ -2262,8 +2262,8 @@ def get_state() -> ServerState:
 
 def _working_directory_guard() -> Hook:
     """Create a hook that restores the runtime workspace before every tool."""
-    from dreadnode.agents.events import ToolStart
-    from dreadnode.core.hook import Hook
+    from autohunt.agents.events import ToolStart
+    from autohunt.core.hook import Hook
 
     async def ensure_working_directory(_event: ToolStart) -> None:
         get_state().ensure_working_directory()
@@ -2299,7 +2299,7 @@ class SessionRuntime:
         enable_project_memory_preload: bool = True,
         project_memory_preload_limit: int = 20,
     ) -> None:
-        from dreadnode.policies import InteractiveSessionPolicy
+        from autohunt.policies import InteractiveSessionPolicy
 
         self.session_id = session_id
         self.model = model or ""
@@ -2348,7 +2348,7 @@ class SessionRuntime:
         self._last_turn_agent: str | None = None
         self._active_turn_agent: str | None = None
         # Session owns the trajectory — agents are ephemeral
-        from dreadnode.agents.trajectory import Trajectory as TrajectoryModel
+        from autohunt.agents.trajectory import Trajectory as TrajectoryModel
 
         self._trajectory = TrajectoryModel()
 
@@ -2395,7 +2395,7 @@ class SessionRuntime:
 
     @property
     def _storage(self) -> t.Any:
-        from dreadnode import _get_default_instance
+        from autohunt import _get_default_instance
 
         return _get_default_instance().storage
 
@@ -2615,7 +2615,7 @@ class SessionRuntime:
         if self._get_api_context() is None:
             return None
 
-        from dreadnode.tools.project_memory import ProjectMemory
+        from autohunt.tools.project_memory import ProjectMemory
 
         return ProjectMemory(
             session_id=self.session_id,
@@ -2637,7 +2637,7 @@ class SessionRuntime:
             return None
         api, org, workspace = ctx
 
-        from dreadnode.tools.submission import Submission
+        from autohunt.tools.submission import Submission
 
         toolset = Submission(
             session_id=self.session_id,
@@ -2692,7 +2692,7 @@ class SessionRuntime:
         if not isinstance(payload, dict) or payload.get("read") is not True:
             return None
 
-        from dreadnode.tools.report_items import ItemReads
+        from autohunt.tools.report_items import ItemReads
 
         return ItemReads(project_key=self.project_key)
 
@@ -2761,8 +2761,8 @@ class SessionRuntime:
         # Governance reconciliation (CAP-EGOV-*): refuse turns whose policy the
         # engine can't enforce, and warn on degraded/ignored facets. Native
         # enforces everything, so this is a no-op for the default engine.
-        from dreadnode.agents.engines import AgentEngine
-        from dreadnode.policies.reconciliation import (
+        from autohunt.agents.engines import AgentEngine
+        from autohunt.policies.reconciliation import (
             describe_component_gaps,
             describe_config_gaps,
             reconcile,
@@ -2830,8 +2830,8 @@ class SessionRuntime:
 
         # Sync the permission bridge on the existing agent (if any) so
         # the new policy's bridge needs are reflected immediately.
-        from dreadnode.policies.guard import GuardSessionPolicy
-        from dreadnode.tools.interaction import RuntimePermissionBridge
+        from autohunt.policies.guard import GuardSessionPolicy
+        from autohunt.tools.interaction import RuntimePermissionBridge
 
         if self._agent is not None:
             if policy.needs_permission_bridge and self._agent._permission_bridge is None:
@@ -2845,8 +2845,8 @@ class SessionRuntime:
 
     def _wire_server_tools(self, agent: Agent) -> None:
         """Add tools that need server context to an already-created agent."""
-        from dreadnode.agents.subagent import create_subagent_tool
-        from dreadnode.tools.interaction import RuntimePermissionBridge
+        from autohunt.agents.subagent import create_subagent_tool
+        from autohunt.tools.interaction import RuntimePermissionBridge
 
         agent.tools.append(create_subagent_tool(agent))
 
@@ -2864,7 +2864,7 @@ class SessionRuntime:
 
         # Wire the guard policy's permission ref to the agent's bridge so
         # ASK decisions can pause for operator approval at call time.
-        from dreadnode.policies.guard import GuardSessionPolicy
+        from autohunt.policies.guard import GuardSessionPolicy
 
         if isinstance(self._policy, GuardSessionPolicy):
             self._policy._permission_ref = lambda: agent._permission_bridge
@@ -2874,13 +2874,13 @@ class SessionRuntime:
         if self._registry:
             all_skills = self._registry.all_skills()
         elif self._capability:
-            from dreadnode.agents.skills import discover_skills
+            from autohunt.agents.skills import discover_skills
 
             for skills_path in getattr(self._capability, "skills_paths", None) or []:
                 all_skills.extend(discover_skills(skills_path))
 
         if all_skills:
-            from dreadnode.agents.skills import create_skill_tool
+            from autohunt.agents.skills import create_skill_tool
 
             agent.tools.append(create_skill_tool(all_skills))
 
@@ -2897,7 +2897,7 @@ class SessionRuntime:
 
         # Trajectory search (requires storage)
         try:
-            from dreadnode.tools.trajectory_search import TrajectorySearch
+            from autohunt.tools.trajectory_search import TrajectorySearch
 
             storage = self._storage
             if storage is not None:
@@ -2925,8 +2925,8 @@ class SessionRuntime:
     @staticmethod
     def _is_compaction_react(event: AgentEvent) -> bool:
         """Check if an event is a ReactStep whose Retry carries a compaction marker."""
-        from dreadnode.agents.events import ReactStep
-        from dreadnode.agents.reactions import Retry
+        from autohunt.agents.events import ReactStep
+        from autohunt.agents.reactions import Retry
 
         if not isinstance(event, ReactStep) or not isinstance(event.reaction, Retry):
             return False
@@ -2937,8 +2937,8 @@ class SessionRuntime:
     @staticmethod
     def _extract_compaction_trigger(event: AgentEvent) -> str:
         """Extract the compaction trigger from a ReactStep's Retry messages."""
-        from dreadnode.agents.events import ReactStep
-        from dreadnode.agents.reactions import Retry
+        from autohunt.agents.events import ReactStep
+        from autohunt.agents.reactions import Retry
 
         if (
             isinstance(event, ReactStep)
@@ -2990,7 +2990,7 @@ class SessionRuntime:
         guidance: str,
     ) -> dict[str, t.Any]:
         """Internal compaction implementation."""
-        from dreadnode.agents.hooks import find_summarization_boundary, summarize_conversation
+        from autohunt.agents.hooks import find_summarization_boundary, summarize_conversation
 
         # Resolve model the same way turns do, including proxy setup (CMP-SUM-004)
         agent_def = self._agent_def_for_turn()
@@ -3036,7 +3036,7 @@ class SessionRuntime:
         )
 
         # Build compaction marker message (CMP-PERS-001)
-        from dreadnode.generators.message import make_compaction_message
+        from autohunt.generators.message import make_compaction_message
 
         summary_message = make_compaction_message(
             summary.summary,
@@ -3225,9 +3225,9 @@ class SessionRuntime:
         Uses UUID-based event mapping to preserve original event types
         (GenerationStep, ToolStep, etc.) rather than flattening to generic AgentSteps.
         """
-        from dreadnode.agents.events import AgentStep, GenerationStep
-        from dreadnode.agents.trajectory import Trajectory
-        from dreadnode.generators.generator import Usage
+        from autohunt.agents.events import AgentStep, GenerationStep
+        from autohunt.agents.trajectory import Trajectory
+        from autohunt.generators.generator import Usage
 
         kept_msg_uuids = {m.uuid for m in kept_messages}
 
@@ -3260,7 +3260,7 @@ class SessionRuntime:
     def _get_api_context(self) -> tuple[t.Any, str, str] | None:
         """Return (api_client, org, workspace) if platform sync is available."""
         try:
-            from dreadnode import _get_default_instance
+            from autohunt import _get_default_instance
 
             instance = _get_default_instance()
             if not instance.can_sync:
@@ -3311,12 +3311,31 @@ class SessionRuntime:
         return get_project_memory_background_context(preload_xml)
 
     def _persist_state(self, *, update_messages: bool = True) -> None:
-        """Persist session state to the platform API."""
+        """Persist locally when no platform context is configured."""
+        if self._get_api_context() is None:
+            if self._trajectory is None:
+                return
+            instance = get_state().instance
+            if instance is None:
+                from autohunt import _get_default_instance
+
+                instance = _get_default_instance()
+            messages = list(self._trajectory.messages)
+            instance.storage.session_store.persist_session(
+                session_id=self.session_id, model=self.model, project=self.project_key,
+                capability=self._capability_name, agent=self.agent_name, title=self.title,
+                created_at=self.created_at, message_count=len(messages),
+                trajectory=self._trajectory.to_dict(), messages=messages,
+            )
+            return
         self.persistence.persist_state(update_messages=update_messages)
 
     async def _persist_state_locked(self, *, update_messages: bool = True) -> None:
         """Async wrapper around ``_persist_state`` with per-session locking."""
-        await self.persistence.persist_state_locked(update_messages=update_messages)
+        if self._get_api_context() is None:
+            await asyncio.to_thread(self._persist_state, update_messages=update_messages)
+        else:
+            await self.persistence.persist_state_locked(update_messages=update_messages)
 
     def restore_messages(
         self,
@@ -3332,7 +3351,7 @@ class SessionRuntime:
         in-memory transcript after the platform truncates everything
         (`ENG-6776`). Other callers guard against empty input upstream.
         """
-        from dreadnode.agents.trajectory import trajectory_from_openai_format
+        from autohunt.agents.trajectory import trajectory_from_openai_format
 
         if model is not None:
             self.model = model
@@ -3360,7 +3379,7 @@ class SessionRuntime:
         persist: bool = True,
     ) -> None:
         """Restore the session agent from a serialized trajectory."""
-        from dreadnode.agents.trajectory import Trajectory as TrajectoryModel
+        from autohunt.agents.trajectory import Trajectory as TrajectoryModel
 
         if model is not None:
             self.model = model
@@ -3637,8 +3656,8 @@ class SessionRuntime:
                     self.session_id, request.turn_id, "agent_created", request.queued_at_monotonic
                 )
 
-                from dreadnode.app.api.models import HumanInputResponse
-                from dreadnode.tools.interaction import (
+                from autohunt.app.api.models import HumanInputResponse
+                from autohunt.tools.interaction import (
                     reset_human_prompt_handler,
                     set_human_prompt_handler,
                 )
@@ -3686,7 +3705,7 @@ class SessionRuntime:
                 self.persistence.begin_turn()
                 # Local import to match the existing lazy-import style in
                 # this module and avoid eager event-module import at startup.
-                from dreadnode.agents.events import AgentEnd, GenerationStart, GenerationStep
+                from autohunt.agents.events import AgentEnd, GenerationStart, GenerationStep
 
                 generation_started_logged = False
                 try:
@@ -3737,7 +3756,7 @@ class SessionRuntime:
                                 # carries a message with compaction metadata.
                                 if not turn_was_compacted and self._is_compaction_react(event):
                                     turn_was_compacted = True
-                                    from dreadnode.agents.events import CompactionEvent
+                                    from autohunt.agents.events import CompactionEvent
 
                                     trigger = self._extract_compaction_trigger(event)
                                     # Extract message counts from the compaction marker
@@ -3986,7 +4005,7 @@ class SessionRuntime:
         saw — the correct denominator for a context-window gauge — and is
         ``None`` when no generation has run yet.
         """
-        from dreadnode.agents.events import GenerationStep
+        from autohunt.agents.events import GenerationStep
 
         total_tokens = 0
         tool_calls = 0
@@ -4509,7 +4528,7 @@ async def set_session_policy(session_id: str, body: dict[str, t.Any]) -> JSONRes
     returns hit the new policy immediately; continuation hooks apply
     on the next turn (see ``SessionRuntime.set_policy``).
     """
-    from dreadnode.policies import resolve_policy
+    from autohunt.policies import resolve_policy
 
     session = get_state().get_session(session_id)
     if session is None:
@@ -4620,11 +4639,11 @@ async def list_files(
 ) -> JSONResponse:
     """List directory contents recursively."""
 
-    # When DREADNODE_PROJECT_ROOT is set (E2B sandboxes), scope the file
+    # When AUTOHUNT_PROJECT_ROOT is set (E2B sandboxes), scope the file
     # browser to the workspace directory instead of showing the entire
     # home directory (which may contain pip-installed SDK source trees).
     working_dir = get_state().ensure_working_directory()
-    project_root = os.environ.get("DREADNODE_PROJECT_ROOT")
+    project_root = os.environ.get("AUTOHUNT_PROJECT_ROOT")
     if project_root:
         base = working_dir
     elif path:
@@ -4730,7 +4749,7 @@ async def execute_shell(
         return JSONResponse({"error": "Empty command"}, status_code=400)
 
     working_dir = get_state().ensure_working_directory()
-    from dreadnode.app.paths import resolve_local_path
+    from autohunt.app.paths import resolve_local_path
 
     work_dir = str(resolve_local_path(cwd or ".", cwd=working_dir))
     try:
@@ -4789,7 +4808,7 @@ async def health_check() -> HealthResponse:
     """Liveness: the process is up and serving.
 
     Deliberately unconditional. Everything that starts a runtime — the TUI,
-    subprocess workers, `dn --print` — treats a 200 here as "the server is
+    subprocess workers, `ah --print` — treats a 200 here as "the server is
     answering", and readiness is a separate question with a separate endpoint.
     `stage` and `detail` ride along so a caller can see startup progress without
     a second request.
@@ -4834,7 +4853,7 @@ def _tool_description(tool: t.Any) -> str:
 def _tool_parameters_schema(tool: t.Any) -> dict[str, t.Any] | None:
     """Extract a JSON Schema for a tool's parameters, if it exposes one.
 
-    First-class :class:`dreadnode.agents.tools.Tool` instances use
+    First-class :class:`autohunt.agents.tools.Tool` instances use
     ``parameters_schema``; MCP tools typically expose ``parameters`` (a
     raw JSON Schema) or ``input_schema``. Return ``None`` for anything
     else — the TUI falls back to its generic formatter.
@@ -4854,7 +4873,7 @@ def _tool_parameters_schema(tool: t.Any) -> dict[str, t.Any] | None:
 @app.get("/api/tools", response_model=ToolsResponse)
 async def list_tools() -> ToolsResponse:
     """List all available tools grouped by source capability."""
-    from dreadnode.tools import default_tools
+    from autohunt.tools import default_tools
 
     registry = get_state().capability_registry
     items: list[ToolInfo] = []
@@ -4967,7 +4986,7 @@ async def get_skill(name: str) -> SkillContentResponse:
     candidates in the detail. Returns both raw instructions and rendered
     content (matching load_skill tool output).
     """
-    from dreadnode.agents.skills import resolve_skill
+    from autohunt.agents.skills import resolve_skill
 
     registry = get_state().capability_registry
     if registry is None:
@@ -5005,7 +5024,7 @@ async def reload_capabilities() -> RuntimeInfoResponse:
     reasonably guess — a client that waits on this response alone has no way to
     tell a slow install from a wedged runtime.
     """
-    from dreadnode import _get_default_instance
+    from autohunt import _get_default_instance
 
     state = get_state()
     startup = state.startup
@@ -5036,7 +5055,7 @@ async def reload_capabilities() -> RuntimeInfoResponse:
         populate_ms = round((time.perf_counter() - populate_started_at) * 1000)
 
         # Start MCP servers for the new registry. ``start()`` is non-blocking
-        # (CAP-MCP-009); under DREADNODE_SYNCHRONOUS_STARTUP, the reload also
+        # (CAP-MCP-009); under AUTOHUNT_SYNCHRONOUS_STARTUP, the reload also
         # waits for connects to settle so the response reflects the post-reload
         # toolset, matching the eval-orchestrator contract.
         registry = state.capability_registry
@@ -5053,7 +5072,7 @@ async def reload_capabilities() -> RuntimeInfoResponse:
 
         # Start new workers AFTER MCP (CAP-WLIF-002)
         if registry:
-            from dreadnode.app.server.worker_manager import WorkerLifecycleManager
+            from autohunt.app.server.worker_manager import WorkerLifecycleManager
 
             startup.begin_step("starting_workers")
             registry.worker_manager = WorkerLifecycleManager(state.event_bus, app)
@@ -5240,7 +5259,7 @@ def _sync_runtime_capabilities_if_available(
 
     Returns (runtime_cache_dir, runtime_bindings).
     """
-    runtime_id = os.environ.get("DREADNODE_RUNTIME_ID", "").strip()
+    runtime_id = os.environ.get("AUTOHUNT_RUNTIME_ID", "").strip()
     if not instance.can_sync or not runtime_id:
         logger.info(
             "Capability sync skipped (can_sync={}, runtime_id={})",
@@ -5249,7 +5268,7 @@ def _sync_runtime_capabilities_if_available(
         )
         return None, []
 
-    from dreadnode.capabilities.sync import CapabilitySyncClient
+    from autohunt.capabilities.sync import CapabilitySyncClient
 
     try:
         cache_dir = instance.storage.workspace_capabilities_path
@@ -5374,9 +5393,9 @@ _REGISTRY_SWAP_LOCK = threading.Lock()
 
 def _populate_registry(instance: t.Any) -> None:
     """Discover capabilities and install them into app state."""
-    from dreadnode.builtin_capabilities import load_builtin_capabilities
-    from dreadnode.capabilities import Capability
-    from dreadnode.capabilities.capability import (
+    from autohunt.builtin_capabilities import load_builtin_capabilities
+    from autohunt.capabilities import Capability
+    from autohunt.capabilities.capability import (
         read_local_capability_records,
         read_local_capability_state,
     )
@@ -5408,7 +5427,7 @@ def _populate_registry(instance: t.Any) -> None:
     registry.runtime_bindings = runtime_bindings
     startup.mark("capabilities_synced")
     # 2. Determine host type: sandbox if runtime binding env is set, local otherwise
-    host = "sandbox" if os.environ.get("DREADNODE_RUNTIME_ID", "").strip() else "local"
+    host = "sandbox" if os.environ.get("AUTOHUNT_RUNTIME_ID", "").strip() else "local"
 
     # 3. Install declared dependencies before discovery so preflight `checks:`
     # see installed binaries. Failures log loudly but never block load —
@@ -5416,12 +5435,12 @@ def _populate_registry(instance: t.Any) -> None:
     install_failures: dict[str, str] = {}
     if host == "sandbox" and workspace_dir is not None:
         try:
-            from dreadnode.capabilities.install import (
+            from autohunt.capabilities.install import (
                 augment_process_path,
                 install_dependencies,
                 path_dirs_from_specs,
             )
-            from dreadnode.capabilities.loader import preload_dependency_specs
+            from autohunt.capabilities.loader import preload_dependency_specs
 
             install_specs = preload_dependency_specs(workspace_dir)
             # Put capability-declared tool directories on PATH before install
@@ -5558,10 +5577,10 @@ def _populate_registry(instance: t.Any) -> None:
 
     # Reconcile PATH to exactly the enabled capabilities' `dependencies.path`,
     # after the disable and --capability filters above. This adds dirs on a
-    # local `dreadnode serve` (no install/preload step) and retracts dirs from
+    # local `autohunt serve` (no install/preload step) and retracts dirs from
     # the sandbox pre-install pass, or from an earlier load, for capabilities
     # that are now disabled — /api/reload runs this on every toggle.
-    from dreadnode.capabilities.install import augment_process_path
+    from autohunt.capabilities.install import augment_process_path
 
     # Reloads can overlap (see ReloadState). Swapping PATH and the registry
     # under one lock means whichever reload installs its registry last also
@@ -5623,7 +5642,7 @@ def _resolve_all_flags(registry: capability_manager.CapabilityRegistry, _instanc
     in-process Python tools can read them at both import and call time.
     Stale vars from a previous registry are cleaned up first.
     """
-    from dreadnode.capabilities.flags import (
+    from autohunt.capabilities.flags import (
         parse_cli_flags,
         read_env_overrides,
         validate_flags_block,
@@ -5631,13 +5650,13 @@ def _resolve_all_flags(registry: capability_manager.CapabilityRegistry, _instanc
 
     state = get_state()
     cli_overrides = parse_cli_flags(state.capability_flag_overrides)
-    is_sandbox = bool(os.environ.get("DREADNODE_RUNTIME_ID", "").strip())
+    is_sandbox = bool(os.environ.get("AUTOHUNT_RUNTIME_ID", "").strip())
 
     # In sandbox mode, binding flags come from the platform API
     binding_flags_by_name: dict[str, dict[str, bool]] = {}
     if is_sandbox:
         for binding in registry.runtime_bindings:
-            from dreadnode.capabilities.sync import bare_capability_name
+            from autohunt.capabilities.sync import bare_capability_name
 
             bare = bare_capability_name(binding.get("capability_name", ""))
             binding_flags_by_name[bare] = binding.get("flags", {})
@@ -5676,18 +5695,18 @@ def initialize_app(
     capability_flag_overrides: list[str] | None = None,
     system_prompt_append: str | None = None,
 ) -> None:
-    """Initialize app state: configure a Dreadnode instance and discover capabilities.
+    """Initialize app state: configure a AutoHunt instance and discover capabilities.
 
-    Creates a fresh ``Dreadnode`` instance (bypassing the singleton's idempotent
+    Creates a fresh ``AutoHunt`` instance (bypassing the singleton's idempotent
     guard) and replaces ``DEFAULT_INSTANCE`` so that server-side code using
     ``_get_default_instance()`` picks up the new credentials.
 
     Must be called via ``asyncio.to_thread()`` from async contexts because
     ``Capability.discover()`` internally calls ``asyncio.run()``.
     """
-    import dreadnode.app.main as main_mod
+    import autohunt.app.main as main_mod
 
-    instance = main_mod.Dreadnode()
+    instance = main_mod.AutoHunt()
     get_state().startup.mark("configuring")
     instance.configure(
         server=server,
@@ -5765,8 +5784,8 @@ def run_server(
     project: str | None = None,
 ) -> None:
     """Run the FastAPI server with uvicorn."""
-    from dreadnode import _get_default_instance
-    from dreadnode.core.tls import ensure_trust_installed
+    from autohunt import _get_default_instance
+    from autohunt.core.tls import ensure_trust_installed
 
     # Before anything opens a socket. `configure()` immediately below is the
     # first outbound TLS call, and on a deployment behind an interception proxy
@@ -5797,10 +5816,10 @@ def run_server(
     )
 
     resolved_host = host or read_env_with_deprecation(
-        "DREADNODE_RUNTIME_HOST", "DREADNODE_SERVER_HOST", "127.0.0.1"
+        "AUTOHUNT_RUNTIME_HOST", "AUTOHUNT_SERVER_HOST", "127.0.0.1"
     )
     resolved_port = port or int(
-        read_env_with_deprecation("DREADNODE_RUNTIME_PORT", "DREADNODE_SERVER_PORT", "8787")
+        read_env_with_deprecation("AUTOHUNT_RUNTIME_PORT", "AUTOHUNT_SERVER_PORT", "8787")
     )
 
     # Workers connect via loopback even when we bind to all interfaces, since
@@ -5817,7 +5836,7 @@ def run_server(
     # on-prem rollback instead of forcing destructive reprovisioning.
     materialize_runtime_token_file()
     state.runtime_token = read_runtime_token()
-    state.runtime_id = os.environ.get("DREADNODE_RUNTIME_ID")
+    state.runtime_id = os.environ.get("AUTOHUNT_RUNTIME_ID")
 
     logger.info(f"Starting server at http://{resolved_host}:{resolved_port}")
 

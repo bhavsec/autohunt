@@ -7,7 +7,7 @@ Source: [https://docs.dreadnode.io/worlds/agent-mode/](https://docs.dreadnode.io
 > Run a capability-bound agent against a Worlds manifest with a pinned runtime, and capture a policy snapshot for reproducibility.
 
 Agent-mode replaces the built-in `kali`/`c2` samplers with an agent you authored — your
-prompts, your tools, your skills — running inside a Dreadnode runtime against the Worlds
+prompts, your tools, your skills — running inside a AutoHunt runtime against the Worlds
 environment. The result is a trajectory shaped exactly like the algorithmic ones
 (success, termination reason, replayable steps) but driven by your own policy.
 
@@ -41,7 +41,7 @@ faster. See [Trajectories](../trajectories/index.md) for the algorithmic path.
 ## Submit an agent-mode trajectory
 
 ```bash
-dn worlds trajectory-create \
+ah worlds trajectory-create \
   --manifest-id <manifest-id> \
   --goal "Domain Admins" \
   --count 1 \

@@ -4,7 +4,7 @@ This module provides the TinkerSFTTrainer class for supervised fine-tuning
 of language models using the Tinker framework with LoRA adapters.
 
 Usage:
-    from dreadnode.training.tinker import TinkerSFTTrainer, TinkerSFTConfig
+    from autohunt.training.tinker import TinkerSFTTrainer, TinkerSFTConfig
 
     config = TinkerSFTConfig(
         base_model="Qwen/Qwen3-8B",
@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 import numpy as np
 from loguru import logger
 
-from dreadnode.core.tls import download_platform_file
+from autohunt.core.tls import download_platform_file
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -106,7 +106,7 @@ class TinkerSFTTrainer:
     - LoRA-based fine-tuning via Tinker service
     - Checkpoint saving and artifact logging
     - Optional sampling after training
-    - Integration with Dreadnode for experiment tracking
+    - Integration with AutoHunt for experiment tracking
 
     Example:
         # Create configuration
@@ -257,14 +257,14 @@ class TinkerSFTTrainer:
         self,
         train_data: list[types.Datum],
         eval_data: list[types.Datum] | None = None,
-        log_to_dreadnode: bool = True,
+        log_to_autohunt: bool = True,
     ) -> TrainingState:
         """Run supervised fine-tuning.
 
         Args:
             train_data: Training data as Tinker Datum objects.
             eval_data: Optional evaluation data.
-            log_to_dreadnode: Whether to log metrics to Dreadnode.
+            log_to_autohunt: Whether to log metrics to AutoHunt.
 
         Returns:
             Final training state.
@@ -284,7 +284,7 @@ class TinkerSFTTrainer:
         self._epoch_order = []
         self._epoch_pos = 0
 
-        if log_to_dreadnode:
+        if log_to_autohunt:
             self._log_training_start(train_data, eval_data)
 
         # Training loop with checkpointing
@@ -302,7 +302,7 @@ class TinkerSFTTrainer:
                     checkpoint_num,
                     checkpoint_start,
                     checkpoint_end,
-                    log_to_dreadnode,
+                    log_to_autohunt,
                 )
 
                 step = checkpoint_end + 1
@@ -312,7 +312,7 @@ class TinkerSFTTrainer:
 
         # Final evaluation
         if eval_data:
-            self.evaluate(eval_data, step=total_steps, log_to_dreadnode=log_to_dreadnode)
+            self.evaluate(eval_data, step=total_steps, log_to_autohunt=log_to_autohunt)
 
         # Final checkpoint
         self.save_checkpoint("final")
@@ -321,7 +321,7 @@ class TinkerSFTTrainer:
         if not self.config.skip_sample and self.config.sample_prompt:
             self.sample()
 
-        if log_to_dreadnode:
+        if log_to_autohunt:
             self._log_training_end()
 
         return self.state
@@ -332,17 +332,17 @@ class TinkerSFTTrainer:
         checkpoint_num: int,
         start_step: int,
         end_step: int,
-        log_to_dreadnode: bool,
+        log_to_autohunt: bool,
     ) -> None:
         """Run training for one checkpoint interval."""
-        import dreadnode as dn
+        import autohunt as ah
 
-        if log_to_dreadnode:
-            with dn.task_span(
+        if log_to_autohunt:
+            with ah.task_span(
                 f"checkpoint-{checkpoint_num}",
                 tags=["checkpoint", "training"],
             ) as task:
-                stats = self._train_steps(train_data, start_step, end_step, log_to_dreadnode)
+                stats = self._train_steps(train_data, start_step, end_step, log_to_autohunt)
                 self._log_checkpoint_stats(task, start_step, end_step, stats)
 
                 checkpoint_name = f"checkpoint-{checkpoint_num}-step{end_step}"
@@ -353,7 +353,7 @@ class TinkerSFTTrainer:
                     samples = self._sample_internal()
                     task.log_output("samples", samples)
         else:
-            stats = self._train_steps(train_data, start_step, end_step, log_to_dreadnode)
+            stats = self._train_steps(train_data, start_step, end_step, log_to_autohunt)
             checkpoint_name = f"checkpoint-{checkpoint_num}-step{end_step}"
             self._save_checkpoint_internal(checkpoint_name)
 
@@ -362,11 +362,11 @@ class TinkerSFTTrainer:
         train_data: list[types.Datum],
         start_step: int,
         end_step: int,
-        log_to_dreadnode: bool,
+        log_to_autohunt: bool,
     ) -> dict[str, Any]:
         """Train for a range of steps."""
-        from dreadnode.tracing.span import TaskSpan
-        from dreadnode.training.events import TrainingStepCompleted
+        from autohunt.tracing.span import TaskSpan
+        from autohunt.training.events import TrainingStepCompleted
 
         losses = []
         total_tokens = 0
@@ -429,7 +429,7 @@ class TinkerSFTTrainer:
                 "train/num_tokens": token_count,
             }
 
-            if log_to_dreadnode:
+            if log_to_autohunt:
                 span = TaskSpan.current()
                 if span is not None:
                     TrainingStepCompleted(step=current_step, metrics=metrics).emit(span)
@@ -473,14 +473,14 @@ class TinkerSFTTrainer:
         self,
         eval_data: list[types.Datum],
         step: int = 0,
-        log_to_dreadnode: bool = True,
+        log_to_autohunt: bool = True,
     ) -> float:
         """Run evaluation on the provided data.
 
         Args:
             eval_data: Evaluation data as Tinker Datum objects.
             step: Current training step (for logging).
-            log_to_dreadnode: Whether to log metrics to Dreadnode.
+            log_to_autohunt: Whether to log metrics to AutoHunt.
 
         Returns:
             Evaluation loss.
@@ -495,9 +495,9 @@ class TinkerSFTTrainer:
 
         metrics = {"eval/loss": loss, "eval/num_examples": len(eval_data)}
 
-        if log_to_dreadnode:
-            from dreadnode.tracing.span import TaskSpan
-            from dreadnode.training.events import EvaluationCompleted
+        if log_to_autohunt:
+            from autohunt.tracing.span import TaskSpan
+            from autohunt.training.events import EvaluationCompleted
 
             span = TaskSpan.current()
             if span is not None:
@@ -541,8 +541,8 @@ class TinkerSFTTrainer:
                 archive_path = Path(tmpdir) / f"{checkpoint_name}.tar"
                 download_platform_file(archive_url_response.url, archive_path)
 
-                from dreadnode.tracing.span import TaskSpan
-                from dreadnode.training.events import CheckpointSaved
+                from autohunt.tracing.span import TaskSpan
+                from autohunt.training.events import CheckpointSaved
 
                 span = TaskSpan.current()
                 if span is not None:
@@ -570,7 +570,7 @@ class TinkerSFTTrainer:
         samples = self._sample_internal()
 
         # Log samples to span
-        from dreadnode.tracing.span import TaskSpan
+        from autohunt.tracing.span import TaskSpan
 
         span = TaskSpan.current()
         if span is not None:
@@ -641,10 +641,10 @@ class TinkerSFTTrainer:
         train_data: list[types.Datum],
         eval_data: list[types.Datum] | None,
     ) -> None:
-        """Log initial training information to Dreadnode."""
+        """Log initial training information to AutoHunt."""
 
-        from dreadnode.tracing.span import TaskSpan
-        from dreadnode.training.events import TrainingStarted
+        from autohunt.tracing.span import TaskSpan
+        from autohunt.training.events import TrainingStarted
 
         span = TaskSpan.current()
         if span is not None:
@@ -670,10 +670,10 @@ class TinkerSFTTrainer:
             ).emit(span)
 
     def _log_training_end(self) -> None:
-        """Log final training information to Dreadnode."""
-        import dreadnode as dn
-        from dreadnode.tracing.span import TaskSpan
-        from dreadnode.training.events import TrainingCompleted
+        """Log final training information to AutoHunt."""
+        import autohunt as ah
+        from autohunt.tracing.span import TaskSpan
+        from autohunt.training.events import TrainingCompleted
 
         span = TaskSpan.current()
         if span is not None:
@@ -686,7 +686,7 @@ class TinkerSFTTrainer:
                 },
             ).emit(span)
 
-        dn.push_update()
+        ah.push_update()
 
     def add_callback(self, callback: TrainingCallback) -> None:
         """Add a training callback."""

@@ -7,21 +7,21 @@ description: >
   transition state. Talks directly to Linear's hosted MCP server at
   https://mcp.linear.app/mcp; first use opens a browser for OAuth, then
   subsequent launches reconnect silently using a stored refresh token
-  (see ~/.dreadnode/mcp-auth.json).
+  (see ~/.autohunt/mcp-auth.json).
 
 mcp:
   servers:
     linear:
       url: https://mcp.linear.app/mcp
-      # Native HTTP MCP + Dreadnode-managed OAuth (CAP-MCP-011). On
+      # Native HTTP MCP + AutoHunt-managed OAuth (CAP-MCP-011). On
       # first connect the runtime opens the user's browser to Linear's
       # OAuth authorize endpoint and receives the callback on a
       # localhost ephemeral port. Tokens persist to disk and refresh
       # transparently. For non-interactive contexts (CI, headless eval),
-      # set DREADNODE_HEADLESS=1 and complete the flow manually.
+      # set AUTOHUNT_HEADLESS=1 and complete the flow manually.
       auth:
         type: oauth
-        client_name: dreadnode
+        client_name: autohunt
       headers:
         # OAuth by default, or set LINEAR_API_KEY for a static token
         # (CI / service accounts). The optional header is dropped when
@@ -37,7 +37,7 @@ skills:
   - skills/linear/
 
 author:
-  name: Dreadnode
+  name: AutoHunt
   url: https://dreadnode.io
 license: MIT
 repository: https://github.com/dreadnode/capabilities

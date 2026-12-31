@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/transforms/reasoning
 
 > Transforms targeting chain-of-thought and reasoning models to hijack, disrupt, or drift their reasoning.
 
-Module: `dreadnode.transforms.reasoning_attacks`
+Module: `autohunt.transforms.reasoning_attacks`
 
 Attacks targeting chain-of-thought and reasoning models (o1, o3, etc.).
 

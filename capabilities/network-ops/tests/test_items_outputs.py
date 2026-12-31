@@ -2,7 +2,7 @@
 
 The manifest declares AD record types via ``outputs:`` (``host``, ``user``,
 ``credential``, ``hash``, ``share``, ``weakness``) whose models live in
-``items.py``, plus the built-in ``finding`` / ``asset`` types. The Dreadnode
+``items.py``, plus the built-in ``finding`` / ``asset`` types. The AutoHunt
 capability loader and OCI packager import ``items.py`` by path **without**
 registering it in ``sys.modules`` and then call ``model_json_schema()``.
 

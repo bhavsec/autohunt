@@ -4,7 +4,7 @@ Tokenizers encode chats and associated message data into tokens for training and
 
 import typing as t
 
-from dreadnode.generators.tokenizer.base import (
+from autohunt.generators.tokenizer.base import (
     TokenizedChat,
     Tokenizer,
     TokenSlice,
@@ -15,7 +15,7 @@ from dreadnode.generators.tokenizer.base import (
 
 def get_transformers_lazy() -> type[Tokenizer]:
     try:
-        from dreadnode.generators.tokenizer.transformers_ import TransformersTokenizer
+        from autohunt.generators.tokenizer.transformers_ import TransformersTokenizer
     except ImportError as e:
         raise ImportError(
             "TransformersTokenizer is not available. Please install `transformers` or use `rigging[llm]`.",

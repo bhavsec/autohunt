@@ -43,7 +43,7 @@ The binary-analysis capability lands this week with cross-platform support for P
 - **AI red-teaming attack workflows no longer fail with an SDK config error.** Analytics results are now persisted correctly, and tool errors surface as clean messages instead of raw tracebacks.
 - **Multi-study AIRT runs now export all traces.** In multi-study workflows (transform comparisons, campaigns, category sweeps), all study traces are now exported — not just the first study’s. Applying a single transform no longer adds an unwanted baseline run.
 - **TUI login no longer gets stuck in a LiteLLM key provisioning loop.** Connecting to the platform no longer fails with a repeated “Failed to provision LiteLLM Key” error.
-- **SDK and platform now enforce the same task-validation rules.** Tasks that pass `dn task validate` locally will no longer be rejected with an opaque 400 error on upload.
+- **SDK and platform now enforce the same task-validation rules.** Tasks that pass `ah task validate` locally will no longer be rejected with an opaque 400 error on upload.
 - **`generate_category_attack` no longer fails with “Unknown attack: ‘t’” errors.** All input formats for attack names — string, list, or comma-separated — now work correctly.
 - **Session headers now show accurate message counts and reports.** Active vs. total message counts are shown for compacted sessions, and the Reports tab correctly surfaces all reports from the full transcript.
 - **TUI model browser now shows context and credit cost for hosted models.** `dn/*` model rows no longer display `-` for context window size and price when catalog metadata is available.

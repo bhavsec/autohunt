@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("dreadnode.agents.tools")
+pytest.importorskip("autohunt.agents.tools")
 
 TOOL_PATH = Path(__file__).resolve().parents[1] / "tools" / "environments.py"
 ASSESSMENT_PATH = Path(__file__).resolve().parents[1] / "tools" / "assessment.py"

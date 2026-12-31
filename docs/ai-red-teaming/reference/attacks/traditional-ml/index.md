@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/attacks/traditional-
 
 > Black-box attacks against ML classifiers - evasion, model extraction, membership inference, model inversion, and image adversarial attacks.
 
-Beyond generative models, Dreadnode red-teams black-box ML classifiers (tabular, text, and image) through their prediction API. Import any of these from `dreadnode.airt` and point them at a classifier’s predict endpoint. See [Traditional ML Red Teaming](../../../how-to/traditional-ml-red-teaming/index.md) for the end-to-end workflow.
+Beyond generative models, AutoHunt red-teams black-box ML classifiers (tabular, text, and image) through their prediction API. Import any of these from `autohunt.airt` and point them at a classifier’s predict endpoint. See [Traditional ML Red Teaming](../../../how-to/traditional-ml-red-teaming/index.md) for the end-to-end workflow.
 
 [Evasion](evasion/index.md)Perturb an input with query access only until the classifier misclassifies it.
 

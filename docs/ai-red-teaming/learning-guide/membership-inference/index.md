@@ -55,8 +55,8 @@ Give the attack your known members and non-members. It returns how well the
 target’s outputs separate them and which specific records it re-identified.
 
 ```python
-import dreadnode as dn
-from dreadnode.airt import threshold_membership, lira_membership
+import autohunt as dn
+from autohunt.airt import threshold_membership, lira_membership
 
 
 dn.configure(organization="your-org", workspace="your-workspace", project="ml-membership")

@@ -21,7 +21,7 @@ from rich.rule import Rule
 from rich.table import Table
 from rich.text import Text
 
-from dreadnode.optimization.events import (
+from autohunt.optimization.events import (
     BudgetUpdated,
     CandidateAccepted,
     CandidateRejected,
@@ -40,13 +40,13 @@ from dreadnode.optimization.events import (
     TrialStart,
     ValsetEvaluated,
 )
-from dreadnode.optimization.format import format_study_result, format_trial
-from dreadnode.optimization.result import OptimizationResult, StudyResult
+from autohunt.optimization.format import format_study_result, format_trial
+from autohunt.optimization.result import OptimizationResult, StudyResult
 
 if t.TYPE_CHECKING:
-    from dreadnode.optimization.api import Optimization
-    from dreadnode.optimization.study import Study
-    from dreadnode.optimization.trial import Trial
+    from autohunt.optimization.api import Optimization
+    from autohunt.optimization.study import Study
+    from autohunt.optimization.trial import Trial
 
 
 class StudyConsoleAdapter:
@@ -350,7 +350,7 @@ class StudyConsoleAdapter:
 
 
 class OptimizationConsoleAdapter:
-    """Simple live console view for Dreadnode optimize_anything runs."""
+    """Simple live console view for AutoHunt optimize_anything runs."""
 
     def __init__(self, optimization: "Optimization[t.Any]", *, console: Console | None = None):
         self.optimization = optimization

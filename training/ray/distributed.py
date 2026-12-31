@@ -12,7 +12,7 @@ Key features:
 - Hyperparameter optimization with Ray Tune
 
 Usage:
-    from dreadnode.training.ray.distributed import train_grpo_distributed
+    from autohunt.training.ray.distributed import train_grpo_distributed
 
     result = train_grpo_distributed(
         config=grpo_config,
@@ -37,14 +37,14 @@ import torch
 # Enable Ray Train v2 API
 os.environ["RAY_TRAIN_V2_ENABLED"] = "1"
 
-from dreadnode.training.ray.config import RayGRPOConfig
-from dreadnode.training.ray.fsdp2_learner import FSDP2Config, FSDP2Learner
+from autohunt.training.ray.config import RayGRPOConfig
+from autohunt.training.ray.fsdp2_learner import FSDP2Config, FSDP2Learner
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from dreadnode.training.ray.experience import ExperienceBatch
-    from dreadnode.training.ray.rollout_worker import RewardFunction
+    from autohunt.training.ray.experience import ExperienceBatch
+    from autohunt.training.ray.rollout_worker import RewardFunction
 
 
 @dataclass
@@ -247,7 +247,7 @@ def _create_local_generator(
 
         from vllm import LLM, SamplingParams
 
-        from dreadnode.training.ray.experience import Experience, ExperienceBatch
+        from autohunt.training.ray.experience import Experience, ExperienceBatch
 
         # Initialize vLLM on first call
         if _llm is None:

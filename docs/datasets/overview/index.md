@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/datasets/overview/](https://docs.dreadnode.io
 
 > Versioned data for evaluations, training, and optimization — authored as a directory, published as an artifact, pinned by reference.
 
-A Dreadnode dataset is a **directory with a `dataset.yaml` manifest** that the platform packages, versions, and serves back by reference. Author locally, publish a version, then pin that version from an evaluation, training job, or optimization study.
+A AutoHunt dataset is a **directory with a `dataset.yaml` manifest** that the platform packages, versions, and serves back by reference. Author locally, publish a version, then pin that version from an evaluation, training job, or optimization study.
 
 ```text
 support-prompts/
@@ -18,7 +18,7 @@ support-prompts/
 ```
 
 ```bash
-dn dataset push ./support-prompts    # → acme/[email protected]
+ah dataset push ./support-prompts    # → acme/[email protected]
 ```
 
 Every consumer — training job configs, the SDK pull/load path, and the CLI — resolves the same `org/name@version` reference.
@@ -28,9 +28,9 @@ Every consumer — training job configs, the SDK pull/load path, and the CLI —
 ## The lifecycle
 
 1. **Author** the directory locally: a `dataset.yaml`, one or more data files, splits if needed.
-2. **Inspect** before publishing — `dn dataset inspect ./path` catches schema and format problems before anything leaves your machine.
-3. **Push** to the registry with `dn dataset push` or `dn.push_dataset(...)`.
-4. **Share or pin**: keep the version private to your organization, or `dn dataset publish` it to the public catalog.
+2. **Inspect** before publishing — `ah dataset inspect ./path` catches schema and format problems before anything leaves your machine.
+3. **Push** to the registry with `ah dataset push` or `dn.push_dataset(...)`.
+4. **Share or pin**: keep the version private to your organization, or `ah dataset publish` it to the public catalog.
 5. **Consume** from evaluations, training, optimization, or ad-hoc SDK code by pinning `org/name@version`.
 
 Every step is covered on one of the pages below.
@@ -41,7 +41,7 @@ Every step is covered on one of the pages below.
 
 Datasets hold tabular data. Supported artifact formats are `parquet`, `csv`, `arrow`, `feather`, `json`, and `jsonl` — all within one dataset must share one format. Parquet is the default and the cheapest to ship.
 
-Splits are optional. When `dataset.yaml` declares `splits: {train: ..., test: ...}`, consumers can ask for one (`load_dataset(..., split="train")`, `dn dataset pull --split train`). Without splits, the dataset is a flat set of rows across one or more files.
+Splits are optional. When `dataset.yaml` declares `splits: {train: ..., test: ...}`, consumers can ask for one (`load_dataset(..., split="train")`, `ah dataset pull --split train`). Without splits, the dataset is a flat set of rows across one or more files.
 
 <a id="when-a-dataset-belongs-in-the-registry"></a>
 
@@ -67,4 +67,4 @@ Keep rows inline when they are one-shot evaluation inputs scoped to a single con
 
 [Manifest reference](../manifest-reference/index.md)
 
-Full CLI: [`dn dataset`](../../cli/dataset/index.md). The Hub shows the same registry visually — org and public datasets, version history, facet filters, download activity.
+Full CLI: [`ah dataset`](../../cli/dataset/index.md). The Hub shows the same registry visually — org and public datasets, version history, facet filters, download activity.

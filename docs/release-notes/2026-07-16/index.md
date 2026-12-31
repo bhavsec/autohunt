@@ -28,12 +28,12 @@ The web chat composer gets a full command surface this week: type `/` for a fuzz
 ## New
 
 - **Agent Output available in beta for all orgs.** Agent Output is available in beta for all orgs including on-prem/enterprise, with beta labeling in the UI and new documentation.
-- **ATLAS multi-agent attack framework.** The SDK’s `dreadnode.airt.atlas` module runs multi-agent campaigns against deployed environments across eight attack modes using a MDP+Hedge router; executed tool calls are captured per-trial and surfaced in findings across the UI, API, and SDK.
+- **ATLAS multi-agent attack framework.** The SDK’s `autohunt.airt.atlas` module runs multi-agent campaigns against deployed environments across eight attack modes using a MDP+Hedge router; executed tool calls are captured per-trial and surfaced in findings across the UI, API, and SDK.
 - **Comprehensive multimodal transform library (170 image/audio/video).** The SDK now ships 130+ image, audio, and video perturbations for red teaming vision and audio/video models, covering ImageNet-C corruptions, AugLy augmentations, SpecAugment, and published jailbreak techniques (FigStep, DolphinAttack).
 - **AI red-teaming TUI exposes 131 multimodal transforms.** Exposed media transforms grow from 26 to 131 (57 image, 52 audio, 22 video), including ImageNet-C corruptions, SpecAugment masking, and DolphinAttack-style audio attacks.
 - **LiteLLM bundled for on-prem inference.** Enterprise/self-hosted installs can enable LiteLLM via a new bundled Helm subchart, giving on-prem deployments access to `dn/*` models, TUI/chat inference, and the Admin Model Deployments surface.
 - **E2B as a first-class on-prem sandbox provider.** Self-hosted installs can now configure E2B via KOTS toggle — set your API key, pick the published template, and task-based evaluations work out of the box.
-- **`--max-steps` budget on evaluation runs.** `dn evaluation create` and `evaluation.yaml` now accept `--max-steps` / `max_steps:` for reproducible cost control independent of model latency.
+- **`--max-steps` budget on evaluation runs.** `ah evaluation create` and `evaluation.yaml` now accept `--max-steps` / `max_steps:` for reproducible cost control independent of model latency.
 - **AgentMail email inbox integration for web-security agents.** Agents can now manage email inboxes via AgentMail — list/create inboxes and list, get, send, or reply to messages.
 - **AWS SageMaker and Nova Sonic target docs.** New docs cover probing AWS SageMaker (including SigV4 auth, multimodal attacks, raw audio endpoints) and AWS Nova Sonic (bidirectional speech-to-speech streaming). AWS/Nova Sonic deps are now bundled in core — no extras needed.
 - **Azure AI Foundry multimodal target docs.** New docs page covers probing Azure AI Foundry / Azure OpenAI multimodal deployments (text+image, text+audio) with the SDK and TUI.
@@ -47,7 +47,7 @@ The web chat composer gets a full command surface this week: type `/` for a fuzz
 
 - **Session sharing UX and deeplink.** Agent session sharing now shows a popover with plain-language visibility state (Private / Shared with workspace) and a copyable deeplink.
 - **Worker grouping headers enriched in Agent Sessions.** Grouped session views now show live count, total, last activity, and a notice when grouping covers only the current page.
-- **Assessment findings automatically carry target/judge model metadata.** `dreadnode.airt` infers target and judge model info from configs so findings are populated without manual annotation; Nova Sonic raises a clear install hint immediately if streaming deps are missing.
+- **Assessment findings automatically carry target/judge model metadata.** `autohunt.airt` infers target and judge model info from configs so findings are populated without manual annotation; Nova Sonic raises a clear install hint immediately if streaming deps are missing.
 - **DataGrid rows use border separation instead of zebra striping.** Rows now separate via borders with a clearer active-row indicator and improved hover/selected states.
 - **Caido SDK client preferred over MCP.** Web-security agents now use the direct `caido-sdk-client` Python library when importable, reducing per-call overhead and improving routing accuracy.
 - **Wordlists provisioned for password cracking at install time.** The network-ops capability now ships rockyou.txt, SecLists 10k-most-common.txt, and OneRuleToRuleThemAll.rule at install time so hashcat and john\_the\_ripper work out of the box.
@@ -78,8 +78,8 @@ The web chat composer gets a full command surface this week: type `/` for a fuzz
 - **Session exports record the correct model.** Empty model strings from the agent definition no longer overwrite the user-configured model in trajectory exports.
 - **TUI session browser placeholder and Ctrl+O deep-link fixed.** Project filter shows a real example in the placeholder; Ctrl+O opens the correct URL instead of a 404.
 - **TUI reasoning blocks truncate in compact mode and wrap correctly.** Reasoning now truncates to 6 lines in compact mode (expand with ^O); wrapped lines no longer lose their gutter indent.
-- **`dn` CLI no longer crashes on exit after `/quit`.** Orphaned `ThreadPoolExecutor` threads are now drained on shutdown.
+- **`ah` CLI no longer crashes on exit after `/quit`.** Orphaned `ThreadPoolExecutor` threads are now drained on shutdown.
 - **TUI no longer leaks reasoning traces from previous sessions.** All conversation widgets are cleared on `/new` or session switch.
 - **Agent session deep links load correctly instead of showing empty client data.**
 - **Oversized SVGs render correctly in the agent session view.** Previously showed a broken image icon.
-- **`dn/` models tip in docs corrected.** `dn/` models are zero-setup and billed to your Dreadnode account — `DREADNODE_LLM_BASE` and `DREADNODE_LLM_API_KEY` are not required.
+- **`dn/` models tip in docs corrected.** `dn/` models are zero-setup and billed to your AutoHunt account — `AUTOHUNT_LLM_BASE` and `AUTOHUNT_LLM_API_KEY` are not required.

@@ -12,8 +12,8 @@ import collections
 import re
 import typing as t
 
-from dreadnode import get_default_instance
-from dreadnode.agents.tools import tool
+from autohunt import get_default_instance
+from autohunt.agents.tools import tool
 
 _ITEM_TYPE = "wiki_page"
 _PAGE_SIZE = 100

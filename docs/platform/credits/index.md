@@ -6,12 +6,12 @@ Source: [https://docs.dreadnode.io/platform/credits/](https://docs.dreadnode.io/
 
 > Calculate hosted inference costs, track usage, and keep SaaS workloads running with organization credits.
 
-Credits are the shared balance your organization uses for metered workloads on Dreadnode SaaS. A
+Credits are the shared balance your organization uses for metered workloads on AutoHunt SaaS. A
 hosted model call, a running sandbox, or another metered service deducts from the same balance.
 
 > **Credit purchases are closed**
 >
-> Dreadnode SaaS credit purchases are closed. You cannot buy credits, and auto-refill no longer
+> AutoHunt SaaS credit purchases are closed. You cannot buy credits, and auto-refill no longer
 > charges your card. Unused purchased credits are refunded to the original payment method. Your
 > balance, usage, and receipts stay available.
 
@@ -21,13 +21,13 @@ hosted model call, a running sandbox, or another metered service deducts from th
 
 | Workload | How usage is measured |
 | --- | --- |
-| Dreadnode-hosted inference (`dn/*`) | Successful model calls, using their input and output token rates |
+| AutoHunt-hosted inference (`dn/*`) | Successful model calls, using their input and output token rates |
 | Sandboxes | Runtime while a sandbox is active |
 | Hosted web search | Successful search calls |
 | Telemetry | Ingested spans and stored telemetry data |
 
 Models that use your own provider key (BYOK), such as `openai/*` or `anthropic/*`, do **not** use
-Dreadnode credits. The provider bills those calls to your account instead.
+AutoHunt credits. The provider bills those calls to your account instead.
 
 <a id="calculate-an-inference-call"></a>
 
@@ -184,7 +184,7 @@ publication creates an immutable version and audit entry. If another administrat
 reload the active policy and review it before applying your changes again; the editor never
 overwrites a newer version automatically.
 
-The signup abuse policy editor is available only on Dreadnode SaaS. Enterprise deployments do not
+The signup abuse policy editor is available only on AutoHunt SaaS. Enterprise deployments do not
 show or apply this policy.
 
 <a id="auto-refill"></a>
@@ -212,5 +212,5 @@ can cost more credits than remained before it started. The organization balance 
 
 > **Enterprise deployments**
 >
-> Dreadnode credits apply only to SaaS. Enterprise deployments do not meter workloads against a
-> Dreadnode credit balance. BYOK providers still bill calls made with your provider keys.
+> AutoHunt credits apply only to SaaS. Enterprise deployments do not meter workloads against a
+> AutoHunt credit balance. BYOK providers still bill calls made with your provider keys.

@@ -4,7 +4,7 @@ Deliberately small. Events flow through parameters and return values; ``ctx`` is
 for the cross-cutting handles that do not belong in an event payload.
 
 This module defines the *contract*. The runtime host supplies the implementation
-(see ``dreadnode.workflows.host``); tests can supply their own, which is why this
+(see ``autohunt.workflows.host``); tests can supply their own, which is why this
 is a Protocol rather than a concrete class.
 """
 
@@ -12,7 +12,7 @@ import typing as t
 from pathlib import Path
 
 if t.TYPE_CHECKING:
-    from dreadnode.workflows.workflow import StepDef
+    from autohunt.workflows.workflow import StepDef
 
 __all__ = ["AgentResult", "Ctx", "ToolCall"]
 

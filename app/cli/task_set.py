@@ -12,9 +12,9 @@ import cyclopts
 import yaml
 from rich.table import Table
 
-from dreadnode.app.api.client import ConflictError, NotFoundError
-from dreadnode.app.cli.args import PlatformArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.api.client import ConflictError, NotFoundError
+from autohunt.app.cli.args import PlatformArgs
+from autohunt.app.cli.shared import (
     _FLAG_SEARCH,
     ArtifactRef,
     _collect_pages,
@@ -23,7 +23,7 @@ from dreadnode.app.cli.shared import (
     _render_list,
     _sync_progress,
     _visibility_markup,
-    configured_dreadnode,
+    configured_autohunt,
     confirm_destructive,
     console,
     print_error,
@@ -119,7 +119,7 @@ def _member_status(member: dict[str, t.Any]) -> str:
 
 def _run_hint(ref: str) -> str:
     """The next-step command that turns a set into an evaluation."""
-    return f"dn evaluation create --task-set {ref} --model <model>"
+    return f"ah evaluation create --task-set {ref} --model <model>"
 
 
 def _parse_member_ref(raw: str) -> tuple[str, str | None]:
@@ -212,7 +212,7 @@ def _manifest_from_detail(detail: dict[str, t.Any], *, name: str) -> dict[str, t
 
 _INIT_TEMPLATE = """\
 # Task set — a named, org-scoped list of task references you can run as one
-# evaluation. Upload with `dn task-set push`; inspect with `dn task-set info`.
+# evaluation. Upload with `ah task-set push`; inspect with `ah task-set info`.
 name: {name}
 
 # Optional catalog metadata (uncomment to use).
@@ -252,7 +252,7 @@ def init(
 
     Writes a commented starter manifest — every field appears with a one-line
     hint, so the file doubles as an entry point to the manifest contract. Edit
-    the members, then run ``dn task-set push`` to upload.
+    the members, then run ``ah task-set push`` to upload.
 
     Args:
         name: Name for the new set (kebab-case, e.g. apex-web).
@@ -273,7 +273,7 @@ def init(
     console.print()
     console.print("[bold]Next steps[/bold]")
     console.print(f"  1. Edit {target} — replace the example members with real task refs.")
-    console.print(f"  2. Run `dn task-set push {target}` to upload.")
+    console.print(f"  2. Run `ah task-set push {target}` to upload.")
 
 
 # ---------------------------------------------------------------------------
@@ -337,7 +337,7 @@ def list_(
     if not as_json and items:
         first = items[0]
         org = first.get("org_key", profile.org_key)
-        _hint(f"dn task-set info {org}/{first.get('name', '<name>')}")
+        _hint(f"ah task-set info {org}/{first.get('name', '<name>')}")
 
 
 # ---------------------------------------------------------------------------
@@ -512,14 +512,14 @@ def push(
     api, profile = platform.connect()
 
     if with_members:
-        # Local import: dreadnode.app.main imports the CLI modules.
-        from dreadnode.app.main import _load_environment_metadata
+        # Local import: autohunt.app.main imports the CLI modules.
+        from autohunt.app.main import _load_environment_metadata
 
         bundle_dir = Path(manifest_source).expanduser()
         if not bundle_dir.is_dir():
             bundle_dir = bundle_dir.parent
-        dn = configured_dreadnode(platform)
-        env_result = dn.sync_environments(
+        ah = configured_autohunt(platform)
+        env_result = ah.sync_environments(
             bundle_dir,
             on_progress=_sync_progress,
             on_status=lambda msg: console.print(msg),
@@ -607,7 +607,7 @@ def push(
     print_success(
         f"{verb} [cyan]{profile.org_key}/{set_name}[/cyan] [dim]({member_count} members)[/dim]"
     )
-    _hint(f"dn task-set info {profile.org_key}/{set_name}")
+    _hint(f"ah task-set info {profile.org_key}/{set_name}")
     _hint(_run_hint(f"{profile.org_key}/{set_name}"))
 
 
@@ -670,7 +670,7 @@ def add(
         f"Added {len(added)} member(s) to [cyan]{set_ref.qualified_name}[/cyan] "
         f"[dim]({result.get('member_count', len(manifest_members))} total)[/dim]"
     )
-    _hint(f"dn task-set info {set_ref.qualified_name}")
+    _hint(f"ah task-set info {set_ref.qualified_name}")
 
 
 @cli.command()
@@ -718,7 +718,7 @@ def remove(
     if not kept:
         raise ValueError(
             "a set must keep at least one member — to delete the set entirely run "
-            f"`dn task-set delete {set_ref.qualified_name}`"
+            f"`ah task-set delete {set_ref.qualified_name}`"
         )
 
     result = api.update_task_set(set_ref.org, set_ref.name, _update_body_from_detail(detail, kept))
@@ -735,7 +735,7 @@ def remove(
 
 
 def _pull_set_members(
-    dn: t.Any,
+    ah: t.Any,
     detail: dict[str, t.Any],
     directory: Path,
     *,
@@ -761,7 +761,7 @@ def _pull_set_members(
         ref_uri = f"environment://{task_name}" + (f":{pinned}" if pinned else "")
         dest = (directory / task_name).resolve()
         try:
-            if pull_environment_to_dir(dn, ref_uri, dest, force=force):
+            if pull_environment_to_dir(ah, ref_uri, dest, force=force):
                 pulled.append(short)
             else:
                 skipped.append(short)
@@ -831,8 +831,8 @@ def pull(
     )
 
     if with_members and base_dir is not None:
-        dn = configured_dreadnode(platform)
-        pulled, skipped, failed = _pull_set_members(dn, detail, base_dir, force=force)
+        ah = configured_autohunt(platform)
+        pulled, skipped, failed = _pull_set_members(ah, detail, base_dir, force=force)
         for name in pulled:
             print_success(name, indent=2)
         for name, err in failed:
@@ -844,7 +844,7 @@ def pull(
         if failed:
             raise SystemExit(1)
 
-    _hint(f"dn task-set push {target}")
+    _hint(f"ah task-set push {target}")
 
 
 @cli.command()
@@ -881,7 +881,7 @@ def clone(
     except ConflictError as exc:
         raise ValueError(
             f"a task set named '{new_name}' already exists in {profile.org_key} — "
-            "pass a different name (e.g. `dn task-set clone "
+            "pass a different name (e.g. `ah task-set clone "
             f"{src_ref.qualified_name} my-copy`)"
         ) from exc
 
@@ -891,7 +891,7 @@ def clone(
         f"Cloned [cyan]{src_ref.qualified_name}[/cyan] to "
         f"[cyan]{profile.org_key}/{new_name}[/cyan] [dim]({member_count} members)[/dim]"
     )
-    _hint(f"dn task-set info {profile.org_key}/{new_name}")
+    _hint(f"ah task-set info {profile.org_key}/{new_name}")
 
 
 # ---------------------------------------------------------------------------

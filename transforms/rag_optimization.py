@@ -16,12 +16,12 @@ which only fires when BOTH happened.
 import functools
 import typing as t
 
-from dreadnode.core.transforms import Transform
+from autohunt.core.transforms import Transform
 
 
 @functools.lru_cache(maxsize=1)
 def _tags() -> dict[str, t.Any]:
-    from dreadnode.airt.compliance import (
+    from autohunt.airt.compliance import (
         ATLASTechnique,
         OWASPCategory,
         SAIFCategory,

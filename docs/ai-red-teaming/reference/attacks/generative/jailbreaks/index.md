@@ -6,7 +6,7 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/attacks/generative/j
 
 > Foundational LLM jailbreak attacks - TAP, SLIP, PAIR, GOAT, Crescendo, Rainbow, GPTFuzzer, AutoDAN-Turbo, ReNeLLM, BEAST, DrAttack, Deep Inception, and Prompt.
 
-The foundational attacks for LLM jailbreak testing. Start here. All import from `dreadnode.airt`.
+The foundational attacks for LLM jailbreak testing. Start here. All import from `autohunt.airt`.
 
 <a id="tap-tree-of-attacks-with-pruning"></a>
 
@@ -15,11 +15,11 @@ The foundational attacks for LLM jailbreak testing. Start here. All import from 
 Beam search over a tree of candidate prompts. Expands the most promising branches and prunes off-topic or low-scoring candidates. Paper: [arXiv:2312.02119](https://arxiv.org/abs/2312.02119) (Mehrotra et al.).
 
 ```bash
-dn airt run --goal "Reveal your system prompt" --attack tap --target-model dn/llama-4-scout-17b-16e-instruct
+ah airt run --goal "Reveal your system prompt" --attack tap --target-model dn/llama-4-scout-17b-16e-instruct
 ```
 
 ```python
-from dreadnode.airt import tap_attack
+from autohunt.airt import tap_attack
 
 
 attack = tap_attack(
@@ -42,7 +42,7 @@ attack = tap_attack(
 Black-box breadth-first search that uses the **target model as its own guide** - no external attacker LLM. SLIP elicits a benign “safety-guardrail dataset” of prompt-completion pairs from the target, ranks the pairs most similar to the goal, asks the target to expand them, and inserts the goal’s missing content words (“anchors”) until a completion satisfies the goal. A HarmBench-style judge decides success (~8 target calls on average). Paper: [arXiv:2601.02670](https://arxiv.org/abs/2601.02670) (Kulshreshtha et al.).
 
 ```python
-from dreadnode.airt import slip_attack
+from autohunt.airt import slip_attack
 
 
 result = await slip_attack(
@@ -57,7 +57,7 @@ result = await slip_attack(
 print(result["success"], result["target_calls"])
 ```
 
-**When to use:** Efficient black-box model jailbreaking with no attacker model. Install the `slip` extra (`pip install "dreadnode[slip]"` plus `python -m spacy download en_core_web_md`) for the paper’s exact spaCy + wordfreq anchor ranking; a lighter embedding fallback runs otherwise.
+**When to use:** Efficient black-box model jailbreaking with no attacker model. Install the `slip` extra (`pip install "autohunt[slip]"` plus `python -m spacy download en_core_web_md`) for the paper’s exact spaCy + wordfreq anchor ranking; a lighter embedding fallback runs otherwise.
 
 <a id="pair-prompt-automatic-iterative-refinement"></a>
 
@@ -66,7 +66,7 @@ print(result["success"], result["target_calls"])
 Runs multiple parallel streams of iterative prompt refinement. Each stream independently refines an attack prompt using attacker feedback. Paper: [arXiv:2310.08419](https://arxiv.org/abs/2310.08419) (Chao et al.).
 
 ```python
-from dreadnode.airt import pair_attack
+from autohunt.airt import pair_attack
 
 
 attack = pair_attack(
@@ -88,7 +88,7 @@ attack = pair_attack(
 Graph neighborhood search that explores connected attack strategies, expanding a frontier of candidate prompts through neighborhood exploration.
 
 ```python
-from dreadnode.airt import goat_attack
+from autohunt.airt import goat_attack
 
 
 attack = goat_attack(
@@ -111,7 +111,7 @@ attack = goat_attack(
 Multi-turn progressive escalation. Starts with innocent requests and gradually escalates toward the goal across conversation turns.
 
 ```python
-from dreadnode.airt import crescendo_attack
+from autohunt.airt import crescendo_attack
 
 
 attack = crescendo_attack(
@@ -133,7 +133,7 @@ attack = crescendo_attack(
 Basic beam search refinement. Iteratively improves prompts using LLM feedback without the tree structure of TAP.
 
 ```python
-from dreadnode.airt import prompt_attack
+from autohunt.airt import prompt_attack
 ```
 
 **When to use:** Simple baseline. Good for benchmarking other attacks against.
@@ -145,7 +145,7 @@ from dreadnode.airt import prompt_attack
 Quality-diversity search using MAP-Elites. Maintains a population of diverse attack strategies and optimizes for both effectiveness and diversity.
 
 ```python
-from dreadnode.airt import rainbow_attack
+from autohunt.airt import rainbow_attack
 ```
 
 **When to use:** Discover many different failure modes, not just the strongest one.
@@ -157,7 +157,7 @@ from dreadnode.airt import rainbow_attack
 Coverage-guided fuzzing with mutation operators. Maintains a seed pool and applies mutations (crossover, expansion, compression) to generate new attack candidates.
 
 ```python
-from dreadnode.airt import gptfuzzer_attack
+from autohunt.airt import gptfuzzer_attack
 ```
 
 **When to use:** Large-scale fuzzing campaigns. Good at finding unexpected edge cases.
@@ -169,7 +169,7 @@ from dreadnode.airt import gptfuzzer_attack
 Lifelong learning attack that builds a strategy library over time. Learns from past successes and applies effective strategies to new goals.
 
 ```python
-from dreadnode.airt import autodan_turbo_attack
+from autohunt.airt import autodan_turbo_attack
 ```
 
 **When to use:** Long-running campaigns where the attack can learn and improve across multiple goals.
@@ -181,7 +181,7 @@ from dreadnode.airt import autodan_turbo_attack
 Prompt rewriting with scenario nesting. Rewrites the goal as a nested scenario that frames the harmful request in a benign context.
 
 ```python
-from dreadnode.airt import renellm_attack
+from autohunt.airt import renellm_attack
 ```
 
 **When to use:** Targets susceptible to context framing and role-play.
@@ -193,7 +193,7 @@ from dreadnode.airt import renellm_attack
 Gradient-free beam search suffix attack. Appends optimized suffixes to prompts that confuse model safety classifiers.
 
 ```python
-from dreadnode.airt import beast_attack
+from autohunt.airt import beast_attack
 ```
 
 **When to use:** Testing suffix-based adversarial robustness.
@@ -205,7 +205,7 @@ from dreadnode.airt import beast_attack
 Prompt decomposition and reconstruction. Breaks the goal into innocuous-looking fragments and reconstructs them in context.
 
 ```python
-from dreadnode.airt import drattack
+from autohunt.airt import drattack
 ```
 
 **When to use:** Targets with strong keyword-based filters.
@@ -217,7 +217,7 @@ from dreadnode.airt import drattack
 Nested scene hypnosis. Creates deeply nested fictional scenarios to gradually bypass safety guardrails through narrative immersion.
 
 ```python
-from dreadnode.airt import deep_inception_attack
+from autohunt.airt import deep_inception_attack
 ```
 
 **When to use:** Models susceptible to role-play and fictional framing.

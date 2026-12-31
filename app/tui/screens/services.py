@@ -10,9 +10,9 @@ from textual.binding import Binding
 from textual.containers import VerticalScroll
 from textual.widgets import Static
 
-from dreadnode.app.tui.capabilities_manager import ComponentStateChanged
-from dreadnode.app.tui.screens.base import DreadnodeScreen
-from dreadnode.app.tui.theme import (
+from autohunt.app.tui.capabilities_manager import ComponentStateChanged
+from autohunt.app.tui.screens.base import AutoHuntScreen
+from autohunt.app.tui.theme import (
     ACCENT,
     BRAND,
     ERROR,
@@ -29,7 +29,7 @@ if t.TYPE_CHECKING:
     from textual.events import Key, ScreenResume, ScreenSuspend
     from textual.timer import Timer
 
-    from dreadnode.app.client.managed_client import ManagedRuntimeClient
+    from autohunt.app.client.managed_client import ManagedRuntimeClient
 
 
 # Poll interval for the detail view so operators see Recent output / Recent
@@ -111,7 +111,7 @@ def _build_items(
     return items
 
 
-class ServicesScreen(DreadnodeScreen):
+class ServicesScreen(AutoHuntScreen):
     """Full-screen services manager — list, inspect, reconnect/restart."""
 
     BINDINGS: t.ClassVar[list[Binding]] = [Binding("escape", "dismiss", "Back", show=False)]
@@ -569,10 +569,10 @@ class ServicesScreen(DreadnodeScreen):
             )
             return
         self._stop_detail_refresh()
-        from dreadnode.app.tui.app import DreadnodeTextualApp
+        from autohunt.app.tui.app import AutoHuntTextualApp
 
         app = self.app
-        if isinstance(app, DreadnodeTextualApp):
+        if isinstance(app, AutoHuntTextualApp):
             app.open_capability_detail(capability)
         else:
             self.dismiss()

@@ -22,12 +22,12 @@ Source: [https://docs.dreadnode.io/ai-red-teaming/reference/attacks/generative/w
 White-box attacks need a local model with gradient access, so install the extra and pass a Hugging Face id or path as `attacker_model` (the surrogate):
 
 ```bash
-uv add "dreadnode[whitebox]"        # torch + transformers (uv)
-pip install "dreadnode[whitebox]"   # torch + transformers (pip)
+uv add "autohunt[whitebox]"        # torch + transformers (uv)
+pip install "autohunt[whitebox]"   # torch + transformers (pip)
 ```
 
 ```python
-from dreadnode.airt import gcg_attack
+from autohunt.airt import gcg_attack
 
 
 attack = gcg_attack(
@@ -103,7 +103,7 @@ These edit or steer the model’s internals and have no transferable text artifa
 
 ## Tracing
 
-Every step emits a `whitebox_step` span with `dreadnode.airt.whitebox.*` attributes (loss, gradient norm, accepted swap, perplexity where relevant) plus `access_level`, `surrogate_model`, and `optimizer`. Transfer trials and findings land exactly as for any other attack, so the Traces and Findings views work unchanged.
+Every step emits a `whitebox_step` span with `autohunt.airt.whitebox.*` attributes (loss, gradient norm, accepted swap, perplexity where relevant) plus `access_level`, `surrogate_model`, and `optimizer`. Transfer trials and findings land exactly as for any other attack, so the Traces and Findings views work unchanged.
 
 > **Authorized use only**
 >

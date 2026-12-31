@@ -8,8 +8,8 @@ from uuid import UUID
 import cyclopts
 from rich.text import Text
 
-from dreadnode.app.cli.args import PlatformScopeArgs
-from dreadnode.app.cli.shared import (
+from autohunt.app.cli.args import PlatformScopeArgs
+from autohunt.app.cli.shared import (
     _FLAG_SEARCH,
     _collect_pages,
     _fmt_id,
@@ -180,7 +180,7 @@ def _append_separator(text: Text) -> None:
 def _render_session_block(item: dict[str, t.Any], *, width: int) -> list[Text]:
     """Render one session as a two-line block.
 
-    The list is the scanner; ``dn session get`` is the detail view. Anything
+    The list is the scanner; ``ah session get`` is the detail view. Anything
     that doesn't help the eye pick a session out of a crowd belongs in
     ``get``, not here. The two lines we render are:
 
@@ -197,8 +197,8 @@ def _render_session_block(item: dict[str, t.Any], *, width: int) -> list[Text]:
     - *Italic* (no bold) marks a derived preview that's standing in for an
       explicit title, so the user can tell at a glance which sessions have
       been deliberately named.
-    - Color carries meaning: agent is cyan (matches ``dn evaluation`` and
-      ``dn capability``), cost is green when non-zero, ``frozen`` is yellow.
+    - Color carries meaning: agent is cyan (matches ``ah evaluation`` and
+      ``ah capability``), cost is green when non-zero, ``frozen`` is yellow.
     - Dim is reserved for things that should fade: short id, separators,
       units (``msgs``), the right-aligned relative time, the placeholder.
     """
@@ -368,10 +368,10 @@ def get(
     """Show session metadata, identity, and rollup usage in a single panel.
 
     For the actual trajectory data (messages, tool calls, observations) use
-    ``dn session export``.
+    ``ah session export``.
 
     Args:
-        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
         as_json: Output as JSON.
     """
     api, profile = platform.connect()
@@ -441,7 +441,7 @@ def get(
         console.print(f"{_label('Labels')}{_format_labels(labels, max_pairs=10)}")
 
     console.print()
-    _hint(f"dn session export {sid}")
+    _hint(f"ah session export {sid}")
     _print_session_link(profile, sid)
 
 
@@ -468,12 +468,12 @@ def export(
     By default writes an ATIF v1.7 JSON document to
     ``./session-<id>.<format>.json``. Pass ``--format openai`` for a Chat
     Completions ``messages`` array, ``--format native`` for a
-    Dreadnode-native bundle that includes session metadata, transcript
+    AutoHunt-native bundle that includes session metadata, transcript
     messages, and ClickHouse events, ``--output -`` (or ``--json``) to
     stream to stdout.
 
     Args:
-        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
         format: Export format. ``atif`` (default), ``openai``, or ``native``.
         output: Output path. ``-`` writes to stdout.
         include_compacted: Include compacted history. Default excludes it.
@@ -512,7 +512,7 @@ def archive(
     """Archive a session. Idempotent — re-archiving is a no-op.
 
     Args:
-        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
         as_json: Output as JSON.
     """
     api, profile = platform.connect()
@@ -533,7 +533,7 @@ def unarchive(
     """Restore an archived session. Idempotent.
 
     Args:
-        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
         as_json: Output as JSON.
     """
     api, profile = platform.connect()
@@ -555,7 +555,7 @@ def freeze(
     """Freeze a session. No new messages can be appended; there is no thaw.
 
     Args:
-        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
         yes: Skip the confirmation prompt.
         as_json: Output as JSON.
     """
@@ -588,7 +588,7 @@ def share(
     Workspace members can already read the session by ID; this changes discovery.
 
     Args:
-        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
         yes: Skip the confirmation prompt.
         as_json: Output as JSON.
     """
@@ -622,7 +622,7 @@ def rename(
     """Rename a session.
 
     Args:
-        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
         title: New session title (max 255 chars).
         as_json: Output as JSON.
     """
@@ -651,10 +651,10 @@ def delete(
     Sessions referenced by evaluations cannot be deleted.
 
     Args:
-        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `dn session list`).
+        session_id: Session UUID, or a unique prefix (e.g. the 8-char id shown by `ah session list`).
         yes: Skip the confirmation prompt.
     """
-    from dreadnode.app.api.client import ConflictError, NotFoundError
+    from autohunt.app.api.client import ConflictError, NotFoundError
 
     api, profile = platform.connect()
     short = _short_id(session_id)

@@ -26,8 +26,8 @@ from dataclasses import dataclass, field
 
 import aiofiles
 
-from dreadnode.agents.tools import tool
-from dreadnode.app.paths import resolve_local_path
+from autohunt.agents.tools import tool
+from autohunt.app.paths import resolve_local_path
 
 # --- Types -------------------------------------------------------------------
 

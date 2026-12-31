@@ -1,4 +1,4 @@
-"""System prompt generation for the Dreadnode agent runtime."""
+"""System prompt generation for the AutoHunt agent runtime."""
 
 import typing as t
 from functools import cache
@@ -7,13 +7,13 @@ from textwrap import dedent
 
 from loguru import logger
 
-from dreadnode.builtin_capabilities import (
+from autohunt.builtin_capabilities import (
     read_builtin_agent_prompt,
     read_builtin_skill_instructions,
 )
 
 if t.TYPE_CHECKING:
-    from dreadnode.capabilities.capability import Capability
+    from autohunt.capabilities.capability import Capability
 
 __all__ = [
     "get_concepts_prompt",
@@ -26,27 +26,27 @@ __all__ = [
     "render_project_memory_preload_xml",
 ]
 
-_DEFAULT_CAPABILITY_NAME = "dreadnode"
-_DEFAULT_AGENT_NAME = "dreadnode"
-_CONCEPTS_SKILL_NAME = "dreadnode-concepts"
+_DEFAULT_CAPABILITY_NAME = "autohunt"
+_DEFAULT_AGENT_NAME = "autohunt"
+_CONCEPTS_SKILL_NAME = "autohunt-concepts"
 
 
 def _get_cli_commands() -> str:
     """List the shared command catalog without importing CLI implementations."""
-    from dreadnode.app.local_model import local_mode_enabled
+    from autohunt.app.local_model import local_mode_enabled
 
     if local_mode_enabled():
         return "\n".join([
-            "- `dn whoami` — inspect the local user, working directory, and storage.",
-            "- `dn capability list|info|status` — inspect installed capability files.",
-            "- `dn capability init|install|validate` — author and install local bundles.",
-            "- `dn task list|info|init|validate` — discover and validate task files on disk.",
-            "- `dn task validate PATH --smoke` — exercise an explicitly selected local lab.",
-            "- `dn dataset list|info|inspect`, `dn model list|info|inspect` — inspect local artifacts.",
-            "- `dn task-set list|info|init` — inspect and create local task sets.",
-            "- `dn serve` — host a local runtime.",
+            "- `ah whoami` — inspect the local user, working directory, and storage.",
+            "- `ah capability list|info|status` — inspect installed capability files.",
+            "- `ah capability init|install|validate` — author and install local bundles.",
+            "- `ah task list|info|init|validate` — discover and validate task files on disk.",
+            "- `ah task validate PATH --smoke` — exercise an explicitly selected local lab.",
+            "- `ah dataset list|info|inspect`, `ah model list|info|inspect` — inspect local artifacts.",
+            "- `ah task-set list|info|init` — inspect and create local task sets.",
+            "- `ah serve` — host a local runtime.",
         ])
-    from dreadnode.app.command_catalog import BUILTIN_COMMAND_SUMMARIES, LAZY_COMMANDS
+    from autohunt.app.command_catalog import BUILTIN_COMMAND_SUMMARIES, LAZY_COMMANDS
 
     commands = dict(BUILTIN_COMMAND_SUMMARIES)
     for name, (_, alias, summary) in LAZY_COMMANDS.items():
@@ -54,15 +54,15 @@ def _get_cli_commands() -> str:
         if alias:
             commands[alias] = summary
     return "\n".join(
-        sorted(f"- `dreadnode {name}` — {summary}" for name, summary in commands.items())
+        sorted(f"- `autohunt {name}` — {summary}" for name, summary in commands.items())
     )
 
 
 def _get_slash_commands() -> str:
     """Extract TUI slash commands from the commands registry."""
     try:
-        from dreadnode.app.local_model import local_mode_enabled
-        from dreadnode.app.tui.commands import visible_slash_commands
+        from autohunt.app.local_model import local_mode_enabled
+        from autohunt.app.tui.commands import visible_slash_commands
 
         lines: list[str] = []
         for cmd in visible_slash_commands(local_only=local_mode_enabled()):
@@ -78,7 +78,7 @@ def _get_slash_commands() -> str:
 def get_platform_context() -> str:
     """Build dynamic platform context string if credentials are available."""
     try:
-        from dreadnode import _get_default_instance
+        from autohunt import _get_default_instance
 
         instance = _get_default_instance()
         if not instance.can_sync:
@@ -229,29 +229,29 @@ def get_project_memory_background_context(preload_xml: str) -> str:
 
 
 def _emergency_default_agent_prompt() -> str:
-    """Minimal fallback when the bundled @dreadnode prompt is unavailable."""
+    """Minimal fallback when the bundled @autohunt prompt is unavailable."""
     return dedent("""\
-        You are the emergency fallback Dreadnode agent.
+        You are the emergency fallback AutoHunt agent.
 
-        The bundled `@dreadnode` capability prompt could not be loaded, so rely only on the
+        The bundled `@autohunt` capability prompt could not be loaded, so rely only on the
         runtime shell, the currently available tools, and the active capability metadata.
 
         Work carefully: inspect before acting, make one change at a time, validate findings,
         and report evidence, impact, and limitations clearly. Persist substantial deliverables
         with `report` when that tool is available — pass the full body as `content` or use
         `source_path` to persist an existing file; never use `report` to point at a path you
-        wrote elsewhere. Use `dreadnode_cli` for exact CLI syntax.""")
+        wrote elsewhere. Use `autohunt_cli` for exact CLI syntax.""")
 
 
 def _emergency_concepts_prompt() -> str:
-    """Minimal fallback when the bundled dreadnode-concepts skill is unavailable."""
+    """Minimal fallback when the bundled autohunt-concepts skill is unavailable."""
     return dedent("""\
         ## Concepts Fallback
 
-        Bundled Dreadnode concepts assets are unavailable in this environment.
+        Bundled AutoHunt concepts assets are unavailable in this environment.
 
         Only the host-owned runtime shell, the currently loaded capabilities, and the tools
-        visible in this session are guaranteed. Use `dreadnode --help` for exact CLI guidance.""")
+        visible in this session are guaranteed. Use `autohunt --help` for exact CLI guidance.""")
 
 
 def _read_bundled_prompt_or_fallback(
@@ -278,7 +278,7 @@ def _read_bundled_prompt_or_fallback(
 
 @cache
 def get_default_agent_system_prompt() -> str:
-    """Return the bundled @dreadnode prompt, with a minimal emergency fallback."""
+    """Return the bundled @autohunt prompt, with a minimal emergency fallback."""
     return _read_bundled_prompt_or_fallback(
         kind="agent prompt",
         capability_name=_DEFAULT_CAPABILITY_NAME,
@@ -291,22 +291,22 @@ def get_default_agent_system_prompt() -> str:
 @cache
 def get_runtime_shell_prompt() -> str:
     """Build host-owned runtime prompt sections shared across agents."""
-    from dreadnode.app.local_model import local_mode_enabled
+    from autohunt.app.local_model import local_mode_enabled
 
     sections: list[str] = [
         dedent("""\
-            Dreadnode runs agents inside an isolated runtime shell. The host runtime injects platform context, built-in tools, and capability metadata around the active agent prompt.""")
+            AutoHunt runs agents inside an isolated runtime shell. The host runtime injects platform context, built-in tools, and capability metadata around the active agent prompt.""")
     ]
     if local_mode_enabled():
         sections.append(
             "## AutoHunt local operation\n\n"
-            "This runtime runs locally without Dreadnode platform authentication. "
-            "Use installed capabilities and files on disk. `dn whoami`, capability "
+            "This runtime runs locally without AutoHunt platform authentication. "
+            "Use installed capabilities and files on disk. `ah whoami`, capability "
             "list/info/status, and task/dataset/model/task-set list/info use local data; "
             "`--include-public` does not query an online catalog in local mode. "
-            "Do not ask the operator to log into the Dreadnode platform or repeatedly "
+            "Do not ask the operator to log into the AutoHunt platform or repeatedly "
             "probe hosted catalogs. Hosted compute, publication, and job APIs have no "
-            "local service; use local files, local SDK execution, and `dn serve`. "
+            "local service; use local files, local SDK execution, and `ah serve`. "
             "For sessions use /sessions and /export; inspect this runtime with runtime_info. "
             "If the user will provide a target later, prepare the installed capability "
             "and wait for that target. Provision a lab only when explicitly requested "
@@ -320,10 +320,10 @@ def get_runtime_shell_prompt() -> str:
     cli_commands = _get_cli_commands()
     if cli_commands:
         sections.append(
-            "## Dreadnode CLI\n\n"
-            "The user may ask about Dreadnode commands. Available commands:\n\n"
+            "## AutoHunt CLI\n\n"
+            "The user may ask about AutoHunt commands. Available commands:\n\n"
             f"{cli_commands}\n\n"
-            "Run `dreadnode --help` or `dreadnode <command> --help` for detailed usage."
+            "Run `autohunt --help` or `autohunt <command> --help` for detailed usage."
         )
 
     # Dynamic slash commands (omit section entirely if introspection fails)
@@ -340,7 +340,7 @@ def get_runtime_shell_prompt() -> str:
 
 @cache
 def get_concepts_prompt() -> str:
-    """Return bundled dreadnode-concepts content, with a minimal emergency fallback."""
+    """Return bundled autohunt-concepts content, with a minimal emergency fallback."""
     return _read_bundled_prompt_or_fallback(
         kind="concepts",
         capability_name=_DEFAULT_CAPABILITY_NAME,

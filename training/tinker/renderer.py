@@ -18,7 +18,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from dreadnode.training.etl.worlds import OpenAIMessage, ToolSchema
+    from autohunt.training.etl.worlds import OpenAIMessage, ToolSchema
 
 
 class TrainOnWhat(StrEnum):

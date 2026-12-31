@@ -66,7 +66,7 @@ You have the following .NET analysis tools available:
 - **finish_task** — Mark the task complete with success/failure status and summary
 
 Always use the reporting tools to log findings. This ensures results are persisted to the
-Dreadnode platform for tracking and review.
+AutoHunt platform for tracking and review.
 
 ## Methodology
 

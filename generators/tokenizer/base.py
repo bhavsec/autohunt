@@ -7,10 +7,10 @@ from functools import lru_cache
 
 from pydantic import BaseModel, TypeAdapter
 
-from dreadnode.generators.exceptions import InvalidTokenizerError, TokenizerWarning
+from autohunt.generators.exceptions import InvalidTokenizerError, TokenizerWarning
 
 if t.TYPE_CHECKING:
-    from dreadnode.generators.chat import Chat
+    from autohunt.generators.chat import Chat
 
 
 SliceType = t.Literal["message", "tool_call", "tool_response", "model", "other"]
