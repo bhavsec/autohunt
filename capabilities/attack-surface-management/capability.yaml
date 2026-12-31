@@ -26,19 +26,15 @@ workers:
 mcp:
   servers:
     bbot:
-      command: "python3"
+      command: "uv"
       args:
-        - "-m"
-        - "uv"
         - "run"
         - "${CAPABILITY_ROOT}/mcp/bbot.py"
       init_timeout: 60
       timeout: 3600
     shodan:
-      command: "python3"
+      command: "uv"
       args:
-        - "-m"
-        - "uv"
         - "run"
         - "${CAPABILITY_ROOT}/mcp/shodan.py"
       env:

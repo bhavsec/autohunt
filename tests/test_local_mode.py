@@ -179,10 +179,57 @@ class LocalTuiTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(app.runtime_connected)
             self.assertFalse(app.authenticated)
             self.assertFalse(app.query_one("#composer", ComposerInput).disabled)
+            self.assertIs(app.focused, app.query_one("#composer", ComposerInput))
+            await pilot.press("h", "i")
+            self.assertEqual(app.query_one("#composer", ComposerInput).text, "hi")
             self.assertNotIsInstance(app.screen, AuthModal)
             app._profile_manager.schedule_boot.assert_not_called()
             app._turn.go_idle(authenticated=app.runtime_access_allowed)
             self.assertFalse(app.query_one("#composer", ComposerInput).disabled)
+
+    async def test_terminal_focus_without_saved_target_restores_message_input(self):
+        from textual.events import AppFocus
+
+        app = self.local_app()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            app.screen.set_focus(None)
+            app._pre_blur_focus = None
+            app.on_app_focus(AppFocus())
+            await pilot.pause()
+            self.assertIs(app.focused, app.query_one("#composer", ComposerInput))
+            await pilot.press("o", "k")
+            self.assertEqual(app.query_one("#composer", ComposerInput).text, "ok")
+
+    async def test_local_capabilities_only_load_installed_and_keep_that_tab(self):
+        from dreadnode.app.tui.screens.capabilities import CapabilitiesScreen
+
+        app = self.local_app()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            screen = CapabilitiesScreen(runtime_client=Mock())
+            screen._fetch_installed = AsyncMock()
+            screen._fetch_available = AsyncMock()
+            app.push_screen(screen)
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            self.assertEqual(screen._tabs, ["installed"])
+            self.assertEqual(screen._active_tab, "installed")
+            screen._fetch_installed.assert_awaited_once()
+            screen._fetch_available.assert_not_awaited()
+            await pilot.press("tab")
+            self.assertEqual(screen._active_tab, "installed")
+            app.pop_screen()
+
+    async def test_platform_shortcuts_do_not_open_online_screens_locally(self):
+        app = self.local_app()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            await pilot.press("ctrl+w", "ctrl+r", "ctrl+t", "ctrl+e")
+            self.assertEqual(len(app.screen_stack), 1)
 
     async def test_failed_local_boot_does_not_enable_composer_or_open_login(self):
         app = self.local_app()

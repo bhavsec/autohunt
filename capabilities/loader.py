@@ -195,7 +195,7 @@ async def load_capability(
     if not manifest_path.exists():
         raise FileNotFoundError(f"No {MANIFEST_FILE} found in {capability_path}")
 
-    resolved = _resolve_capability(capability_path)
+    resolved = _resolve_capability(capability_path, skip_checks_for=options.skip_checks_for)
 
     from dreadnode.capabilities.capability import Capability
 
@@ -389,7 +389,9 @@ async def list_capabilities(
 # ============================================================================
 
 
-def _resolve_capability(capability_path: Path) -> _CapabilityResolution:
+def _resolve_capability(
+    capability_path: Path, *, skip_checks_for: frozenset[str] = frozenset()
+) -> _CapabilityResolution:
     manifest_path = capability_path / MANIFEST_FILE
     content = manifest_path.read_text()
     manifest = _parse_capability_file(content, manifest_path)
@@ -461,8 +463,9 @@ def _resolve_capability(capability_path: Path) -> _CapabilityResolution:
     if raw_checks and isinstance(raw_checks, list):
         health_checks = [HealthCheck(name=c["name"], command=c["command"]) for c in raw_checks]
 
-    for check in health_checks:
-        _run_preflight_check(check, component_health, cwd=capability_path, path_dirs=dep_spec.path)
+    if manifest.name not in skip_checks_for:
+        for check in health_checks:
+            _run_preflight_check(check, component_health, cwd=capability_path, path_dirs=dep_spec.path)
 
     return _CapabilityResolution(
         path=capability_path,

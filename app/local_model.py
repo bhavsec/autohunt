@@ -66,6 +66,9 @@ def configure_local_model(model: str | None = None) -> str:
         raise ValueError("AUTOHUNT_LOCAL_CONTEXT_WINDOW must be positive")
     os.environ["DREADNODE_LOCAL"] = "1"
     os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+    from dreadnode.app.local_runtime import configure_local_tools
+
+    configure_local_tools()
     _configure_capability_search_path()
 
     import litellm

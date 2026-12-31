@@ -2,14 +2,8 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "badsecrets~=1.2.1",
-#   "baddns~=2.4.0",
 #   "fastmcp>=2.0",
 #   "neo4j>=5.28.1",
-#   "bbot",
-#   "aiosqlite>=0.21.0",
-#   "extractous~=0.3.0",
-#   "pyOpenSSL>=25.3.0,<27",
 # ]
 # ///
 """BBOT reconnaissance and Neo4j graph query tools exposed as an MCP server.
@@ -17,6 +11,9 @@
 Provides BBOT scan execution and Neo4j Cypher query tools for attack
 surface management. Connects to a running Neo4j instance where BBOT
 stores its scan results.
+
+BBOT runs as a separately installed CLI. Its native Python dependencies
+belong to that tool's environment rather than this MCP wrapper.
 
 Environment variables:
     NEO4J_URI: Neo4j bolt URI (default: bolt://localhost:7687)
@@ -902,3 +899,7 @@ async def get_screenshot(
             "uuid": screenshot_uuid,
         }
     )
+
+
+if __name__ == "__main__":
+    mcp.run()

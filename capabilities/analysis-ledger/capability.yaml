@@ -16,7 +16,7 @@ skills:
 tools:
   - tools/
 
-produces:
+outputs:
   values:
     - finding
   analysis_run: "items:AnalysisRun"

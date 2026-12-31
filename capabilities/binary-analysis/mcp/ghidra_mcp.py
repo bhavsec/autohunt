@@ -2,6 +2,8 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
+#   "mcp>=1.26,<2",
+#   "jpype1>=1.7.1,!=1.8.0,!=1.8.1",
 #   "pyghidra-mcp",
 # ]
 # ///

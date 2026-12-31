@@ -442,7 +442,7 @@ class CapabilitiesScreen(DreadnodeScreen):
         # Consumed once, so an Esc back to the list behaves normally afterwards.
         self._initial_capability: str | None = initial_capability
 
-        self._active_tab: str = _TAB_AVAILABLE
+        self._active_tab: str = _TAB_INSTALLED
         self._installed_items: list[dict[str, t.Any]] = []
         self._available_items: list[dict[str, t.Any]] = []
 
@@ -467,6 +467,8 @@ class CapabilitiesScreen(DreadnodeScreen):
     @property
     def _tabs(self) -> list[str]:
         """Visible tabs for the current host type."""
+        if not self._has_platform:
+            return [_TAB_INSTALLED]
         return [_TAB_AVAILABLE, _TAB_INSTALLED]
 
     # ── Compose ──────────────────────────────────────────────────────────
@@ -774,7 +776,8 @@ class CapabilitiesScreen(DreadnodeScreen):
                     text.append(f" ({count})", style=FG_FAINTEST)
                 text.append(" ")
             text.append("  ")
-        text.append("(Tab to switch)", style=FG_FAINTEST)
+        if len(self._tabs) > 1:
+            text.append("(Tab to switch)", style=FG_FAINTEST)
         return text
 
     def _render_header(self) -> None:
@@ -799,11 +802,12 @@ class CapabilitiesScreen(DreadnodeScreen):
         else:
             hints = [
                 ("Type", "search"),
-                ("Tab", "switch tab"),
                 ("Space", "toggle"),
                 ("Enter", "details"),
                 ("Esc", "close"),
             ]
+            if len(self._tabs) > 1:
+                hints.insert(1, ("Tab", "switch tab"))
             if self._active_tab == _TAB_INSTALLED and any(
                 i.get("update_available") for i in self._visible_items
             ):
@@ -1282,7 +1286,8 @@ class CapabilitiesScreen(DreadnodeScreen):
     @work(exclusive=True, group="cap-load")
     async def _load_data(self) -> None:
         await self._fetch_installed()
-        await self._fetch_available()
+        if _TAB_AVAILABLE in self._tabs:
+            await self._fetch_available()
         self._refresh_selected_item()
         self._open_initial_capability()
         self._render_current_view()

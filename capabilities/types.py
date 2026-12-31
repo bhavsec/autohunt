@@ -323,3 +323,4 @@ class LoadOptions:
     """Options for loading a capability."""
 
     base_dir: Path | None = None
+    skip_checks_for: frozenset[str] = frozenset()

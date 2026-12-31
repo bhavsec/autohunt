@@ -271,7 +271,16 @@ class Capability:
             else get_default_capabilities_dir(),
             capability_dirs=capability_dirs,
         )
-        local_result = asyncio.run(load_capabilities_from_search_paths(search_paths, LoadOptions()))
+        local_state_path = (
+            storage.local_capability_state_path
+            if storage is not None
+            else Storage().local_capability_state_path
+        )
+        local_state = read_local_capability_state(local_state_path)
+        options = LoadOptions(
+            skip_checks_for=frozenset(name for name, enabled in local_state.items() if not enabled)
+        )
+        local_result = asyncio.run(load_capabilities_from_search_paths(search_paths, options))
         effective: dict[str, Capability] = {}
         for cap in local_result.capabilities:
             effective[cap.name] = cls._with_context(
@@ -290,12 +299,6 @@ class Capability:
                 }
             )
 
-        local_state_path = (
-            storage.local_capability_state_path
-            if storage is not None
-            else Storage().local_capability_state_path
-        )
-        local_state = read_local_capability_state(local_state_path)
         disabled: dict[str, Capability] = {}
         for name in list(effective.keys()):
             if local_state.get(name, True) is False:

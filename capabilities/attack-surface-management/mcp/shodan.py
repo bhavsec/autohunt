@@ -403,3 +403,7 @@ def shodan_api_info() -> str:
             "unlocked": info.get("unlocked"),
         }
     )
+
+
+if __name__ == "__main__":
+    mcp.run()

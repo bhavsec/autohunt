@@ -34,9 +34,11 @@ mcp:
         - "--transport"
         - "stdio"
         - "--project-path"
-        - "${BINANAL_CACHE_ROOT:-$HOME/.dreadnode/cache/binary-analysis}/ghidra-projects"
+        # Ghidra rejects project paths containing dot-prefixed directories.
+        - "${HOME}/AutoHunt/cache/ghidra-projects"
       env:
         GHIDRA_INSTALL_DIR: "${GHIDRA_INSTALL_DIR:-/opt/homebrew/opt/ghidra/libexec}"
+        JAVA_HOME: "${JAVA_HOME:-}"
       init_timeout: 120
 
 checks:

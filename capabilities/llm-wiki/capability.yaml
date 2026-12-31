@@ -15,7 +15,7 @@ skills:
 tools:
   - tools/
 
-produces:
+outputs:
   wiki_page: "items:WikiPage"
 
 author:

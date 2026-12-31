@@ -2068,6 +2068,7 @@ class DreadnodeTextualApp(App[None]):
             if initial_prompt:
                 self._dismiss_welcome()
                 self._send_chat(initial_prompt)
+            self.call_after_refresh(self._focus_composer_if_interactive)
         except Exception as exc:
             logger.opt(exception=True).warning("Local runtime boot failed")
             self.runtime_connected = False
@@ -2103,10 +2104,16 @@ class DreadnodeTextualApp(App[None]):
         """Restore focus to whatever was focused before the terminal blurred."""
         target = self._pre_blur_focus
         self._pre_blur_focus = None
-        if target is None:
-            return
-        with contextlib.suppress(Exception):
-            target.focus()
+        if (
+            target is not None
+            and target.is_mounted
+            and not target.disabled
+            and target.screen is self.screen
+        ):
+            with contextlib.suppress(Exception):
+                target.focus()
+                return
+        self._focus_composer_if_interactive()
 
     # ==================================================================
     # Input handling (using @on for explicit event binding)
@@ -2135,7 +2142,9 @@ class DreadnodeTextualApp(App[None]):
             skill_commands = [
                 SlashCommand(f"/{name}", desc) for name, desc in sorted(self._skill_names)
             ]
-            slash_overlay.filter_commands(value, extra_commands=skill_commands)
+            slash_overlay.filter_commands(
+                value, extra_commands=skill_commands, local_only=self.local_mode
+            )
             return
 
         # @ mentions: show agents from capabilities
@@ -2339,10 +2348,25 @@ class DreadnodeTextualApp(App[None]):
 
     def _focus_composer_if_interactive(self) -> None:
         """Restore composer focus when input should accept typing."""
-        composer = self.query_one("#composer", ComposerInput)
+        if len(self.screen_stack) > 1:
+            return
+        try:
+            composer = self.query_one("#composer", ComposerInput)
+        except NoMatches:
+            return
         if composer.disabled:
             return
         composer.focus()
+
+    def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
+        if self.local_mode and action in {
+            "open_workspaces",
+            "open_runtimes",
+            "open_traces",
+            "open_evaluations",
+        }:
+            return False
+        return super().check_action(action, parameters)
 
     @on(events.Click, "#conversation")
     def _on_conversation_clicked(self, _event: events.Click) -> None:
@@ -4912,7 +4936,7 @@ class DreadnodeTextualApp(App[None]):
         """Write help content inline into the conversation view."""
         self._dismiss_welcome()
         conv = self.query_one("#conversation", ConversationView)
-        conv.write(render_help())
+        conv.write(render_help(local_only=self.local_mode))
 
     def _write_session_listing(self) -> None:
         """Write formatted session list inline in the conversation."""

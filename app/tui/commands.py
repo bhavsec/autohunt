@@ -84,3 +84,17 @@ SLASH_COMMANDS: list[SlashCommand] = [
     SlashCommand("/update", "Update Dreadnode CLI to latest version"),
     SlashCommand("/quit", "Exit the TUI"),
 ]
+
+
+PLATFORM_COMMANDS = frozenset({
+    "/login", "/logout", "/whoami", "/profile", "/workspace", "/workspaces",
+    "/projects", "/runtimes", "/environments", "/secrets", "/traces",
+    "/sandboxes", "/evaluations", "/pull", "/update",
+})
+
+
+def visible_slash_commands(*, local_only: bool = False) -> list[SlashCommand]:
+    return [
+        command for command in SLASH_COMMANDS
+        if not local_only or command.name not in PLATFORM_COMMANDS
+    ]

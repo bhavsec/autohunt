@@ -65,12 +65,14 @@ class StatusBar(Static):
     boot_status: reactive[str] = reactive(STATUS_STARTING)
     update_available: reactive[str] = reactive("")
     remote_info: reactive[str] = reactive("")
+    local_only: reactive[bool] = reactive(False)
 
     _spinner_frame: int = 0
     _spinner_timer: Timer | None = None
     _mounted: bool = False
 
     def on_mount(self) -> None:
+        self.local_only = bool(getattr(self.app, "local_mode", False))
         self._mounted = True
         self._sync_spinner()
 
@@ -128,11 +130,14 @@ class StatusBar(Static):
         nav_items = [
             ("^P", "capabilities"),
             ("^B", "sessions"),
-            ("^W", "workspaces"),
-            ("^R", "runtimes"),
-            ("^T", "traces"),
-            ("^E", "evals"),
         ]
+        if self.local_only:
+            nav_items.append(("F5", "console"))
+        else:
+            nav_items.extend([
+                ("^W", "workspaces"), ("^R", "runtimes"),
+                ("^T", "traces"), ("^E", "evals"),
+            ])
         # Full labels need ~60 chars, keys-only needs ~20
         show_labels = (w - left_len) > 65
 

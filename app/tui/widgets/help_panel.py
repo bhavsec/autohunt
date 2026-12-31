@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from rich.text import Text
 
-from dreadnode.app.tui.commands import SLASH_COMMANDS
+from dreadnode.app.tui.commands import SLASH_COMMANDS, visible_slash_commands
 from dreadnode.app.tui.theme import ACCENT, BORDER_LIGHT, FG_MUTED, FG_SUBTLE
 from dreadnode.app.tui.widgets.context_bar import PRICING_DOCS_URL
 
@@ -108,7 +108,7 @@ def _section(t: Text, title: str, items: list[tuple[str, str]]) -> None:
         t.append(f" {desc}\n", style=_DESC)
 
 
-def render_help() -> Text:
+def render_help(*, local_only: bool = False) -> Text:
     """Build the help content as a Rich Text renderable."""
     t = Text()
 
@@ -118,17 +118,25 @@ def render_help() -> Text:
     t.append("\n")
     _section(t, "Agent", _AGENT)
     t.append("\n")
-    _section(t, "Screens", _SCREENS)
+    screens = (
+        [entry for entry in _SCREENS if entry[0] not in {"Ctrl+R", "Ctrl+T", "Ctrl+E"}]
+        if local_only else _SCREENS
+    )
+    _section(t, "Screens", screens)
     t.append("\n")
     _section(t, "Status", _STATUS_BAR)
-    t.append("    Credits and pricing  ", style=_DESC)
-    t.append(PRICING_DOCS_URL, style=f"{_CMD} link {PRICING_DOCS_URL}")
-    t.append("\n")
+    if not local_only:
+        t.append("    Credits and pricing  ", style=_DESC)
+        t.append(PRICING_DOCS_URL, style=f"{_CMD} link {PRICING_DOCS_URL}")
+        t.append("\n")
 
     t.append("\n")
     t.append("  Commands\n", style=f"bold {_HEADING}")
+    visible = {command.name for command in visible_slash_commands(local_only=local_only)}
     for group, cmd_names in _COMMAND_GROUPS:
-        commands = [n for n in cmd_names if n in _CMD_LOOKUP]
+        commands = [n for n in cmd_names if n in _CMD_LOOKUP and n in visible]
+        if not commands:
+            continue
         t.append(f"    {group:<14} ", style=_DESC)
         t.append(" ".join(commands), style=_CMD)
         t.append("\n")

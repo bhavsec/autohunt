@@ -6,7 +6,7 @@ from rich.text import Text
 from textual.message import Message
 from textual.widgets.option_list import Option
 
-from dreadnode.app.tui.commands import SLASH_COMMANDS, SlashCommand
+from dreadnode.app.tui.commands import SLASH_COMMANDS, SlashCommand, visible_slash_commands
 from dreadnode.app.tui.theme import ACCENT, FG, FG_MUTED, FG_SUBTLE
 from dreadnode.app.tui.widgets.overlay_mixin import OverlayMixin
 
@@ -26,10 +26,11 @@ class SlashOverlay(OverlayMixin):
         prefix: str,
         *,
         extra_commands: list[SlashCommand] | None = None,
+        local_only: bool = False,
     ) -> None:
         """Update the option list with commands matching the prefix."""
         builtin_names = {c.name for c in SLASH_COMMANDS}
-        all_commands = list(SLASH_COMMANDS)
+        all_commands = visible_slash_commands(local_only=local_only)
         if extra_commands:
             all_commands.extend(c for c in extra_commands if c.name not in builtin_names)
 

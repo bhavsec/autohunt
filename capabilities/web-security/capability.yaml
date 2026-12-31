@@ -31,7 +31,7 @@ description: >
   metadata manipulation via exiftool, LSB steganography via stegano, and AgentMail email inboxes for
   agent-owned signup, recovery, and verification flows.
 
-produces:
+outputs:
   values: [finding, asset]
   web_vulnerability: items:WebVulnerability
   web_endpoint: items:WebEndpoint
@@ -117,7 +117,7 @@ mcp:
         - "${CAPABILITY_ROOT}/mcp/protoscope.py"
       init_timeout: 60
     burp:
-      url: "http://127.0.0.1:9876/"
+      url: "${BURP_MCP_URL:-http://127.0.0.1:9876/}"
       init_timeout: 15
       timeout: 3600
     securitycontext:
