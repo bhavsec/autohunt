@@ -1623,7 +1623,14 @@ class AutoHuntTextualApp(App[None]):
         project_memory_preload_limit: int = 20,
         local_mode: bool = False,
     ) -> None:
-        super().__init__()
+        import sys
+
+        if sys.platform == "win32":
+            super().__init__()
+        else:
+            from autohunt.app.tui.terminal_input import TerminalInputDriver
+
+            super().__init__(driver_class=TerminalInputDriver)
         self.server_url = server_url
         self.local_mode = local_mode
 

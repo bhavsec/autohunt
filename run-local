@@ -10,15 +10,9 @@ while [[ -L "$task_source" ]]; do
 done
 task_dir="$(cd -P "$(dirname "$task_source")" && pwd)"
 
-# Commands and help run directly; interactive launches share one Screen session.
-if [[ $# -gt 0 ]]; then
-    case "$1" in
-        capability|dataset|model|task|task-set|session|inference-model|llm|evaluation|runtime|environment|env|sandbox|secret|serve|login|whoami|update|train|optimize|airt|workflow|worlds|judge|--help|-h|--version|--print|--install-completion)
-            exec "$task_dir/run-local-model" "$@"
-            ;;
-    esac
-fi
-
-# Reattach the same session, moving it here if another terminal has it attached.
-# Ctrl+G is Screen's prefix so Ctrl+A remains available to the TUI's agent picker.
-exec screen -U -T screen-256color -d -R -S autohunt -e '^Gg' -t autohunt "$task_dir/run-local-model" "$@"
+# Share command dispatch and Screen version checks with the installed entrypoints.
+export PATH="$task_dir/.venv/bin:$PATH"
+export VIRTUAL_ENV="$task_dir/.venv"
+export AUTOHUNT_LOCAL=1
+export LITELLM_LOCAL_MODEL_COST_MAP=True
+exec "$task_dir/.venv/bin/python" -P -m autohunt.launcher "$@"

@@ -12,6 +12,14 @@ terminal. Detach with **Ctrl+G**, then **D**; the TUI keeps running after you
 disconnect. Ctrl+A still opens the TUI's agent picker.
 Screen uses the `screen-256color` terminal profile, and the TUI clears inherited
 `NO_COLOR` settings inside Screen so its colors remain enabled over SSH.
+The launchers require GNU Screen 4.7 or newer for
+[SGR mouse reporting](https://sources.debian.org/src/screen/5.0.1-3/ChangeLog/).
+On macOS, install it with `brew install screen`. Both launchers discover the
+Homebrew binary even when SSH's `PATH` only includes the older system Screen.
+The bundled macOS Screen 4.00.03 can send binary mouse coordinates that crash
+Textual's UTF-8 input reader; the launcher rejects that version.
+AutoHunt's input driver also accepts legacy mouse packets separately from
+UTF-8 text, so older terminal clients cannot trigger that decoding crash.
 
 New TUI sessions and one-shot commands default to standard DeepSeek through
 OpenCode Go (`opencode-go/deepseek-v4.1-flash`). Requests start with the first
