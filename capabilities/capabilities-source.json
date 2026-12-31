@@ -1,0 +1,116 @@
+{
+  "repository": "https://github.com/dreadnode/capabilities",
+  "branch": "main",
+  "commit": "3ceeb34c0c33dc36738cf0d4ec86e38b53d98216",
+  "downloaded_at": "2026-12-31T10:30:32.996208+00:00",
+  "directory": "/Users/bhav/Developer/autohunt/.dreadnode/capabilities",
+  "capabilities": [
+    {
+      "name": "ai-red-teaming",
+      "version": "1.20.3"
+    },
+    {
+      "name": "analysis-ledger",
+      "version": "0.2.2"
+    },
+    {
+      "name": "android-apk-research",
+      "version": "0.2.0"
+    },
+    {
+      "name": "atlassian",
+      "version": "1.0.0"
+    },
+    {
+      "name": "attack-surface-management",
+      "version": "2.0.4"
+    },
+    {
+      "name": "azure-devops",
+      "version": "1.0.0"
+    },
+    {
+      "name": "binary-analysis",
+      "version": "0.6.1"
+    },
+    {
+      "name": "bloodhound",
+      "version": "1.0.0"
+    },
+    {
+      "name": "bloodhound-enterprise",
+      "version": "0.1.0"
+    },
+    {
+      "name": "dotnet-reversing",
+      "version": "1.0.1"
+    },
+    {
+      "name": "ghostwriter-readonly",
+      "version": "1.0.1"
+    },
+    {
+      "name": "github",
+      "version": "1.0.0"
+    },
+    {
+      "name": "gitlab",
+      "version": "1.0.0"
+    },
+    {
+      "name": "ios-forensics",
+      "version": "0.1.0"
+    },
+    {
+      "name": "linear",
+      "version": "1.0.0"
+    },
+    {
+      "name": "llm-wiki",
+      "version": "0.1.0"
+    },
+    {
+      "name": "memory-forensics",
+      "version": "0.1.0"
+    },
+    {
+      "name": "mythic-c2",
+      "version": "2.1.1"
+    },
+    {
+      "name": "mythic-c2-readonly",
+      "version": "1.0.1"
+    },
+    {
+      "name": "network-ops",
+      "version": "3.0.2"
+    },
+    {
+      "name": "secure-software",
+      "version": "1.0.0"
+    },
+    {
+      "name": "sliver-c2",
+      "version": "1.0.2"
+    },
+    {
+      "name": "source-code-analysis-worker-template",
+      "version": "0.1.1"
+    },
+    {
+      "name": "spectra-assure",
+      "version": "0.1.0"
+    },
+    {
+      "name": "vuln-assessment-methodology",
+      "version": "1.0.0"
+    },
+    {
+      "name": "web-security",
+      "version": "2.0.4"
+    }
+  ],
+  "source_file_count": 873,
+  "source_bytes": 7913102,
+  "validation": "All manifests parsed; all source files matched SHA-256; project discovery directory confirmed"
+}

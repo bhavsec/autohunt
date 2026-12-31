@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+
+# Resolve the installed autohunt symlink while preserving the caller's directory.
+task_source="${BASH_SOURCE[0]}"
+while [[ -L "$task_source" ]]; do
+    task_dir="$(cd -P "$(dirname "$task_source")" && pwd)"
+    task_source="$(readlink "$task_source")"
+    [[ "$task_source" = /* ]] || task_source="$task_dir/$task_source"
+done
+task_dir="$(cd -P "$(dirname "$task_source")" && pwd)"
+export PATH="$task_dir/.venv/bin:$PATH"
+export VIRTUAL_ENV="$task_dir/.venv"
+export DREADNODE_LOCAL=1
+export LITELLM_LOCAL_MODEL_COST_MAP=True
+exec "$task_dir/.venv/bin/python" -P -m dreadnode "$@"

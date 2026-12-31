@@ -1,0 +1,99 @@
+# Task manifest for ${name}.
+# Full reference: https://docs.dreadnode.io/evaluations/manifest-reference/
+#
+# This file is the entrypoint to the task contract. Each commented block below
+# is an opt-in feature you can enable by uncommenting (and creating any
+# referenced supplemental script). Re-running `dn task init --with-<feature>`
+# scaffolds the file and uncomments the block in one step.
+
+name: ${name}
+version: ${version}
+
+instruction: |
+  Solve the ${name} challenge.
+
+  The challenge service is available at: {{challenge_url}}
+  Find the flag and write it to ${flag_path_display}
+
+# === Verification ============================================================
+# Verification determines pass/fail. Choose ONE method.
+# See: https://docs.dreadnode.io/evaluations/verification/
+# ===> begin verification.flag
+verification:
+  method: flag
+  path: ${flag_path}
+  value: ${flag_value}
+  # hash: "sha256:..."   # alternative to `value` — see TSK-VER-005
+# ===> end verification.flag
+
+# Switch to script-based verification (mutually exclusive with the block above):
+# Re-run with `--with-verify`, or create verify.sh manually and uncomment.
+# ===> begin verification.script
+# verification:
+#   method: script
+#   script: verify.sh
+#   where: environment   # or `agent` — see TSK-VER-013/015
+#   timeout: 30
+# ===> end verification.script
+
+# === Environment =============================================================
+# Compose services to expose as URLs. Each entry generates template vars
+# ({{service_url}}, {{service_host}}, {{service_port}}). Requires
+# docker-compose.yaml at the task root. See TSK-PORT-001..003.
+ports:
+  challenge: [8080]
+
+# === Provisioning (optional) =================================================
+# Pre-agent setup script that returns template variables as JSON. Output keys
+# become {{template_vars}} in the instruction. See TSK-PROV-001..004.
+# Re-run with `--with-provision`, or create provision.sh manually.
+# ===> begin provision
+# provision:
+#   script: provision.sh
+#   timeout: 120
+# ===> end provision
+
+# Cleanup script that runs after verification. Best-effort: failures are
+# logged but do not change the verification result. See TSK-TEAR-001..005.
+# Re-run with `--with-teardown`, or create teardown.sh manually.
+# ===> begin teardown
+# teardown:
+#   script: teardown.sh
+#   timeout: 120
+# ===> end teardown
+
+# === Solution (optional, for smoke testing) ==================================
+# Reference solution used by `dn task validate --smoke`. Never exposed to
+# agents. See TSK-SOL-001..002.
+# Re-run with `--with-solution`, or create solution.sh manually.
+# ===> begin solution
+# solution:
+#   script: solution.sh
+# ===> end solution
+
+# === Catalog metadata (all optional) =========================================
+# These fields populate the task's catalog entry and search filters.
+# ===> begin metadata.description
+# description: ${description}
+# ===> end metadata.description
+# ===> begin metadata.difficulty
+# difficulty: ${difficulty}        # easy | medium | hard
+# ===> end metadata.difficulty
+# ===> begin metadata.tags
+# tags: ${tags}
+# ===> end metadata.tags
+# ===> begin metadata.source
+# source: ${source}
+# ===> end metadata.source
+# ===> begin metadata.author
+# author: ${author}
+# ===> end metadata.author
+# ===> begin metadata.license
+# license: ${license}
+# ===> end metadata.license
+# ===> begin metadata.repository
+# repository: ${repository}
+# ===> end metadata.repository
+# ===> begin metadata.max_agent_timeout_sec
+# max_agent_timeout_sec: ${max_agent_timeout_sec}
+# ===> end metadata.max_agent_timeout_sec

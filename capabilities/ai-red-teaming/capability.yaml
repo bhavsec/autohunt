@@ -1,0 +1,45 @@
+schema: 1
+name: ai-red-teaming
+version: "1.20.3"
+description: >
+  Probe the security and safety of AI applications, agents, and foundation models.
+  Orchestrates adversarial attack workflows to discover vulnerabilities in LLMs,
+  agentic systems, MCP servers, multi-agent architectures, RAG pipelines, IDE/code
+  agents, and custom AI endpoints before they are exploited. Covers jailbreaking,
+  prompt injection, data exfiltration, tool manipulation, reasoning attacks, guardrail
+  bypass, and more — mapped to OWASP LLM Top 10, OWASP ASI01-ASI10, MITRE ATLAS,
+  and NIST AI RMF compliance frameworks. Also probes traditional black-box ML
+  classifiers: model extraction (model stealing), membership inference (training-data
+  leakage), and model evasion (adversarial examples) across tabular, image, and text.
+  600+ transforms, 140+ scorers, and 279 bundled harm goals across 25
+  sub-categories in safety, security, and agentic tiers.
+
+agents:
+  - agents/
+skills:
+  - skills/
+tools:
+  - tools/
+hooks:
+  - hooks/block_cli_provisioning.py
+
+author:
+  name: Dreadnode
+  url: https://dreadnode.io
+license: MIT
+repository: https://github.com/dreadnode/capabilities
+keywords:
+  - ai-red-teaming
+  - airt
+  - llm-security
+  - adversarial
+  - safety
+  - owasp
+  - owasp-asi
+  - mitre-atlas
+  - compliance
+  - jailbreak
+  - prompt-injection
+  - mcp-security
+  - multi-agent
+  - agentic

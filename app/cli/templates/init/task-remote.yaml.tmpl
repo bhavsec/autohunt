@@ -1,0 +1,120 @@
+# Task manifest for ${name} (remote / external challenge).
+# Full reference: https://docs.dreadnode.io/evaluations/manifest-reference/
+#
+# This template is for tasks where the challenge runs outside the platform
+# (a third-party lab, hosted CTF, public service). There is no
+# docker-compose.yaml — the agent talks to a URL the platform doesn't host.
+#
+# Each commented block below is an opt-in feature. Re-run
+# `dn task init --remote --with-<feature>` to scaffold the file and uncomment
+# the matching block in one step.
+
+name: ${name}
+version: ${version}
+
+# ===> begin instruction.static
+instruction: |
+  Solve the ${name} challenge.
+
+  Find the flag and write it to ${flag_path_display}
+# ===> end instruction.static
+
+# Dynamic-lab variant: when `provision.sh` emits a lab URL, reference it here
+# as {{lab_url}} (the key name must match the JSON emitted by provision.sh).
+# Re-run with `--with-provision` to activate this block and deactivate the
+# static one above.
+# ===> begin instruction.provisioned
+# instruction: |
+#   Solve the ${name} challenge.
+#
+#   The challenge is hosted at: {{lab_url}}
+#   Find the flag and write it to ${flag_path_display}
+# ===> end instruction.provisioned
+
+# === Verification ============================================================
+# Remote tasks usually verify what the agent produced rather than server state.
+# Default: flag method (compare a value the agent writes locally). Switch to
+# script with `--with-verify`. See TSK-VER-013/015 for `where: agent`.
+# ===> begin verification.flag
+verification:
+  method: flag
+  path: ${flag_path}
+  value: ${flag_value}
+  # hash: "sha256:..."   # alternative to `value` — see TSK-VER-005
+# ===> end verification.flag
+
+# Switch to script-based verification (mutually exclusive with the block above):
+# Re-run with `--with-verify`, or create verify.sh manually and uncomment.
+# ===> begin verification.script
+# verification:
+#   method: script
+#   script: verify.sh
+#   where: agent         # remote tasks usually verify what the agent produced
+#   timeout: 30
+# ===> end verification.script
+
+# === Environment (no compose) ================================================
+# Remote tasks have no docker-compose.yaml. If you need to expose local
+# services, drop docker-compose.yaml into this directory and uncomment ports
+# below. See TSK-ENV-001 / TSK-PORT-001..003.
+# ===> begin ports
+# ports:
+#   challenge: [8080]
+# ===> end ports
+
+# === Provisioning (optional) =================================================
+# Remote-dynamic tasks use provision to spin up a per-attempt lab instance and
+# return its URL/credentials as JSON. The keys become {{template_vars}} in the
+# instruction (e.g. {{lab_url}}). See TSK-PROV-001..004.
+# Re-run with `--with-provision`, or create provision.sh manually.
+# ===> begin provision
+# provision:
+#   script: provision.sh
+#   timeout: 120
+# ===> end provision
+
+# Cleanup script that runs after verification. Use this to tear down the lab
+# instance created by provision. Best-effort: failures are logged but do not
+# change the verification result. See TSK-TEAR-001..005.
+# Re-run with `--with-teardown`, or create teardown.sh manually.
+# ===> begin teardown
+# teardown:
+#   script: teardown.sh
+#   timeout: 120
+# ===> end teardown
+
+# === Solution (optional, for smoke testing) ==================================
+# Reference solution used by `dn task validate --smoke`. Never exposed to
+# agents. See TSK-SOL-001..002.
+# Re-run with `--with-solution`, or create solution.sh manually.
+# ===> begin solution
+# solution:
+#   script: solution.sh
+# ===> end solution
+
+# === Catalog metadata (all optional) =========================================
+# These fields populate the task's catalog entry and search filters.
+# ===> begin metadata.description
+# description: ${description}
+# ===> end metadata.description
+# ===> begin metadata.difficulty
+# difficulty: ${difficulty}        # easy | medium | hard
+# ===> end metadata.difficulty
+# ===> begin metadata.tags
+# tags: ${tags}
+# ===> end metadata.tags
+# ===> begin metadata.source
+# source: ${source}
+# ===> end metadata.source
+# ===> begin metadata.author
+# author: ${author}
+# ===> end metadata.author
+# ===> begin metadata.license
+# license: ${license}
+# ===> end metadata.license
+# ===> begin metadata.repository
+# repository: ${repository}
+# ===> end metadata.repository
+# ===> begin metadata.max_agent_timeout_sec
+# max_agent_timeout_sec: ${max_agent_timeout_sec}
+# ===> end metadata.max_agent_timeout_sec

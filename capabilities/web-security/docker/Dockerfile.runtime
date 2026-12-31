@@ -1,0 +1,179 @@
+# dreadnode/web-security-runtime
+#
+# LOCAL DEV / CI ONLY. For hosted sandboxes, the canonical path is
+# capability.yaml dependencies + scripts/install_tools.sh which the
+# runtime provisions automatically at sandbox boot.
+#
+# This Dockerfile is useful for local development without a sandbox
+# (docker build && docker run) and as a reference for the full
+# environment. Keep it in sync with scripts/install_tools.sh.
+#
+# Runtime image for the web-security capability. Bundles the external
+# binaries that MCP servers and tools shell out to so they work in
+# hosted sandbox environments (evals, remote runtimes) where the
+# operator's local toolchain isn't available.
+#
+# Binaries included:
+#   - pdtm + ProjectDiscovery tools (nuclei, httpx-toolkit, subfinder, …)
+#   - protoscope          (protobuf inspection)
+#   - interactsh-client   (OOB callback verification)
+#   - 2fa                 (TOTP code generation)
+#   - agent-browser       (headless Chromium for DOM interaction)
+#   - kiterunner          (API-aware content discovery)
+#   - wrangler            (Cloudflare Workers CLI for custom OAST endpoints)
+#   - pacu                (AWS exploitation framework)
+#   - ast-grep            (AST-based code pattern search via tree-sitter)
+#
+# Tools with bundled SDK/MCP integration (require a running instance
+# reachable by network — the client library and MCP server are included):
+#   - Caido   — four surfaces against one instance, all keyed off CAIDO_URL:
+#               (1) caido-cli          headless server, pinned >= 0.57.x
+#               (2) caido MCP          Python, caido-sdk-client >= 0.3.0
+#               (3) caido-go MCP       upstream Go binary, pinned + checksummed
+#               (4) caido-mode skill   TS CLI on @caido/sdk-client 0.4.0
+#               (vendored under skills/caido-mode)
+#               The 0.57 replay schema break is why (1) and (2) carry floors —
+#               see scripts/install_tools.sh and mcp/caido.py. The caido-mode
+#               skill's node_modules are installed at provision time by
+#               scripts/install_tools.sh (the skill dir is mounted at runtime,
+#               not baked into this image); tsx is pre-installed globally here
+#               as a cold-start aid.
+#
+# Tools NOT included (require external setup):
+#   - Burp — set burp MCP url to a running instance
+
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+# ── System packages ──────────────────────────────────────────────────
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        chromium \
+        coreutils \
+        curl \
+        findutils \
+        git \
+        unzip \
+        wget \
+ && rm -rf /var/lib/apt/lists/*
+
+# ── Go toolchain (for pdtm, protoscope, interactsh-client, 2fa) ─────
+ARG GO_VERSION=1.24.3
+ARG TARGETARCH
+RUN case "${TARGETARCH}" in \
+        arm64) GOARCH="arm64" ;; \
+        *)     GOARCH="amd64" ;; \
+    esac \
+ && curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${GOARCH}.tar.gz" \
+        | tar -xz -C /usr/local
+ENV PATH="/usr/local/go/bin:/root/go/bin:/root/.pdtm/go/bin:${PATH}"
+
+# ── Node.js (for agent-browser) ─────────────────────────────────────
+ARG NODE_MAJOR=22
+RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | bash - \
+ && apt-get install -y --no-install-recommends nodejs \
+ && rm -rf /var/lib/apt/lists/*
+
+# ── uv (Python package/script runner — MCP servers use `uv run`) ────
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.local/bin:${PATH}"
+
+# ── PDTM + ProjectDiscovery tools ───────────────────────────────────
+# Build pdtm from source, then use it to install commonly used tools.
+# pdtm downloads pre-built binaries for the correct platform.
+RUN go install github.com/projectdiscovery/pdtm/cmd/pdtm@latest \
+ && pdtm -install nuclei,httpx,subfinder,naabu,dnsx,uncover,alterx,tlsx,asnmap
+
+# katana — pdtm go-install fallback fails due to upstream go-tree-sitter
+# build issue, so fetch the pre-built release binary directly.
+ARG KATANA_VERSION=1.5.0
+RUN ARCH="$(dpkg --print-architecture)" \
+ && curl -fsSL "https://github.com/projectdiscovery/katana/releases/download/v${KATANA_VERSION}/katana_${KATANA_VERSION}_linux_${ARCH}.zip" \
+        -o /tmp/katana.zip \
+ && unzip -o /tmp/katana.zip -d /tmp/katana_extract \
+ && mv /tmp/katana_extract/katana /root/.pdtm/go/bin/katana \
+ && chmod +x /root/.pdtm/go/bin/katana \
+ && rm -rf /tmp/katana.zip /tmp/katana_extract
+
+# ── kiterunner (API content discovery) ────────────────────────────
+RUN git clone --depth 1 https://github.com/assetnote/kiterunner /tmp/kiterunner \
+ && cd /tmp/kiterunner && make build \
+ && mv /tmp/kiterunner/dist/kr /usr/local/bin/kr \
+ && rm -rf /tmp/kiterunner \
+ || echo "WARN: kiterunner build failed, skipping"
+
+# surf is not installed: upstream grants no licence (ADM-447).
+
+# ── protoscope ──────────────────────────────────────────────────────
+RUN go install github.com/protocolbuffers/protoscope/cmd/protoscope@latest
+
+# ── interactsh-client ───────────────────────────────────────────────
+RUN go install github.com/projectdiscovery/interactsh/cmd/interactsh-client@latest
+
+# ── 2fa (TOTP generator) ────────────────────────────────────────────
+RUN go install rsc.io/2fa@latest
+
+# ── agent-browser ───────────────────────────────────────────────────
+# Pinned to match scripts/install_tools.sh (AGENT_BROWSER_VERSION).
+ARG AGENT_BROWSER_VERSION=0.35.1
+RUN npm install -g agent-browser@${AGENT_BROWSER_VERSION} \
+ && agent-browser install || true
+ENV CHROME_PATH="/usr/bin/chromium"
+
+# ── wrangler (Cloudflare Workers CLI for custom OAST endpoints) ─────
+# Deploy/tail/delete Workers used as OAST callback endpoints. Auth at
+# runtime via CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID (CF_* aliases
+# accepted by the wrangler toolset).
+ARG WRANGLER_VERSION=4.127.0
+RUN npm install -g wrangler@${WRANGLER_VERSION}
+
+# ── tsx (for the caido-mode skill's TypeScript SDK CLI) ─────────────
+# The caido-mode skill (skills/caido-mode) is mounted at runtime and its
+# node_modules are installed by scripts/install_tools.sh at provision time.
+# Pre-install tsx globally so `npx tsx caido-client.ts` has a warm runner.
+RUN npm install -g tsx
+
+# ── Python packages used by MCP servers ─────────────────────────────
+# Pre-install so `uv run` doesn't fetch on every cold start.
+RUN pip install --no-cache-dir \
+        "fastmcp>=2.0" \
+        "httpx>=0.28" \
+        "caido-sdk-client>=0.3.0" \
+        "ast-grep-cli"
+
+# ── Pacu (AWS exploitation framework) ───────────────────────────────
+# Own tool environment: pacu pins urllib3<2 and botocore<1.32, which would
+# downgrade the packages above. The venv lives outside /root so `runner` can
+# run it; the launcher is linked into /usr/local/bin.
+RUN UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin \
+    uv tool install --python /usr/bin/python3 pacu==1.7.0
+
+# ── fireprox (AWS API Gateway IP rotation) ──────────────────────────
+# Installed to a predictable path; requires AWS credentials at runtime.
+RUN git clone --depth 1 https://github.com/ustayready/fireprox /root/git/fireprox \
+ && pip install --no-cache-dir -r /root/git/fireprox/requirements.txt
+
+# ── archivealchemist (malicious archive crafter) ────────────────────
+# Pure Python CLI for Zip Slip, symlink, polyglot, and Unicode path confusion.
+RUN git clone --depth 1 https://github.com/avlidienbrunn/archivealchemist /root/git/archivealchemist
+
+# ── Clean up Go build cache ─────────────────────────────────────────
+RUN go clean -cache -modcache
+
+# ── Non-root user ───────────────────────────────────────────────────
+RUN useradd --system --create-home --uid 1001 runner \
+ && mkdir -p /workspace \
+ && chown runner:runner /workspace \
+ && cp -r /root/go/bin /home/runner/go_bin \
+ && cp -r /root/.pdtm /home/runner/.pdtm \
+ && cp -r /root/.local /home/runner/.local \
+ && chown -R runner:runner /home/runner
+
+ENV PATH="/home/runner/.local/bin:/home/runner/go_bin:/home/runner/.pdtm/go/bin:${PATH}"
+
+USER runner
+WORKDIR /workspace

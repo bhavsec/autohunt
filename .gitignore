@@ -1,0 +1,30 @@
+# Credentials and operator configuration
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Local environments, source overlays, and dependency installs
+.venv/
+venv/
+.runtime-src/
+node_modules/
+**/.git
+
+# Generated Python files and caches
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Runtime data and machine files
+*.log
+*.sqlite
+*.sqlite3
+*.db
+.DS_Store
+labs/juice-shop/evaluation/runs/
