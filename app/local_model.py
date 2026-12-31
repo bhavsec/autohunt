@@ -1,4 +1,4 @@
-"""Explicit local inference configuration for AutoHunt's TUI and runtime."""
+"""Local runtime configuration and default inference for AutoHunt."""
 
 import os
 from pathlib import Path
@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 DEFAULT_LOCAL_BASE_URL = "http://192.168.2.251:8080/v1"
 DEFAULT_LOCAL_MODEL = "NemoChonk-MXFP4-MOE"
 DEFAULT_LOCAL_CONTEXT_WINDOW = 262144
+DEFAULT_INFERENCE_MODEL = "opencode-go/deepseek-v4.1-flash"
 
 
 def local_mode_enabled() -> bool:
@@ -57,7 +58,7 @@ def _configure_capability_search_path() -> None:
 
 
 def configure_local_model(model: str | None = None) -> str:
-    """Select local inference without loading or modifying platform credentials."""
+    """Configure inference without loading or modifying platform credentials."""
     local_base_url()  # Validate before starting the TUI.
     context = int(
         os.environ.get("AUTOHUNT_LOCAL_CONTEXT_WINDOW", DEFAULT_LOCAL_CONTEXT_WINDOW)
@@ -80,8 +81,11 @@ def configure_local_model(model: str | None = None) -> str:
     )
 
     load_go_environment()
-    selected_go_model = canonical_go_model_id(model) if model and is_go_model(model) else None
-    model_id = local_model_id(None if selected_go_model else model)
+    selected_model = model or DEFAULT_INFERENCE_MODEL
+    selected_go_model = (
+        canonical_go_model_id(selected_model) if is_go_model(selected_model) else None
+    )
+    model_id = local_model_id(None if selected_go_model else selected_model)
     litellm.register_model(
         {
             model_id: {

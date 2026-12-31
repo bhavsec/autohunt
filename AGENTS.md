@@ -12,7 +12,7 @@ After successfully completing a task that changes this project, commit the task'
 
 Source locations:
 
-- [Launchers](README.md): `autohunt` / `./run-local` opens or reattaches the shared Screen session named `autohunt`; `./run-local-model` runs the local model directly. Local inference settings live in `app/local_model.py`.
+- [Launchers](README.md): `autohunt` / `./run-local` opens or reattaches the shared Screen session named `autohunt`; `./run-local-model` runs the local runtime directly. Standard DeepSeek is the default inference route, with Go account quota fallback. Inference settings live in `app/local_model.py`.
 - `app/cli/`, `app/tui/`, `app/server/`: command, terminal, runtime interfaces; `__main__.py`: entrypoint.
 - `capabilities/`, `builtin_capabilities/`: bundles and loaders; `packaging/`: manifests and validation.
 - `agents/`, `agents/engines/`, `tools/`, `core/`, `policies/`, `workflows/`: execution and extension points.

@@ -153,13 +153,17 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Unsupported OpenCode Go account"):
                     go.build_go_generator(f"opencode-go/{account}/deepseek-v4.1-flash")
 
-    def test_local_model_remains_the_default(self):
+    def test_deepseek_is_the_default_without_platform_login(self):
         model = configure_local_model()
-        self.assertEqual(model, "openai/NemoChonk-MXFP4-MOE")
+        self.assertEqual(model, MODEL)
+        app = create_app(TuiArgs(local=True))
+        self.assertEqual(app.model, MODEL)
+        self.assertFalse(app.authenticated)
         config = resolve_turn_model_config(model, None, None)
-        self.assertTrue(config.local)
-        self.assertFalse(config.opencode_go)
-        self.assertEqual(config.api_base, "http://192.168.2.251:8080/v1")
+        self.assertFalse(config.local)
+        self.assertTrue(config.opencode_go)
+        self.assertEqual(config.api_base, go.API_BASE)
+        self.assertEqual(build_turn_generator(config).api_key, "fixture-one")
 
     def test_explicit_go_startup_keeps_its_model_and_skips_platform_login(self):
         app = create_app(TuiArgs(local=True, model=MODEL))

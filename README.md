@@ -13,9 +13,10 @@ disconnect. Ctrl+A still opens the TUI's agent picker.
 Screen uses the `screen-256color` terminal profile, and the TUI clears inherited
 `NO_COLOR` settings inside Screen so its colors remain enabled over SSH.
 
-The TUI uses
-`NemoChonk-MXFP4-MOE` at `http://192.168.2.251:8080/v1` with a 262,144-token
-context window. Platform login is not required. Conversations and traces are
+New TUI sessions and one-shot commands default to standard DeepSeek through
+OpenCode Go (`opencode-go/deepseek-v4.1-flash`). Requests start with the first
+configured Go account and switch to the other account when quota is reached.
+Platform login is not required. Conversations and traces are
 stored locally under `~/.autohunt/`. A new session starts in your current
 working directory; reattaching keeps its existing directory and state. Launch
 arguments apply when creating a session.
@@ -83,10 +84,9 @@ configured account. If all accounts hit their limits, the TUI reports that
 Go allowance must reset. Authentication, model, privacy, and server errors are
 reported directly. Paid Go models [share one allowance within each account](https://opencode.ai/docs/console/go/#usage-limits);
 switching models on an exhausted account does not reset that allowance.
-Your local model remains the default, and no AutoHunt platform login is
-required to select Go.
+Standard DeepSeek is the default, and no AutoHunt platform login is required.
 
-To start a fresh TUI directly on a Go model:
+To explicitly select the automatic DeepSeek route:
 
 ```sh
 autohunt --model opencode-go/deepseek-v4.1-flash
@@ -125,8 +125,11 @@ launcher:
 ./run-local-model --help
 ```
 
-The local model server must be running and reachable when a local model is
-selected. Override its settings with
+The local `NemoChonk-MXFP4-MOE` model at `http://192.168.2.251:8080/v1` remains
+available with a 262,144-token context window. Select it explicitly with
+`autohunt --model openai/NemoChonk-MXFP4-MOE` or
+`/model openai/NemoChonk-MXFP4-MOE` inside the TUI. The local model server must
+be running and reachable when selected. Override its settings with
 `AUTOHUNT_LOCAL_BASE_URL`, `AUTOHUNT_LOCAL_MODEL`,
 `AUTOHUNT_LOCAL_CONTEXT_WINDOW`, or `AUTOHUNT_LOCAL_API_KEY` (only if the model
 server requires a key). `--model` overrides the model name for one launch.

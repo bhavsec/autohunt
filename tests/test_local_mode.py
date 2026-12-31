@@ -47,8 +47,8 @@ class LocalConfigurationTests(unittest.TestCase):
         self.assertEqual(profile.url, "https://platform.example")
 
     def test_local_generator_uses_explicit_endpoint_and_placeholder_key(self):
-        model = configure_local_model()
-        app = create_app(TuiArgs(local=True))
+        model = configure_local_model("NemoChonk-MXFP4-MOE")
+        app = create_app(TuiArgs(local=True, model=model))
         config = resolve_turn_model_config(model, None, None)
         generator = build_turn_generator(config)
         self.assertTrue(app.local_mode)
