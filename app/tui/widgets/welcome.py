@@ -97,6 +97,7 @@ from dreadnode.app.tui.theme import (
     FG_FAINTEST,
     FG_MUTED,
     FG_SUBTLE,
+    LOGO_TEXT,
     WARNING,
     pick_logo,
 )
@@ -135,10 +136,10 @@ _MAX_VISIBLE_SLUGS = 4
 # would move the logo during the pre-runtime -> connected transition.
 _STARTUP_RESERVED_LINES = 11
 
-# Approximate width of "DREADNODE" when no logo art fits. Used as the
+# Width of the plain-text name when no logo art fits. Used as the
 # bounding-box ceiling at very narrow widths so the slug clamp still has
 # a sensible upper bound.
-_FALLBACK_LOGO_WIDTH = len("DREADNODE")
+_FALLBACK_LOGO_WIDTH = len(LOGO_TEXT)
 
 # Column geometry for the labeled rows. Labels sit flush left to align
 # with the unlabeled prose lines (tagline, cwd) so the whole card has a
@@ -261,7 +262,7 @@ class Welcome(Static):
                 t.append(line, style=BRAND)
                 t.append("\n")
         else:
-            t.append("DREADNODE", style=f"bold {BRAND}")
+            t.append(LOGO_TEXT, style=f"bold {BRAND}")
             t.append("\n")
 
         t.append("\n")

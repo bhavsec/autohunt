@@ -17,6 +17,7 @@ from dreadnode.app.tui.theme import (
     ERROR,
     FG_MUTED,
     FG_SUBTLE,
+    LOGO_TEXT,
     pick_logo,
 )
 from dreadnode.core.tls import TLS_TRUST_DOCS_URL
@@ -38,7 +39,7 @@ class _Banner(Static):
                 t.append(line, style=BRAND)
                 t.append("\n")
         else:
-            t.append("DREADNODE", style=f"bold {BRAND}")
+            t.append(LOGO_TEXT, style=f"bold {BRAND}")
             t.append("\n")
         return t
 

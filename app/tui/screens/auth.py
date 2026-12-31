@@ -28,6 +28,7 @@ from dreadnode.app.tui.auth_flow import (
 from dreadnode.app.tui.theme import (
     BRAND,
     FG_SUBTLE,
+    LOGO_TEXT,
     pick_logo,
 )
 
@@ -51,7 +52,7 @@ class _AuthBanner(Static):
                 t.append(line, style=BRAND)
                 t.append("\n")
         else:
-            t.append("DREADNODE", style=f"bold {BRAND}")
+            t.append(LOGO_TEXT, style=f"bold {BRAND}")
             t.append("\n")
         return t
 

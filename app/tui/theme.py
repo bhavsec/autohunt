@@ -98,21 +98,23 @@ GRAPHIC = r""""""
 #          ░       ░
 # """.strip("\n")
 
-# --- Wordmarks (two sizes of "DREADNODE" in block text) ---------------------
+# --- Wordmarks (two sizes of "AUTOHUNT" in the original block fonts) --------
+
+LOGO_TEXT = "AutoHunt"
 
 WORDMARK_L = r"""
-██████   ██████   ███████   █████   ██████   ██   ██  ██████  ██████   ███████
-██   ██  ██   ██  ██       ██   ██  ██   ██  ███  ██  ██  ██  ██   ██  ██
-██   ██  █████    █████    ███████  ██   ██  ██ ████  ██  ██  ██   ██  █████
-██   ██  ██  ██   ██       ██   ██  ██   ██  ██  ███  ██  ██  ██   ██  ██
-██████   ██   ██  ███████  ██   ██  ██████   ██   ██  ██████  ██████   ███████
+ █████   ██   ██  ███████  ██████  ██   ██  ██   ██  ██   ██  ███████
+██   ██  ██   ██    ██     ██  ██  ██   ██  ██   ██  ███  ██    ██
+███████  ██   ██    ██     ██  ██  ███████  ██   ██  ██ ████    ██
+██   ██  ██   ██    ██     ██  ██  ██   ██  ██   ██  ██  ███    ██
+██   ██   █████     ██     ██████  ██   ██   █████   ██   ██    ██
 """.strip("\n")
 
 WORDMARK_M = r"""
-▗▄▄▄ ▗▄▄▖ ▗▄▄▄▖ ▗▄▖ ▗▄▄▄ ▗▖  ▗▖ ▗▄▖ ▗▄▄▄ ▗▄▄▄▖
-▐▌  █▐▌ ▐▌▐▌   ▐▌ ▐▌▐▌  █▐▛▚▖▐▌▐▌ ▐▌▐▌  █▐▌
-▐▌  █▐▛▀▚▖▐▛▀▀▘▐▛▀▜▌▐▌  █▐▌ ▝▜▌▐▌ ▐▌▐▌  █▐▛▀▀▘
-▐▙▄▄▀▐▌ ▐▌▐▙▄▄▖▐▌ ▐▌▐▙▄▄▀▐▌  ▐▌▝▚▄▞▘▐▙▄▄▀▐▙▄▄▖
+ ▗▄▖ ▗▖ ▗▖▗▄▄▄▖ ▗▄▖ ▗▖ ▗▖▗▖ ▗▖▗▖  ▗▖▗▄▄▄▖
+▐▌ ▐▌▐▌ ▐▌  █  ▐▌ ▐▌▐▌ ▐▌▐▌ ▐▌▐▛▚▖▐▌  █
+▐▛▀▜▌▐▌ ▐▌  █  ▐▌ ▐▌▐▛▀▜▌▐▌ ▐▌▐▌ ▝▜▌  █
+▐▌ ▐▌▝▚▄▞▘  █  ▝▚▄▞▘▐▌ ▐▌▝▚▄▞▘▐▌  ▐▌  █
 """.strip("\n")
 
 
@@ -147,7 +149,7 @@ L_LOGO = _pad(WORDMARK_L)
 M_LOGO = _pad(WORDMARK_M)
 
 # Minimum terminal widths to show each logo variant (padded width + 2).
-# Ordered largest → smallest; below M, fall back to plain text "DREADNODE".
+# Ordered largest → smallest; below M, fall back to LOGO_TEXT.
 LOGOS: list[tuple[int, str]] = [
     (len(L_LOGO.splitlines()[0]) + 2, L_LOGO),
     (len(M_LOGO.splitlines()[0]) + 2, M_LOGO),
