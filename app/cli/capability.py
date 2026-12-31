@@ -189,6 +189,15 @@ def install(
     if candidate.is_dir():
         _install_from_path(candidate, force=force, copy=copy)
     else:
+        from dreadnode.app.local_model import local_mode_enabled
+
+        if local_mode_enabled():
+            from dreadnode.app.cli.local_backend import LocalApiClient
+
+            parsed = ArtifactRef.parse(ref, "local")
+            artifact = LocalApiClient().artifact("capabilities", parsed.name, parsed.version)
+            _install_from_path(Path(artifact["local_path"]), force=force, copy=copy)
+            return
         _install_from_registry(ref, force=force, platform=platform)
 
 

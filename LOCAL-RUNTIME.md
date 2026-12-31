@@ -4,6 +4,34 @@ Verified on the Intel Mac mini, macOS 15.8.3, on 2026-12-31. Local mode uses the
 installed capability view and does not query the Dreadnode cloud catalog.
 OpenCode Go and the previously configured HackerOne integration remain available.
 
+CLI processes inherit `DREADNODE_LOCAL=1` from the TUI and direct launcher.
+Identity and artifact discovery use a filesystem backend with no HTTP client,
+saved platform profile, or platform key. For example:
+
+```sh
+./run-local-model whoami --json
+./run-local-model capability info web-security --json
+./run-local-model capability list --include-public --search web --json
+./run-local-model task list --include-public --limit 10 --json
+```
+
+These commands also work as `dn ...` from the agent's shell inside the TUI.
+Task, dataset, model, and task-set catalogs search the matching directories in
+the current project and `~/.dreadnode`, plus this checkout. Additional stores
+can be supplied through `DREADNODE_TASK_DIRS`, `DREADNODE_DATASET_DIRS`,
+`DREADNODE_MODEL_DIRS`, and `DREADNODE_TASK_SET_DIRS` (path-separated lists).
+`AUTOHUNT_..._DIRS` aliases are also supported. Capability discovery retains
+the existing project/user/custom search-path precedence. Discovery reads
+manifests without executing capability tools or dependency checks.
+
+`dn login` is unnecessary in local mode; `dn llm list` and `dn llm validate`
+inspect configured local and Go routes. Validation checks configuration, not
+model-server health. Unsupported hosted operations return a local alternative
+instead of asking for platform credentials. Their cloud-only behavior is not
+emulated. Local session management remains in `/sessions` and `/export`, and
+local runtime inspection uses the `runtime_info` tool. Third-party API keys
+and integrations remain independent of Dreadnode login and are unchanged.
+
 The launcher discovers user tool directories before capability preflight checks:
 `~/.pdtm/go/bin`, `~/go/bin`, and `~/.local/bin`. ProjectDiscovery's Go `httpx`
 takes precedence over the unrelated Python HTTPX command. Java and Ghidra are

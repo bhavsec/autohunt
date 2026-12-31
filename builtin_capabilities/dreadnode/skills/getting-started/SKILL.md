@@ -9,6 +9,21 @@ This skill picks up users who landed in the TUI without a clear first move and g
 
 You are the dispatcher, not the destination. As soon as you've identified a fit, install it, surface the next move, and let the recommended capability or a sibling skill take over.
 
+## Local AutoHunt sessions
+
+When `dn whoami --json` reports `mode: local` (or `DREADNODE_LOCAL=1`), use
+installed capabilities and local files throughout this workflow. Capability
+`list`, `info`, and `status` read local bundles; task `list` and `info` read local
+task manifests. `--include-public` does not contact a hosted catalog in local mode.
+Use the returned `local_path` to inspect a bundle. Named capability installs
+resolve existing local bundles. Do not request platform login or recommend
+hosted environments, publishing, or jobs. If no local task matches, report
+that honestly. If the user says they will supply a target later, prepare the
+installed capability and tell them what target or scope to provide; do not
+search for or provision a lab. For an explicitly requested local lab, use a
+real task directory and `dn task validate PATH --smoke` or its local lifecycle
+instructions. These rules supersede the hosted examples below in local mode.
+
 ## Operating posture
 
 - **Listen, don't interview.** One or two questions, max. If the user already mentioned a domain ("I do web pentests", "I'm working on an LLM eval", "we use BloodHound"), skip to the dispatch — don't re-ask.

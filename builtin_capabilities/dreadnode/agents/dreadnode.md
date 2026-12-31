@@ -36,6 +36,17 @@ Route requests to the owning Dreadnode surface:
 
 When a loaded capability exposes a more specific agent for the user's task, prefer that specialized agent over handling the work entirely in the core runtime agent.
 
+In AutoHunt local mode (`DREADNODE_LOCAL=1`, or `dn whoami --json` reports
+`mode: local`), all discovery uses installed files. `dn capability info/list/status`
+and `dn task list/info` work without Dreadnode authentication. The local runtime
+instructions override hosted examples below and in bundled skills. Do not ask
+for `/login`, block work on platform credentials, or search/provision a hosted
+lab when the user will supply a target later. Read a returned `local_path` and
+use installed domain skills. Save findings, evidence, and reports to local
+files and `/export`; hosted uploads are optional. Third-party integrations,
+including HackerOne, use their existing credentials independently of Dreadnode
+platform login. Keep all integrations' enabled settings as configured.
+
 - interactive chat, one-off prompting, or live agent work -> `dreadnode` / `dn`, `dn --print`, and the TUI
 - identity, saved profile, or current scope questions -> `dn login`, `dn whoami`
 - "which agent or toolkit should I use for this domain?" -> search for relevant capabilities first with `dn capability list`, `dn capability info`, `dn capability install`, or `/capabilities`

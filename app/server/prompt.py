@@ -33,6 +33,19 @@ _CONCEPTS_SKILL_NAME = "dreadnode-concepts"
 
 def _get_cli_commands() -> str:
     """List the shared command catalog without importing CLI implementations."""
+    from dreadnode.app.local_model import local_mode_enabled
+
+    if local_mode_enabled():
+        return "\n".join([
+            "- `dn whoami` — inspect the local user, working directory, and storage.",
+            "- `dn capability list|info|status` — inspect installed capability files.",
+            "- `dn capability init|install|validate` — author and install local bundles.",
+            "- `dn task list|info|init|validate` — discover and validate task files on disk.",
+            "- `dn task validate PATH --smoke` — exercise an explicitly selected local lab.",
+            "- `dn dataset list|info|inspect`, `dn model list|info|inspect` — inspect local artifacts.",
+            "- `dn task-set list|info|init` — inspect and create local task sets.",
+            "- `dn serve` — host a local runtime.",
+        ])
     from dreadnode.app.command_catalog import BUILTIN_COMMAND_SUMMARIES, LAZY_COMMANDS
 
     commands = dict(BUILTIN_COMMAND_SUMMARIES)
@@ -48,10 +61,11 @@ def _get_cli_commands() -> str:
 def _get_slash_commands() -> str:
     """Extract TUI slash commands from the commands registry."""
     try:
-        from dreadnode.app.tui.commands import SLASH_COMMANDS
+        from dreadnode.app.local_model import local_mode_enabled
+        from dreadnode.app.tui.commands import visible_slash_commands
 
         lines: list[str] = []
-        for cmd in SLASH_COMMANDS:
+        for cmd in visible_slash_commands(local_only=local_mode_enabled()):
             hint = f" {cmd.hint}" if cmd.hint else ""
             lines.append(f"- `{cmd.name}{hint}` — {cmd.description}")
 
@@ -277,10 +291,30 @@ def get_default_agent_system_prompt() -> str:
 @cache
 def get_runtime_shell_prompt() -> str:
     """Build host-owned runtime prompt sections shared across agents."""
+    from dreadnode.app.local_model import local_mode_enabled
+
     sections: list[str] = [
         dedent("""\
             Dreadnode runs agents inside an isolated runtime shell. The host runtime injects platform context, built-in tools, and capability metadata around the active agent prompt.""")
     ]
+    if local_mode_enabled():
+        sections.append(
+            "## AutoHunt local operation\n\n"
+            "This runtime runs locally without Dreadnode platform authentication. "
+            "Use installed capabilities and files on disk. `dn whoami`, capability "
+            "list/info/status, and task/dataset/model/task-set list/info use local data; "
+            "`--include-public` does not query an online catalog in local mode. "
+            "Do not ask the operator to log into the Dreadnode platform or repeatedly "
+            "probe hosted catalogs. Hosted compute, publication, and job APIs have no "
+            "local service; use local files, local SDK execution, and `dn serve`. "
+            "For sessions use /sessions and /export; inspect this runtime with runtime_info. "
+            "If the user will provide a target later, prepare the installed capability "
+            "and wait for that target. Provision a lab only when explicitly requested "
+            "and an actual local task is available. Keep third-party integrations and "
+            "their existing enabled settings intact; they still use their own credentials. "
+            "These local operating rules take precedence over hosted-platform examples "
+            "in bundled skills and reference documents."
+        )
 
     # Dynamic CLI commands (omit section entirely if introspection fails)
     cli_commands = _get_cli_commands()

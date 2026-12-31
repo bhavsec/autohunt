@@ -135,8 +135,20 @@ def confirm_destructive(prompt: str, *, yes: bool) -> bool:
 
 def dreadnode_from_profile(profile: "Profile") -> "Dreadnode":
     """Build a configured Dreadnode instance from a resolved profile."""
+    from dreadnode.app.local_model import local_mode_enabled
     from dreadnode.app.main import Dreadnode
 
+    if local_mode_enabled():
+        from dreadnode.app.cli.local_backend import LocalApiClient, local_profile
+        from dreadnode.storage import Storage
+
+        dn = Dreadnode()
+        dn.server = "local"
+        dn.organization = dn.workspace = "local"
+        dn._api = LocalApiClient()
+        dn._profile = local_profile()
+        dn._storage = Storage()
+        return dn
     return Dreadnode().configure(
         server=profile.url,
         api_key=profile.api_key,

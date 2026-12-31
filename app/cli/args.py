@@ -124,6 +124,12 @@ class PlatformArgs:
     def connect(self) -> tuple[ApiClient, Profile]:
         """Resolve args, validate scope, and return ``(api_client, profile)``."""
         from dreadnode.app.api.client import ApiClient
+        from dreadnode.app.local_model import local_mode_enabled
+
+        if local_mode_enabled():
+            from dreadnode.app.cli.local_backend import LocalApiClient, local_profile
+
+            return LocalApiClient(), local_profile()
 
         profile = self.resolve()
         if not profile.url or not profile.api_key:

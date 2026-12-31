@@ -419,6 +419,11 @@ def login(
     ] = None,
 ) -> None:
     """Authenticate with the Dreadnode platform."""
+    from dreadnode.app.local_model import local_mode_enabled
+
+    if local_mode_enabled():
+        console.print("Local runtime active; platform login is unnecessary.")
+        return
     from dreadnode.app.config import DEFAULT_PLATFORM_URL
     from dreadnode.app.tui.auth_flow import _login_with_api_key
 
@@ -593,6 +598,20 @@ def whoami(
     platform: PlatformArgs = PlatformArgs(),
 ) -> None:
     """Show current user, organization, and profile context."""
+    from dreadnode.app.local_model import local_mode_enabled
+
+    if local_mode_enabled():
+        from dreadnode.app.cli.local_backend import local_identity
+        from dreadnode.app.cli.shared import _print_json
+
+        info = local_identity()
+        if as_json:
+            _print_json(info)
+        else:
+            console.print(f"[bold cyan]local[/bold cyan]  {info['username']}")
+            console.print(f"  working directory: {info['working_directory']}")
+            console.print(f"  storage: {info['storage']}")
+        return
     _api, profile = platform.connect()
 
     if as_json:

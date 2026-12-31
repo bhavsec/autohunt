@@ -211,7 +211,7 @@ class Dreadnode:
     @property
     def can_sync(self) -> bool:
         """Whether remote sync is possible (has credentials)."""
-        return self._profile is not None
+        return self._profile is not None and self.server != "local"
 
     def configure(
         self,

@@ -35,6 +35,15 @@ including when credentials or a backend are not configured. `/mcp` reports
 their connection and authentication status.
 See [local runtime setup](LOCAL-RUNTIME.md) for installed tools and service checks.
 
+CLI commands launched inside the TUI or through `run-local-model` also run in
+local mode. `dn whoami` reports the local user and working directory;
+capability list/info/status read installed bundles, and task/dataset/model/
+task-set list/info read local manifests. Named capability installs resolve
+local bundles. `--include-public` stays within the installed local catalog.
+Local authoring, validation, inspection, and artifact builds require no
+platform login. Hosted compute, publication, and job commands explain their
+local alternative when there is no equivalent local backend.
+
 OpenCode Go models are also available in `/models` (Ctrl+K) when Go API keys
 are configured in this checkout's `.env`:
 

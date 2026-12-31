@@ -9,6 +9,16 @@ This skill routes user intent to the right `dn` command group, then defers to th
 
 ## Reference material
 
+For AutoHunt local sessions (`DREADNODE_LOCAL=1` or `dn whoami --json` reports
+`mode: local`), discovery reads installed files without platform credentials.
+Use capability list/info/status and task/dataset/model/task-set list/info for
+local discovery. Inspect returned local paths and use local authoring,
+validation, inspection, and SDK execution. Hosted compute, remote publication,
+and hosted job operations have no local service; their errors identify a local
+alternative rather than requesting login. Keep third-party integrations and
+their enabled settings as configured. The local runtime instructions take
+precedence over the hosted examples in the references below.
+
 The full CLI is bundled under `references/cli/` — one page per command group, generated from the live cyclopts CLI tree. Read on demand:
 
 | If the user asks about… | Read |
