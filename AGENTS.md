@@ -8,9 +8,11 @@ Read the relevant references below before implementing. Inspect corresponding so
 
 For a capability: follow Quickstart and Manifest, implement components, install from disk, then exercise the local runtime and evaluation loop.
 
+After successfully completing a task that changes this project, commit the task's changes and push them to `origin` (`bhavsec/autohunt`) automatically. Run the relevant checks before pushing.
+
 Source locations:
 
-- [Launchers](README.md): runtime, Go account rotation, configuration, tests. `./run-autohunt` uses configured DeepSeek inference without automatic local fallback; `./run-local` is an explicit manual option. Settings live in `app/local_model.py` and `app/inference_routing.py`.
+- [Launchers](README.md): `autohunt` / `./run-local` opens or reattaches the shared Screen session named `autohunt`; `./run-local-model` runs the local model directly. Local inference settings live in `app/local_model.py`.
 - `app/cli/`, `app/tui/`, `app/server/`: command, terminal, runtime interfaces; `__main__.py`: entrypoint.
 - `capabilities/`, `builtin_capabilities/`: bundles and loaders; `packaging/`: manifests and validation.
 - `agents/`, `agents/engines/`, `tools/`, `core/`, `policies/`, `workflows/`: execution and extension points.

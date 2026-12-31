@@ -6,16 +6,28 @@ Run the local TUI from any directory:
 autohunt
 ```
 
-`autohunt` launches this workspace's TUI through `run-local`, using
+`autohunt` opens or reattaches the GNU Screen session named `autohunt` through
+`run-local`. Running it from another terminal moves the same TUI to that
+terminal. Detach with **Ctrl+G**, then **D**; the TUI keeps running after you
+disconnect. Ctrl+A still opens the TUI's agent picker.
+
+The TUI uses
 `NemoChonk-MXFP4-MOE` at `http://192.168.2.251:8080/v1` with a 262,144-token
 context window. Platform login is not required. Conversations and traces are
-stored locally under `~/.dreadnode/`. The command keeps your current working
-directory and forwards all CLI arguments.
+stored locally under `~/.dreadnode/`. A new session starts in your current
+working directory; reattaching keeps its existing directory and state. Launch
+arguments apply when creating a session.
 
 ```sh
 autohunt --resume <session-id>
-autohunt --print --prompt "Reply with hello" --max-steps 1
-autohunt --help
+```
+
+For one-shot commands without attaching to the running TUI, use the direct
+launcher:
+
+```sh
+./run-local-model --print --prompt "Reply with hello" --max-steps 1
+./run-local-model --help
 ```
 
 The model server must be running and reachable. Local mode uses only the
