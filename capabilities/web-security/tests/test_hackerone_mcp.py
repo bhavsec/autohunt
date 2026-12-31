@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import importlib.util
 import sys
 import types
@@ -54,6 +55,13 @@ _rel_data = MODULE._rel_data
 _paginate_all = MODULE._paginate_all
 
 
+@pytest.fixture(autouse=True)
+def isolate_credential_file(monkeypatch, tmp_path):
+    """Keep fixture tests independent of the operator's real credentials."""
+    monkeypatch.setattr(MODULE, "_ENV_FILE", tmp_path / ".env")
+    monkeypatch.delenv("HACKERONE_ENV_FILE", raising=False)
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -98,6 +106,67 @@ def _jsonapi_resource(
 
 
 class TestH1Client:
+    def test_auth_header_with_project_env_credentials(self, monkeypatch, tmp_path) -> None:
+        MODULE._ENV_FILE.write_text(
+            "HACKERONE_API_USERNAME=file-user\nHACKERONE_API_TOKEN=file-token\n"
+            "UNRELATED_API_TOKEN=unrelated-fixture\n"
+        )
+        unrelated = tmp_path / "unrelated-workspace"
+        unrelated.mkdir()
+        monkeypatch.chdir(unrelated)
+        with patch.dict("os.environ", {}, clear=True):
+            header = _H1Client()._get_auth_header()
+            assert base64.b64decode(header).decode() == "file-user:file-token"
+            assert "HACKERONE_API_TOKEN" not in MODULE.os.environ
+            assert "UNRELATED_API_TOKEN" not in MODULE.os.environ
+
+    def test_auth_header_with_canonical_environment_names(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {
+                "HACKERONE_API_USERNAME": "env-user",
+                "HACKERONE_API_TOKEN": "env-token",
+            },
+            clear=True,
+        ):
+            header = _H1Client()._get_auth_header()
+        assert base64.b64decode(header).decode() == "env-user:env-token"
+
+    def test_complete_environment_pair_wins_over_file_aliases(self) -> None:
+        MODULE._ENV_FILE.write_text("H1_USERNAME=file-user\nH1_API_TOKEN=file-token\n")
+        with patch.dict(
+            "os.environ",
+            {
+                "HACKERONE_API_USERNAME": "env-user",
+                "HACKERONE_API_TOKEN": "env-token",
+            },
+            clear=True,
+        ):
+            header = _H1Client()._get_auth_header()
+        assert base64.b64decode(header).decode() == "env-user:env-token"
+
+    def test_incomplete_pairs_do_not_mix_credentials_between_sources(self) -> None:
+        MODULE._ENV_FILE.write_text("H1_API_TOKEN=file-token\n")
+        with patch.dict("os.environ", {"H1_USERNAME": "env-user"}, clear=True):
+            assert _H1Client()._get_auth_header() is None
+
+    def test_custom_env_path_expands_home(self, monkeypatch, tmp_path) -> None:
+        folder = tmp_path / "settings with spaces"
+        folder.mkdir()
+        (folder / "hackerone.env").write_text(
+            "HACKERONE_API_USERNAME=custom-user\nHACKERONE_API_TOKEN=custom-token\n"
+        )
+        with patch.dict(
+            "os.environ",
+            {
+                "HOME": str(tmp_path),
+                "HACKERONE_ENV_FILE": "~/settings with spaces/hackerone.env",
+            },
+            clear=True,
+        ):
+            header = _H1Client()._get_auth_header()
+        assert base64.b64decode(header).decode() == "custom-user:custom-token"
+
     def test_missing_credentials_raises(self) -> None:
         client = _H1Client()
         with patch.dict("os.environ", {}, clear=True):

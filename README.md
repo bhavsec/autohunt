@@ -58,6 +58,21 @@ To start a fresh TUI directly on a Go model:
 autohunt --model opencode-go/deepseek-v4.1-flash-fast
 ```
 
+The `web-security:hackerone-recon` skill and HackerOne MCP tools use the
+HackerOne credentials in this checkout's `.env`:
+
+```dotenv
+HACKERONE_API_USERNAME=your-api-username
+HACKERONE_API_TOKEN=your-api-token
+```
+
+Use `/hackerone-recon` (or select it in `/skills`) and start with
+`hackerone_health`. The connector loads credentials from the checkout even
+when Screen runs in another directory. Exported complete credential pairs
+take precedence; `H1_USERNAME` / `H1_API_TOKEN` are supported aliases.
+Set `HACKERONE_ENV_FILE` to use another credential file. Restart the
+`web-security` → `hackerone` service in `/mcp` after changing credentials.
+
 Filesystem tools expand `~` and resolve relative paths against their working
 directory. For transcript exports, quote filenames containing spaces, for
 example `/export "~/Reports/session notes.md"`. Exports create missing parent

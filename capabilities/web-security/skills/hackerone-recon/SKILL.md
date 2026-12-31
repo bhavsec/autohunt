@@ -5,7 +5,14 @@ description: Pre-engagement reconnaissance workflow using HackerOne MCP tools to
 
 # HackerOne Pre-Engagement Recon
 
-Prerequisite: HackerOne MCP server running with valid credentials (`H1_USERNAME` + `H1_API_TOKEN`). Verify with `hackerone_health`.
+Prerequisite: HackerOne MCP server running with valid credentials. In AutoHunt,
+the connector reads `HACKERONE_API_USERNAME` and `HACKERONE_API_TOKEN` from the
+checkout's `.env`, independently of the TUI working directory. Exported complete
+credential pairs take precedence. `H1_USERNAME` and `H1_API_TOKEN` remain supported
+aliases; `HACKERONE_ENV_FILE` can select another credential file.
+
+Verify with `hackerone_health` before querying programs. The connector handles
+authentication; credentials do not belong in prompts or tool arguments.
 
 ## Phase 1: Program Intelligence
 

@@ -4,11 +4,13 @@
 # dependencies = [
 #   "fastmcp>=2.0",
 #   "httpx>=0.27",
+#   "python-dotenv>=1.0",
 # ]
 # ///
 """HackerOne API tools — query programs, scopes, reports, and hacktivity.
 
-Auth: HTTP Basic via H1_USERNAME + H1_API_TOKEN env vars.
+Auth: HTTP Basic via HACKERONE_API_USERNAME + HACKERONE_API_TOKEN in the
+project .env, or exported credentials. H1_USERNAME + H1_API_TOKEN are aliases.
 Obtain a token from https://hackerone.com/settings/api_token/edit
 
 All endpoints hit the HackerOne Hacker API v1 (JSON:API format).
@@ -18,14 +20,30 @@ from __future__ import annotations
 
 import base64
 import os
+from collections.abc import Mapping
+from pathlib import Path
 from typing import Annotated
 
 import httpx
+from dotenv import dotenv_values
 from fastmcp import FastMCP
 
 _BASE_URL = "https://api.hackerone.com/v1"
+_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 MAX_OUTPUT_CHARS = 50_000
 MAX_AUTO_PAGES = 10
+
+
+def _credential_pair(values: Mapping[str, str | None]) -> tuple[str, str] | None:
+    for username_name, token_name in (
+        ("H1_USERNAME", "H1_API_TOKEN"),
+        ("HACKERONE_API_USERNAME", "HACKERONE_API_TOKEN"),
+    ):
+        username = (values.get(username_name) or "").strip()
+        token = (values.get(token_name) or "").strip()
+        if username and token:
+            return username, token
+    return None
 
 
 class _H1Client:
@@ -35,10 +53,16 @@ class _H1Client:
         self._client: httpx.AsyncClient | None = None
 
     def _get_auth_header(self) -> str | None:
-        username = os.environ.get("H1_USERNAME")
-        token = os.environ.get("H1_API_TOKEN")
-        if not username or not token:
+        credentials = _credential_pair(os.environ)
+        if credentials is None:
+            # Anchor the default to this checkout, rather than an unrelated
+            # directory from which Screen or the MCP server was launched.
+            env_file = Path(os.environ.get("HACKERONE_ENV_FILE") or _ENV_FILE).expanduser()
+            if env_file.is_file():
+                credentials = _credential_pair(dotenv_values(env_file))
+        if credentials is None:
             return None
+        username, token = credentials
         return base64.b64encode(f"{username}:{token}".encode()).decode()
 
     async def get(self) -> httpx.AsyncClient:
@@ -49,7 +73,8 @@ class _H1Client:
         if not auth:
             raise RuntimeError(
                 "HackerOne credentials not configured. "
-                "Set H1_USERNAME and H1_API_TOKEN environment variables. "
+                "Set HACKERONE_API_USERNAME and HACKERONE_API_TOKEN in the project .env, "
+                "or export H1_USERNAME and H1_API_TOKEN. "
                 "Get your token at https://hackerone.com/settings/api_token/edit"
             )
 
