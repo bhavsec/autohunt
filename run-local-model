@@ -9,6 +9,14 @@ while [[ -L "$task_source" ]]; do
     [[ "$task_source" = /* ]] || task_source="$task_dir/$task_source"
 done
 task_dir="$(cd -P "$(dirname "$task_source")" && pwd)"
+
+# Screen's renderer needs indexed colors; an inherited NO_COLOR makes Textual
+# install a monochrome filter, even when the attaching terminal supports color.
+if [[ -n "${STY:-}" ]]; then
+    unset NO_COLOR COLORTERM
+    export TEXTUAL_COLOR_SYSTEM=256
+fi
+
 export PATH="$task_dir/.venv/bin:$PATH"
 export VIRTUAL_ENV="$task_dir/.venv"
 export DREADNODE_LOCAL=1

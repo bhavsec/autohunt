@@ -10,6 +10,8 @@ autohunt
 `run-local`. Running it from another terminal moves the same TUI to that
 terminal. Detach with **Ctrl+G**, then **D**; the TUI keeps running after you
 disconnect. Ctrl+A still opens the TUI's agent picker.
+Screen uses the `screen-256color` terminal profile, and the TUI clears inherited
+`NO_COLOR` settings inside Screen so its colors remain enabled over SSH.
 
 The TUI uses
 `NemoChonk-MXFP4-MOE` at `http://192.168.2.251:8080/v1` with a 262,144-token

@@ -12,4 +12,4 @@ task_dir="$(cd -P "$(dirname "$task_source")" && pwd)"
 
 # Reattach the same session, moving it here if another terminal has it attached.
 # Ctrl+G is Screen's prefix so Ctrl+A remains available to the TUI's agent picker.
-exec screen -U -d -R -S autohunt -e '^Gg' -t autohunt "$task_dir/run-local-model" "$@"
+exec screen -U -T screen-256color -d -R -S autohunt -e '^Gg' -t autohunt "$task_dir/run-local-model" "$@"
