@@ -20,6 +20,7 @@ class TurnModelConfig:
     api_base: str | None = None
     api_key: str | None = None
     local: bool = False
+    opencode_go: bool = False
 
     @property
     def is_platform_proxy(self) -> bool:
@@ -51,6 +52,24 @@ def resolve_turn_model_config(
 ) -> TurnModelConfig:
     """Resolve canonical and execution-time model config for a turn."""
     canonical_model = resolve_canonical_turn_model(requested_model, remembered_model, agent_def)
+    from dreadnode.app.opencode_go import (
+        API_BASE,
+        MODEL_PREFIX,
+        configured_accounts,
+        go_model_name,
+        is_go_model,
+    )
+
+    if is_go_model(canonical_model):
+        name = go_model_name(canonical_model)
+        accounts = configured_accounts()
+        return TurnModelConfig(
+            canonical_model=MODEL_PREFIX + name,
+            generator_model=f"openai/{name}",
+            api_base=API_BASE,
+            api_key=accounts[0][1] if accounts else None,
+            opencode_go=True,
+        )
     from dreadnode.app.local_model import (
         local_api_key,
         local_base_url,
@@ -83,6 +102,10 @@ def resolve_turn_model_config(
 
 def validate_model_environment(config: TurnModelConfig) -> str | None:
     """Return a clean error message if required env vars are missing, else None."""
+    if config.opencode_go:
+        if not config.api_key:
+            return "Set OPENCODE_GO_API_KEY_1 in the project .env to use OpenCode Go"
+        return None
     if config.local:
         return None
     if config.is_platform_proxy:
@@ -122,6 +145,10 @@ def validate_model_environment(config: TurnModelConfig) -> str | None:
 
 def build_turn_generator(config: TurnModelConfig) -> "str | Generator":
     """Build the effective generator input for a turn or compaction request."""
+    if config.opencode_go:
+        from dreadnode.app.opencode_go import build_go_generator
+
+        return build_go_generator(config.canonical_model)
     if config.local:
         from dreadnode.generators.generator import GenerateParams, LiteLLMGenerator
 

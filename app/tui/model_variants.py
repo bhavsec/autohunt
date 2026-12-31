@@ -94,6 +94,9 @@ def get_variants(
     if reasoning is False:
         return {}
 
+    if model.startswith("opencode-go/deepseek-v4.1-flash"):
+        return {effort: {"reasoning_effort": effort} for effort in ("low", "high", "max")}
+
     provider = infer_provider(model)
     if provider is None:
         return {}
@@ -120,6 +123,8 @@ _PROVIDER_DEFAULT_EFFORT: dict[str, str] = {
 
 def default_effort(model: str) -> str | None:
     """Return the default thinking effort level for a model, or None if unsupported."""
+    if model.startswith("opencode-go/deepseek-v4.1-flash"):
+        return "low"
     provider = infer_provider(model)
     if provider is None:
         return None

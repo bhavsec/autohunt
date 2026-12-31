@@ -26,6 +26,38 @@ the Ctrl+A picker, and `@` mentions list the agents from enabled capabilities.
 Existing project, user, and custom capability directories keep their usual
 precedence. Use `/reload` after adding or editing a capability.
 
+OpenCode Go models are also available in `/models` (Ctrl+K) when Go API keys
+are configured in this checkout's `.env`:
+
+```dotenv
+OPENCODE_GO_API_KEY_1=your-first-go-key
+OPENCODE_GO_API_KEY_2=your-second-go-key
+OPENCODE_GO_ACCOUNTS=1,2
+```
+
+Only `OPENCODE_GO_*` settings are loaded from that file; exported environment
+values take precedence. Select either model in the picker, or use:
+
+```text
+/model opencode-go/deepseek-v4.1-flash
+/model opencode-go/deepseek-v4.1-flash-fast
+```
+
+The [Go catalog](https://opencode.ai/inference/go/v1/models) identifies both as
+the **DeepSeek V4.1 Flash 1214** checkpoint; the Fast route was released on
+December 15. Both support tools, images, a 1,000,000-token context window,
+and `low`, `high`, or `max` reasoning effort. Go requests use the OpenCode Go
+endpoint with AutoHunt's client identity and a stable conversation header.
+Quota, rate-limit, or invalid-key responses try the next configured account;
+model and privacy errors are reported directly. Your local model remains
+the default, and no Dreadnode platform login is required to select Go.
+
+To start a fresh TUI directly on a Go model:
+
+```sh
+autohunt --model opencode-go/deepseek-v4.1-flash-fast
+```
+
 Filesystem tools expand `~` and resolve relative paths against their working
 directory. For transcript exports, quote filenames containing spaces, for
 example `/export "~/Reports/session notes.md"`. Exports create missing parent
@@ -44,8 +76,8 @@ launcher:
 ./run-local-model --help
 ```
 
-The model server must be running and reachable. Local mode uses only the
-configured endpoint for inference. Override its settings with
+The local model server must be running and reachable when a local model is
+selected. Override its settings with
 `AUTOHUNT_LOCAL_BASE_URL`, `AUTOHUNT_LOCAL_MODEL`,
 `AUTOHUNT_LOCAL_CONTEXT_WINDOW`, or `AUTOHUNT_LOCAL_API_KEY` (only if the model
 server requires a key). `--model` overrides the model name for one launch.

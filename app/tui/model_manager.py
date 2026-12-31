@@ -180,8 +180,10 @@ class ModelManager:
 
     def browser_seed_models(self) -> list[dict[str, t.Any]]:
         """Build the local seed set shown before the browser fetches featured results."""
-        results: list[dict[str, t.Any]] = []
-        seen: set[str] = set()
+        from dreadnode.app.opencode_go import go_browser_models
+
+        results = go_browser_models()
+        seen = {model["id"] for model in results}
         current_model = self._context.current_model()
 
         for model_id in self._state.user_model_ids:

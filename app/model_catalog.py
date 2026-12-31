@@ -78,6 +78,8 @@ def infer_provider(model: str) -> str | None:
     Handles formats: ``"provider/model"``, ``"dn/model"``, ``"model"`` (bare).
     """
     lower = model.lower()
+    if lower.startswith("opencode-go/"):
+        return infer_provider(lower.split("/", 1)[1])
 
     # Explicit provider/ prefix
     if "/" in lower and not lower.startswith("dn/"):
@@ -109,6 +111,8 @@ def infer_provider(model: str) -> str | None:
 
 # Order: more specific patterns first so longest match wins naturally.
 _MODEL_DISPLAY_NAMES: dict[str, str] = {
+    "deepseek-v4.1-flash-fast": "DeepSeek V4.1 Flash Fast",
+    "deepseek-v4.1-flash": "DeepSeek V4.1 Flash",
     # Anthropic — versioned (e.g. claude-opus-4-6) and base (e.g. claude-sonnet-4-20250514)
     "claude-opus-4-6": "Opus 4.6",
     "claude-sonnet-4-6": "Sonnet 4.6",
@@ -159,6 +163,8 @@ KNOWN_MODELS: list[str] = [
     "gemini/gemini-3.1-flash-lite-preview",
     "openrouter/moonshotai/kimi-k2.6",
     "openrouter/qwen/qwen3.6-plus",
+    "opencode-go/deepseek-v4.1-flash",
+    "opencode-go/deepseek-v4.1-flash-fast",
 ]
 
 
@@ -363,6 +369,14 @@ def resolve_model_info(
     "unknown" rather than as a value — an honest gap is recoverable, a
     confidently wrong number is not.
     """
+    if model.startswith("opencode-go/"):
+        from dreadnode.app.opencode_go import go_model_info
+
+        try:
+            return go_model_info(model)
+        except ValueError:
+            return {}
+
     api_base, api_key = _gateway_config(api_base, api_key)
     if api_base:
         info = _gateway_info.get(_gateway_cache_key(api_base, api_key), {}).get(model)

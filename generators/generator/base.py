@@ -760,6 +760,11 @@ def get_generator(
     except Exception as e:
         raise InvalidGeneratorError(identifier) from e
 
+    if provider == "litellm" and model.startswith("opencode-go/"):
+        from dreadnode.app.opencode_go import build_go_generator
+
+        return build_go_generator(model, params=merged_params, **init_kwargs)
+
     return generator_cls(model=model, params=merged_params, **init_kwargs)
 
 

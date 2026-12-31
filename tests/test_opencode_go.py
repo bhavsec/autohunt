@@ -1,0 +1,268 @@
+"""Go subscriptions must remain separate from local and platform inference."""
+
+import asyncio
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import AsyncMock, Mock, patch
+
+from dreadnode.app import opencode_go as go
+from dreadnode.app.cli.args import TuiArgs
+from dreadnode.app.cli.main import create_app
+from dreadnode.app.local_model import configure_local_model
+from dreadnode.app.model_catalog import infer_provider, resolve_model, resolve_model_info
+from dreadnode.app.server.model_resolution import (
+    build_turn_generator,
+    resolve_turn_model_config,
+    validate_model_environment,
+)
+from dreadnode.app.tui.model_manager import ModelCatalogState, ModelManager
+from dreadnode.app.tui.model_variants import default_effort, get_variants
+from dreadnode.app.tui.screens.models import ModelBrowserScreen, _build_entries, _filter_entries
+from dreadnode.generators.generator import GenerateParams, LiteLLMGenerator, get_generator
+from dreadnode.generators.message import Message
+from dreadnode.tracing.span import bind_session_id
+
+MODEL = "opencode-go/deepseek-v4.1-flash"
+FAST_MODEL = MODEL + "-fast"
+
+
+class GoFixture:
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        env_file = Path(directory.name) / ".env"
+        env_patch = patch.object(go, "ENV_FILE", env_file)
+        env_patch.start()
+        self.addCleanup(env_patch.stop)
+        environment = patch.dict(
+            os.environ,
+            {"OPENCODE_GO_API_KEY_1": "fixture-one", "OPENCODE_GO_API_KEY_2": "fixture-two"},
+            clear=True,
+        )
+        environment.start()
+        self.addCleanup(environment.stop)
+        go._account_state.clear()
+        self.addCleanup(go._account_state.clear)
+
+
+class GoConfigurationTests(GoFixture, unittest.TestCase):
+    def test_project_env_loads_only_go_settings_and_preserves_shell_overrides(self):
+        go.ENV_FILE.write_text(
+            "OPENCODE_GO_API_KEY_1=ignored-file-value\n"
+            "OPENCODE_GO_API_KEY_3=fixture-three\n"
+            "OPENCODE_GO_ACCOUNTS=3,1\n"
+            "UNRELATED_SECRET=do-not-load\n"
+        )
+        accounts = go.configured_accounts()
+        self.assertEqual(
+            accounts,
+            [
+                ("OPENCODE_GO_API_KEY_3", "fixture-three"),
+                ("OPENCODE_GO_API_KEY_1", "fixture-one"),
+            ],
+        )
+        self.assertNotIn("UNRELATED_SECRET", os.environ)
+
+    def test_duplicate_keys_are_not_retried(self):
+        os.environ["OPENCODE_GO_API_KEY_2"] = "fixture-one"
+        self.assertEqual(len(go.configured_accounts()), 1)
+
+    def test_single_key_is_supported(self):
+        os.environ.pop("OPENCODE_GO_API_KEY_1")
+        os.environ.pop("OPENCODE_GO_API_KEY_2")
+        os.environ["OPENCODE_GO_API_KEY"] = "fixture-single"
+        self.assertEqual(go.configured_accounts(), [("OPENCODE_GO_API_KEY", "fixture-single")])
+
+    def test_local_mode_routes_go_to_the_go_endpoint(self):
+        os.environ["DREADNODE_LOCAL"] = "1"
+        for model in (MODEL, FAST_MODEL):
+            with self.subTest(model=model):
+                config = resolve_turn_model_config(model, None, None)
+                self.assertTrue(config.opencode_go)
+                self.assertFalse(config.local)
+                self.assertEqual(config.api_base, go.API_BASE)
+                self.assertEqual(config.api_key, "fixture-one")
+                generator = build_turn_generator(config)
+                self.assertIsInstance(generator, go.OpenCodeGoGenerator)
+                self.assertEqual(generator.model, "openai/" + model.split("/", 1)[1])
+                self.assertIsNone(validate_model_environment(config))
+
+    def test_resumed_go_session_retains_its_route(self):
+        os.environ["DREADNODE_LOCAL"] = "1"
+        config = resolve_turn_model_config(None, FAST_MODEL, None)
+        self.assertTrue(config.opencode_go)
+        self.assertEqual(config.canonical_model, FAST_MODEL)
+
+    def test_local_model_remains_the_default(self):
+        model = configure_local_model()
+        self.assertEqual(model, "openai/NemoChonk-MXFP4-MOE")
+        config = resolve_turn_model_config(model, None, None)
+        self.assertTrue(config.local)
+        self.assertFalse(config.opencode_go)
+        self.assertEqual(config.api_base, "http://192.168.2.251:8080/v1")
+
+    def test_explicit_go_startup_keeps_its_model_and_skips_platform_login(self):
+        app = create_app(TuiArgs(local=True, model=FAST_MODEL))
+        self.assertTrue(app.local_mode)
+        self.assertFalse(app.authenticated)
+        self.assertEqual(app.model, FAST_MODEL)
+        self.assertIsNone(app._current_profile)
+
+    def test_missing_credentials_have_a_useful_error_and_hide_unconfigured_entries(self):
+        os.environ.pop("OPENCODE_GO_API_KEY_1")
+        os.environ.pop("OPENCODE_GO_API_KEY_2")
+        config = resolve_turn_model_config(MODEL, None, None)
+        self.assertIn("OPENCODE_GO_API_KEY_1", validate_model_environment(config))
+        self.assertEqual(go.go_browser_models(), [])
+        with self.assertRaisesRegex(ValueError, "project .env"):
+            build_turn_generator(config)
+
+    def test_nonexistent_model_versions_are_not_invented(self):
+        self.assertEqual(resolve_model_info(MODEL + "-1215"), {})
+        with self.assertRaisesRegex(ValueError, "Unsupported OpenCode Go model"):
+            go.build_go_generator(MODEL + "-1215")
+
+    def test_sdk_model_identifier_round_trips_without_credentials(self):
+        generator = get_generator(FAST_MODEL, params={"max_tokens": 20_000})
+        identifier = generator.to_identifier()
+        self.assertNotIn("fixture-", identifier)
+        self.assertNotIn("fixture-", str(generator.model_dump()))
+        self.assertEqual(generator.to_identifier(short=True), FAST_MODEL)
+        restored = get_generator(identifier)
+        self.assertIsInstance(restored, go.OpenCodeGoGenerator)
+        self.assertEqual(restored.params.api_base, go.API_BASE)
+        self.assertEqual(restored.params.max_tokens, 20_000)
+        self.assertEqual(generator.params.extra["reasoning_effort"], "low")
+
+    def test_metadata_and_reasoning_levels_match_the_provider(self):
+        for model in (MODEL, FAST_MODEL):
+            with self.subTest(model=model):
+                self.assertEqual(infer_provider(model), "deepseek")
+                self.assertEqual(resolve_model_info(model)["max_input_tokens"], 1_000_000)
+                self.assertEqual(list(get_variants(model)), ["low", "high", "max"])
+                self.assertEqual(default_effort(model), "low")
+        self.assertEqual(resolve_model("DeepSeek V4.1 Flash Fast"), FAST_MODEL)
+
+    def test_model_browser_lists_and_searches_go_without_platform_authentication(self):
+        context = Mock()
+        context.current_model.return_value = "openai/NemoChonk-MXFP4-MOE"
+        context.is_authenticated.return_value = False
+        manager = ModelManager(
+            state=ModelCatalogState(),
+            context=context,
+            ui_host=Mock(),
+            runner=Mock(),
+            notifier=Mock(),
+            actions=Mock(),
+        )
+        entries = _build_entries([], manager.browser_seed_models(), context.current_model())
+        matches = _filter_entries(entries, "deepseek")
+        self.assertEqual({entry.model_id for entry in matches}, {MODEL, FAST_MODEL})
+        self.assertTrue(all(entry.provider == "opencode-go" for entry in matches))
+        self.assertTrue(all(entry.context_window == 1_000_000 for entry in matches))
+
+
+class GoRequestError(Exception):
+    def __init__(self, status):
+        self.status_code = status
+        super().__init__(f"Fixture status {status}")
+
+
+class GoGenerationTests(GoFixture, unittest.IsolatedAsyncioTestCase):
+    async def test_picker_can_select_go_without_a_platform_login(self):
+        app = create_app(TuiArgs(local=True))
+        app._install_notify_subscriber = Mock()
+        app._connection_manager.local_client.start = AsyncMock()
+        app._connection_manager.local_client.close = AsyncMock()
+        app._capabilities_manager.refresh = AsyncMock()
+        app._refresh_server_sessions = AsyncMock()
+        app._command_dispatcher.refresh_skill_names = AsyncMock()
+        app._profile_manager.schedule_boot = Mock()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            app._command_dispatcher.handle_command("/models")
+            await pilot.pause()
+            self.assertIsInstance(app.screen, ModelBrowserScreen)
+            self.assertTrue(
+                {MODEL, FAST_MODEL}.issubset({entry.model_id for entry in app.screen._visible})
+            )
+            await pilot.press(*"deepseek", "down", "enter")
+            await pilot.pause()
+            self.assertEqual(app.model, FAST_MODEL)
+            self.assertEqual(app.effort_label, "low")
+            self.assertFalse(app.authenticated)
+
+    async def test_requests_have_client_identity_and_a_stable_conversation_id(self):
+        generator = go.build_go_generator(MODEL)
+        calls = []
+
+        async def respond(attempt, messages, params):
+            calls.append((attempt, params))
+            return Mock()
+
+        with patch.object(LiteLLMGenerator, "_generate_message", new=respond):
+            with bind_session_id("conversation-fixture"):
+                await generator._generate_message(
+                    [Message(role="user", content="hello")], GenerateParams()
+                )
+                await go.build_go_generator(FAST_MODEL)._generate_message([], GenerateParams())
+        for _, params in calls:
+            headers = params.extra["extra_headers"]
+            self.assertEqual(headers["x-opencode-session"], "conversation-fixture")
+            self.assertTrue(headers["User-Agent"].startswith("AutoHunt/"))
+        self.assertNotIn("extra_headers", generator.params.extra)
+
+    async def test_standalone_session_id_is_stable_and_user_headers_are_retained(self):
+        generator = go.build_go_generator(MODEL)
+        with patch.object(LiteLLMGenerator, "_generate_message", new_callable=AsyncMock) as request:
+            params = GenerateParams(extra={"extra_headers": {"fixture-header": "retained"}})
+            await generator._generate_message([], params)
+            await generator._generate_message([], params)
+        first = request.call_args_list[0].args[2].extra["extra_headers"]
+        second = request.call_args_list[1].args[2].extra["extra_headers"]
+        self.assertEqual(first["x-opencode-session"], second["x-opencode-session"])
+        self.assertEqual(first["fixture-header"], "retained")
+
+    async def test_quota_failure_uses_next_configured_account_and_remembers_it(self):
+        calls = []
+
+        async def respond(attempt, messages, params):
+            calls.append(attempt.api_key)
+            if attempt.api_key == "fixture-one":
+                raise GoRequestError(429)
+            return Mock()
+
+        with patch.object(LiteLLMGenerator, "_generate_message", new=respond):
+            await go.build_go_generator(MODEL)._generate_message([], GenerateParams())
+            await go.build_go_generator(MODEL)._generate_message([], GenerateParams())
+        self.assertEqual(calls, ["fixture-one", "fixture-two", "fixture-two"])
+
+    async def test_model_or_privacy_errors_do_not_switch_accounts(self):
+        with patch.object(
+            LiteLLMGenerator, "_generate_message", side_effect=GoRequestError(403)
+        ) as request:
+            with self.assertRaises(GoRequestError):
+                await go.build_go_generator(MODEL)._generate_message([], GenerateParams())
+        self.assertEqual(request.call_count, 1)
+
+    async def test_exhausted_accounts_stop_after_one_attempt_per_key(self):
+        with patch.object(
+            LiteLLMGenerator, "_generate_message", side_effect=GoRequestError(429)
+        ) as request:
+            with self.assertRaises(GoRequestError):
+                await go.build_go_generator(MODEL)._generate_message([], GenerateParams())
+        self.assertEqual(request.call_count, 2)
+
+    async def test_cancellation_does_not_start_another_request(self):
+        with patch.object(
+            LiteLLMGenerator, "_generate_message", side_effect=asyncio.CancelledError
+        ) as request:
+            with self.assertRaises(asyncio.CancelledError):
+                await go.build_go_generator(MODEL)._generate_message([], GenerateParams())
+        self.assertEqual(request.call_count, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
