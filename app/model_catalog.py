@@ -79,7 +79,7 @@ def infer_provider(model: str) -> str | None:
     """
     lower = model.lower()
     if lower.startswith("opencode-go/"):
-        return infer_provider(lower.split("/", 1)[1])
+        return infer_provider(lower.rsplit("/", 1)[-1])
 
     # Explicit provider/ prefix
     if "/" in lower and not lower.startswith("dn/"):
@@ -194,10 +194,11 @@ def display_name(model: str) -> str:
             best_key = key
             best_len = len(key_norm)
 
-    if best_key is not None:
-        return _MODEL_DISPLAY_NAMES[best_key]
-
-    return strip_provider(model)
+    name = _MODEL_DISPLAY_NAMES[best_key] if best_key is not None else strip_provider(model)
+    parts = model.split("/")
+    if len(parts) == 3 and parts[0] == "opencode-go" and parts[1].startswith("account-"):
+        name += f" (Go {parts[1].removeprefix('account-')})"
+    return name
 
 
 def display_name_with_effort(model: str, effort: str | None) -> str:

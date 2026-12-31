@@ -54,17 +54,17 @@ def resolve_turn_model_config(
     canonical_model = resolve_canonical_turn_model(requested_model, remembered_model, agent_def)
     from dreadnode.app.opencode_go import (
         API_BASE,
-        MODEL_PREFIX,
-        configured_accounts,
+        accounts_for_model,
+        canonical_go_model_id,
         go_model_name,
         is_go_model,
     )
 
     if is_go_model(canonical_model):
         name = go_model_name(canonical_model)
-        accounts = configured_accounts()
+        accounts = accounts_for_model(canonical_model)
         return TurnModelConfig(
-            canonical_model=MODEL_PREFIX + name,
+            canonical_model=canonical_go_model_id(canonical_model),
             generator_model=f"openai/{name}",
             api_base=API_BASE,
             api_key=accounts[0][1] if accounts else None,
@@ -104,7 +104,9 @@ def validate_model_environment(config: TurnModelConfig) -> str | None:
     """Return a clean error message if required env vars are missing, else None."""
     if config.opencode_go:
         if not config.api_key:
-            return "Set OPENCODE_GO_API_KEY_1 in the project .env to use OpenCode Go"
+            from dreadnode.app.opencode_go import missing_credentials_message
+
+            return missing_credentials_message(config.canonical_model)
         return None
     if config.local:
         return None

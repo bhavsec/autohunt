@@ -71,14 +71,13 @@ def configure_local_model(model: str | None = None) -> str:
     import litellm
 
     from dreadnode.app.opencode_go import (
-        MODEL_PREFIX,
-        go_model_name,
+        canonical_go_model_id,
         is_go_model,
         load_go_environment,
     )
 
     load_go_environment()
-    selected_go_model = go_model_name(model) if model and is_go_model(model) else None
+    selected_go_model = canonical_go_model_id(model) if model and is_go_model(model) else None
     model_id = local_model_id(None if selected_go_model else model)
     litellm.register_model(
         {
@@ -94,4 +93,4 @@ def configure_local_model(model: str | None = None) -> str:
             }
         }
     )
-    return MODEL_PREFIX + selected_go_model if selected_go_model else model_id
+    return selected_go_model or model_id
