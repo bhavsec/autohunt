@@ -1350,6 +1350,31 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
 
 
 class WorkflowUiTests(unittest.IsolatedAsyncioTestCase):
+    async def test_component_load_survives_workflow_polling(self):
+        from textual.widgets import Tabs, TextArea
+
+        started,release=asyncio.Event(),asyncio.Event()
+        view={'campaign':None,'jobs':[],'records':{},'events':[]}
+        async def respond(session_id,action='',payload=None):
+            if action=='components':
+                started.set()
+                await release.wait()
+                return {'components':[{'kind':'tool','id':'fixture:native','status':'conditional'}],'totals':{'tool':1},'enumeration_complete':False}
+            return view
+        client=Mock(research_request=AsyncMock(return_value={'data':{'programs':[],'total':0}}),bugbounty_request=AsyncMock(side_effect=respond))
+        app=App()
+        async with app.run_test(size=(120,45)) as pilot:
+            screen=BugBountyScreen(client,current_session_id=str(uuid4()),model='openai/test',agent=None,show_workflow=True)
+            await app.push_screen(screen)
+            await pilot.pause()
+            screen.query_one('#programs-tabs',Tabs).active='bounty-components-tab'
+            await asyncio.wait_for(started.wait(),3)
+            screen.poll_workflow()
+            release.set()
+            await pilot.pause()
+            await screen.workers.wait_for_complete()
+            self.assertIn('fixture:native',screen.query_one('#bounty-components-text',TextArea).text)
+
     async def test_dashboard_controls_and_report_approval_are_inside_bugbounty(self):
         identity = str(uuid4())
         view = {

@@ -382,7 +382,8 @@ class BugBountyScreen(AutoHuntScreen):
             for name in ("list", "preview", "saved"):
                 self.query_one("#programs-" + name).display = False
             self.query_one("#programs-error").display = True
-            self.run_worker(self.load_components() if event.tab.id == "bounty-components-tab" else self.load_workflow(), group="bounty-refresh", exclusive=True)
+            components = event.tab.id == "bounty-components-tab"
+            self.run_worker(self.load_components() if components else self.load_workflow(), group="bounty-components" if components else "bounty-refresh", exclusive=True)
             return
         saved = event.tab.id == "programs-plan-tab"
         self.query_one("#programs-saved").display = saved
@@ -656,7 +657,7 @@ class BugBountyScreen(AutoHuntScreen):
 
     def poll_workflow(self):
         active = self.query_one("#programs-tabs", Tabs).active or ""
-        if active.startswith("bounty-") and not self.workflow_loading:
+        if active.startswith("bounty-") and active != "bounty-components-tab" and not self.workflow_loading:
             self.run_worker(
                 self.load_workflow(), group="bounty-refresh", exclusive=True
             )

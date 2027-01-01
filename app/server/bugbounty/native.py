@@ -108,6 +108,9 @@ class NativeLease:
         self.evidence = []
         self.blocker = ""
         self.related_dns = set()
+        self.handlers = set()
+        self.dispatch_lock = asyncio.Lock()
+        self.closed = False
 
     def bbot_environment(self):
         # BBOT 3.1's supported isolated-config mode also runs its services in
@@ -134,6 +137,17 @@ class NativeLease:
         return {"BBOT_TESTING": "True", "BBOT_TEST_CONFIG_DIR": str(folder)}
 
     async def broker(self, reader, writer):
+        task = asyncio.current_task()
+        self.handlers.add(task)
+        try:
+            await self._broker(reader, writer)
+        finally:
+            self.handlers.discard(task)
+            writer.close()
+            with contextlib.suppress(Exception):
+                await writer.wait_closed()
+
+    async def _broker(self, reader, writer):
         result, status = {"allowed": False}, 403
         headers = {}
         try:
@@ -147,7 +161,17 @@ class NativeLease:
             if not 0 <= size <= 2_000_000:
                 raise ValueError("Tool message exceeds limit")
             payload = json.loads(await asyncio.wait_for(reader.readexactly(size), 10))
-            result = await self.dispatch(route, payload)
+            if route in {"/dns", "/asset", "/request"}:
+                # Don't reserve thousands of future shared rate slots when a
+                # scanner sends concurrent requests. Responses never wait here.
+                async with self.dispatch_lock:
+                    if self.closed or reader.at_eof():
+                        return
+                    result = await self.dispatch(route, payload)
+            else:
+                if self.closed:
+                    return
+                result = await self.dispatch(route, payload)
             status = 200
         except Exception as exc:
             result = {"allowed": False, "error": type(exc).__name__}
@@ -655,16 +679,23 @@ class NativeLease:
         }
 
     async def __aexit__(self, *_args):
+        self.closed = True
         await terminate(self.process)
         await terminate(self.proxy)
+        if self.server:
+            self.server.close()
+        pending = [task for task in self.handlers if task is not asyncio.current_task()]
+        for task in pending:
+            task.cancel()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
+        if self.server:
+            await self.server.wait_closed()
         for identity in self.executions:
             execution = self.tools.store.get("execution", identity)
             if execution.get("state") == "pending":
                 self.tools.store.put(
                     "execution", {**execution, "state": "uncertain"}, identity
                 )
-        if self.server:
-            self.server.close()
-            await self.server.wait_closed()
         if hasattr(self, "log"):
             self.log.close()

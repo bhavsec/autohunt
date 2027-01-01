@@ -299,6 +299,41 @@ print(json.dumps({'good':good.status_code,'bad':bad.status_code,'direct':direct}
         self.assertTrue(usage[-1]["timed_out"])
         self.store.evidence(usage[-1]["evidence"])
 
+    async def test_native_cleanup_cancels_waiting_broker_requests(self):
+        started = asyncio.Event()
+
+        async def waiting_throttle():
+            started.set()
+            await asyncio.Future()
+
+        self.tools.throttle = waiting_throttle
+        lease = await NativeLease(self.tools).__aenter__()
+
+        async def request():
+            reader, writer = await asyncio.open_connection(
+                "127.0.0.1", lease.broker_port
+            )
+            try:
+                body = json.dumps({"url": self.url, "method": "GET"}).encode()
+                writer.write(
+                    f"POST /request HTTP/1.1\r\nAuthorization: {lease.token}\r\nContent-Length: {len(body)}\r\n\r\n".encode()
+                    + body
+                )
+                await writer.drain()
+                return await reader.read()
+            finally:
+                writer.close()
+                await writer.wait_closed()
+
+        calls = [asyncio.create_task(request()) for _ in range(3)]
+        try:
+            await asyncio.wait_for(started.wait(), 3)
+        finally:
+            await asyncio.wait_for(lease.__aexit__(None, None, None), 8)
+        await asyncio.wait_for(asyncio.gather(*calls), 3)
+        self.assertFalse(lease.handlers)
+        self.assertFalse(self.received)
+
     async def test_native_interrupted_mutation_requires_reconciliation_and_sources_are_read_only(
         self,
     ):
