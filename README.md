@@ -58,12 +58,13 @@ references, report status and analytics. Set `HUNTDECK_BASE_URL` in the private
 [HuntDeck setup](capabilities/huntdeck/README.md) and the complete prioritized
 [research workflow gap checklist](Gaps.md).
 
-Use `/research` (or `/research <search>`) to select a HuntDeck program, review
+Use `/programs` (or `/programs <search>`) to select a HuntDeck program, review
 its full policy and scope, choose an active in-scope asset and set per-turn
 step/time limits. **Save plan and open session** creates a normal TUI session;
 check **Use current session** to bind the selected session instead. Saving
-prepares the plan; send a message when ready to begin. `/plan` reopens the saved
-plan, including after resuming through `/sessions`. Policy/scope snapshots and
+prepares the plan; send a message when ready to begin. Open the **Session plan**
+tab inside `/programs` to review the saved plan after resuming through `/sessions`.
+Policy/scope snapshots and
 limits stay in that session's private directory and are restored on each turn.
 
 CLI commands launched inside the TUI or through `run-local-model` also run in

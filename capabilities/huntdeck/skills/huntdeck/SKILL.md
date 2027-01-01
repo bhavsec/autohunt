@@ -19,9 +19,10 @@ Tool names may carry the `huntdeck` capability/server namespace.
 4. Page through `section="scope"` and use `huntdeck_match` for candidate hosts.
    Check exclusions and unavailable/stale scope. A partial page is not the full scope.
    `huntdeck_targets` provides stored targets in JSON; it does not execute recon.
-5. Ask the operator to use `/research` to select the program and asset, review
+5. Ask the operator to use `/programs` to select the program and asset, review
    the complete snapshot and limits, and save to a new or current TUI session.
-   `/plan` reopens the saved session-owned plan after resume. Preparing it does
+   The **Session plan** tab inside `/programs` reopens the saved session-owned plan
+   after resume, including when HuntDeck is offline. Preparing it does
    not start testing. Bound sessions restore that snapshot on every turn;
    check freshness before active testing. Account/browser resource ownership
    remains tracked in the root `Gaps.md`.

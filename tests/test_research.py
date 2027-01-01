@@ -19,7 +19,7 @@ from textual.widgets import Checkbox, DataTable, Select, TextArea
 from autohunt.app.server import research
 from autohunt.app.server.app import SessionRuntime
 from autohunt.app.server.session_hydrator import SessionHydrator
-from autohunt.app.tui.screens.research import ResearchScreen, ResearchPlanScreen
+from autohunt.app.tui.screens.programs import ProgramsScreen
 from autohunt.capabilities.huntdeck.mcp.huntdeck import HuntDeckClient
 from autohunt.storage import Storage
 
@@ -268,30 +268,33 @@ class ResearchUiTests(unittest.IsolatedAsyncioTestCase):
         client = Mock(research_request=AsyncMock(side_effect=[{'data':{'total':1,'programs':[program]}}, {'program':program,'blockers':[]}]))
         app = App()
         async with app.run_test(size=(80,24)) as pilot:
-            screen = ResearchScreen(client, current_session_id=None, model='openai/test', agent=None)
+            screen = ProgramsScreen(client, current_session_id=None, model='openai/test', agent=None)
             await app.push_screen(screen)
             await pilot.pause()
             await screen.workers.wait_for_complete()
-            screen.query_one('#research-programs',DataTable).focus()
+            screen.query_one('#programs-table',DataTable).focus()
             await pilot.press('enter')
             await pilot.pause()
-            self.assertTrue(screen.query_one('#research-preview').display)
+            self.assertTrue(screen.query_one('#programs-preview').display)
             await pilot.press('escape')
             self.assertIs(app.screen, screen)
-            self.assertTrue(screen.query_one('#research-list').display)
+            self.assertTrue(screen.query_one('#programs-list').display)
             await pilot.press('escape', 'escape')
             self.assertEqual(len(app.screen_stack),1)
 
-    def test_local_commands_route_to_research_without_platform_login(self):
+    def test_local_programs_command_has_no_extra_plan_command(self):
         from autohunt.app.tui.command_dispatcher import CommandActions, CommandDispatcher
         actions = Mock(spec=CommandActions)
         actions.authenticated.return_value = False
         actions.local_runtime_ready.return_value = True
         dispatcher = CommandDispatcher(actions=actions)
-        dispatcher.handle_command('/research acme')
-        actions.open_research.assert_called_once_with('acme')
-        dispatcher.handle_command('/plan')
-        actions.run_command.assert_called_once_with(actions.show_research_plan)
+        dispatcher.handle_command('/programs acme')
+        actions.open_programs.assert_called_once_with('acme')
+        from autohunt.app.tui.commands import SLASH_COMMANDS
+        commands = {command.name for command in SLASH_COMMANDS}
+        self.assertIn('/programs', commands)
+        self.assertTrue({'/research', '/plan'}.isdisjoint(commands))
+        actions.run_command.assert_not_called()
         actions.send_chat.assert_not_called()
 
     async def test_picker_requires_review_and_saves_to_chosen_existing_session(self):
@@ -300,24 +303,24 @@ class ResearchUiTests(unittest.IsolatedAsyncioTestCase):
         identity = str(uuid4())
         client = Mock()
         client.research_request = AsyncMock(side_effect=[{'data': {'total':1,'programs':[program]}}, preview, {'session':{'session_id':identity},'plan':{}}])
-        screen = ResearchScreen(client, current_session_id=identity, model='openai/test', agent='web-security')
+        screen = ProgramsScreen(client, current_session_id=identity, model='openai/test', agent='web-security')
         app = App()
         async with app.run_test(size=(120,45)) as pilot:
             await app.push_screen(screen)
             await pilot.pause()
             await screen.workers.wait_for_complete()
-            table = screen.query_one('#research-programs', DataTable)
+            table = screen.query_one('#programs-table', DataTable)
             table.focus()
             await pilot.press('enter')
             await pilot.pause()
-            self.assertIn(program['brief']['policy'], screen.query_one('#research-snapshot',TextArea).text)
-            self.assertTrue(screen.query_one('#research-save').disabled)
-            screen.query_one('#research-target', Select).value = '0'
-            screen.query_one('#research-current', Checkbox).value = True
-            screen.query_one('#research-reviewed', Checkbox).value = True
+            self.assertIn(program['brief']['policy'], screen.query_one('#programs-snapshot',TextArea).text)
+            self.assertTrue(screen.query_one('#programs-save').disabled)
+            screen.query_one('#programs-target', Select).value = '0'
+            screen.query_one('#programs-current', Checkbox).value = True
+            screen.query_one('#programs-reviewed', Checkbox).value = True
             await pilot.pause()
-            self.assertFalse(screen.query_one('#research-save').disabled)
-            await pilot.click('#research-save')
+            self.assertFalse(screen.query_one('#programs-save').disabled)
+            await pilot.click('#programs-save')
             await pilot.pause()
             sent = client.research_request.call_args.args
             self.assertEqual(sent[0], 'sessions/prepare')
@@ -326,14 +329,72 @@ class ResearchUiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(sent[1]['scope_index'], 0)
             self.assertEqual(sent[1]['model'], 'openai/test')
 
-    async def test_saved_plan_can_be_viewed_without_querying_huntdeck(self):
+    async def test_saved_plan_is_inside_programs_and_works_when_huntdeck_is_offline(self):
         plan = {'session_id':str(uuid4()),'snapshot':fixture_program(),'limits':{'max_steps':7}}
+        client = Mock(
+            research_request=AsyncMock(side_effect=RuntimeError('HuntDeck is offline')),
+            fetch_research_plan=AsyncMock(return_value=plan),
+        )
         app = App()
         async with app.run_test(size=(120,40)) as pilot:
-            screen = ResearchPlanScreen(plan)
+            screen = ProgramsScreen(client, current_session_id=plan['session_id'], model='openai/test', agent=None)
             await app.push_screen(screen)
             await pilot.pause()
-            rendered = screen.query_one('#saved-research-plan',TextArea).text
+            await screen.workers.wait_for_complete()
+            await pilot.click('#programs-plan-tab')
+            await screen.workers.wait_for_complete()
+            rendered = screen.query_one('#programs-saved-plan',TextArea).text
             self.assertIn(plan['snapshot']['brief']['policy'], rendered)
             self.assertIn('7 steps', rendered)
             self.assertIn(plan['session_id'], rendered)
+            self.assertFalse(screen.query_one('#programs-error').display)
+            self.assertTrue(screen.query_one('#programs-saved').display)
+            self.assertEqual(len(app.screen_stack), 2)
+            client.fetch_research_plan.assert_awaited_once_with(plan['session_id'])
+            await pilot.press('escape')
+            await pilot.pause()
+            self.assertIs(app.screen, screen)
+            self.assertTrue(screen.query_one('#programs-list').display)
+            await pilot.press('escape')
+            self.assertEqual(len(app.screen_stack), 1)
+
+    async def test_plan_tab_explains_missing_session_or_plan(self):
+        for identity in (None, str(uuid4())):
+            client = Mock(
+                research_request=AsyncMock(return_value={'data':{'programs':[],'total':0}}),
+                fetch_research_plan=AsyncMock(return_value=None),
+            )
+            app = App()
+            async with app.run_test(size=(80,24)) as pilot:
+                screen = ProgramsScreen(client, current_session_id=identity, model='openai/test', agent=None)
+                await app.push_screen(screen)
+                await pilot.pause()
+                await screen.workers.wait_for_complete()
+                await pilot.click('#programs-plan-tab')
+                await screen.workers.wait_for_complete()
+                status = str(screen.query_one('#programs-plan-status').render())
+                self.assertIn('Select a session' if identity is None else 'no saved plan', status)
+                if identity is None:
+                    client.fetch_research_plan.assert_not_called()
+                else:
+                    client.fetch_research_plan.assert_awaited_once_with(identity)
+
+    async def test_plan_errors_stay_in_programs_and_do_not_reset_catalog_search(self):
+        program = fixture_program()
+        client = Mock(
+            research_request=AsyncMock(return_value={'data':{'programs':[program],'total':1}}),
+            fetch_research_plan=AsyncMock(side_effect=ValueError('Saved plan is damaged')),
+        )
+        app = App()
+        async with app.run_test(size=(120,40)) as pilot:
+            screen = ProgramsScreen(client, current_session_id=str(uuid4()), model='openai/test', agent=None, query='acme')
+            await app.push_screen(screen)
+            await pilot.pause()
+            await screen.workers.wait_for_complete()
+            await pilot.click('#programs-plan-tab')
+            await screen.workers.wait_for_complete()
+            self.assertIn('Saved plan is damaged', str(screen.query_one('#programs-plan-status').render()))
+            await pilot.click('#programs-browse-tab')
+            self.assertEqual(screen.query_one('#programs-search').value, 'acme')
+            self.assertEqual(screen.query_one('#programs-table',DataTable).row_count, 1)
+            client.research_request.assert_awaited_once()

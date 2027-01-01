@@ -39,8 +39,8 @@ The bridge does not change or restart that service.
 | Post lines and requirement | Already present or reusable | Remaining work and Bhav's direction |
 | --- | --- | --- |
 | **1–19: A complete research environment, beyond prompts** | Local runtime, TUI, tools, capability agents, MCP services, workflow execution, tracing and evaluation primitives. | Integration of these pieces into one recoverable and evidence-driven workflow is partial. Do not claim the author's results or 95% automation from tool availability. |
-| **21–27: Programs, scope, exclusions, rules, rewards and changes** | **HuntDeck already supplies the dashboard, catalog, policies, structured scope, reward data, HuntScore, history and scheduled synchronization.** AutoHunt also has direct HackerOne and BBScope helpers. | **Bhav: use the running HuntDeck, rather than implementing the catalog again.** MCP reads preserve full policy text, scope exclusions, null values and freshness. `/research` now binds the complete policy/scope snapshot to a normal TUI session. Live scope synchronization remains separate work. |
-| **29–35: Human program selection, selection-quality analytics and a plan launcher** | HuntDeck has the dashboard and prioritization data. AutoHunt has manual agent selection and an executable ASM scope → discovery → enrichment → review → validation pipeline. `/research` now offers HuntScore-ordered program search, human selection/review and a session-owned plan; `/plan` reopens it. | **Bhav: use HuntDeck API.** The plan is prepared without starting tools; the operator sends the first research message. Join completed research sessions to reports/outcomes before claiming selection-quality analytics; HuntScore alone does not measure our research yield. |
+| **21–27: Programs, scope, exclusions, rules, rewards and changes** | **HuntDeck already supplies the dashboard, catalog, policies, structured scope, reward data, HuntScore, history and scheduled synchronization.** AutoHunt also has direct HackerOne and BBScope helpers. | **Bhav: use the running HuntDeck, rather than implementing the catalog again.** MCP reads preserve full policy text, scope exclusions, null values and freshness. `/programs` now binds the complete policy/scope snapshot to a normal TUI session. Live scope synchronization remains separate work. |
+| **29–35: Human program selection, selection-quality analytics and a plan launcher** | HuntDeck has the dashboard and prioritization data. AutoHunt has manual agent selection and an executable ASM scope → discovery → enrichment → review → validation pipeline. `/programs` now offers HuntScore-ordered program search, human selection/review and a session-owned plan; the **Session plan** tab in `/programs` reopens it. | **Bhav: use HuntDeck API.** The plan is prepared without starting tools; the operator sends the first research message. Join completed research sessions to reports/outcomes before claiming selection-quality analytics; HuntScore alone does not measure our research yield. |
 | **37: Different flows for web/API, Android, iOS, extensions and smart contracts** | Web/API playbooks and tools; Android static research; iOS forensics; selectable agents and workflows. | Add a common surface dispatcher and explicit supported-flow contracts. Complete iOS research, browser-extension and smart-contract pipelines were not established. |
 | **39: Each run owns files, accounts, browsers, models, limits, findings and recovery state** | TUI session IDs, session directories, saved conversations, model selection, run labels and workflow limits/workspaces already exist. Research plans now retain the selected program/asset, complete policy/scope, freshness and per-turn step/time limits in that directory; constraints are restored each turn. | **Bhav: use the sessions feature in TUI.** Account/profile references, artifact/finding ownership and durable workflow checkpoints remain next. Current session identity is the anchor, but does not already enforce ownership of every resource or a global research budget. |
 | **41: Recover after a service restart** | SQLite persists local session metadata and conversations; sessions can be resumed. | WorkflowHost facts and execution state are process-local. Persist stage checkpoints, pending operations and retry receipts under the existing session, and make restart/resume idempotent. Conversation restoration is not workflow-stage recovery. |
@@ -98,10 +98,12 @@ follow-up scheduling remain separate checklist items.
 
 ### Session-owned research preparation
 
-`/research [search]` opens the HuntDeck program picker. The operator reviews the
+`/programs [search]` opens the HuntDeck program picker. The operator reviews the
 full policy, exclusions, scope and freshness, chooses an active in-scope asset,
 sets per-turn limits, and saves to a new normal TUI session or the selected
-session. `/plan` reopens its saved plan after resume, including offline.
+session. The **Session plan** tab inside `/programs` reopens its saved plan after
+resume, including offline. Program browsing and plan viewing share one screen
+and one slash command.
 
 The private session `research/plan.json` stores the complete policy/scope
 snapshot, source timestamps, content hashes, selected asset, proposed stages and
@@ -118,7 +120,7 @@ freshness; the operator still needs to recheck stale scope. This is preparation,
 not durable stage execution, automatic live-policy refresh or universal tool gates.
 
 Sources: [research API/storage](app/server/research.py),
-[TUI picker and plan viewer](app/tui/screens/research.py),
+[TUI picker and plan viewer](app/tui/screens/programs.py),
 [session runtime](app/server/app.py) and [checks](tests/test_research.py).
 
 ## Existing session and judge features: exact reuse boundaries
@@ -188,7 +190,7 @@ that a skill describes the intended behavior.
 | Order | Priority / status | Work | Acceptance check |
 | --- | --- | --- | --- |
 | **0** | **P0 — complete and verified** | HuntDeck MCP and skill in the existing Services & MCP page; full policy/scope access; disclosed and report analytics tools; private environment configuration. | Contract/MCP and regression tests pass; 31 live read checks succeed through a stdio MCP process; the standard Services detail is connected with all 15 tools. Existing conversations, selected agent/model and integration settings are preserved; only HuntDeck was added. |
-| **1** | **P1 — complete and verified** | `/research` prepares a normal new/current TUI session from a human-selected HuntDeck program/asset; `/plan` opens the saved complete policy/scope, freshness and limits. | Synthetic API/UI checks cover selection, private atomic storage, unchanged existing conversations/models, idempotence, policy changes, blocked selections, damaged manifests, restart/offline restoration, interrupted metadata persistence, step/time limits and small-terminal navigation. Live catalog/preview reads and the TUI picker are checked without starting target research. No second catalog or parallel run ID is created. |
+| **1** | **P1 — complete and verified** | `/programs` prepares a normal new/current TUI session from a human-selected HuntDeck program/asset; the **Session plan** tab in `/programs` opens the saved complete policy/scope, freshness and limits. | Synthetic API/UI checks cover selection, private atomic storage, unchanged existing conversations/models, idempotence, policy changes, blocked selections, damaged manifests, restart/offline restoration, interrupted metadata persistence, step/time limits and small-terminal navigation. Live catalog/preview reads and the TUI picker are checked without starting target research. No second catalog or parallel run ID is created. |
 | **2** | **P1 — next** | Bind test-account references, attacker/victim roles, object-creation requests, browser profiles and other resources to the same session. | Two synthetic sessions cannot claim each other's profiles or objects; role/ownership state and recovery survive browser/runtime failure. Credentials stay in private storage, with references in manifests. |
 | **3** | **P1** | Durable stage checkpoints, blocker reasons and idempotent resume using existing session persistence. | Interrupt a fixture at each stage and restart; completed actions are not repeated, pending work resumes, and blockers show the smallest necessary human action. |
 | **4** | **P1** | Mandatory operation × actor × test coverage and evidence/readiness rules. | An incomplete or unjustified matrix cannot complete a phase; excluded/not-applicable/blocked states retain reasons and provenance. |
@@ -211,11 +213,12 @@ existing HuntDeck and inspect the local TUI's service connection. They do not
 execute target research, accept invitations,
 claim credentials, post messages or submit reports.
 
-Research preparation adds 17 API/storage/runtime/TUI checks, with 167 application
+Research preparation has 19 API/storage/runtime/TUI checks, with 169 application
 tests passing. They cover interrupted-save recovery, offline session hydration,
 policy changes, invalid/excluded selections, private storage, model/conversation
 preservation, damaged manifests, limits and timeout approval cleanup, and
-small-terminal navigation. Live catalog/complete-preview reads and `/research`
+small-terminal navigation, the unified Programs/Session plan tabs, offline plan
+viewing, and missing/damaged-plan messages. Live catalog/complete-preview reads and `/programs`
 opening/closing are checked without selecting a real research target or starting
 research. Existing conversations and integration settings remain unchanged.
 

@@ -173,9 +173,7 @@ class CommandActions(t.Protocol):
 
     def create_new_session(self, agent: str | None = None) -> None: ...
 
-    def open_research(self, query: str = "") -> None: ...
-
-    async def show_research_plan(self) -> None: ...
+    def open_programs(self, query: str = "") -> None: ...
 
     def rename_session(self, title: str) -> None: ...
 
@@ -338,8 +336,7 @@ class CommandDispatcher:
             "clear": lambda: self._actions.create_new_session(),
             "reset": lambda: self._actions.create_new_session(),
             "sessions": self._actions.screen_router_open_sessions,
-            "research": lambda: self._actions.open_research(" ".join(args)),
-            "plan": lambda: self._actions.run_command(self._actions.show_research_plan),
+            "programs": lambda: self._actions.open_programs(" ".join(args)),
             "agents": self._actions.write_agent_listing,
             "reload": lambda: self._actions.run_command(self.reload_capabilities_command),
             "login": lambda: self._actions.run_command(

@@ -66,7 +66,7 @@ _STATUS_BAR: list[tuple[str, str]] = [
 _COMMAND_GROUPS: list[tuple[str, list[str]]] = [
     (
         "Session",
-        ["/new", "/clear", "/sessions", "/research", "/plan", "/rename", "/rewind", "/compact", "/export"],
+        ["/new", "/clear", "/sessions", "/programs", "/rename", "/rewind", "/compact", "/export"],
     ),
     ("Agent", ["/agent", "/agents", "/model", "/models", "/thinking", "/reload"]),
     (

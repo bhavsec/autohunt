@@ -33,7 +33,7 @@ dependencies (`fastmcp`, `httpx`) are managed by the existing `uv` MCP launcher.
 
 ## Prepare a research session
 
-1. Open `/research`, or `/research acme` to search. Programs are ordered by
+1. Open `/programs`, or `/programs acme` to search. Programs are ordered by
    HuntDeck's HuntScore; use Search and Previous/Next to browse.
 2. Select a program with Enter. Read its complete policy, exclusions, testing
    rules, scope and freshness. Choose an active in-scope asset.
@@ -43,8 +43,9 @@ dependencies (`fastmcp`, `httpx`) are managed by the existing `uv` MCP launcher.
    selected agent/model. Check **Use current session** to bind the current
    session while preserving its conversation, model and existing title.
 5. Send a message to begin research. Saving the plan itself does not run a model,
-   start tools or enqueue a turn. `/plan` displays the saved plan. Resume it using
-   the normal `/sessions` browser or `autohunt --resume <session-id>`.
+   start tools or enqueue a turn. Open **Session plan** inside `/programs` to
+   review the saved plan. Resume using the normal `/sessions` browser or
+   `autohunt --resume <session-id>`. The plan tab also works when HuntDeck is offline.
 
 The private `research/plan.json` inside the session directory contains the selected
 program/asset, complete policy/scope snapshot, source timestamps, content hashes,

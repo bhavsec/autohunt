@@ -190,7 +190,7 @@ def save_plan(session_dir: Path, plan: dict[str, Any]) -> dict[str, Any]:
                 raise ValueError("Research plan changed during save; try again.")
             for key in ("program", "snapshot_sha256", "target", "limits"):
                 if existing[key] != plan[key]:
-                    raise ValueError("This session already has a different research plan. Create a new session or open /plan.")
+                    raise ValueError("This session already has a different research plan. Create a new session or open /programs → Session plan.")
             return existing
     finally:
         Path(name).unlink(missing_ok=True)
