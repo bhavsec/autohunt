@@ -91,6 +91,14 @@ original enabled settings. Missing credentials or an unavailable backend do
 not automatically disable a capability or MCP server; its normal connection
 or authentication status remains visible in `/mcp`.
 
+Discovery resolves symlinked capability directories before loading them, so a
+bundle installed from this checkout runs its preflight checks once per reload.
+MCP failures include the captured subprocess error in Services, with recognizable
+credentials redacted. The console shows the failure reason at WARNING and the
+connection traceback at DEBUG. Startup totals report authentication requests
+separately from failed connections; reconnecting successfully clears old setup
+hints.
+
 The following settings configure existing integrations. They are not new
 startup requirements imposed by local mode:
 

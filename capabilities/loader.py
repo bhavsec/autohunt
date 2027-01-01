@@ -271,6 +271,8 @@ async def load_capabilities(
     directory: str | Path | None = None,
     options: LoadOptions | None = None,
     source: t.Literal["runtime", "local"] = "local",
+    *,
+    _seen_paths: set[Path] | None = None,
 ) -> LoadResult:
     """Load all capabilities from a directory."""
     options = options or LoadOptions()
@@ -292,6 +294,14 @@ async def load_capabilities(
         if not (entry / MANIFEST_FILE).exists():
             logger.debug("Skipping {} — no {}", entry.name, MANIFEST_FILE)
             continue
+        # Installed bundles may be symlinks into an explicit search directory.
+        # Deduplicate before loading: checks and imports have side effects even
+        # when the duplicate result would later be discarded by name.
+        resolved_path = entry.resolve()
+        if _seen_paths is not None:
+            if resolved_path in _seen_paths:
+                continue
+            _seen_paths.add(resolved_path)
         try:
             cap = await load_capability(entry, options, source=source)
             capabilities.append(cap)
@@ -323,13 +333,15 @@ async def load_capabilities_from_search_paths(
     Load capabilities from search paths.
 
     If the same capability name appears in multiple directories, the first one wins.
+    A physical bundle reached through multiple paths is loaded only once per call.
     """
     capabilities: list[t.Any] = []
     failures: list[LoadFailure] = []
     seen: set[str] = set()
+    seen_paths: set[Path] = set()
 
     for path in search_paths:
-        result = await load_capabilities(path, options, source=source)
+        result = await load_capabilities(path, options, source=source, _seen_paths=seen_paths)
         for cap in result.capabilities:
             if cap.name not in seen:
                 seen.add(cap.name)

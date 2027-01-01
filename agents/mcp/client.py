@@ -481,6 +481,7 @@ class MCPClient:
             "authentication required",
             "waiting for authentication",
             "wait-for-auth",
+            "no authentication token found",
         )
         if any(kw in scan_lower for kw in auth_keywords):
             self._status = MCPStatus.NEEDS_AUTH

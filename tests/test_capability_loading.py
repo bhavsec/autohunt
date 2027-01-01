@@ -13,7 +13,11 @@ from autohunt.agents.skills import discover_skills
 from autohunt.agents.mcp.client import MCPClient
 from autohunt.app.local_credentials import local_mcp_credentials
 from autohunt.app import local_credentials
-from autohunt.capabilities.loader import _load_python_module, load_capability
+from autohunt.capabilities.loader import (
+    _load_python_module,
+    load_capability,
+    load_capabilities_from_search_paths,
+)
 from autohunt.capabilities.types import (
     _expand_env_vars,
     _expand_optional_env_vars,
@@ -23,6 +27,42 @@ from autohunt.capabilities.types import (
 
 
 class CapabilityLoadingTests(unittest.TestCase):
+    def test_symlinked_search_paths_run_checks_once_per_discovery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            installed = root / "installed"
+            source = root / "source"
+            cap = source / "fixture-cap"
+            (cap / "skills/example").mkdir(parents=True)
+            installed.mkdir()
+            (cap / "skills/example/SKILL.md").write_text(
+                "---\nname: example\ndescription: Test fixture\n---\nHello.\n"
+            )
+            marker = root / "check-count"
+            (cap / "capability.yaml").write_text(
+                "schema: 1\nname: fixture-cap\nversion: 1.0.0\ndescription: Test fixture\n"
+                f"checks:\n  - name: marker\n    command: printf x >> '{marker}'\n"
+            )
+            (installed / cap.name).symlink_to(cap, target_is_directory=True)
+            for expected_count in (1, 2):
+                result = asyncio.run(load_capabilities_from_search_paths([installed, source]))
+                self.assertFalse(result.failures)
+                self.assertEqual([item.name for item in result.capabilities], ["fixture-cap"])
+                self.assertEqual(marker.read_text(), "x" * expected_count)
+
+    def test_aliases_report_one_load_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, installed = root / "source", root / "installed"
+            invalid = source / "invalid"
+            invalid.mkdir(parents=True)
+            installed.mkdir()
+            (invalid / "capability.yaml").write_text("schema: invalid\n")
+            (installed / "invalid").symlink_to(invalid, target_is_directory=True)
+            result = asyncio.run(load_capabilities_from_search_paths([installed, source]))
+            self.assertEqual(len(result.failures), 1)
+            self.assertEqual(result.failures[0].name, "invalid")
+
     def test_direct_skill_export_keeps_resources_inside_the_skill(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

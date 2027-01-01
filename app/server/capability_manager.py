@@ -15,6 +15,7 @@ from autohunt.app.api.models import (
     FlagInfo,
     RuntimeInfoResponse,
 )
+from autohunt.app.diagnostics import redact_sensitive_text
 from autohunt.app.paths import mcp_log_path
 from autohunt.core.types.common import UNSET, Unset
 
@@ -765,11 +766,19 @@ class MCPLifecycleManager:
             connected = sum(
                 1 for _server_def, client in self._clients.values() if client is not None
             )
-            failed = total - connected
+            needs_auth = 0
+            for qualified, (server_def, client) in self._clients.items():
+                if client is None:
+                    capability, _ = qualified.split(":", 1)
+                    health = self._lookup_health_entry(capability, server_def.name)
+                    if health is not None and health.get("status") == "needs_auth":
+                        needs_auth += 1
+            failed = total - connected - needs_auth
             logger.info(
-                "MCP start complete | connected={} | failed={} | gated_off={} | total_ms={}",
+                "MCP start complete | connected={} | failed={} | needs_auth={} | gated_off={} | total_ms={}",
                 connected,
                 failed,
+                needs_auth,
                 gated_count,
                 round((time.perf_counter() - started_at) * 1000),
             )
@@ -817,7 +826,9 @@ class MCPLifecycleManager:
                 qualified,
                 round((time.perf_counter() - server_started_at) * 1000),
             )
-            self._update_component_health(cap.name, server_def.name, "ok", None, len(client.tools))
+            self._update_component_health(
+                cap.name, server_def.name, "ok", None, len(client.tools), detail=None
+            )
         except asyncio.CancelledError:
             # Shutdown (stop()) cancelled this connect mid-flight. The client
             # runs its connection in a separate owner task that this
@@ -835,22 +846,22 @@ class MCPLifecycleManager:
                     )
             raise
         except Exception as exc:
-            logger.opt(exception=True).warning(
-                "MCP server '{}' failed to start — skipping",
-                qualified,
-            )
+            self._clients[qualified] = (server_def, None)
+            error = self._record_connect_failure(cap.name, server_def, client, exc)
+            # The subprocess often explains a closed connection on stderr.
+            # Keep its reason visible without burying it under our traceback.
+            logger.warning("MCP server '{}' unavailable: {}", qualified, error.splitlines()[-1])
+            logger.opt(exception=True).debug("MCP connection traceback for '{}'", qualified)
             logger.debug(
                 "MCP start | server={} | status=failed | elapsed_ms={} | error={}",
                 qualified,
                 round((time.perf_counter() - server_started_at) * 1000),
-                exc,
+                error,
             )
-            self._clients[qualified] = (server_def, None)
-            self._record_connect_failure(cap.name, server_def, client, exc)
 
     def _record_connect_failure(
         self, capability: str, server_def: t.Any, client: t.Any, exc: Exception
-    ) -> None:
+    ) -> str:
         """Stamp a failed MCP connect into component_health.
 
         Preserves the client's ``NEEDS_AUTH`` classification rather than
@@ -863,14 +874,27 @@ class MCPLifecycleManager:
         from autohunt.agents.mcp.config import MCPStatus
 
         client_status = getattr(client, "status", None) if client is not None else None
+        client_error = getattr(client, "error", None) if client is not None else None
+        error = (
+            redact_sensitive_text(
+                client_error
+                if isinstance(client_error, str) and client_error.strip()
+                else str(exc) or type(exc).__name__
+            ).strip()
+            or type(exc).__name__
+        )
         if client_status == MCPStatus.NEEDS_AUTH:
             self._update_component_health(
                 capability,
                 server_def.name,
                 "needs_auth",
-                str(exc),
+                error,
                 0,
-                detail="Server requires authentication — use Authenticate in Services to connect",
+                detail=(
+                    "Configure the server's credentials, then reconnect in Services"
+                    if server_def.transport == "stdio"
+                    else "Server requires authentication — use Authenticate in Services to connect"
+                ),
             )
         else:
             # CAP-FLAG-015: distinguish enabled-failed from generic error.
@@ -879,10 +903,11 @@ class MCPLifecycleManager:
                 capability,
                 server_def.name,
                 status,
-                str(exc),
+                error,
                 0,
                 detail="Check server command/URL and authentication credentials",
             )
+        return error
 
     async def stop(self) -> None:
         """Cancel any in-flight connects, then disconnect every live MCP server."""
@@ -967,7 +992,7 @@ class MCPLifecycleManager:
             status_val = (
                 client.status.value if hasattr(client.status, "value") else str(client.status)
             )
-            error_val = getattr(client, "_error", None)
+            error_val = client.error
             raw_log_path = getattr(client, "log_path", None)
             # Only trust a real Path — test doubles may return a stand-in.
             client_log_path = raw_log_path if isinstance(raw_log_path, Path) else None
@@ -1116,15 +1141,15 @@ class MCPLifecycleManager:
             _stamp_mcp_tools(new_client, cap_name=capability, server_name=server_def.name)
             self._clients[qualified] = (server_def, new_client)
             self._update_component_health(
-                capability, server_def.name, "ok", None, len(new_client.tools)
+                capability, server_def.name, "ok", None, len(new_client.tools), detail=None
             )
         except Exception as exc:
-            logger.warning("Reconnect failed for '{}': {}", qualified, exc)
             # Preserve a needs_auth classification (e.g. the user cancelled or
             # timed out the browser flow) rather than flattening to a generic
             # error — shared with _start_server's handling.
             self._clients[qualified] = (server_def, None)
-            self._record_connect_failure(capability, server_def, new_client, exc)
+            error = self._record_connect_failure(capability, server_def, new_client, exc)
+            logger.warning("Reconnect failed for '{}': {}", qualified, error.splitlines()[-1])
 
         return self.get_server_detail(capability, server_name)
 
