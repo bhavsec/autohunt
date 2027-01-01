@@ -603,6 +603,38 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             )
         )
 
+    async def test_discovery_handoff_requires_a_concrete_blocker_for_partial_work(self):
+        with patch.object(engine, "launch"):
+            engine.start(self.identity, Start(reviewed=True))
+        job = self.store.job("discovery")
+        tools = CampaignTools(self.store, self.plan, job)
+        for status in ("partial", "blocked"):
+            with self.assertRaisesRegex(ValueError, "concrete blocker"):
+                await tools.bounty_finish(
+                    status, "Discovery saved; mapping and testing remain", blocker=" "
+                )
+        saved = next(j for j in self.store.jobs() if j["id"] == job["id"])
+        self.assertNotIn("result", saved["body"])
+        await tools.bounty_finish("completed", "Approved queue saved for mapping")
+        saved = next(j for j in self.store.jobs() if j["id"] == job["id"])
+        self.assertEqual(saved["body"]["result"]["status"], "completed")
+
+    async def test_actual_discovery_blocker_is_preserved_and_stops_mapping(self):
+        self.fail_stage = "discovery"
+        await self.begin()
+        self.assertEqual(self.store.campaign()["status"], "blocked")
+        job = next(j for j in self.store.jobs() if j["stage"] == "discovery")
+        self.assertEqual(job["status"], "partial")
+        self.assertEqual(job["body"]["result"]["status"], "blocked")
+        self.assertEqual(
+            job["body"]["result"]["blocker"], "Synthetic missing dependency"
+        )
+        self.assertFalse(any(j["stage"] == "mapping" for j in self.store.jobs()))
+        self.fail_stage = None
+        await engine.control(self.identity, "resume")
+        await engine.TASKS[self.identity]
+        self.assertEqual(self.store.campaign()["status"], "review")
+
     async def test_step_limited_stage_preserves_records_for_resume(
         self,
     ):

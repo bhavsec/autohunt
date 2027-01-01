@@ -1185,11 +1185,19 @@ class CampaignTools:
         blocker: str = "",
         evidence: list[str] | None = None,
     ) -> dict:
-        """Submit this stage's typed result. Evidence must contain actual evidence IDs from bounty_state; an empty list is valid for metadata-only stages. Resource IDs and narrative references are not evidence. Coverage gates still apply."""
+        """Submit this stage's typed result. Partial/blocked results require an explicit concrete blocker; remaining work in later stages is not a blocker for this stage. Evidence must contain actual evidence IDs from bounty_state; an empty list is valid for metadata-only stages. Resource IDs and narrative references are not evidence. Coverage gates still apply."""
         self.require_running()
         result = StageResult(
             status=status, summary=summary, blocker=blocker, evidence=evidence or []
         )
+        if result.status != "completed" and not result.blocker.strip():
+            raise ValueError(
+                "A partial/blocked checkpoint requires a concrete blocker in blocker. "
+                "If this stage's deliverables are saved, finish completed and hand off "
+                "to the next stage; remaining crawling, access preparation or testing "
+                "is not a discovery blocker. Otherwise continue this stage or state "
+                "the exact missing resource, failed tool or allowance."
+            )
         self.store.evidence(result.evidence)
         self.store.set_job(
             self.job["id"], "running", body={"result": result.model_dump()}
