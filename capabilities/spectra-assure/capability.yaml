@@ -31,6 +31,12 @@ mcp:
         - "-v"
         - "${WORKSPACE_ROOT:-${PWD}}:/project"
         - "reversinglabs/rl-mcp-community:latest"
+      env:
+        RL_TOKEN: "${RL_TOKEN}"
+        RL_PORTAL_SERVER: "${RL_PORTAL_SERVER:-}"
+        RL_PORTAL_ORG: "${RL_PORTAL_ORG:-}"
+        RL_PORTAL_GROUP: "${RL_PORTAL_GROUP:-}"
+        RL_PROFILE: "${RL_PROFILE:-}"
       init_timeout: 60
 
 agents:

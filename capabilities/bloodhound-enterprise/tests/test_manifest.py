@@ -99,9 +99,14 @@ class TestRuntimeImportable:
         # tool modules import autohunt.agents.tools which won't be
         # available in a bare CI env — skip with a clear marker.
         try:
-            import importlib
+            from autohunt.capabilities.loader import _load_python_module
 
-            importlib.import_module(tool_module)
+            _load_python_module(
+                BASE / (tool_module.replace(".", "/") + ".py"),
+                BASE,
+                "bloodhound-enterprise",
+                "tool",
+            )
         except ImportError as exc:
             if "autohunt" in str(exc):
                 pytest.skip("autohunt SDK not installed in this environment")

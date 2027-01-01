@@ -1,11 +1,13 @@
 #!/usr/bin/env -S uv run
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.12"
 # dependencies = [
 #   "autohunt>=2.0,<3.0",
 #   "mythic>=0.2",
 #   "loguru>=0.7",
 # ]
+# [tool.uv.sources]
+# autohunt = { path = "../..", editable = true }
 # ///
 """mythic-c2 annotator — subprocess worker that watches completed tasks
 and writes AI findings onto Mythic's own surfaces.

@@ -19,6 +19,10 @@ class BrandingTests(unittest.TestCase):
 
         caps, failures = load_builtin_capabilities()
         self.assertEqual(failures, [])
+        self.assertFalse([
+            entry for entry in caps['autohunt'].component_health
+            if entry.get('status') in {'error', 'degraded'}
+        ])
         self.assertEqual([a.name for a in caps['autohunt'].agents], ['autohunt'])
         skills = CapabilityRegistry(capabilities=caps).all_skills()
         names = [skill.qualified_id for skill in skills]

@@ -20,7 +20,7 @@ import typing as t
 
 from autohunt.agents.tools import Toolset, tool_method
 
-from runtime.client import BHEAPIError, get_client
+from ..runtime.client import BHEAPIError, get_client
 
 
 _AD_KINDS = frozenset(

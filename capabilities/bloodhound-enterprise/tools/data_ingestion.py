@@ -21,7 +21,7 @@ from pathlib import Path
 
 from autohunt.agents.tools import Toolset, tool_method
 
-from runtime.client import BHEAPIError, get_client
+from ..runtime.client import BHEAPIError, get_client
 
 
 class DataTools(Toolset):

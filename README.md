@@ -62,8 +62,9 @@ OPENCODE_GO_API_KEY_2=your-second-go-key
 OPENCODE_GO_ACCOUNTS=1,2
 ```
 
-Only `OPENCODE_GO_*` settings are loaded from that file; exported environment
-values take precedence. The picker includes standard DeepSeek choices labeled
+Go settings and the supported integration settings listed in
+[local runtime setup](LOCAL-RUNTIME.md) are loaded from that file; exported
+environment values take precedence. The picker includes standard DeepSeek choices labeled
 **Account 1** and **Account 2**, plus **Auto** choices that use account fallback.
 Fast entries are removed. Old Fast selections resume on the standard model
 while retaining their account preference.

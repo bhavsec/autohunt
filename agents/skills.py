@@ -342,8 +342,9 @@ def discover_skills(directory: Path | None = None) -> list[Skill]:
     if not directory.exists():
         return skills
 
-    # Scan for directories containing SKILL.md
-    for item in directory.iterdir():
+    # A manifest can export one skill directory or a collection of skills.
+    candidates = [directory] if (directory / "SKILL.md").is_file() else directory.iterdir()
+    for item in candidates:
         if is_legacy_asset_alias(item):
             continue
         if item.is_dir():

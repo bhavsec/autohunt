@@ -20,7 +20,43 @@ if t.TYPE_CHECKING:
 # Environment Variable Interpolation (CAP-MCP-003)
 # ============================================================================
 
-_ENV_VAR_PATTERN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-(.*?))?\}")
+_ENV_VAR_PATTERN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?=:-|\})")
+
+
+def _resolve_env_template(value: str, missing: list[str], depth: int = 0) -> str:
+    """Resolve balanced defaults without interpreting a credential's contents."""
+    if depth > 32:
+        raise ValueError("MCP environment defaults exceed 32 levels of nesting")
+    output: list[str] = []
+    offset = 0
+    while match := _ENV_VAR_PATTERN.search(value, offset):
+        output.append(value[offset:match.start()])
+        name = match.group(1)
+        has_default = value.startswith(":-", match.end())
+        start = match.end() + (2 if has_default else 0)
+        end, nesting = start, 1
+        while end < len(value):
+            if value.startswith("${", end):
+                nesting += 1
+                end += 2
+                continue
+            if value[end] == "}":
+                nesting -= 1
+                if nesting == 0:
+                    break
+            end += 1
+        else:
+            raise ValueError(f"Unterminated MCP environment placeholder for '{name}'")
+        env_value = os.environ.get(name)
+        if env_value is not None:
+            output.append(env_value)
+        elif has_default:
+            output.append(_resolve_env_template(value[start:end], missing, depth + 1))
+        else:
+            missing.append(name)
+        offset = end + 1
+    output.append(value[offset:])
+    return "".join(output)
 
 
 def _expand_env_vars(value: str) -> str:
@@ -31,20 +67,16 @@ def _expand_env_vars(value: str) -> str:
     env var to be set in the current shell.
     """
 
-    def _replace(match: re.Match[str]) -> str:
-        name = match.group(1)
-        default = match.group(2)
-        env_value = os.environ.get(name)
-        if env_value is not None:
-            return env_value
-        if default is not None:
-            return default
+    missing: list[str] = []
+    result = _resolve_env_template(value, missing)
+    if missing:
+        name = missing[0]
         raise ValueError(
             f"MCP server references unset env var '{name}' "
             f"(use ${{{name}:-default}} to provide a fallback)"
         )
 
-    return _ENV_VAR_PATTERN.sub(_replace, value)
+    return result
 
 
 def _expand_optional_env_vars(value: str) -> str | None:
@@ -56,21 +88,8 @@ def _expand_optional_env_vars(value: str) -> str | None:
     an empty credential (e.g. a bare ``Authorization: Bearer``). A ``${VAR:-x}``
     default still applies, so an optional header with a fallback keeps its key.
     """
-    missing = False
-
-    def _replace(match: re.Match[str]) -> str:
-        nonlocal missing
-        name = match.group(1)
-        default = match.group(2)
-        env_value = os.environ.get(name)
-        if env_value is not None:
-            return env_value
-        if default is not None:
-            return default
-        missing = True
-        return ""
-
-    result = _ENV_VAR_PATTERN.sub(_replace, value)
+    missing: list[str] = []
+    result = _resolve_env_template(value, missing)
     return None if missing else result
 
 

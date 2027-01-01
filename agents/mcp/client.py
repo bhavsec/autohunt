@@ -672,6 +672,11 @@ class MCPClient:
     def _looks_like_jsonrpc_probe_rejection(response: httpx.Response) -> bool:
         """Detect JSON-RPC validation errors from real MCP streamable-http servers."""
         content_type = response.headers.get("content-type", "").lower()
+        if "text/plain" in content_type:
+            message = response.text.lower()
+            return "malformed payload" in message and (
+                'expected "2.0"' in message or "jsonrpc" in message or "json-rpc" in message
+            )
         if "application/json" not in content_type:
             return False
 

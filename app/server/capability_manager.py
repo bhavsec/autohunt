@@ -236,6 +236,7 @@ class CapabilityRegistry:
 
         skills: list[t.Any] = []
         for cap_name, cap in self.capabilities.items():
+            seen_skills: set[Path | str] = set()
             bundled = bool(getattr(cap, "bundled", False))
             if bundled:
                 source: t.Literal["bundled", "python"] = "bundled"
@@ -245,6 +246,10 @@ class CapabilityRegistry:
                 namespace = (cap_name,)
             for skills_path in cap.skills_paths or []:
                 for skill in discover_skills(skills_path):
+                    identity = skill.path.resolve() if skill.path is not None else skill.name
+                    if identity in seen_skills:
+                        continue
+                    seen_skills.add(identity)
                     skills.append(replace(skill, source=source, namespace=namespace))
 
         self._skills_cache = skills
@@ -788,7 +793,9 @@ class MCPLifecycleManager:
         server_started_at = time.perf_counter()
         client: t.Any = None
         try:
-            config = server_def.to_server_config()
+            from autohunt.app.local_credentials import local_mcp_credentials
+
+            config = local_mcp_credentials(server_def).to_server_config()
             # CAP-FLAG-020: inject CAPABILITY_FLAG__* env vars into subprocess
             if isinstance(config, StdioServerConfig) and flag_env:
                 config.env = {**(config.env or {}), **flag_env}
@@ -1086,7 +1093,9 @@ class MCPLifecycleManager:
 
         new_client: t.Any = None
         try:
-            config = server_def.to_server_config()
+            from autohunt.app.local_credentials import local_mcp_credentials
+
+            config = local_mcp_credentials(server_def).to_server_config()
             # CAP-FLAG-020: inject flag env vars on reconnect too
             if self._registry is not None and isinstance(config, StdioServerConfig):
                 cap = self._registry.capabilities.get(capability)

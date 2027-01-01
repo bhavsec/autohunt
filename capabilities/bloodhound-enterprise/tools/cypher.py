@@ -27,9 +27,9 @@ import typing as t
 
 from autohunt.agents.tools import Toolset, tool_method
 
-from runtime.client import BHEAPIError, get_client
-from runtime.cypher_helpers import ensure_limit, is_write_query, summarise_graph
-from runtime.cypher_library import (
+from ..runtime.client import BHEAPIError, get_client
+from ..runtime.cypher_helpers import ensure_limit, is_write_query, summarise_graph
+from ..runtime.cypher_library import (
     CATEGORIES,
     all_patterns,
     category_counts,

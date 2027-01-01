@@ -15,7 +15,7 @@ saved platform profile, or platform key. For example:
 ./run-local-model task list --include-public --limit 10 --json
 ```
 
-These commands also work as `dn ...` from the agent's shell inside the TUI.
+These commands also work as `ah ...` from the agent's shell inside the TUI.
 Task, dataset, model, and task-set catalogs search the matching directories in
 the current project and `~/.autohunt`, plus this checkout. Additional stores
 can be supplied through `AUTOHUNT_TASK_DIRS`, `AUTOHUNT_DATASET_DIRS`,
@@ -37,10 +37,16 @@ The launcher discovers user tool directories before capability preflight checks:
 takes precedence over the unrelated Python HTTPX command. Java and Ghidra are
 discovered under `~/.local/share/autohunt/tools`, with Intel and ARM Homebrew
 Ghidra paths as alternatives. Explicit `JAVA_HOME` and `GHIDRA_INSTALL_DIR` win.
+The active Python environment stays available for preflight imports. Homebrew
+and Docker Desktop binary directories are also discovered when SSH supplies
+only a system `PATH`.
 
 | Installed tool | Version |
 | --- | --- |
 | Temurin JDK | 25.0.5.1, macOS x64 |
+| GNU Screen | 5.0.4 |
+| Azure CLI | 2.94.1, isolated Python 3.13 environment |
+| Samba SMB client | 4.25.4 |
 | Ghidra | 12.2 |
 | JADX / APKTool / aapt2 | 1.5.7 / 3.0.3 / bundled macOS executable |
 | APKID | 3.2.0, isolated Python 3.12 environment |
@@ -88,6 +94,10 @@ or authentication status remains visible in `/mcp`.
 The following settings configure existing integrations. They are not new
 startup requirements imposed by local mode:
 
+Supported service settings can be saved in this checkout's private `.env`;
+they load before capability checks and server startup. Exported shell values
+take precedence. Unrelated environment keys are not imported.
+
 | Integration | Settings needed |
 | --- | --- |
 | Caido wrappers | `CAIDO_URL`, with the Caido application running and authenticated |
@@ -98,10 +108,34 @@ startup requirements imposed by local mode:
 | GitHub web tools | `GITHUB_TOKEN` |
 | Linear web tools | `LINEAR_API_KEY` or `LINEAR_ACCESS_TOKEN` |
 | SecurityContext | `SECURITYCONTEXT_API_KEY` |
+| Azure DevOps | `ADO_ORG`, with an authenticated `az login` session |
+| GitHub official MCP | `GITHUB_PAT`, or the existing GitHub CLI login in local mode |
+| GitLab official MCP | `GITLAB_PAT` |
+| Ghostwriter | `GHOSTWRITER_URL` and the service's API credentials |
+| Mythic read-only connector | `MYTHIC_PASSWORD` or `MYTHIC_API_TOKEN` |
+| Spectra Assure | `RL_TOKEN`, Docker, and optional Enterprise portal settings |
 
 Installing an MCP client does not configure or start the backing application.
 BBOT's optional graph-query tools also require an operator-configured Neo4j
 service; the BBOT MCP connection itself does not require that service.
+
+Skill health ignores compatibility links and validates direct skill exports
+without treating their support folders as additional skills. Overlapping
+collection and direct exports register each skill once. Python capability
+packages resolve sibling imports inside their own namespace; BloodHound
+Enterprise's 61 tools load without a global `runtime` package. Spectra Assure
+expands nested workspace defaults and explicitly forwards its configured
+credentials to the Docker client. Unconfigured services remain enabled and
+continue to report the actual missing settings.
+The Mythic task annotator resolves the AutoHunt SDK from this checkout rather
+than requesting an unpublished package from PyPI.
+Local GitHub MCP connections can reuse the existing `gh` login without copying
+its token into `.env` or the process environment. Explicit `GITHUB_PAT` values
+take precedence, and this fallback is restricted to GitHub's official MCP URL.
+SSH sessions that cannot read the login Keychain use the private `.env`
+`GITHUB_PAT` setting instead.
+The transport probe recognizes GitHub's plain-text JSON-RPC validation response
+instead of incorrectly falling back to the legacy SSE endpoint.
 
 Run the focused application checks with:
 

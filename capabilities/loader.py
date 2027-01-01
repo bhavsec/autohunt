@@ -944,6 +944,7 @@ def _resolve_skill_paths(
     """Resolve skill export paths."""
     refs = _build_export_refs(capability_path, configured_paths, ["skills/"], "skills")
     paths: list[Path] = []
+    seen_skills: set[Path] = set()
     for ref in refs:
         resolved = (capability_path / ref.path).resolve()
         # ``required`` marks an author-declared path. Auto-discovered defaults
@@ -972,10 +973,18 @@ def _resolve_skill_paths(
         if component_health is not None and resolved.is_dir():
             # Deferred: agents.skills -> capabilities.capability -> this module.
             from autohunt.agents.skills import load_skill
+            from autohunt._compat import is_legacy_asset_alias
 
-            for skill_dir in sorted(resolved.iterdir()):
-                if not skill_dir.is_dir():
+            skill_dirs = (
+                [resolved] if (resolved / "SKILL.md").is_file() else sorted(resolved.iterdir())
+            )
+            for skill_dir in skill_dirs:
+                if not skill_dir.is_dir() or is_legacy_asset_alias(skill_dir):
                     continue
+                identity = skill_dir.resolve()
+                if identity in seen_skills:
+                    continue
+                seen_skills.add(identity)
                 skill_md = skill_dir / "SKILL.md"
                 if not skill_md.exists():
                     component_health.append(
@@ -1265,6 +1274,7 @@ def _load_python_module(
         _ensure_python_namespace(f"autohunt.capabilities.{kind}", created_modules)
         package = _ensure_python_namespace(namespace, created_modules)
         package.__dict__["__autohunt_capability_path__"] = resolved_path
+        package.__path__ = [resolved_path]
 
         package_name = namespace
         package_path = capability_path
