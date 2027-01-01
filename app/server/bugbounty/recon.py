@@ -10,6 +10,8 @@ import shutil
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
+import httpx
+
 from autohunt.app.server import research
 from autohunt.app.server.bugbounty.native import NativeLease
 from autohunt.app.server.bugbounty.store import (
@@ -22,6 +24,9 @@ from autohunt.app.server.bugbounty.store import (
 
 class ReconUnavailable(ValueError):
     """A global adapter/dependency failure, not one unresponsive target."""
+
+
+RECON_ADAPTER_VERSION = 4
 
 
 def bbot_python():
@@ -183,20 +188,47 @@ def ingest_events(tools, output, evidence):
             payload = json.loads(line)
         except ValueError:
             continue
+        if not isinstance(payload, dict):
+            continue
+        if "module_setup" in payload:
+            report = payload["module_setup"]
+            if isinstance(report, dict) and report.get("name"):
+                tools.store.put(
+                    "recon_module",
+                    {
+                        **report,
+                        "job": tools.job["id"],
+                        "roots": tools.job.get("recon_roots", []),
+                        "evidence": evidence,
+                    },
+                    research.digest([tools.job["id"], report["name"]])[:32],
+                )
         if "module_coverage" in payload:
             modules = payload["module_coverage"]
         event = payload.get("event", payload)
+        if not isinstance(event, dict):
+            continue
         kind, data = event.get("type"), event.get("data", event.get("data_json"))
         if (
-            kind not in {"DNS_NAME", "URL", "URL_UNVERIFIED"}
+            kind not in {"DNS_NAME", "DNS_NAME_UNRESOLVED", "URL", "URL_UNVERIFIED"}
             or not isinstance(data, str)
             or "*" in data
         ):
             continue
         accepted = False
+        asset_ids = []
         for url in (
-            domain_candidates(tools.plan, data) if kind == "DNS_NAME" else [data]
+            domain_candidates(tools.plan, data)
+            if kind.startswith("DNS_NAME")
+            else [data]
         ):
+            if kind == "DNS_NAME_UNRESOLVED":
+                try:
+                    require_scope(tools.plan, url)
+                except ValueError:
+                    continue
+                accepted = True
+                continue
             try:
                 asset = admit(
                     tools,
@@ -209,6 +241,24 @@ def ingest_events(tools, output, evidence):
             accepted = True
             if asset:
                 queued.add(asset["id"])
+                asset_ids.append(asset["id"])
+        tools.store.put(
+            "discovery_observation",
+            {
+                "value": data,
+                "type": kind,
+                "module": str(event.get("module", "discovery")),
+                "authorization": "permitted" if accepted else "outside-scope",
+                "resolution": "unresolved"
+                if kind == "DNS_NAME_UNRESOLVED"
+                else "observed",
+                "assets": sorted(set(asset_ids)),
+                "job": tools.job["id"],
+                "roots": tools.job.get("recon_roots", []),
+                "evidence": evidence,
+            },
+            research.digest([kind, data, event.get("module")])[:32],
+        )
         if not accepted:
             rejected += 1
     return queued, rejected, modules
@@ -220,26 +270,63 @@ async def execute_bbot(tools, selected_roots=None, *, modules=None):
     selected = allowed if selected_roots is None else selected_roots
     if not selected or any(root not in allowed for root in selected):
         raise ValueError("BBOT roots must come from the complete reviewed active scope")
+    tools.job["recon_roots"] = selected
+
+    async def observed(line):
+        try:
+            payload = json.loads(line)
+        except ValueError:
+            return
+        if not isinstance(payload, dict):
+            return
+        event = payload.get("event", payload)
+        if not isinstance(event, dict):
+            return
+        if "module_setup" not in payload and event.get("type") not in {
+            "DNS_NAME",
+            "DNS_NAME_UNRESOLVED",
+            "URL",
+            "URL_UNVERIFIED",
+        }:
+            return
+        proof = tools.capture(
+            line, kind="bbot-module" if "module_setup" in payload else "bbot-event"
+        )
+        ingest_events(tools, line.decode(errors="replace"), [proof["id"]])
+
     async with NativeLease(
         tools,
         intelligence=True,
         intelligence_hosts=provider_hosts(),
         metadata_roots=selected,
     ) as lease:
-        from autohunt.app.server.bugbounty.engine import remaining_seconds
+        from autohunt.app.server.bugbounty.engine import (
+            PolicyBlocked,
+            remaining_seconds,
+        )
 
+        try:
+            await lease.dispatch("/asset", {"name": "cloudcheck"})
+        except PolicyBlocked:
+            raise
+        except (ValueError, OSError, httpx.HTTPError) as exc:
+            raise ReconUnavailable(
+                "BBOT cloud reference preflight failed; inspect the reference-data diagnostic"
+            ) from exc
         result = await lease.run(
             [bbot_python(), str(Path(__file__).with_name("bbot_runner.py"))],
             input_data={"roots": selected, "modules": modules},
-            env=lease.bbot_environment(),
+            env=lease.bbot_environment(local_github=True),
             timeout=min(
                 tools.store.campaign()["config"]["limits"]["stage_seconds"],
                 remaining_seconds(tools.store),
             ),
+            on_stdout_line=observed,
         )
     proof = tools.capture(research.canonical(result), kind="bbot-recon")
     queued, rejected, modules = ingest_events(tools, result["stdout"], [proof["id"]])
     summary = {
+        "adapter_version": RECON_ADAPTER_VERSION,
         "evidence": proof["id"],
         "roots": selected,
         "queued_count": len(queued),
@@ -247,6 +334,7 @@ async def execute_bbot(tools, selected_roots=None, *, modules=None):
         "module_coverage": modules,
         "exit_code": result["exit_code"],
     }
+    tools.store.set_job(tools.job["id"], "running", body=summary)
     if result.get("blocker"):
         if any(
             word in result["blocker"].lower()
@@ -293,13 +381,31 @@ async def run_program_recon(parent, plan, store):
     # Each root is independently durable; failed providers cannot erase successful roots.
     for job in pending:
         root = job["asset"]
-        if job["status"] == "completed":
+        if (
+            job["status"] == "completed"
+            and job["body"].get("adapter_version") == RECON_ADAPTER_VERSION
+        ):
             continue
+        if job["status"] == "completed":
+            store.event(
+                "recon.transport_recheck",
+                {
+                    "root": root,
+                    "previous": job["body"],
+                    "reason": "Recheck sources after HTTPS transport repair; saved evidence is retained",
+                },
+            )
         store.set_job(job["id"], "running", child=parent.session_id)
         tools = CampaignTools(
             store,
             plan,
-            {**job, "asset": "", "stage": "discovery", "child": parent.session_id},
+            {
+                **job,
+                "asset": "",
+                "stage": "discovery",
+                "child": parent.session_id,
+                "recon_roots": [root],
+            },
         )
         try:
             for usage in store.records("tool_usage"):
@@ -315,7 +421,12 @@ async def run_program_recon(parent, plan, store):
 
             if isinstance(exc, PolicyBlocked):
                 raise
-            store.set_job(job["id"], "partial", body={"reason": str(exc), "at": now()})
+            current = next(j for j in store.jobs() if j["id"] == job["id"])
+            store.set_job(
+                job["id"],
+                "partial",
+                body={**current["body"], "reason": str(exc), "at": now()},
+            )
             failures.append(root)
             # Infrastructure/allowance failures are global; don't retry once per domain.
             if (
@@ -326,7 +437,11 @@ async def run_program_recon(parent, plan, store):
             ):
                 break
         else:
-            store.set_job(job["id"], "completed", body=result)
+            store.set_job(
+                job["id"],
+                "completed",
+                body={**result, "adapter_version": RECON_ADAPTER_VERSION},
+            )
         finally:
             await tools.close()
     store.update(recon_blockers=failures)

@@ -68,6 +68,13 @@ class LocalConfigurationTests(unittest.TestCase):
         self.assertEqual(generator.model, "openai/another-model")
         self.assertEqual(generator.params.api_base, "http://127.0.0.1:9000/v1")
 
+    def test_local_tui_can_attach_to_existing_runtime_without_platform_login(self):
+        app = create_app(TuiArgs(local=True, runtime_server="http://127.0.0.1:8791"))
+        self.assertTrue(app.local_mode)
+        self.assertIsNone(app._current_profile)
+        self.assertEqual(app.server_url, "http://127.0.0.1:8791")
+        self.assertFalse(app._connection_manager.local_client._in_process)
+
     def test_local_configuration_rejects_invalid_endpoint(self):
         os.environ["AUTOHUNT_LOCAL_BASE_URL"] = "invalid"
         with self.assertRaisesRegex(ValueError, "HTTP"):

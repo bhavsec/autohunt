@@ -11,12 +11,15 @@ import shlex
 import shutil
 import signal
 import socket
+import subprocess
 import sys
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from autohunt.app.server.bugbounty.store import canonical, now, require_scope
+
+REFERENCE_MAX_BYTES = 8 * 1024 * 1024
 
 # Passive BBOT sources. These are intelligence services, never authorization to
 # actively test their hosts. Other modules appear with an explicit blocker.
@@ -112,7 +115,7 @@ class NativeLease:
         self.dispatch_lock = asyncio.Lock()
         self.closed = False
 
-    def bbot_environment(self):
+    def bbot_environment(self, *, local_github=False):
         # BBOT 3.1's supported isolated-config mode also runs its services in
         # threads. It does not mock modules, HTTP or events. This avoids writing
         # global BBOT logs/config or granting uninspected IPC network ports.
@@ -120,6 +123,22 @@ class NativeLease:
 
         folder = self.root / "bbot-config"
         folder.mkdir(mode=0o700, exist_ok=True)
+        github_token = None
+        if local_github:
+            github_token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+            if not github_token and shutil.which("gh"):
+                try:
+                    result = subprocess.run(
+                        ["gh", "auth", "token", "--hostname", "github.com"],
+                        capture_output=True,
+                        text=True,
+                        timeout=10,
+                        env={**os.environ, "GH_PROMPT_DISABLED": "1"},
+                    )
+                    if result.returncode == 0:
+                        github_token = result.stdout.strip() or None
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
         for name in ("bbot.yml", "secrets.yml"):
             source = Path.home() / ".config/bbot" / name
             data = yaml.safe_load(source.read_text()) if source.is_file() else {}
@@ -129,6 +148,19 @@ class NativeLease:
             trufflehog = (data.get("modules") or {}).get("trufflehog")
             if isinstance(trufflehog, dict):
                 trufflehog.pop("api_key", None)
+            if github_token:
+                # BBOT pools keys from all five GitHub modules. Replace stale
+                # pooled keys only in this owned compatibility copy.
+                for module in (
+                    "git_clone",
+                    "github_codesearch",
+                    "github_org",
+                    "github_usersearch",
+                    "github_workflows",
+                ):
+                    data.setdefault("modules", {}).setdefault(module, {})["api_key"] = (
+                        github_token
+                    )
             if name == "bbot.yml":
                 data["home"] = str(self.root / "bbot")
             target = folder / name
@@ -199,13 +231,21 @@ class NativeLease:
             except ValueError:
                 await self.tools.throttle()
                 async with httpx.AsyncClient(timeout=30, trust_env=False) as client:
-                    response = await client.get(
-                        "https://raw.githubusercontent.com/blacklanternsecurity/cloudcheck/refs/heads/stable/cloud_providers_v3.json"
-                    )
-                    response.raise_for_status()
-                    raw = response.content
-                    if len(raw) > 2_000_000:
-                        raise ValueError("Reference metadata is too large")
+                    async with client.stream(
+                        "GET",
+                        "https://raw.githubusercontent.com/blacklanternsecurity/cloudcheck/refs/heads/stable/cloud_providers_v3.json",
+                    ) as response:
+                        response.raise_for_status()
+                        chunks = bytearray()
+                        async for chunk in response.aiter_bytes():
+                            chunks.extend(chunk)
+                            if len(chunks) > REFERENCE_MAX_BYTES:
+                                raise ValueError(
+                                    "Reference metadata exceeds the 8 MiB allowance"
+                                )
+                        raw = bytes(chunks)
+                if not isinstance(json.loads(raw), dict):
+                    raise ValueError("Invalid cloud provider dataset")
                 proof = self.tools.capture(raw, kind="reference-data")
                 self.tools.store.put(
                     "native_metadata", {"evidence": proof["id"]}, "cloudcheck"
@@ -251,7 +291,11 @@ class NativeLease:
             kind = payload["type"]
             permitted = (
                 any(
-                    name == root or name.endswith("." + root)
+                    name == root
+                    or (
+                        name.endswith("." + root)
+                        and any(label.startswith("_") for label in name.split("."))
+                    )
                     for root in self.metadata_roots
                 )
                 or name in self.related_dns
@@ -264,10 +308,20 @@ class NativeLease:
                 or (self.intelligence and name in self.intelligence_hosts)
             )
             if not permitted:
-                try:
-                    require_scope(self.tools.plan, "https://" + name)
-                except ValueError:
-                    return {"error": "DNS name outside reviewed roots"}
+                from autohunt.app.server.bugbounty.recon import domain_candidates
+
+                permitted = False
+                for candidate in domain_candidates(self.tools.plan, name):
+                    try:
+                        require_scope(self.tools.plan, candidate)
+                    except ValueError:
+                        continue
+                    permitted = True
+                    break
+                if not permitted:
+                    return {
+                        "error": "DNS resolution deferred outside active web scope; retain the passive observation"
+                    }
             key = self.tools.plan["session_id"] + ":" + name + ":" + str(kind)
             try:
                 cached = self.tools.store.get("dns_resolution", key)
@@ -570,7 +624,9 @@ class NativeLease:
             raise
         return self
 
-    async def run(self, argv, *, input_data=None, env=None, timeout=600):
+    async def run(
+        self, argv, *, input_data=None, env=None, timeout=600, on_stdout_line=None
+    ):
         # Children cannot connect anywhere except their own inspected proxy.
         # No direct DNS/UDP/raw socket exception is granted to scanners.
         profile = f'(version 1)(allow default)(deny network*)(allow network-outbound (remote ip "localhost:{self.port}"))(deny file-write*)(allow file-write* (subpath {json.dumps(str(self.root))}) (literal "/dev/null"))'
@@ -623,13 +679,22 @@ class NativeLease:
             start_new_session=True,
         )
 
-        async def consume(stream, target):
+        async def consume(stream, target, callback=None):
+            pending = bytearray()
             while chunk := await stream.read(65536):
                 target.extend(chunk)
                 if len(target) > 20_000_000:
                     raise ValueError(
                         "Native tool output reached the private capture limit"
                     )
+                if callback:
+                    pending.extend(chunk)
+                    while b"\n" in pending:
+                        line, _, tail = pending.partition(b"\n")
+                        pending = bytearray(tail)
+                        await callback(bytes(line))
+            if callback and pending:
+                await callback(bytes(pending))
 
         stderr = bytearray()
         timed_out, stop_reason = False, ""
@@ -640,7 +705,7 @@ class NativeLease:
             self.process.stdin.close()
             async with asyncio.timeout(timeout):
                 await asyncio.gather(
-                    consume(self.process.stdout, output),
+                    consume(self.process.stdout, output, on_stdout_line),
                     consume(self.process.stderr, stderr),
                     self.process.wait(),
                 )

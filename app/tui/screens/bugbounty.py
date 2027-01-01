@@ -441,6 +441,10 @@ class BugBountyScreen(AutoHuntScreen):
             rows = [r for r in result["components"] if not query or query in json.dumps(r).casefold()]
             lines = ["Component availability is not proof of execution.", "Totals: " + json.dumps(result["totals"], sort_keys=True), "MCP exports fully enumerated: " + str(result["enumeration_complete"]), ""]
             lines += [f"{r['kind']} · {r['id']} · {r['status']} · {r.get('route') or '—'} · {r.get('reason', '')}" for r in rows]
+            lines += ["", "BBOT module setup (per root)"]
+            lines += [f"{', '.join(r.get('roots', []))} · {r['name']} · {r['status']} · {r.get('reason', '')}" for r in result.get("recon_modules", []) if not query or query in json.dumps(r).casefold()]
+            lines += ["", "BBOT discoveries (observation is not testing permission)"]
+            lines += [f"{r['value']} · {r['authorization']} · {r['resolution']} · {r['module']}" for r in result.get("discoveries", []) if not query or query in json.dumps(r).casefold()]
             lines += ["", f"Recorded native/skill executions: {len(result.get('usage', []))}", f"Scope entries: {len(result.get('scope', []))}", f"Saved discoveries: {len(result.get('deferred_discoveries', []))}"]
             self.query_one("#bounty-components-text", TextArea).load_text("\n".join(lines))
         except Exception as exc:

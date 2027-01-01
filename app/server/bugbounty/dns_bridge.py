@@ -1,9 +1,11 @@
 """BBOT 3.1 BlastDNS transport backed by real, metered runtime DNS queries."""
 
 import asyncio
+import ipaddress
 import json
 import shutil
 import urllib.request
+from urllib.parse import urlsplit
 
 
 def install():
@@ -12,20 +14,99 @@ def install():
     import bbot.core.helpers.dns.dns as backend
     import bbot.core.helpers.helper as helpers
     from bbot.core.helpers.depsinstaller.installer import DepsInstaller
-    from cloudcheck import CloudCheck
+    from bbot.core.helpers.web.web import WebHelper
+
+    original_request = WebHelper._build_blasthttp_kwargs
+
+    def request_context(self, url, **kwargs):
+        url, method, options = original_request(self, url, **kwargs)
+        if options.get("proxy") and urlsplit(url).scheme == "https":
+            options.setdefault("headers", []).append(("X-AutoHunt-HTTPS", "1"))
+        return url, method, options
+
+    WebHelper._build_blasthttp_kwargs = request_context
 
     @cache
     def cloud_data(ssl_verify):
-        return CloudCheck(
-            signature_url="http://autohunt-assets.invalid/cloudcheck",
-            max_retries=1,
-            retry_delay_seconds=0,
-            verify_ssl=True,
-        )
+        class ManagedCloudCheck:
+            def __init__(self):
+                self.domains = None
+                self.cidrs = {4: {}, 6: {}}
+                self.lock = asyncio.Lock()
+
+            async def lookup(self, target):
+                host = str(target).lower().rstrip(".")
+                try:
+                    address = ipaddress.ip_address(host)
+                except ValueError:
+                    address = None
+                # BBOT already resolves hosts through BrokerDNS and checks
+                # those IPs separately. CloudCheck initializes raw DNS sockets
+                # even for IP lookups. Index its actual domain/CIDR signatures
+                # locally; do not open another unmetered resolver.
+                async with self.lock:
+                    if self.domains is None:
+
+                        def read():
+                            with urllib.request.urlopen(
+                                "http://autohunt-assets.invalid/cloudcheck", timeout=180
+                            ) as response:
+                                return json.load(response)
+
+                        signatures = await asyncio.to_thread(read)
+                        domains, cidrs = {}, {4: {}, 6: {}}
+                        for provider in signatures.values():
+                            details = {
+                                key: provider[key]
+                                for key in (
+                                    "name",
+                                    "tags",
+                                    "short_description",
+                                    "long_description",
+                                )
+                                if key in provider
+                            }
+                            for domain in provider.get("domains", []):
+                                domains.setdefault(
+                                    domain.lower().strip("."), []
+                                ).append(details)
+                            for cidr in provider.get("cidrs", []):
+                                network = ipaddress.ip_network(cidr, strict=False)
+                                prefixes = cidrs[network.version]
+                                mask = int(network.netmask)
+                                prefixes.setdefault(mask, {}).setdefault(
+                                    int(network.network_address), []
+                                ).append(details)
+                        self.cidrs, self.domains = cidrs, domains
+                matches = {}
+                if address is not None:
+                    for mask, networks in self.cidrs[address.version].items():
+                        for provider in networks.get(int(address) & mask, []):
+                            matches[provider["name"]] = provider
+                    return list(matches.values())
+                labels = host.split(".")
+                for index in range(len(labels)):
+                    for provider in self.domains.get(".".join(labels[index:]), []):
+                        matches[provider["name"]] = provider
+                return list(matches.values())
+
+        return ManagedCloudCheck()
 
     helpers._shared_cloudcheck = cloud_data
     from blastdns import DNSError, DNSResult
     from blastdns.exceptions import BlastDNSError
+
+    record_error = backend.DNSHelper.record_dns_error
+
+    def count_transport_errors(self, query, rdtype):
+        key = (str(query).lower().rstrip("."), str(rdtype))
+        if key in getattr(self.blastdns, "policy_deferred", ()):
+            # A deliberate scope refusal is still returned as an explicit
+            # DNSError. It is not evidence of broken internet connectivity.
+            return 0
+        return record_error(self, query, rdtype)
+
+    backend.DNSHelper.record_dns_error = count_transport_errors
 
     original = DepsInstaller.install
 
@@ -63,6 +144,7 @@ def install():
     class BrokerDNS:
         def __init__(self, resolvers=None, config=None):
             self.resolvers = resolvers or []
+            self.policy_deferred = set()
 
         def stats(self):
             return []
@@ -80,9 +162,15 @@ def install():
 
         async def resolve_multi_full(self, host, record_types):
             async def one(kind):
+                key = (str(host).lower().rstrip("."), str(kind))
+                self.policy_deferred.discard(key)
                 try:
                     return await self.resolve_full(host, kind)
                 except BlastDNSError as exc:
+                    if str(exc).startswith(
+                        "DNS resolution deferred outside active web scope"
+                    ):
+                        self.policy_deferred.add(key)
                     return DNSError(error=str(exc))
 
             return dict(

@@ -50,6 +50,15 @@ def websocket_start(flow):
 
 async def request(flow):
     try:
+        # blasthttp forwards HTTPS as origin-form HTTP through a local proxy.
+        # Restore the original scheme before scope checks/upstream selection.
+        # This transport hint grants no authority and never goes upstream.
+        https = flow.request.headers.pop("X-AutoHunt-HTTPS", "") == "1"
+        if (https or flow.client_conn.tls) and flow.request.scheme == "http":
+            flow.request.scheme = "https"
+            address = flow.server_conn.address
+            if flow.request.port == 80:
+                flow.request.port = address[1] if address and address[1] != 80 else 443
         if (
             flow.request.host == "autohunt-assets.invalid"
             and flow.request.path == "/cloudcheck"

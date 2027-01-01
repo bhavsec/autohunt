@@ -121,6 +121,8 @@ async def components(session_id: UUID):
         result["usage"] = store.records("tool_usage")
         result["scope"] = store.records("scope_entry")
         result["deferred_discoveries"] = store.records("discovery_lead")
+        result["discoveries"] = store.records("discovery_observation")
+        result["recon_modules"] = store.records("recon_module")
         return result
     except (ValueError, OSError) as exc:
         fail(exc)

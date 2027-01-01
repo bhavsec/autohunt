@@ -82,6 +82,18 @@ settings and AutoHunt integration selections are preserved. Scan children cannot
 install dependencies or invoke sudo. Nuclei configuration writes stay inside
 the private lease workspace through `NUCLEI_CONFIG_DIR`.
 
+The recon adapter can reuse `GH_TOKEN`, `GITHUB_TOKEN`, or the existing GitHub
+CLI login for BBOT's GitHub modules. It replaces stale pooled GitHub keys only
+in the private scan configuration; it does not change global BBOT settings or
+write the token to this checkout. Other provider sources retain their own API
+key requirements. **Tools & skills** shows each root's real module setup outcome
+and discovered names, including unresolved and out-of-scope observations.
+
+To view an already-running local runtime without platform login, use
+`./run-local-model --runtime-server http://127.0.0.1:8791 --resume <session-id>`.
+Closing that frontend leaves the external runtime running. The usual launcher
+continues to open or reattach the shared Screen session.
+
 Nine local MCP servers completed initialization and tool discovery: Android
 research, BBOT, static binary triage, Ghidra, MVT, Volatility, HackerOne,
 agent-browser, and Protoscope. This checks the MCP connection and exported tools;

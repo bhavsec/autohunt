@@ -248,9 +248,26 @@ class NativeIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
         with patch(
             "autohunt.app.server.bugbounty.recon.execute_bbot", side_effect=probe
-        ):
+        ) as execute:
             await run_program_recon(
                 SimpleNamespace(session_id=self.sid), self.plan, self.store
+            )
+            await run_program_recon(
+                SimpleNamespace(session_id=self.sid), self.plan, self.store
+            )
+            self.assertEqual(execute.call_count, 1)
+            saved = self.store.jobs()[0]
+            self.store.set_job(
+                saved["id"],
+                "completed",
+                body={"adapter_version": 1, "saved_evidence": "retained"},
+            )
+            await run_program_recon(
+                SimpleNamespace(session_id=self.sid), self.plan, self.store
+            )
+            self.assertEqual(execute.call_count, 2)
+            self.assertTrue(
+                any(e["kind"] == "recon.transport_recheck" for e in self.store.events())
             )
         self.assertEqual(self.store.jobs()[0]["status"], "completed")
 
@@ -280,6 +297,194 @@ print(json.dumps({'good':good.status_code,'bad':bad.status_code,'direct':direct}
         self.assertEqual(self.store.campaign()["requests"], 1)
         self.assertEqual(len(result["evidence"]), 1)
         self.store.evidence(result["evidence"])
+
+    @unittest.skipUnless(shutil.which("bbot"), "BBOT is not installed")
+    async def test_cloud_classifier_uses_real_signatures_without_raw_dns(self):
+        from autohunt.app.server.bugbounty.recon import bbot_python
+
+        signatures = {
+            "FixtureCloud": {
+                "name": "FixtureCloud",
+                "tags": ["cloud"],
+                "short_description": "Owned classifier fixture",
+                "long_description": "Controlled signature for transport verification",
+                "cidrs": ["127.0.0.0/8", "2001:db8::/32"],
+                "domains": ["fixturecloud.example"],
+                "asns": [],
+                "org_ids": [],
+                "regexes": {},
+                "v2fly_company": "",
+                "last_updated": 0,
+            }
+        }
+        proof = self.tools.capture(
+            json.dumps(signatures).encode(), kind="reference-data"
+        )
+        self.store.put("native_metadata", {"evidence": proof["id"]}, "cloudcheck")
+        script = (
+            "import asyncio,json,sys\nsys.path.insert(0,"
+            + repr(str(Path(__file__).resolve().parents[1] / "app/server/bugbounty"))
+            + ")\nfrom dns_bridge import install\ninstall()\n"
+            "from bbot.core.helpers import helper\n"
+            "async def main():\n"
+            " c=helper._shared_cloudcheck(True)\n"
+            " print(json.dumps({'domain':await c.lookup('A.FixtureCloud.Example.'),"
+            "'ip':await c.lookup('127.0.0.1'),'ipv6':await c.lookup('2001:db8::1'),"
+            "'outside_ip':await c.lookup('128.0.0.1'),"
+            "'unmatched':await c.lookup('evilfixturecloud.example')}),flush=True)\n"
+            "asyncio.run(main())\n"
+        )
+        async with NativeLease(self.tools) as lease:
+            result = await lease.run(
+                [bbot_python(), "-c", script], env=lease.bbot_environment(), timeout=20
+            )
+        self.assertEqual(result["exit_code"], 0, result["stderr"])
+        payload = json.loads(result["stdout"].splitlines()[-1])
+        self.assertEqual(payload["domain"][0]["name"], "FixtureCloud")
+        self.assertEqual(payload["ip"][0]["name"], "FixtureCloud")
+        self.assertEqual(payload["ipv6"][0]["name"], "FixtureCloud")
+        self.assertEqual(payload["outside_ip"], [])
+        self.assertEqual(payload["unmatched"], [])
+        self.assertNotIn("Operation not permitted", result["stderr"])
+        self.assertEqual(self.store.campaign()["requests"], 0)
+
+    @unittest.skipUnless(shutil.which("bbot"), "BBOT is not installed")
+    async def test_bbot_https_transport_keeps_tls_scheme_and_upstream_verification(
+        self,
+    ):
+        import ipaddress
+        import ssl
+        from datetime import UTC, datetime, timedelta
+
+        from autohunt.app.server.bugbounty.recon import bbot_python
+        from cryptography import x509
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import rsa
+        from cryptography.x509.oid import NameOID
+
+        root = Path(self.temp.name)
+        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        name = x509.Name(
+            [x509.NameAttribute(NameOID.COMMON_NAME, "AutoHunt loopback fixture")]
+        )
+        cert = (
+            x509.CertificateBuilder()
+            .subject_name(name)
+            .issuer_name(name)
+            .public_key(key.public_key())
+            .serial_number(x509.random_serial_number())
+            .not_valid_before(datetime.now(UTC) - timedelta(minutes=1))
+            .not_valid_after(datetime.now(UTC) + timedelta(days=1))
+            .add_extension(
+                x509.SubjectAlternativeName(
+                    [x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
+                ),
+                critical=False,
+            )
+            .add_extension(
+                x509.BasicConstraints(ca=True, path_length=None), critical=True
+            )
+            .sign(key, hashes.SHA256())
+        )
+        (root / "cert.pem").write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+        (root / "key.pem").write_bytes(
+            key.private_bytes(
+                serialization.Encoding.PEM,
+                serialization.PrivateFormat.PKCS8,
+                serialization.NoEncryption(),
+            )
+        )
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(root / "cert.pem", root / "key.pem")
+
+        async def serve(reader, writer):
+            self.received.append((await reader.readuntil(b"\r\n\r\n")).decode("latin1"))
+            writer.write(
+                b"HTTP/1.1 200 OK\r\nContent-Length: 6\r\nConnection: close\r\n\r\nsecure"
+            )
+            await writer.drain()
+            writer.close()
+
+        server = await asyncio.start_server(serve, "127.0.0.1", 0, ssl=context)
+        self.url = f"https://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
+        self.plan["target"]["identifier"] = self.url
+        self.plan["snapshot"]["scope"] = [
+            {"identifier": self.url, "in_scope": True, "asset_type": "url"}
+        ]
+        spawn = asyncio.create_subprocess_exec
+        diagnostic = root / "transport.jsonl"
+        addon = root / "transport.py"
+        addon.write_text(
+            "import json\nfrom pathlib import Path\ndef request(flow):\n Path("
+            + repr(str(diagnostic))
+            + ').open("a").write(json.dumps({"scheme":flow.request.scheme,"port":flow.request.port,"host":flow.request.host,"tls":flow.client_conn.tls,"server_address":flow.server_conn.address})+"\\n")\n'
+        )
+
+        async def trusted_fixture(*argv, **kwargs):
+            if argv[0] == shutil.which("mitmdump"):
+                argv = (
+                    *argv,
+                    "--set",
+                    f"ssl_verify_upstream_trusted_ca={root / 'cert.pem'}",
+                    "-s",
+                    str(addon),
+                )
+            return await spawn(*argv, **kwargs)
+
+        try:
+            with patch("asyncio.create_subprocess_exec", side_effect=trusted_fixture):
+                async with NativeLease(self.tools) as lease:
+                    script = (
+                        """import asyncio,os,json,sys
+sys.path.insert(0,"""
+                        + repr(
+                            str(
+                                Path(__file__).resolve().parents[1]
+                                / "app/server/bugbounty"
+                            )
+                        )
+                        + """)
+from dns_bridge import install
+install()
+from bbot.scanner import Scanner
+async def main():
+ scan=Scanner(config={'home':os.environ['AUTOHUNT_NATIVE_WORKSPACE'],'web':{'http_proxy':os.environ['HTTPS_PROXY']}})
+ response=await scan.helpers.request(sys.argv[1],raise_error=True,retries=0)
+ print(json.dumps({'status':response.status_code,'body':response.text}),flush=True)
+asyncio.run(main())
+"""
+                    )
+                    result = await lease.run(
+                        [bbot_python(), "-c", script, self.url],
+                        env=lease.bbot_environment(),
+                        timeout=20,
+                    )
+            self.assertEqual(result["exit_code"], 0, result["stderr"])
+            self.assertIn(
+                '"status": 200',
+                result["stdout"],
+                result["stderr"]
+                + result["stdout"]
+                + (diagnostic.read_text() if diagnostic.exists() else ""),
+            )
+            self.assertTrue(self.received)
+            self.assertNotIn("x-autohunt-https", self.received[-1].lower())
+            successful = len(self.received)
+            async with NativeLease(self.tools) as untrusted:
+                rejected = await untrusted.run(
+                    [bbot_python(), "-c", script, self.url],
+                    env=untrusted.bbot_environment(),
+                    timeout=20,
+                )
+            self.assertIn(
+                '"status": 502',
+                rejected["stdout"],
+                rejected["stderr"] + rejected["stdout"],
+            )
+            self.assertEqual(len(self.received), successful)
+        finally:
+            server.close()
+            await server.wait_closed()
 
     async def test_timeout_kills_owned_process_and_keeps_partial_output(self):
         async with NativeLease(self.tools) as lease:
@@ -333,6 +538,108 @@ print(json.dumps({'good':good.status_code,'bad':bad.status_code,'direct':direct}
         await asyncio.wait_for(asyncio.gather(*calls), 3)
         self.assertFalse(lease.handlers)
         self.assertFalse(self.received)
+
+    async def test_large_reference_dataset_streams_once_and_remains_bounded(self):
+        import httpx
+
+        payload = {"fixture": "x" * (3 * 1024 * 1024)}
+        count = []
+
+        def respond(request):
+            count.append(request.url.host)
+            return httpx.Response(200, json=payload)
+
+        client_type = httpx.AsyncClient
+        with patch(
+            "httpx.AsyncClient",
+            side_effect=lambda **kwargs: client_type(
+                transport=httpx.MockTransport(respond), **kwargs
+            ),
+        ):
+            lease = NativeLease(self.tools)
+            first = await lease.dispatch("/asset", {"name": "cloudcheck"})
+            second = await lease.dispatch("/asset", {"name": "cloudcheck"})
+        self.assertEqual(first["body"], payload)
+        self.assertEqual(second, first)
+        self.assertEqual(count, ["raw.githubusercontent.com"])
+        self.store.put("native_metadata", {"evidence": "invalid"}, "cloudcheck")
+        with (
+            patch(
+                "httpx.AsyncClient",
+                side_effect=lambda **kwargs: client_type(
+                    transport=httpx.MockTransport(respond), **kwargs
+                ),
+            ),
+            patch("autohunt.app.server.bugbounty.native.REFERENCE_MAX_BYTES", 1024),
+        ):
+            with self.assertRaisesRegex(ValueError, "allowance"):
+                await NativeLease(self.tools).dispatch("/asset", {"name": "cloudcheck"})
+
+    async def test_streamed_native_lines_are_delivered_before_process_exit(self):
+        lines = []
+        async with NativeLease(self.tools) as lease:
+
+            async def observed(line):
+                if line == b"first":
+                    self.assertIsNone(lease.process.returncode)
+                lines.append(line)
+
+            result = await lease.run(
+                [
+                    sys.executable,
+                    "-P",
+                    "-c",
+                    'import time;print("first",flush=True);time.sleep(.5);print("second",flush=True)',
+                ],
+                timeout=5,
+                on_stdout_line=observed,
+            )
+        self.assertEqual(result["exit_code"], 0)
+        self.assertEqual(lines, [b"first", b"second"])
+
+    async def test_bbot_private_github_key_overlay_preserves_original_configuration(
+        self,
+    ):
+        import yaml
+
+        home = Path(self.temp.name) / "home"
+        config = home / ".config/bbot"
+        config.mkdir(parents=True)
+        original = "modules:\n  github_org:\n    api_key: fixture-stale\n  other:\n    api_key: fixture-unrelated\n"
+        (config / "secrets.yml").write_text(original)
+        lease = NativeLease(self.tools)
+        with (
+            patch("autohunt.app.server.bugbounty.native.Path.home", return_value=home),
+            patch.dict("os.environ", {"GH_TOKEN": "fixture-current"}),
+        ):
+            lease.bbot_environment(local_github=True)
+        result = yaml.safe_load((lease.root / "bbot-config/secrets.yml").read_text())
+        self.assertEqual(result["modules"]["github_org"]["api_key"], "fixture-current")
+        self.assertEqual(
+            result["modules"]["github_codesearch"]["api_key"], "fixture-current"
+        )
+        self.assertEqual(result["modules"]["other"]["api_key"], "fixture-unrelated")
+        self.assertEqual((config / "secrets.yml").read_text(), original)
+
+    async def test_dns_for_nonpermitted_discoveries_is_deferred_without_a_network_attempt(
+        self,
+    ):
+        self.plan["scope_mode"] = "program"
+        self.plan["snapshot"]["scope"] = [
+            {
+                "identifier": "https://www.example.com/",
+                "asset_type": "url",
+                "in_scope": True,
+            }
+        ]
+        lease = NativeLease(self.tools, metadata_roots=["example.com"])
+        with patch("dns.asyncresolver.resolve") as resolver:
+            result = await lease.dispatch(
+                "/dns", {"name": "outside.example.com", "type": "A"}
+            )
+        self.assertIn("deferred", result["error"])
+        resolver.assert_not_called()
+        self.assertEqual(self.store.campaign()["requests"], 0)
 
     async def test_native_interrupted_mutation_requires_reconciliation_and_sources_are_read_only(
         self,
@@ -547,6 +854,26 @@ http:
                 for row in leads
             )
         )
+        observations = self.store.records("discovery_observation")
+        self.assertEqual(len(observations), 4)
+        self.assertEqual(
+            next(row for row in observations if row["value"] == "outside.test")[
+                "authorization"
+            ],
+            "outside-scope",
+        )
+        ingest_events(
+            self.tools,
+            json.dumps({"type": "DNS_NAME_UNRESOLVED", "data": "ghost.example.com"}),
+            [proof["id"]],
+        )
+        unresolved = next(
+            row
+            for row in self.store.records("discovery_observation")
+            if row["value"] == "ghost.example.com"
+        )
+        self.assertEqual(unresolved["resolution"], "unresolved")
+        self.assertEqual(len(self.store.records("asset")), 1)
 
     @unittest.skipUnless(shutil.which("bbot"), "BBOT is not installed")
     async def test_actual_bbot_engine_uses_proxy_and_emits_fixture_domains(self):
@@ -559,8 +886,24 @@ http:
         self.plan["snapshot"]["scope"].append(
             {"identifier": "*.example.com", "in_scope": True}
         )
+        signature = self.tools.capture(
+            json.dumps(
+                {
+                    "FixtureCloud": {
+                        "name": "FixtureCloud",
+                        "tags": ["cloud"],
+                        "domains": ["example.com"],
+                        "cidrs": ["127.0.0.0/8"],
+                    }
+                }
+            ).encode(),
+            kind="reference-data",
+        )
+        self.store.put("native_metadata", {"evidence": signature["id"]}, "cloudcheck")
 
         async def fixture_dns(name, kind, **kwargs):
+            if name == "timeout.example.com":
+                raise __import__("dns.exception", fromlist=["Timeout"]).Timeout()
             query = dns.message.make_query(name + ".", kind)
             answer = dns.message.make_response(query)
             if name in {"example.com", "api.example.com"}:
@@ -599,6 +942,19 @@ class autohuntfixture(BaseModule):
                 await self.emit_event(name,'DNS_NAME',parent=event,context='Controlled fixture discovery')
 """
             )
+            (
+                modules / "autohuntskip.py"
+            ).write_text("""from bbot.modules.base import BaseModule
+from bbot.core.config.models import BaseModuleConfig, Field
+class autohuntskip(BaseModule):
+ watched_events=['DNS_NAME']
+ produced_events=[]
+ flags=['passive','safe']
+ class Config(BaseModuleConfig):
+  api_key: str = Field('',description='Fixture key',sensitive=True)
+ meta={'description':'Controlled skip fixture','created_date':'2027-01-01','author':'AutoHunt'}
+ async def setup(self):return None,'Fixture key '+self.config.get('api_key','')+' is unconfigured'
+""")
             script = (
                 """import asyncio,json,os,sys
 sys.path.insert(0,"""
@@ -612,7 +968,13 @@ from bbot.scanner import Scanner
 async def main():
  from bbot.core.helpers.dns.dns import Client
  print('DNS_BRIDGE_PROBE',await Client().resolve_full('example.com','A'),flush=True)
- scan=Scanner('example.com',modules=['autohuntfixture'],exclude_modules=['cloudcheck'],module_dirs=[sys.argv[1]],name='fixture',output_dir=os.environ['AUTOHUNT_NATIVE_WORKSPACE'],config={'home':os.environ['AUTOHUNT_NATIVE_WORKSPACE'],'dns':{'minimal':True},'web':{'http_proxy':os.environ['HTTPS_PROXY']},'deps':{'behavior':'disable'}})
+ scan=Scanner('example.com',modules=['autohuntfixture','autohuntskip'],module_dirs=[sys.argv[1]],name='fixture',output_dir=os.environ['AUTOHUNT_NATIVE_WORKSPACE'],config={'home':os.environ['AUTOHUNT_NATIVE_WORKSPACE'],'dns':{'minimal':True},'web':{'http_proxy':os.environ['HTTPS_PROXY']},'deps':{'behavior':'disable'},'modules':{'autohuntskip':{'api_key':'fixture-secret-token'}}})
+ from bbot_audit import install_audit
+ install_audit(scan,lambda row:print(json.dumps(row),flush=True))
+ refused=await scan.helpers.dns.resolve_multi_full('outside.test',['A'])
+ print('DNS_POLICY_DEFERRED',len(scan.helpers.dns._errors),refused['A'].error,flush=True)
+ await scan.helpers.dns.resolve_multi_full('timeout.example.com',['A'])
+ print('DNS_REAL_ERROR_COUNTED',sum(scan.helpers.dns._errors.values())>0,flush=True)
  async for event in scan.async_start():print(json.dumps(event.json()),flush=True)
  print(json.dumps({'status':scan.status}),flush=True)
 asyncio.run(main())"""
@@ -631,9 +993,22 @@ asyncio.run(main())"""
             '"status": "FINISHED"', result["stdout"], result["stderr"][-6500:]
         )
         self.assertIn("api.example.com", result["stdout"], result["stderr"][-6500:])
+        self.assertIn('"fixturecloud"', result["stdout"])
+        self.assertNotIn("Error running cloudcheck", result["stderr"])
+        self.assertIn("DNS_POLICY_DEFERRED 0 DNS resolution deferred", result["stdout"])
+        self.assertIn("DNS_REAL_ERROR_COUNTED True", result["stdout"])
         self.assertIn("FINISHED", result["stdout"])
         self.assertTrue(any("/feed" in r for r in self.received))
         self.assertGreaterEqual(len(result["evidence"]), 1)
+        setup = [
+            json.loads(line)["module_setup"]
+            for line in result["stdout"].splitlines()
+            if line.startswith('{"module_setup"')
+        ]
+        skipped = next(row for row in setup if row["name"] == "autohuntskip")
+        self.assertEqual(skipped["status"], "needs-configuration")
+        self.assertIn("[redacted]", skipped["reason"])
+        self.assertNotIn("fixture-secret-token", skipped["reason"])
 
     @unittest.skipUnless(shutil.which("bbot"), "BBOT is not installed")
     async def test_real_production_bbot_preset_initializes_without_scanning(self):

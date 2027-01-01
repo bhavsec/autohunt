@@ -263,8 +263,6 @@ def create_app(tui_args: TuiArgs) -> "AutoHuntTextualApp":
         if local_mode
         else resolve_model(tui_args.model) if tui_args.model else None
     )
-    if local_mode and tui_args.runtime_server:
-        raise ValueError("--local starts its own runtime; omit --runtime-server")
 
     # Resolve profile using the config system before entering the TUI.
     # None is fine — the TUI will show the auth modal. Seed platform_url
@@ -348,8 +346,6 @@ def _run_print(tui_args: TuiArgs) -> None:
         if local_mode
         else resolve_model(tui_args.model) if tui_args.model else None
     )
-    if local_mode and tui_args.runtime_server:
-        raise ValueError("--local starts its own runtime; omit --runtime-server")
 
     # Resolve the same way the TUI does, so ``--profile`` and the scope
     # flags reach the headless runtime instead of being re-derived from

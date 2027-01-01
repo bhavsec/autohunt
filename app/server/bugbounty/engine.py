@@ -1133,6 +1133,8 @@ def build_bundle(store: Store, plan: dict) -> dict:
         "scope_mode": plan.get("scope_mode", "asset"),
         "scope_inventory": store.records("scope_entry"),
         "discovery_leads": store.records("discovery_lead"),
+        "discovery_observations": store.records("discovery_observation"),
+        "recon_modules": store.records("recon_module"),
         "tool_usage": store.records("tool_usage"),
         "asset": plan["target"],
         "policy_digest": plan["snapshot_sha256"],

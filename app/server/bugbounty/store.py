@@ -456,6 +456,8 @@ class Store:
                     "execution",
                     "scope_entry",
                     "discovery_lead",
+                    "discovery_observation",
+                    "recon_module",
                     "tool_usage",
                 )
             },
