@@ -51,6 +51,13 @@ including when credentials or a backend are not configured. `/mcp` reports
 their connection and authentication status.
 See [local runtime setup](LOCAL-RUNTIME.md) for installed tools and service checks.
 
+The `huntdeck` service in **Services & MCP** (`/mcp`) connects to the existing
+HuntDeck for programs, complete policies/scope, HuntScore, disclosed-report
+references, report status and analytics. Set `HUNTDECK_BASE_URL` in the private
+`.env` and use `/huntdeck` for the usage skill. See
+[HuntDeck setup](capabilities/huntdeck/README.md) and the complete prioritized
+[research workflow gap checklist](Gaps.md).
+
 CLI commands launched inside the TUI or through `run-local-model` also run in
 local mode. `ah whoami` reports the local user and working directory;
 capability list/info/status read installed bundles, and task/dataset/model/

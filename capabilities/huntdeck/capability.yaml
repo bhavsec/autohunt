@@ -1,0 +1,27 @@
+schema: 1
+name: huntdeck
+version: "0.1.0"
+description: >
+  Read programs, full program policies, scope, changes, HuntScore, disclosed
+  reports, report status and analytics from an existing local HuntDeck API.
+  Uses HuntDeck's database and polling rather than importing platform accounts
+  into AutoHunt. Registered in Services & MCP as a standard stdio service.
+
+mcp:
+  servers:
+    huntdeck:
+      command: uv
+      args: [run, "${CAPABILITY_ROOT}/mcp/huntdeck.py"]
+      env:
+        HUNTDECK_BASE_URL: "${HUNTDECK_BASE_URL:-http://127.0.0.1:8080}"
+        HUNTDECK_TIMEOUT: "${HUNTDECK_TIMEOUT:-30}"
+      init_timeout: 60
+
+skills:
+  - skills/huntdeck/
+
+author:
+  name: AutoHunt
+license: Apache-2.0
+repository: https://github.com/bhavsec/autohunt
+keywords: [huntdeck, bug-bounty, programs, scope, disclosed-reports, analytics]

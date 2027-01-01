@@ -108,6 +108,7 @@ take precedence. Unrelated environment keys are not imported.
 
 | Integration | Settings needed |
 | --- | --- |
+| HuntDeck | `HUNTDECK_BASE_URL` (service origin, without `/api/v1`), optional `HUNTDECK_TIMEOUT` (default 30 seconds); no extra platform credentials |
 | Caido wrappers | `CAIDO_URL`, with the Caido application running and authenticated |
 | Thermoptic | `THERMOPTIC_PROXY_URL`, with the proxy running |
 | Burp | `BURP_MCP_URL`, with the Burp MCP extension running |
