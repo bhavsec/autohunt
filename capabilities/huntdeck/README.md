@@ -31,6 +31,40 @@ The launcher already discovers bundles in this checkout; installing also makes
 the bundle available through the normal user capability directory. Runtime
 dependencies (`fastmcp`, `httpx`) are managed by the existing `uv` MCP launcher.
 
+## Prepare a research session
+
+1. Open `/research`, or `/research acme` to search. Programs are ordered by
+   HuntDeck's HuntScore; use Search and Previous/Next to browse.
+2. Select a program with Enter. Read its complete policy, exclusions, testing
+   rules, scope and freshness. Choose an active in-scope asset.
+3. Set the primary agent's step cap and the wall-clock time cap for each turn.
+   Defaults are 100 steps and 900 seconds. Confirm the policy/scope review.
+4. Save the plan. By default this opens a new **normal TUI session** with the
+   selected agent/model. Check **Use current session** to bind the current
+   session while preserving its conversation, model and existing title.
+5. Send a message to begin research. Saving the plan itself does not run a model,
+   start tools or enqueue a turn. `/plan` displays the saved plan. Resume it using
+   the normal `/sessions` browser or `autohunt --resume <session-id>`.
+
+The private `research/plan.json` inside the session directory contains the selected
+program/asset, complete policy/scope snapshot, source timestamps, content hashes,
+limits and proposed research stages. Its permissions are 0600 inside a 0700
+research directory. The existing SQLite session index remains the session owner;
+there is no separate run ID or catalog. The snapshot can be read after restart
+without contacting HuntDeck. Snapshot damage fails closed on the next turn.
+
+HuntDeck is read again before saving: a changed policy/scope requires another
+preview/review. Paused/removed programs, unavailable scope, missing policy or
+freshness, excluded assets and invalid limits cannot be prepared. A busy session
+cannot be rebound. Repeating a save is idempotent; changing the bound program,
+asset, snapshot or limits requires a new session.
+
+Each turn receives the saved constraints and the primary agent's step cap;
+the timeout covers the turn. Freshness timestamps remain visible so the operator
+can recheck stale policies before active testing. These snapshots are not live
+scope synchronization, workflow-stage recovery or a universal scope/evidence
+enforcement gate; those remaining tasks are tracked in [Gaps.md](../../Gaps.md).
+
 ## Tools
 
 | Tool | Existing HuntDeck data |
@@ -69,7 +103,7 @@ bridge uses **GET only** and does not start polls, accept invitations, claim tes
 credentials, submit reports or send messages. Private API data stays out of source
 and logs. HuntDeck's existing synchronization remains responsible for freshness.
 
-The remaining program-to-session planning, storage, verification and follow-up
+The remaining resource ownership, recovery, verification and follow-up
 work is prioritized in [Gaps.md](../../Gaps.md).
 
 ## Check

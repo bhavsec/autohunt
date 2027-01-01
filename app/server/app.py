@@ -54,6 +54,7 @@ from autohunt.app.env import read_env_with_deprecation
 from autohunt.app.server import (
     capability_manager,
     model_resolution,
+    research,
     runtime_events,
     uploads,
     ws_auth,
@@ -1031,6 +1032,7 @@ app.add_middleware(
 )
 
 app.add_middleware(SandboxAuthMiddleware)
+app.include_router(research.router)
 
 
 def _platform_usage_totals(
@@ -2717,6 +2719,7 @@ class SessionRuntime:
         state = get_state()
         state.ensure_working_directory()
         self._ensure_session_dir()
+        research_plan = research.read_plan(self._session_dir, self.session_id)
         capability = self._capability
         agent_def = self._agent_def_for_turn(agent_name)
         if agent_name and self._registry is not None:
@@ -2752,11 +2755,16 @@ class SessionRuntime:
             # Session-level engine (sticky) overrides the agent's declaration;
             # ``None`` falls through to agent_def.engine then native.
             engine=self._engine,
-            background_context=self._project_memory_background_context,
+            background_context="\n\n".join(part for part in (
+                self._project_memory_background_context,
+                research.context(research_plan, self._session_dir),
+            ) if part),
             runtime_registry=lambda: self._registry,
         )
 
         self._wire_server_tools(agent)
+        if research_plan is not None:
+            agent.max_steps = min(agent.max_steps, research_plan["limits"]["max_steps"])
 
         # Governance reconciliation (CAP-EGOV-*): refuse turns whose policy the
         # engine can't enforce, and warn on degraded/ignored facets. Native
@@ -3725,12 +3733,18 @@ class SessionRuntime:
                         ),
                     ):
                         # Session owns the trajectory — agent operates on it directly
-                        async with agent.stream(
-                            request.message,
-                            reset=request.reset,
-                            **({"message_metadata": request.metadata} if request.metadata else {}),
-                            trajectory=self._trajectory,
-                        ) as stream:
+                        async with (
+                            research.turn_budget(
+                                research.read_plan(self._ensure_session_dir(), self.session_id),
+                                on_timeout=self._prompt_registry.cancel_all_pending,
+                            ),
+                            agent.stream(
+                                request.message,
+                                reset=request.reset,
+                                **({"message_metadata": request.metadata} if request.metadata else {}),
+                                trajectory=self._trajectory,
+                            ) as stream,
+                        ):
                             _log_chat_timing(
                                 self.session_id,
                                 request.turn_id,

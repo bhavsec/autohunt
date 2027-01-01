@@ -1155,6 +1155,12 @@ class _AppCommandActions:
     def rename_session(self, title: str) -> None:
         self._app._rename_session(title)
 
+    def open_research(self, query: str = "") -> None:
+        self._app._open_research(query)
+
+    async def show_research_plan(self) -> None:
+        await self._app._show_research_plan()
+
     def export_session(self, filename: str | None) -> None:
         self._app._export_session(filename)
 
@@ -2867,6 +2873,39 @@ class AutoHuntTextualApp(App[None]):
 
     async def _refresh_server_sessions(self, *, include_platform: bool = False) -> None:
         await self._sessions_manager.refresh_from_server(include_platform=include_platform)
+
+    def _open_research(self, query: str = "") -> None:
+        from autohunt.app.tui.screens.research import ResearchScreen
+
+        if self._is_screen_open(ResearchScreen):
+            return
+        self._dismiss_pushed_screens()
+        self.push_screen(ResearchScreen(
+            self.managed_client, current_session_id=self.active_session_id,
+            model=self.model, agent=self._selected_agent_for_new_session(), query=query,
+        ), callback=self._on_research_saved)
+
+    def _on_research_saved(self, result: dict[str, t.Any] | None) -> None:
+        if result is not None:
+            self._run_command(self._activate_research_session, result)
+
+    async def _activate_research_session(self, result: dict[str, t.Any]) -> None:
+        await self._refresh_server_sessions()
+        await self._switch_session(result["session"]["session_id"])
+        self._flash("Research plan saved. Use /plan to review it, or send a message to begin.", severity="success")
+
+    async def _show_research_plan(self) -> None:
+        from autohunt.app.tui.screens.research import ResearchPlanScreen
+
+        if self.active_session_id is None:
+            self._flash("Choose a session or use /research to prepare one.", severity="warning")
+            return
+        plan = await self.managed_client.fetch_research_plan(self.active_session_id)
+        if plan is None:
+            self._flash("This session has no research plan. Use /research to select a program.", severity="warning")
+            return
+        self._dismiss_pushed_screens()
+        self.push_screen(ResearchPlanScreen(plan))
 
     @work(exclusive=True, group="session-picker-refresh")
     async def _refresh_sessions_then_open_picker(self) -> None:

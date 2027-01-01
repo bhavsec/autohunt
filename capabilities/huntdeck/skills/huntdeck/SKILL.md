@@ -19,9 +19,11 @@ Tool names may carry the `huntdeck` capability/server namespace.
 4. Page through `section="scope"` and use `huntdeck_match` for candidate hosts.
    Check exclusions and unavailable/stale scope. A partial page is not the full scope.
    `huntdeck_targets` provides stored targets in JSON; it does not execute recon.
-5. Associate the selected `platform/handle`, policy/scope timestamps and chosen
-   target with the current TUI session's research notes. Sessions already own
-   conversation/model identity; automatic structured program/resource binding
+5. Ask the operator to use `/research` to select the program and asset, review
+   the complete snapshot and limits, and save to a new or current TUI session.
+   `/plan` reopens the saved session-owned plan after resume. Preparing it does
+   not start testing. Bound sessions restore that snapshot on every turn;
+   check freshness before active testing. Account/browser resource ownership
    remains tracked in the root `Gaps.md`.
 6. Use `huntdeck_disclosed` to retrieve relevant public report records, links,
    weakness/severity and optional summaries. Cite their sources. A disclosed

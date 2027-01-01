@@ -34,6 +34,8 @@ SLASH_COMMANDS: list[SlashCommand] = [
     SlashCommand("/new", "Create a new session"),
     SlashCommand("/clear", "Alias for /new"),
     SlashCommand("/sessions", "List all sessions"),
+    SlashCommand("/research", "Choose a HuntDeck program and prepare a research session", "[search]"),
+    SlashCommand("/plan", "Read the active session's saved research plan"),
     SlashCommand("/agents", "List loaded agents"),
     SlashCommand("/agent", "Start agent session", "<name>"),
     SlashCommand("/model", "Get or set model", "[provider/model]"),

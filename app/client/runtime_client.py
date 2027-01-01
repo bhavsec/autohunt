@@ -441,6 +441,26 @@ class RuntimeClient:
         logger.debug("Fetched skills | count={}", len(skills))
         return skills
 
+    async def research_request(self, action: str, payload: dict[str, t.Any]) -> dict[str, t.Any]:
+        """Prepare research through operator UI routes; never starts a chat turn."""
+        if action not in {"programs/search", "programs/preview", "sessions/prepare"}:
+            raise ValueError("Unknown research action")
+        await self.start()
+        response = await self._http_client.post(f"/api/research/{action}", json=payload)
+        if response.is_error:
+            detail = response.json().get("detail", "Research request failed")
+            raise ValueError(detail if isinstance(detail, str) else "Check the research plan fields and limits.")
+        return response.json()
+
+    async def fetch_research_plan(self, session_id: str) -> dict[str, t.Any] | None:
+        from uuid import UUID
+        identity = str(UUID(session_id))
+        await self.start()
+        response = await self._http_client.get(f"/api/research/sessions/{identity}")
+        if response.is_error:
+            raise ValueError(response.json().get("detail", "Research plan unavailable"))
+        return response.json().get("plan")
+
     async def fetch_mcp_detail(self, capability: str, server_name: str) -> dict[str, t.Any]:
         """Fetch full detail for an MCP server."""
         logger.debug("Fetching MCP detail | server={}:{}", capability, server_name)
