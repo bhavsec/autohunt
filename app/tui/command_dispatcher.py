@@ -173,7 +173,7 @@ class CommandActions(t.Protocol):
 
     def create_new_session(self, agent: str | None = None) -> None: ...
 
-    def open_programs(self, query: str = "") -> None: ...
+    def open_bugbounty(self, query: str = "") -> None: ...
 
     def rename_session(self, title: str) -> None: ...
 
@@ -336,7 +336,7 @@ class CommandDispatcher:
             "clear": lambda: self._actions.create_new_session(),
             "reset": lambda: self._actions.create_new_session(),
             "sessions": self._actions.screen_router_open_sessions,
-            "programs": lambda: self._actions.open_programs(" ".join(args)),
+            "bugbounty": lambda: self._actions.open_bugbounty(" ".join(args)),
             "agents": self._actions.write_agent_listing,
             "reload": lambda: self._actions.run_command(self.reload_capabilities_command),
             "login": lambda: self._actions.run_command(

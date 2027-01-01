@@ -14,8 +14,28 @@ The [end-to-end workflow blueprint](BUG-BOUNTY-WORKFLOW.md) maps all 29 unique
 capability bundles and 143 skill packages into one session-owned lifecycle,
 including conditional specialist branches. Its
 [full inventory](reviews/workflow-audit/CAPABILITY-INVENTORY.md) accounts for
-agents, skills, MCP declarations and workers. This is a source audit/design;
-the combined automatic workflow has not been implemented or live-tested.
+agents, skills, MCP declarations and workers. The managed /bugbounty controller now executes this lifecycle locally; validation
+uses controlled fixtures, not a claim of completed real-program coverage.
+
+## Implemented workflow layer
+
+The [workflow guide](BUG-BOUNTY-WORKFLOW.md) now describes the executable
+/bugbounty screen, replacing /programs. The local controller provides a
+session-owned SQLite stage/resource/evidence store; durable child checkpoints;
+scoped asset-to-web dispatch; parent model/account inheritance; global limits;
+isolated HTTP/browser actors and clean replay; required coverage; critic,
+verification, independent validator, outcome judge and final-triage receipts;
+versioned report bundles/review; and linked HuntDeck metadata monitoring/drafts.
+Source, package, Android, native, .NET and AI branches use existing specialists
+inside the managed tool contract. Tests cover the lifecycle with synthetic model
+turns and HTTP; real Chromium is checked against loopback fixtures.
+
+This implements the lifecycle without silently exposing opaque shells/scanners
+or claiming every optional service works. Native/mobile live impact contracts,
+OAST/mail/device/region resource adapters, curated cross-session knowledge,
+report activity/attachment archival and actual subscription accounting remain
+extensions. The original comparison below is retained as the requirements
+record; the queue statuses and workflow guide describe current implementation.
 
 ## Ownership and reuse decisions
 
@@ -46,8 +66,8 @@ The bridge does not change or restart that service.
 | Post lines and requirement | Already present or reusable | Remaining work and Bhav's direction |
 | --- | --- | --- |
 | **1–19: A complete research environment, beyond prompts** | Local runtime, TUI, tools, capability agents, MCP services, workflow execution, tracing and evaluation primitives. | Integration of these pieces into one recoverable and evidence-driven workflow is partial. Do not claim the author's results or 95% automation from tool availability. |
-| **21–27: Programs, scope, exclusions, rules, rewards and changes** | **HuntDeck already supplies the dashboard, catalog, policies, structured scope, reward data, HuntScore, history and scheduled synchronization.** AutoHunt also has direct HackerOne and BBScope helpers. | **Bhav: use the running HuntDeck, rather than implementing the catalog again.** MCP reads preserve full policy text, scope exclusions, null values and freshness. `/programs` now binds the complete policy/scope snapshot to a normal TUI session. Live scope synchronization remains separate work. |
-| **29–35: Human program selection, selection-quality analytics and a plan launcher** | HuntDeck has the dashboard and prioritization data. AutoHunt has manual agent selection and an executable ASM scope → discovery → enrichment → review → validation pipeline. `/programs` now offers HuntScore-ordered program search, human selection/review and a session-owned plan; the **Session plan** tab in `/programs` reopens it. | **Bhav: use HuntDeck API.** The plan is prepared without starting tools; the operator sends the first research message. Join completed research sessions to reports/outcomes before claiming selection-quality analytics; HuntScore alone does not measure our research yield. |
+| **21–27: Programs, scope, exclusions, rules, rewards and changes** | **HuntDeck already supplies the dashboard, catalog, policies, structured scope, reward data, HuntScore, history and scheduled synchronization.** AutoHunt also has direct HackerOne and BBScope helpers. | **Bhav: use the running HuntDeck, rather than implementing the catalog again.** MCP reads preserve full policy text, scope exclusions, null values and freshness. `/bugbounty` now binds the complete policy/scope snapshot to a normal TUI session. Live scope synchronization remains separate work. |
+| **29–35: Human program selection, selection-quality analytics and a plan launcher** | HuntDeck has the dashboard and prioritization data. AutoHunt has manual agent selection and an executable ASM scope → discovery → enrichment → review → validation pipeline. `/bugbounty` now offers HuntScore-ordered program search, human selection/review and a session-owned plan; the **Session plan** tab in `/bugbounty` reopens it. | **Bhav: use HuntDeck API.** The plan is prepared without starting tools; the operator sends the first research message. Join completed research sessions to reports/outcomes before claiming selection-quality analytics; HuntScore alone does not measure our research yield. |
 | **37: Different flows for web/API, Android, iOS, extensions and smart contracts** | Web/API playbooks and tools; Android static research; iOS forensics; selectable agents and workflows. | Add a common surface dispatcher and explicit supported-flow contracts. Complete iOS research, browser-extension and smart-contract pipelines were not established. |
 | **39: Each run owns files, accounts, browsers, models, limits, findings and recovery state** | TUI session IDs, session directories, saved conversations, model selection, run labels and workflow limits/workspaces already exist. Research plans now retain the selected program/asset, complete policy/scope, freshness and per-turn step/time limits in that directory; constraints are restored each turn. | **Bhav: use the sessions feature in TUI.** Account/profile references, artifact/finding ownership and durable workflow checkpoints remain next. Current session identity is the anchor, but does not already enforce ownership of every resource or a global research budget. |
 | **41: Recover after a service restart** | SQLite persists local session metadata and conversations; sessions can be resumed. | WorkflowHost facts and execution state are process-local. Persist stage checkpoints, pending operations and retry receipts under the existing session, and make restart/resume idempotent. Conversation restoration is not workflow-stage recovery. |
@@ -105,10 +125,10 @@ follow-up scheduling remain separate checklist items.
 
 ### Session-owned research preparation
 
-`/programs [search]` opens the HuntDeck program picker. The operator reviews the
+`/bugbounty [search]` opens the HuntDeck program picker. The operator reviews the
 full policy, exclusions, scope and freshness, chooses an active in-scope asset,
 sets per-turn limits, and saves to a new normal TUI session or the selected
-session. The **Session plan** tab inside `/programs` reopens its saved plan after
+session. The **Session plan** tab inside `/bugbounty` reopens its saved plan after
 resume, including offline. Program browsing and plan viewing share one screen
 and one slash command.
 
@@ -127,7 +147,7 @@ freshness; the operator still needs to recheck stale scope. This is preparation,
 not durable stage execution, automatic live-policy refresh or universal tool gates.
 
 Sources: [research API/storage](app/server/research.py),
-[TUI picker and plan viewer](app/tui/screens/programs.py),
+[TUI picker and workflow](app/tui/screens/bugbounty.py),
 [session runtime](app/server/app.py) and [checks](tests/test_research.py).
 
 ## Existing session and judge features: exact reuse boundaries
@@ -163,9 +183,11 @@ dependencies. A later local adapter should reuse HuntDeck's supported catalog
 and disclosed data, plus session-owned research records for information that
 HuntDeck does not hold.
 
-## Concrete open correctness gaps from the original review
+## Original correctness audit and legacy boundaries
 
-These remain open; this task does not silently fix or mark them complete.
+The following are the original audit findings. The managed /bugbounty path
+addresses them through its own controller/tool/state contracts as described
+below. Legacy standalone worker, item and CLI paths retain their stated limits.
 
 1. **Ledger/Wiki local reads:** their `_platform_context()` functions require
    platform sync and an active project. Local session persistence does not
@@ -211,7 +233,7 @@ These remain open; this task does not silently fix or mark them complete.
     requirements. Plain Python WorkflowHost can execute locally, but durable
     orchestration needs a local state adapter and normal session IDs. A global
     tool pool and capability hooks also do not enforce per-stage scope or
-    budgets. See the [source-linked audit](BUG-BOUNTY-WORKFLOW.md#concrete-integration-defects-found-in-this-audit).
+    budgets. See the [source-linked audit](BUG-BOUNTY-WORKFLOW.md#tools-and-scope).
 
 ## Prioritized implementation queue
 
@@ -221,16 +243,16 @@ that a skill describes the intended behavior.
 | Order | Priority / status | Work | Acceptance check |
 | --- | --- | --- | --- |
 | **0** | **P0 — complete and verified** | HuntDeck MCP and skill in the existing Services & MCP page; full policy/scope access; disclosed and report analytics tools; private environment configuration. | Contract/MCP and regression tests pass; 31 live read checks succeed through a stdio MCP process; the standard Services detail is connected with all 15 tools. Existing conversations, selected agent/model and integration settings are preserved; only HuntDeck was added. |
-| **1** | **P1 — complete and verified** | `/programs` prepares a normal new/current TUI session from a human-selected HuntDeck program/asset; the **Session plan** tab in `/programs` opens the saved complete policy/scope, freshness and limits. | Synthetic API/UI checks cover selection, private atomic storage, unchanged existing conversations/models, idempotence, policy changes, blocked selections, damaged manifests, restart/offline restoration, interrupted metadata persistence, step/time limits and small-terminal navigation. Live catalog/preview reads and the TUI picker are checked without starting target research. No second catalog or parallel run ID is created. |
-| **2** | **P1 — next** | Bind parent/child sessions, test-account references, attacker/victim roles, object-creation requests, isolated HTTP/browser identities and other resources to the same session. Include per-session AI assessment/context storage. | Two synthetic sessions cannot claim each other's profiles, cookie jars, objects or assessment state; role/ownership state and recovery survive browser/runtime failure. Credentials stay in private storage, with references in manifests. |
-| **3** | **P1** | Durable stage checkpoints, blocker reasons and idempotent resume using existing session persistence; shared limits/cancellation and selected model/account inheritance across children, judges and helpers. | Interrupt a fixture at each stage and restart; completed actions are not repeated, uncertain writes reconcile, and blockers show the smallest necessary human action. Quota exhaustion and timeouts preserve partial evidence without silently changing provider or escaping limits. |
-| **3a** | **P1** | Wire ASM discovery into a normalized, scope-reviewed asset queue and per-asset web-security sessions through the existing /programs entry point. Correct launcher model, fallback probes, timeout and incomplete-completion behavior. | Synthetic recon creates sessions only for approved assets; exclusions, narrow selected assets and redirects cannot expand scope. Every child inherits the complete reviewed constraints and shared limits. Timed-out work reports partial status, and validation covers every reportable severity. |
-| **4** | **P1** | Mandatory operation × actor × test coverage and evidence/readiness rules. | An incomplete or unjustified matrix cannot complete a phase; excluded/not-applicable/blocked states retain reasons and provenance. |
-| **5** | **P1** | Reuse validators and judges for live validation, independent reproduction and hostile triage; persist receipts before promotion. | A convincing narrative with missing controls, unrealistic prerequisites, missing provenance or failed replay cannot become a confirmed/report-ready finding. Exact finding and evidence versions are reviewed. |
-| **6** | **P2** | HuntDeck disclosed-record retrieval with provenance, curated validated finding ingestion and surface-specific retrieval; local Ledger/Wiki adapter. | Relevant synthetic API/mobile examples are retrieved without unrelated records; links and validation provenance persist; local reads require no platform login. Missing full text is explicit. |
-| **7** | **P2** | Versioned human review, requested revisions, revalidation and a reproducible report/PoC/attachment bundle. | Any material revision invalidates the old approval. Only the exact reviewed version can reach manual submission or an explicitly approved write. |
-| **8** | **P2** | Reuse HuntDeck's report synchronization and needs-you/stale signals for follow-up planning, bounded stale-report retests and draft-only replies. | Follow-up is deduplicated; retest evidence is recorded; no message/support ticket is sent without exact-draft approval. Reuse the existing poller; separately implement any needed activity/image archive. |
-| **9** | **P2** | Join session/phase/model/token/subscription data to HuntDeck report outcomes. | Synthetic report links produce traceable yield, severity changes and actual-versus-equivalent cost; unknown values are not converted to zero. |
+| **1** | **P1 — complete and verified** | `/bugbounty` prepares a normal new/current TUI session from a human-selected HuntDeck program/asset; the **Session plan** tab in `/bugbounty` opens the saved complete policy/scope, freshness and limits. | Synthetic API/UI checks cover selection, private atomic storage, unchanged existing conversations/models, idempotence, policy changes, blocked selections, damaged manifests, restart/offline restoration, interrupted metadata persistence, step/time limits and small-terminal navigation. Live catalog/preview reads and the TUI picker are checked without starting target research. No second catalog or parallel run ID is created. |
+| **2** | **P1 — managed workflow implemented** | Bind parent/child sessions, test-account references, attacker/victim roles, object-creation requests, isolated HTTP/browser identities and other resources to the same session. Include per-session AI assessment/context storage. | Two synthetic sessions cannot claim each other's profiles, cookie jars, objects or assessment state; role/ownership state and recovery survive browser/runtime failure. Credentials stay in private storage, with references in manifests. |
+| **3** | **P1 — managed workflow implemented** | Durable stage checkpoints, blocker reasons and idempotent resume using existing session persistence; shared limits/cancellation and selected model/account inheritance across children, judges and helpers. | Interrupt a fixture at each stage and restart; completed actions are not repeated, uncertain writes reconcile, and blockers show the smallest necessary human action. Quota exhaustion and timeouts preserve partial evidence without silently changing provider or escaping limits. |
+| **3a** | **P1 — managed workflow implemented** | Wire ASM discovery into a normalized, scope-reviewed asset queue and per-asset web-security sessions through the existing /bugbounty entry point. Correct launcher model, fallback probes, timeout and incomplete-completion behavior. | Synthetic recon creates sessions only for approved assets; exclusions, narrow selected assets and redirects cannot expand scope. Every child inherits the complete reviewed constraints and shared limits. Timed-out work reports partial status, and validation covers every reportable severity. |
+| **4** | **P1 — managed workflow implemented** | Mandatory operation × actor × test coverage and evidence/readiness rules. | An incomplete or unjustified matrix cannot complete a phase; excluded/not-applicable/blocked states retain reasons and provenance. |
+| **5** | **P1 — managed web verification implemented** | Reuse validators and judges for live validation, independent reproduction and hostile triage; persist receipts before promotion. | A convincing narrative with missing controls, unrealistic prerequisites, missing provenance or failed replay cannot become a confirmed/report-ready finding. Exact finding and evidence versions are reviewed. |
+| **6** | **P2 — partial; next extension** | HuntDeck disclosed-record retrieval with provenance, curated validated finding ingestion and surface-specific retrieval; local Ledger/Wiki adapter. | Relevant synthetic API/mobile examples are retrieved without unrelated records; links and validation provenance persist; local reads require no platform login. Missing full text is explicit. |
+| **7** | **P2 — local bundle/review implemented** | Versioned human review, requested revisions, revalidation and a reproducible report/PoC/attachment bundle. | Any material revision invalidates the old approval. Only the exact reviewed version can reach manual submission or an explicitly approved write. |
+| **8** | **P2 — metadata monitoring/drafts implemented; archive/retest extensions open** | Reuse HuntDeck's report synchronization and needs-you/stale signals for follow-up planning, bounded stale-report retests and draft-only replies. | Follow-up is deduplicated; retest evidence is recorded; no message/support ticket is sent without exact-draft approval. Reuse the existing poller; separately implement any needed activity/image archive. |
+| **9** | **P2 — phase/model usage and report links implemented; actual spend open** | Join session/phase/model/token/subscription data to HuntDeck report outcomes. | Synthetic report links produce traceable yield, severity changes and actual-versus-equivalent cost; unknown values are not converted to zero. |
 | **10** | **P3** | Remaining surface flows, target-browser fleet/regions, takeover, mobile device leasing and other infrastructure as needed. | Each claimed supported surface has a repeatable isolated evaluation and recovery test; no claim of full coverage from installing a tool alone. |
 
 ## Validation scope
@@ -250,7 +272,7 @@ tests passing. They cover interrupted-save recovery, offline session hydration,
 policy changes, invalid/excluded selections, private storage, model/conversation
 preservation, damaged manifests, limits and timeout approval cleanup, and
 small-terminal navigation, the unified Programs/Session plan tabs, offline plan
-viewing, and missing/damaged-plan messages. Live catalog/complete-preview reads and `/programs`
+viewing, and missing/damaged-plan messages. Live catalog/complete-preview reads and `/bugbounty`
 opening/closing are checked without selecting a real research target or starting
 research. Existing conversations and integration settings remain unchanged.
 

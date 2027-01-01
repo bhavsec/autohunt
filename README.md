@@ -58,21 +58,21 @@ references, report status and analytics. Set `HUNTDECK_BASE_URL` in the private
 [HuntDeck setup](capabilities/huntdeck/README.md) and the complete prioritized
 [research workflow gap checklist](Gaps.md).
 
-See the [end-to-end bug bounty workflow](BUG-BOUNTY-WORKFLOW.md) for how program
-selection, ASM recon, per-asset web/API testing, specialist branches, validation,
-human report review and HuntDeck follow-up fit together. Its
-[complete capability and skill inventory](reviews/workflow-audit/CAPABILITY-INVENTORY.md)
-distinguishes existing components from the orchestration and evidence gates
-still to implement.
+Use `/bugbounty` (or `/bugbounty <search>`) for the complete local workflow.
+Select and review a HuntDeck program/asset, save its plan, then use **Workflow**
+to review limits and press **Start**. **Pause**, **Resume**, and **Stop** control
+owned specialist sessions. **Resources**, **Coverage**, **Findings & report**,
+and **Follow-up** keep account references, testing progress, validation receipts,
+report review and HuntDeck lifecycle data together. Submission and outgoing
+messages remain human decisions. `/programs` is replaced by `/bugbounty`.
 
-Use `/programs` (or `/programs <search>`) to select a HuntDeck program, review
-its full policy and scope, choose an active in-scope asset and set per-turn
-step/time limits. **Save plan and open session** creates a normal TUI session;
-check **Use current session** to bind the selected session instead. Saving
-prepares the plan; send a message when ready to begin. Open the **Session plan**
-tab inside `/programs` to review the saved plan after resuming through `/sessions`.
-Policy/scope snapshots and
-limits stay in that session's private directory and are restored on each turn.
+See the [workflow guide](BUG-BOUNTY-WORKFLOW.md),
+[complete capability/skill inventory](reviews/workflow-audit/CAPABILITY-INVENTORY.md)
+and [remaining gap checklist](Gaps.md). Program snapshots and workflow state
+stay in the ordinary parent session's private directory. Existing standalone
+sessions, model/account preferences and integration settings are preserved.
+The managed browser requires `python -P -m playwright install chromium` after
+installing project dependencies.
 
 CLI commands launched inside the TUI or through `run-local-model` also run in
 local mode. `ah whoami` reports the local user and working directory;

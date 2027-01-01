@@ -972,6 +972,8 @@ async def _deferred_startup(stack: AsyncExitStack, startup: StartupState) -> Non
         stack.push_async_callback(_stop_started_managers)
         await stack.enter_async_context(server_lifecycle())
 
+        from autohunt.app.server.bugbounty.engine import restore_monitors
+        await restore_monitors()
         startup.mark_ready()
     except asyncio.CancelledError:
         raise
@@ -1012,6 +1014,8 @@ async def _lifespan(_app_instance: t.Any) -> t.AsyncIterator[None]:
             task.cancel()
         with suppress(asyncio.CancelledError, Exception):
             await task
+        from autohunt.app.server.bugbounty.engine import shutdown as stop_bugbounty
+        await stop_bugbounty()
         await stack.aclose()
 
 
@@ -1033,6 +1037,8 @@ app.add_middleware(
 
 app.add_middleware(SandboxAuthMiddleware)
 app.include_router(research.router)
+from autohunt.app.server.bugbounty.api import router as bugbounty_router
+app.include_router(bugbounty_router)
 
 
 def _platform_usage_totals(
@@ -2720,6 +2726,18 @@ class SessionRuntime:
         state.ensure_working_directory()
         self._ensure_session_dir()
         research_plan = research.read_plan(self._session_dir, self.session_id)
+        binding_path = self._session_dir / "research" / "bugbounty-child.json"
+        if binding_path.exists():
+            if binding_path.is_symlink():
+                raise ValueError("Unsafe bug bounty child binding")
+            from autohunt.app.server.bugbounty.engine import make_agent
+            return make_agent(self, research_plan, json.loads(binding_path.read_text()))
+        bounty_path = self._session_dir / "research" / "bugbounty.sqlite3"
+        if bounty_path.exists():
+            from autohunt.app.server.bugbounty.store import Store as BountyStore
+            campaign = BountyStore(self._session_dir, self.session_id).campaign()
+            if campaign and campaign["status"] == "running":
+                raise ValueError("This session owns a running bug bounty workflow. Pause it in /bugbounty before starting a manual turn.")
         capability = self._capability
         agent_def = self._agent_def_for_turn(agent_name)
         if agent_name and self._registry is not None:

@@ -609,6 +609,6 @@ This audit leaves their settings unchanged. It does not provision them, make
 external requests, inspect private program content or initiate target testing.
 
 Agent frontmatter and helper hooks can override the model: see the concrete
-model-routing findings in the [workflow blueprint](../../BUG-BOUNTY-WORKFLOW.md#concrete-integration-defects-found-in-this-audit).
+model-routing findings in the [managed workflow guide](../../BUG-BOUNTY-WORKFLOW.md#tools-and-scope).
 Credentials/API availability and executable paths must be checked when a branch
 is selected; a source declaration is not an integration acceptance test.

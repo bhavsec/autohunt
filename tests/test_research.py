@@ -19,7 +19,7 @@ from textual.widgets import Checkbox, DataTable, Select, TextArea
 from autohunt.app.server import research
 from autohunt.app.server.app import SessionRuntime
 from autohunt.app.server.session_hydrator import SessionHydrator
-from autohunt.app.tui.screens.programs import ProgramsScreen
+from autohunt.app.tui.screens.bugbounty import BugBountyScreen
 from autohunt.capabilities.huntdeck.mcp.huntdeck import HuntDeckClient
 from autohunt.storage import Storage
 
@@ -268,7 +268,7 @@ class ResearchUiTests(unittest.IsolatedAsyncioTestCase):
         client = Mock(research_request=AsyncMock(side_effect=[{'data':{'total':1,'programs':[program]}}, {'program':program,'blockers':[]}]))
         app = App()
         async with app.run_test(size=(80,24)) as pilot:
-            screen = ProgramsScreen(client, current_session_id=None, model='openai/test', agent=None)
+            screen = BugBountyScreen(client, current_session_id=None, model='openai/test', agent=None)
             await app.push_screen(screen)
             await pilot.pause()
             await screen.workers.wait_for_complete()
@@ -288,11 +288,11 @@ class ResearchUiTests(unittest.IsolatedAsyncioTestCase):
         actions.authenticated.return_value = False
         actions.local_runtime_ready.return_value = True
         dispatcher = CommandDispatcher(actions=actions)
-        dispatcher.handle_command('/programs acme')
-        actions.open_programs.assert_called_once_with('acme')
+        dispatcher.handle_command('/bugbounty acme')
+        actions.open_bugbounty.assert_called_once_with('acme')
         from autohunt.app.tui.commands import SLASH_COMMANDS
         commands = {command.name for command in SLASH_COMMANDS}
-        self.assertIn('/programs', commands)
+        self.assertIn('/bugbounty', commands)
         self.assertTrue({'/research', '/plan'}.isdisjoint(commands))
         actions.run_command.assert_not_called()
         actions.send_chat.assert_not_called()
@@ -303,7 +303,7 @@ class ResearchUiTests(unittest.IsolatedAsyncioTestCase):
         identity = str(uuid4())
         client = Mock()
         client.research_request = AsyncMock(side_effect=[{'data': {'total':1,'programs':[program]}}, preview, {'session':{'session_id':identity},'plan':{}}])
-        screen = ProgramsScreen(client, current_session_id=identity, model='openai/test', agent='web-security')
+        screen = BugBountyScreen(client, current_session_id=identity, model='openai/test', agent='web-security')
         app = App()
         async with app.run_test(size=(120,45)) as pilot:
             await app.push_screen(screen)
@@ -337,7 +337,7 @@ class ResearchUiTests(unittest.IsolatedAsyncioTestCase):
         )
         app = App()
         async with app.run_test(size=(120,40)) as pilot:
-            screen = ProgramsScreen(client, current_session_id=plan['session_id'], model='openai/test', agent=None)
+            screen = BugBountyScreen(client, current_session_id=plan['session_id'], model='openai/test', agent=None)
             await app.push_screen(screen)
             await pilot.pause()
             await screen.workers.wait_for_complete()
@@ -366,7 +366,7 @@ class ResearchUiTests(unittest.IsolatedAsyncioTestCase):
             )
             app = App()
             async with app.run_test(size=(80,24)) as pilot:
-                screen = ProgramsScreen(client, current_session_id=identity, model='openai/test', agent=None)
+                screen = BugBountyScreen(client, current_session_id=identity, model='openai/test', agent=None)
                 await app.push_screen(screen)
                 await pilot.pause()
                 await screen.workers.wait_for_complete()
@@ -387,7 +387,7 @@ class ResearchUiTests(unittest.IsolatedAsyncioTestCase):
         )
         app = App()
         async with app.run_test(size=(120,40)) as pilot:
-            screen = ProgramsScreen(client, current_session_id=str(uuid4()), model='openai/test', agent=None, query='acme')
+            screen = BugBountyScreen(client, current_session_id=str(uuid4()), model='openai/test', agent=None, query='acme')
             await app.push_screen(screen)
             await pilot.pause()
             await screen.workers.wait_for_complete()

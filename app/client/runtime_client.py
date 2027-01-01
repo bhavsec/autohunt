@@ -452,6 +452,20 @@ class RuntimeClient:
             raise ValueError(detail if isinstance(detail, str) else "Check the research plan fields and limits.")
         return response.json()
 
+    async def bugbounty_request(self, session_id: str, action: str = "", payload: dict[str, t.Any] | None = None) -> dict[str, t.Any]:
+        """Read/control a session-owned local workflow from the operator screen."""
+        from uuid import UUID
+        identity = str(UUID(session_id))
+        if action not in {"", "bundle", "start", "control/pause", "control/resume", "control/stop", "records", "review", "sync", "reconcile"}:
+            raise ValueError("Unknown bug bounty action")
+        await self.start()
+        path = f"/api/bugbounty/sessions/{identity}" + (f"/{action}" if action else "")
+        response = await self._http_client.get(path) if action in {"", "bundle"} else await self._http_client.post(path, json=payload or {})
+        if response.is_error:
+            detail = response.json().get("detail", "Bug bounty request failed")
+            raise ValueError(detail if isinstance(detail, str) else "Check the workflow fields and limits")
+        return response.json()
+
     async def fetch_research_plan(self, session_id: str) -> dict[str, t.Any] | None:
         from uuid import UUID
         identity = str(UUID(session_id))

@@ -1155,8 +1155,8 @@ class _AppCommandActions:
     def rename_session(self, title: str) -> None:
         self._app._rename_session(title)
 
-    def open_programs(self, query: str = "") -> None:
-        self._app._open_programs(query)
+    def open_bugbounty(self, query: str = "") -> None:
+        self._app._open_bugbounty(query)
 
     def export_session(self, filename: str | None) -> None:
         self._app._export_session(filename)
@@ -2871,15 +2871,15 @@ class AutoHuntTextualApp(App[None]):
     async def _refresh_server_sessions(self, *, include_platform: bool = False) -> None:
         await self._sessions_manager.refresh_from_server(include_platform=include_platform)
 
-    def _open_programs(self, query: str = "") -> None:
-        from autohunt.app.tui.screens.programs import ProgramsScreen
+    def _open_bugbounty(self, query: str = "", *, show_workflow: bool = False) -> None:
+        from autohunt.app.tui.screens.bugbounty import BugBountyScreen
 
-        if self._is_screen_open(ProgramsScreen):
+        if self._is_screen_open(BugBountyScreen):
             return
         self._dismiss_pushed_screens()
-        self.push_screen(ProgramsScreen(
+        self.push_screen(BugBountyScreen(
             self.managed_client, current_session_id=self.active_session_id,
-            model=self.model, agent=self._selected_agent_for_new_session(), query=query,
+            model=self.model, agent=self._selected_agent_for_new_session(), query=query, show_workflow=show_workflow,
         ), callback=self._on_research_saved)
 
     def _on_research_saved(self, result: dict[str, t.Any] | None) -> None:
@@ -2889,7 +2889,8 @@ class AutoHuntTextualApp(App[None]):
     async def _activate_research_session(self, result: dict[str, t.Any]) -> None:
         await self._refresh_server_sessions()
         await self._switch_session(result["session"]["session_id"])
-        self._flash("Program plan saved. Open /programs → Session plan to review it, or send a message to begin.", severity="success")
+        self._flash("Bug bounty plan saved. Review limits in Workflow and press Start when ready.", severity="success")
+        self._open_bugbounty(show_workflow=True)
 
     @work(exclusive=True, group="session-picker-refresh")
     async def _refresh_sessions_then_open_picker(self) -> None:
