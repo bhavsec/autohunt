@@ -219,6 +219,73 @@ class LocalTuiTests(unittest.IsolatedAsyncioTestCase):
                 await pilot.press("ctrl+q")
                 exit_app.assert_called_once()
 
+    async def test_reasoning_shortcuts_cycle_deepseek_without_editing_the_draft(self):
+        model = "opencode-go/account-1/deepseek-v4.1-flash"
+        app = self.local_app(model=model)
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            composer = app.query_one("#composer", ComposerInput)
+            composer.load_text("keep this draft")
+            for key, effort, enabled in (
+                ("f6", "high", True),
+                ("ctrl+shift+k", "max", True),
+                ("ctrl+shift+K", "", False),
+                ("ctrl+K", "low", True),
+            ):
+                await pilot.press(key)
+                self.assertEqual(app.effort_label, effort, key)
+                self.assertEqual(app.thinking_enabled, enabled, key)
+                self.assertEqual(app.model, model)
+                self.assertEqual(composer.text, "keep this draft")
+                self.assertEqual(len(app.screen_stack), 1)
+            app.query_one("#conversation").focus()
+            await pilot.press("f6")
+            self.assertEqual(app.effort_label, "high")
+            self.assertEqual(composer.text, "keep this draft")
+
+    async def test_reasoning_shortcut_explains_unsupported_models(self):
+        app = self.local_app()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            with (
+                patch("autohunt.app.tui.model_variants.get_variants", return_value={}),
+                patch.object(app, "_flash") as flash,
+            ):
+                await pilot.press("f6")
+                self.assertIn("unavailable for this model", flash.call_args.args[0])
+
+    @unittest.skipIf(os.name != "posix", "POSIX terminal parser")
+    async def test_extended_reasoning_keycodes_keep_plain_ctrl_k_for_models(self):
+        from autohunt.app.tui.terminal_input import TerminalInputParser
+
+        app = self.local_app(model="opencode-go/account-1/deepseek-v4.1-flash")
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            parser = TerminalInputParser()
+            composer = app.query_one("#composer", ComposerInput)
+            composer.load_text("keep this draft")
+            for sequence, effort in (
+                ("\x1b[107;6u", "high"),
+                ("\x1b[75;6u", "max"),
+                ("\x1b[27;6;75~", ""),
+                ("\x1b[17~", "low"),
+            ):
+                for event in parser.feed(sequence):
+                    app.post_message(event)
+                await pilot.pause()
+                self.assertEqual(app.effort_label, effort)
+                self.assertEqual(composer.text, "keep this draft")
+                self.assertEqual(len(app.screen_stack), 1)
+            with patch.object(app._model_manager, "open_model_browser_screen") as browser:
+                for event in parser.feed("\x0b"):
+                    app.post_message(event)
+                await pilot.pause()
+                browser.assert_called_once()
+                self.assertEqual(app.effort_label, "low")
+
     async def test_local_capabilities_only_load_installed_and_keep_that_tab(self):
         from autohunt.app.tui.screens.capabilities import CapabilitiesScreen
 

@@ -14,6 +14,9 @@ Press **Ctrl+Q twice within three seconds** to quit; the first press interrupts
 an active turn or asks for the second press. The launcher disables terminal
 software flow control while attached so Ctrl+Q reaches the TUI, then restores
 your previous terminal settings when you detach or quit.
+Press **F6** to cycle reasoning effort. **Ctrl+Shift+K** also works when the
+terminal sends a distinct extended key code; legacy SSH terminals may send
+the same code as Ctrl+K instead. `/thinking high` sets the effort directly.
 Screen uses the `screen-256color` terminal profile, and the TUI clears inherited
 `NO_COLOR` settings inside Screen so its colors remain enabled over SSH.
 The launchers require GNU Screen 4.7 or newer for

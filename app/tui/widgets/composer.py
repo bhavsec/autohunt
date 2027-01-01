@@ -54,7 +54,10 @@ class ComposerInput(TextArea):
     BINDINGS: t.ClassVar[list[Binding]] = [
         Binding("ctrl+a", "app.select_agent", "Agent", show=False),
         Binding("ctrl+k", "app.select_model", "Model", show=False),
-        Binding("ctrl+shift+k", "app.cycle_effort", "Effort", show=False),
+        Binding(
+            "f6,ctrl+shift+k,ctrl+shift+K,ctrl+K", "app.cycle_effort", "Effort",
+            show=False, priority=True,
+        ),
         Binding("ctrl+b", "app.open_sessions", "Sessions", show=False),
         Binding("ctrl+w", "app.open_workspaces", "Workspaces", show=False),
         Binding("ctrl+o", "app.toggle_output_mode", "Output", show=False),

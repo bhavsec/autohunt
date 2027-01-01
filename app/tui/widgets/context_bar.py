@@ -2,7 +2,7 @@
 
 SessionContextBar (Zone 1, 2 lines):
   Line 1: @agent_name · active                        Opus 4.6 (High)
-  Line 2: ^A agent                                ^K model, ^⇧K reasoning
+  Line 2: ^A agent                                ^K model, F6 reasoning
 
 PageStatus (Zone 3, 1 line):
                          ctx 53.4k/200k tok · ⚒ 12 · usage $0.34 · subagents $0.12 · ? help
@@ -97,7 +97,7 @@ class SessionContextBar(Static):
         hints_right = Text(no_wrap=True)
         hints_right.append("^K", style=FG_FAINTEST)
         hints_right.append(" model, ", style=FG_FAINTEST)
-        hints_right.append("^⇧K", style=FG_FAINTEST)
+        hints_right.append("F6", style=FG_FAINTEST)
         hints_right.append(" reasoning", style=FG_FAINTEST)
 
         line2 = _pad_right(hints_left, hints_right, w)
@@ -178,7 +178,7 @@ class ContextBar(SessionContextBar):
         hints_right = Text(no_wrap=True)
         hints_right.append("^K", style=FG_FAINTEST)
         hints_right.append(" model, ", style=FG_FAINTEST)
-        hints_right.append("^⇧K", style=FG_FAINTEST)
+        hints_right.append("F6", style=FG_FAINTEST)
         hints_right.append(" reasoning", style=FG_FAINTEST)
 
         line2 = _pad_right(hints_left, hints_right, w)

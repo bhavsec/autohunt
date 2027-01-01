@@ -1556,7 +1556,12 @@ class AutoHuntTextualApp(App[None]):
         Binding("f5", "open_console", "Console", show=False),
         Binding("ctrl+a", "select_agent", "Agent", show=False),
         Binding("ctrl+k", "select_model", "Model", show=False),
-        Binding("ctrl+shift+k", "cycle_effort", "Effort", show=False),
+        # Some terminals report shifted Ctrl+K as a printable uppercase K.
+        # Handle the shortcut before the composer treats it as input.
+        Binding(
+            "f6,ctrl+shift+k,ctrl+shift+K,ctrl+K", "cycle_effort", "Effort",
+            show=False, priority=True,
+        ),
         Binding("ctrl+n", "new_session", "New", show=False),
         Binding("ctrl+q", "quit", "Quit", show=False, priority=True),
         Binding("tab", "cycle_focus", "Focus", show=False),
@@ -2626,7 +2631,8 @@ class AutoHuntTextualApp(App[None]):
 
         variants = get_variants(self.model)
         if not variants:
-            return  # Silent no-op for unsupported models
+            self._flash("Reasoning effort is unavailable for this model", severity="warning")
+            return
 
         current = self.effort_label if self.thinking_enabled else None
         next_label = cycle_variant(variants, current)

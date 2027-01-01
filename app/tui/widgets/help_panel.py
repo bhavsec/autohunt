@@ -37,7 +37,7 @@ _NAVIGATION: list[tuple[str, str]] = [
 _AGENT: list[tuple[str, str]] = [
     ("Ctrl+A", "select agent"),
     ("Ctrl+K", "model browser"),
-    ("Ctrl+Shift+K", "cycle reasoning effort"),
+    ("F6 / Ctrl+Shift+K", "cycle reasoning effort"),
     ("Ctrl+N", "new session"),
     ("Ctrl+C", "copy selection (drag to select)"),
     ("y", "copy last response"),
