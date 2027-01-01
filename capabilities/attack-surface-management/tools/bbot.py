@@ -207,7 +207,7 @@ def _summarize_bbot_stdout(output: str, max_chars: int) -> str:
             compact = {
                 "type": event_type,
                 "scope_description": scope,
-                "data": parsed.get("data"),
+                "data": parsed.get("data", parsed.get("data_json")),
             }
             if module:
                 compact["module"] = module

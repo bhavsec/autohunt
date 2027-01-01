@@ -59,12 +59,20 @@ references, report status and analytics. Set `HUNTDECK_BASE_URL` in the private
 [research workflow gap checklist](Gaps.md).
 
 Use `/bugbounty` (or `/bugbounty <search>`) for the complete local workflow.
-Select and review a HuntDeck program/asset, save its plan, then use **Workflow**
+Select and review a HuntDeck program, keep **entire active program scope** selected
+to discover across all permitted web assets, save its plan, then use **Workflow**
 to review limits and press **Start**. **Pause**, **Resume**, and **Stop** control
 owned specialist sessions. **Resources**, **Coverage**, **Findings & report**,
 and **Follow-up** keep account references, testing progress, validation receipts,
 report review and HuntDeck lifecycle data together. Submission and outgoing
 messages remain human decisions. `/programs` is replaced by `/bugbounty`.
+
+Program recon runs BBOT's passive subdomain-enum preset with durable per-root
+checkpoints. Every result still passes the active scope/exclusion guard before
+entering the web testing queue. **Tools & skills** shows the registered native
+tools, MCP exports, CLIs, scripts and prerequisites alongside actual usage.
+See the [program-scope/tool audit](reviews/workflow-audit/PROGRAM-SCOPE-TOOLS.md)
+and run `./setup-native-recon --check` to check the macOS native adapter.
 
 See the [workflow guide](BUG-BOUNTY-WORKFLOW.md),
 [complete capability/skill inventory](reviews/workflow-audit/CAPABILITY-INVENTORY.md)

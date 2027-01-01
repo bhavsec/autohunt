@@ -52,6 +52,7 @@ only a system `PATH`.
 | APKID | 3.2.0, isolated Python 3.12 environment |
 | Semgrep | 1.182.0, isolated Python 3.12 environment |
 | BBOT | 3.1.1, isolated Python 3.12 environment |
+| mitmproxy / SevenZip | 12.3.2 / 26.06, native recon adapter dependencies |
 | Nmap | 7.993, upstream macOS x64 distribution |
 | ripgrep | 16.0.0, macOS x64 |
 | Caido MCP server and its history CLI | 4.3.0, macOS amd64 |
@@ -69,6 +70,17 @@ were built with Go's module verification. Nmap was obtained directly from its
 upstream HTTPS distribution. The installed Semgrep version includes the Intel
 Mac binary; newer releases omit that binary. Python tool environments are
 separate from AutoHunt's SDK environment.
+
+For full-program `/bugbounty` recon, run `./setup-native-recon --check`.
+`./setup-native-recon` installs missing macOS adapter dependencies, including
+`asyncpg` in BBOT's own environment, the private HTTP proxy and SevenZip. It also
+installs the runtime's DNS/offline public-suffix dependencies. The native adapter
+requires macOS `sandbox-exec`; unsupported hosts fail explicitly. BBOT gets a
+private compatibility copy of its configuration and existing API keys, with only
+the removed legacy `modules.trufflehog.api_key` option omitted. Global BBOT
+settings and AutoHunt integration selections are preserved. Scan children cannot
+install dependencies or invoke sudo. Nuclei configuration writes stay inside
+the private lease workspace through `NUCLEI_CONFIG_DIR`.
 
 Nine local MCP servers completed initialization and tool discovery: Android
 research, BBOT, static binary triage, Ghidra, MVT, Volatility, HackerOne,

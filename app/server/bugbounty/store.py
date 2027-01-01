@@ -40,7 +40,7 @@ class Limits(BaseModel):
     max_requests: int = Field(1000, ge=1, le=100000)
     duration_seconds: int = Field(14400, ge=30, le=86400)
     requests_per_second: float = Field(1, gt=0, le=10)
-    max_assets: int = Field(20, ge=1, le=200)
+    max_assets: int = Field(1000, ge=1, le=10000)
     stage_steps: int = Field(50, ge=5, le=1000)
     stage_seconds: int = Field(900, ge=10, le=14400)
 
@@ -137,7 +137,11 @@ def matches(identifier: str, url: str) -> bool:
                 if decoded == candidate_path:
                     break
                 candidate_path = decoded
-            candidate_path = posixpath.normpath(candidate_path.replace("\\", "/"))
+            candidate_path = candidate_path.replace("\\", "/")
+            trailing_slash = candidate_path.endswith("/")
+            candidate_path = posixpath.normpath(candidate_path)
+            if trailing_slash and not candidate_path.endswith("/"):
+                candidate_path += "/"
         if "*" in path:
             return fnmatch.fnmatchcase(candidate_path, path)
         return (
@@ -149,7 +153,7 @@ def matches(identifier: str, url: str) -> bool:
 
 def require_scope(plan: dict, url: str) -> str:
     url = normalize_url(url)
-    if not matches(plan["target"]["identifier"], url):
+    if plan.get("scope_mode", "asset") != "program" and not matches(plan["target"]["identifier"], url):
         raise ValueError("Outside the selected asset")
     # HuntDeck retains retired rows for its change history. A withdrawn wildcard
     # is neither current permission nor a current exclusion of a narrower asset.
@@ -161,10 +165,45 @@ def require_scope(plan: dict, url: str) -> str:
     ):
         raise ValueError("Excluded by the reviewed scope")
     if not any(
-        matches(r.get("identifier", ""), url) for r in rows if r.get("in_scope") is True
+        matches(r.get("identifier", ""), url) for r in rows if r.get("in_scope") is True and str(r.get("asset_type") or r.get("type") or r.get("platform_asset_type") or "").lower() in WEB_KINDS
     ):
         raise ValueError("No active in-scope asset covers this URL")
     return url
+
+
+WEB_KINDS = {"", "url", "domain", "wildcard", "hostname", "ip", "ip_address"}
+
+
+def scope_inventory(plan: dict) -> list[dict]:
+    """Account for every row without treating non-web identifiers as domains."""
+    inventory = []
+    for row in plan["snapshot"].get("scope") or []:
+        identifier = str(row.get("identifier") or "").strip()
+        kind = str(row.get("asset_type") or row.get("type") or row.get("platform_asset_type") or "").lower()
+        entry = {"id": digest([identifier, kind, row.get("removed_at"), row.get("in_scope")])[:32], "identifier": identifier, "asset_type": kind, "seed": None, "root": None}
+        if row.get("removed_at"):
+            entry.update(status="retired", reason="Historical scope is not current authorization")
+        elif row.get("in_scope") is not True:
+            entry.update(status="excluded", reason="Explicit program exclusion")
+        elif kind not in WEB_KINDS:
+            entry.update(status="requires-resource", reason="Requires its dedicated artifact, device, repository or network contract")
+        elif "*" in identifier:
+            host = (urlsplit(identifier if "://" in identifier else "https://" + identifier).hostname or "")
+            if host.startswith("*.") and "*" not in host[2:]:
+                entry.update(status="enumerate", root=host[2:], reason="Enumerate this wildcard; each concrete result must pass current scope")
+            elif host and "*" not in host:
+                entry.update(status="enumerate", root=host, reason="Discover concrete URLs within the declared path pattern")
+            else:
+                entry.update(status="requires-resource", reason="This scope pattern requires a dedicated adapter")
+        else:
+            try:
+                url = require_scope(plan, identifier)
+            except ValueError as exc:
+                entry.update(status="excluded", reason=str(exc))
+            else:
+                entry.update(status="seed", seed=url, root=urlsplit(url).hostname, reason="Concrete approved web seed")
+        inventory.append(entry)
+    return inventory
 
 
 class Store:
@@ -415,6 +454,9 @@ class Store:
                     "lesson",
                     "usage",
                     "execution",
+                    "scope_entry",
+                    "discovery_lead",
+                    "tool_usage",
                 )
             },
             "events": self.events(),

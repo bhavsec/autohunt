@@ -1,8 +1,8 @@
 """Scoped tools: execution-produced evidence and session-owned research records.
 
-Opaque shells, global browser profiles, arbitrary MCP calls and submission tools
-are deliberately absent from autonomous campaign children. Existing specialists
-and skill packages guide these tools; configured services remain unchanged.
+Native capability exports, referenced CLIs and packaged scripts run through a
+session-owned process/HTTP lease. Specialists and skill packages retain their
+qualified identities; configured services retain their existing settings.
 """
 
 from __future__ import annotations
@@ -52,6 +52,7 @@ RECORDS = {
     "ai": {"finding"},
     "learning": {"lesson"},
     "report": set(),
+    "specialist": {"finding"},
 }
 
 for _name in ("clustering", "asm-review", "asm-report"):
@@ -91,8 +92,9 @@ def actor_applies(actor: dict, url: str) -> bool:
 def record(
     store: Store, plan: dict, kind: str, data: dict, *, job: dict | None = None
 ) -> dict:
-    if job and kind not in RECORDS.get(job["stage"], set()):
-        allowed = ", ".join(sorted(RECORDS.get(job["stage"], set()))) or "none"
+    phase = "specialist" if job and job["stage"].startswith("specialist:") else (job or {}).get("stage", "")
+    if job and kind not in RECORDS.get(phase, set()):
+        allowed = ", ".join(sorted(RECORDS.get(phase, set()))) or "none"
         raise ValueError(
             f"This record is not writable in the current stage; writable types: {allowed}"
         )
@@ -412,7 +414,7 @@ class CampaignTools:
                     "Queue an approved asset covering this stage before dispatch"
                 )
             selected = max(approved, key=len)
-            self.plan = {**plan, "target": {**plan["target"], "identifier": selected}}
+            self.plan = {**plan, "scope_mode": "asset", "target": {**plan["target"], "identifier": selected}}
         self.clients: dict[str, httpx.AsyncClient] = {}
         self.contexts: dict[str, Any] = {}
         self.playwright = None
@@ -428,12 +430,76 @@ class CampaignTools:
             self.bounty_knowledge,
             self.bounty_read_artifact,
             self.bounty_inspect_artifact,
+            self.bounty_components,
         ]
         if self.job["stage"] not in READ_ONLY and not self.anonymous_access_only():
-            methods += [self.bounty_http, self.bounty_browser]
+            methods += [self.bounty_http, self.bounty_browser, self.bounty_tool_call, self.bounty_command, self.bounty_script]
+            if not self.job["stage"].startswith("specialist:"):
+                methods.append(self.bounty_specialist)
         if self.job["stage"] == "discovery":
-            methods.append(self.bounty_passive_recon)
+            methods += [self.bounty_passive_recon, self.bounty_bbot_recon]
         return [Tool.from_callable(fn, offload=False) for fn in methods]
+
+    async def bounty_components(self, kind: str = "", query: str = "", offset: int = 0, limit: int = 30, include_schema: bool = False) -> dict:
+        """Discover all capability tools, MCP exports, skills, agents and workers with routes/prerequisites. Inventory is not execution coverage. Request an exact tool ID and include_schema before native invocation."""
+        from autohunt.app.server.bugbounty.components import catalog
+
+        self.require_running()
+        if offset < 0 or not 1 <= limit <= 100:
+            raise ValueError("Use nonnegative offset and limit 1..100")
+        result = catalog(self.registry)
+        rows = [r for r in result["components"] if (not kind or r["kind"] == kind) and (not query or query.casefold() in (r["id"] + " " + r.get("name", "")).casefold())]
+        page = rows[offset:offset+limit]
+        if not include_schema:
+            page = [{k: v for k, v in row.items() if k != "input_schema"} for row in page]
+        return {"components": page, "total": len(rows), "has_more": offset+limit < len(rows), "totals": result["totals"], "enumeration_complete": result["enumeration_complete"], "coverage_definition": result["coverage_definition"]}
+
+    async def bounty_tool_call(self, tool: str, arguments: dict[str, Any], artifact: str = "", actor: str = "anonymous") -> dict:
+        """Invoke a qualified native capability/MCP tool from bounty_components using its original schema. Arguments remain bound to approved URLs/artifacts; opaque command overrides and automatic submissions are unavailable. Actual inspected HTTP evidence is stored separately from tool output."""
+        from autohunt.app.server.bugbounty.bridge import call
+
+        try:
+            return await call(self, tool, arguments, artifact, actor)
+        except Exception as exc:
+            self.store.put("tool_usage", {"tool": tool, "job": self.job['id'], "child": self.job['child'], "status": "blocked", "reason": str(exc)[:1000]})
+            raise
+
+    async def bounty_command(self, command: str, arguments: list[str], artifact: str = "", actor: str = "anonymous") -> dict:
+        """Run an actual CLI referenced by installed capability skills, with a literal argv, private output, inspected HTTP and no direct network escape. Discover qualified command identities/prerequisites in bounty_components. No shell pipelines or arbitrary inline interpreters."""
+        from autohunt.app.server.bugbounty.bridge import command as invoke
+
+        try:
+            return await invoke(self, command, arguments, artifact, actor)
+        except Exception as exc:
+            self.store.put("tool_usage", {"tool": command, "job": self.job['id'], "child": self.job['child'], "status": "blocked", "reason": str(exc)[:1000]})
+            raise
+
+    async def bounty_script(self, script: str, arguments: list[str], artifact: str = '', actor: str = 'anonymous') -> dict:
+        """Execute an existing packaged capability/skill helper by its exact catalog ID and pinned source hash. Uses inspected HTTP, private output and bound artifact arguments. Inline code, arbitrary scripts and installers are unavailable."""
+        from autohunt.app.server.bugbounty.bridge import script as invoke
+
+        return await invoke(self,script,arguments,artifact,actor)
+
+    async def bounty_bbot_recon(self, roots: list[str] | None = None) -> dict:
+        """Run actual BBOT passive subdomain discovery across reviewed active program roots. Existing automatic recon checkpoints are reused; every discovered hostname is checked against current exclusions before queuing."""
+        from autohunt.app.server.bugbounty.recon import execute_bbot
+
+        if self.job["stage"] != "discovery":
+            raise ValueError("BBOT belongs to discovery")
+        from autohunt.app.server.bugbounty.recon import roots as program_roots
+
+        selected = program_roots(self.plan) if roots is None else roots
+        prior = [j for j in self.store.jobs() if j["stage"] == "bbot" and j["status"] == "completed" and j["asset"] in selected]
+        pending = [root for root in selected if root not in {j["asset"] for j in prior}]
+        result = await execute_bbot(self, pending) if pending else {}
+        return {**result, "saved_root_checkpoints": [{"root": j["asset"], "result": j["body"]} for j in prior]}
+
+    async def bounty_specialist(self, agent: str, goal: str) -> dict:
+        """Delegate a focused question to any qualified capability agent. It inherits scope, model, shared limits, tools and private evidence; its advice never bypasses coverage or independent verification gates."""
+        from autohunt.app.server.bugbounty.engine import specialist
+
+        self.require_running()
+        return await specialist(self, agent, goal)
 
     def anonymous_access_only(self) -> bool:
         if (
@@ -444,7 +510,7 @@ class CampaignTools:
         operations = [
             op
             for op in self.store.records("operation")
-            if matches(self.plan["target"]["identifier"], op["url"])
+            if matches(self.job.get("asset") or self.plan["target"]["identifier"], op["url"])
         ]
         return bool(operations) and all(
             op.get("auth_required") is False
@@ -983,7 +1049,7 @@ class CampaignTools:
             raise ValueError("Use a limit between 1 and 200 and a nonnegative offset")
         records = self.store.view()["records"]
         if self.job.get("asset"):
-            for name in ("operation", "finding", "evidence"):
+            for name in ("operation", "finding", "evidence", "discovery_lead"):
                 scoped = []
                 for row in records[name]:
                     if not row.get("url"):
@@ -1037,7 +1103,7 @@ class CampaignTools:
                 "records": {name: page(rows) for name, rows in records.items()},
                 "job": self.job,
                 "limits": self.store.campaign()["config"],
-                "writable_records": sorted(RECORDS.get(self.job["stage"], set())),
+                "writable_records": sorted(RECORDS.get("specialist" if self.job["stage"].startswith("specialist:") else self.job["stage"], set())),
                 "record_help": {
                     "asset": "Use url (a concrete in-scope HTTP(S) URL), not identifier or domain. Keep paths/operations within an already queued asset as operations; do not queue each path as another asset.",
                     "evidence": "Evidence references are IDs from the evidence records created by actual tool executions. Use bounty_read_evidence to inspect saved response bodies without new target traffic. Asset, operation and job IDs or descriptions are not evidence. Metadata-only stage checkpoints may use an empty evidence list.",
@@ -1145,6 +1211,7 @@ class CampaignTools:
             path = (skill.directory / reference).resolve()
             if not path.is_relative_to(skill.directory.resolve()):
                 raise ValueError("Outside this skill package")
+        self.store.put('tool_usage', {'kind':'skill', 'tool':skill.qualified_id, 'reference':reference, 'job':self.job['id'], 'child':self.job['child'], 'status':'read'})
         return {"name": skill.qualified_id, "content": path.read_text()[:120000]}
 
     async def bounty_knowledge(self, query: str, kind: str = "disclosed") -> dict:

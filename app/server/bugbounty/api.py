@@ -111,6 +111,21 @@ async def start(session_id: UUID, request: Start):
         fail(exc)
 
 
+@router.get("/{session_id}/components")
+async def components(session_id: UUID):
+    from autohunt.app.server.bugbounty.components import catalog
+
+    try:
+        _, _, store = engine.session_store(str(session_id))
+        result = catalog(engine.research.state().capability_registry)
+        result["usage"] = store.records("tool_usage")
+        result["scope"] = store.records("scope_entry")
+        result["deferred_discoveries"] = store.records("discovery_lead")
+        return result
+    except (ValueError, OSError) as exc:
+        fail(exc)
+
+
 @router.post("/{session_id}/control/{action}")
 async def control(session_id: UUID, action: Literal["pause", "resume", "stop"]):
     try:

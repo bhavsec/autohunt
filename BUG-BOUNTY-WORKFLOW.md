@@ -7,7 +7,9 @@ of program and report data; ordinary local TUI sessions own execution.
 ## Run an assessment
 
 1. On **Programs**, select a HuntDeck program, review its complete policy,
-   exclusions, scope and freshness, select an asset, and save the plan. This
+   exclusions, scope and freshness. **Entire active program scope** is selected
+   by default; the selected asset is only an initial reference. Clear that option
+   for a deliberately narrow assessment. Save the plan. This
    opens the saved session's **Workflow** view without starting target requests.
 2. Review total steps, requests, duration, asset count, rate and stage limits.
    The saved plan also caps each child turn. Paused/blocked time is excluded from
@@ -111,12 +113,18 @@ visible blocker, not a successful skipped assessment.
 ## Tools and scope
 
 Campaign children use managed HTTP, isolated Chromium, existing skill/reference
-reading, HuntDeck disclosed retrieval, local research records, authorized artifact
-reading and a bounded set of existing static inspectors. They do not inherit the
-global shell, unrestricted browser/MCP tool pool, platform item writes or helper
-hooks that launch another model. Unconfigured integrations remain installed.
+reading, HuntDeck disclosed retrieval, local research records and authorized
+artifacts. `bounty_components` exposes qualified tools and their original input
+schemas, all installed skills/agents, referenced CLIs, packaged helpers, MCP
+declarations, hooks and workers. `bounty_tool_call`, `bounty_command` and
+`bounty_script` execute applicable native exports in owned processes with
+inspected HTTP, private output, shared limits and separate execution evidence.
+`bounty_specialist` invokes relevant existing agents with the same model and
+budget. Host installers, outgoing messages, submission and opaque inline code
+are not autonomous actions. Cryptographic cracking tools are explicitly blocked.
+Unconfigured integrations retain their existing enabled/configuration state.
 
-The HTTP path checks the selected asset and full scope/exclusions before each
+The HTTP path checks the saved assessment mode and active scope/exclusions before each
 request and redirect. URL path restrictions also reject decoded traversal out of
 a selected prefix. Browser routes apply the same scope, mutation, rate and request
 limits; downloads, service workers and WebSockets are blocked in this managed
@@ -131,11 +139,29 @@ an authorization fingerprint: observation timestamps and program statistics may
 refresh without stopping an unchanged authorization. Actual policy, active
 scope, instructions and testing-rule changes still block execution.
 
-Broad discovery uses a bounded certificate-transparency read and approved seeds,
-with ASM agents interpreting the results. An arbitrary BBOT/scanner preset is
-not launched behind the managed request counter. Opaque scanners, arbitrary shell
-commands and unsupported MCP operations require their own enforceable adapter;
-there is no silent escape from the workflow's scope and budgets.
+Full-program discovery queues every active concrete web seed and uses actual BBOT
+passive subdomain discovery across all reviewed registrable roots. Its DNS queries
+and provider HTTP reads pass through the owning runtime's request/rate allowance.
+The BBOT subprocess has no direct network access. Native HTTPX, Katana, Nuclei,
+FFUF and SQLMap calls use the same inspected HTTP path when applicable; raw network
+protocols need a separate owned network/lab contract. Nuclei's unmanaged OAST is
+disabled. Incompatible BBOT presets/configuration are rejected explicitly.
+Neither discovered ownership nor a certificate grants scope permission.
+
+Root jobs retain completed and partial checkpoints. Discovered routes stay leads;
+new approved hosts enter the per-asset mapping/access/testing queue. Each testing
+child is limited to its assigned asset. Discoveries beyond the reviewed asset
+allowance remain deferred and block a full completion claim until reviewed.
+Retired, excluded, unsupported and non-web rows remain visible in the scope
+inventory rather than disappearing. Existing narrow plans remain narrow; prepare
+a new session to expand a saved plan.
+
+**Tools & skills** shows the live catalog and recorded native/skill usage.
+Inventory availability is not execution coverage. Disconnected service exports
+are not reported as fully enumerated, and artifacts/devices, platform-backed
+Ledger/Wiki exports, raw-network workers and unconfigured services retain explicit
+prerequisites. Local `bounty_state`/`bounty_knowledge` reads remain available.
+See [the integration audit](reviews/workflow-audit/PROGRAM-SCOPE-TOOLS.md).
 
 The full HuntDeck policy/scope is refreshed before stages and at most 60 seconds
 between outbound actions. A changed/unavailable policy blocks further work.

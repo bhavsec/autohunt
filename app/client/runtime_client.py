@@ -456,11 +456,11 @@ class RuntimeClient:
         """Read/control a session-owned local workflow from the operator screen."""
         from uuid import UUID
         identity = str(UUID(session_id))
-        if action not in {"", "bundle", "start", "limits", "control/pause", "control/resume", "control/stop", "records", "review", "sync", "reconcile"}:
+        if action not in {"", "bundle", "components", "start", "limits", "control/pause", "control/resume", "control/stop", "records", "review", "sync", "reconcile"}:
             raise ValueError("Unknown bug bounty action")
         await self.start()
         path = f"/api/bugbounty/sessions/{identity}" + (f"/{action}" if action else "")
-        response = await self._http_client.get(path) if action in {"", "bundle"} else await self._http_client.post(path, json=payload or {})
+        response = await self._http_client.get(path) if action in {"", "bundle", "components"} else await self._http_client.post(path, json=payload or {})
         if response.is_error:
             detail = response.json().get("detail", "Bug bounty request failed")
             raise ValueError(detail if isinstance(detail, str) else "Check the workflow fields and limits")

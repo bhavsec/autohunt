@@ -17,7 +17,7 @@ if [[ -n "${STY:-}" ]]; then
     export TEXTUAL_COLOR_SYSTEM=256
 fi
 
-export PATH="$task_dir/.venv/bin:$PATH"
+export PATH="$HOME/.pdtm/go/bin:$task_dir/.venv/bin:$HOME/.local/bin:$PATH"
 export VIRTUAL_ENV="$task_dir/.venv"
 export AUTOHUNT_LOCAL=1
 export LITELLM_LOCAL_MODEL_COST_MAP=True

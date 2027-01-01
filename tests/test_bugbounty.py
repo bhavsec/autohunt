@@ -372,6 +372,18 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.sleep(0)
         return view
 
+    async def test_catalog_specialist_id_creates_a_bounded_normal_child(self):
+        await self.begin()
+        self.store.update(status='running')
+        self.registry.capabilities={'web-security':self.registry.get('web-security')}
+        result=await engine.specialist(SimpleNamespace(registry=self.registry,job={'id':'controlled-caller','stage':'testing','asset':'https://app.example.com/'},plan=self.plan), 'web-security:agent:web-security', 'Review the controlled fixture evidence')
+        self.assertEqual(result['status'],'completed')
+        child=self.sessions[result['child']]
+        self.assertEqual(child.model,self.store.campaign()['model'])
+        plan=research.read_plan(child._ensure_session_dir(),child.session_id)
+        self.assertEqual(plan['scope_mode'],'asset')
+        self.assertTrue(any(event['kind']=='stage.started' and (event['data'].get('assignment') or {}).get('goal')=='Review the controlled fixture evidence' for event in self.store.events()))
+
     async def test_complete_pipeline_child_inheritance_evidence_review_and_offline_restore(
         self,
     ):

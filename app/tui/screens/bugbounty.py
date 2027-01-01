@@ -71,6 +71,7 @@ def plan_text(plan: dict[str, Any]) -> str:
     limits = plan["limits"]
     summary = (
         f"Session: {plan['session_id']}\n"
+        f"Scope: {'entire active program' if plan.get('scope_mode') == 'program' else 'selected asset only'}\n"
         f"Selected asset: {plan.get('target', {}).get('identifier', 'unknown')}\n"
         f"Per-turn limits: {limits['max_steps']} steps, {limits.get('turn_timeout_seconds', 'unknown')} seconds\n\n"
         + "\n".join(
@@ -164,6 +165,7 @@ class BugBountyScreen(AutoHuntScreen):
             Tab("Coverage", id="bounty-coverage-tab"),
             Tab("Findings & report", id="bounty-report-tab"),
             Tab("Follow-up", id="bounty-followup-tab"),
+            Tab("Tools & skills", id="bounty-components-tab"),
             active="programs-browse-tab",
             id="programs-tabs",
         )
@@ -186,7 +188,11 @@ class BugBountyScreen(AutoHuntScreen):
                 "", read_only=True, show_line_numbers=False, id="programs-snapshot"
             )
             yield Select(
-                [], prompt="Choose an active in-scope asset", id="programs-target"
+                [], prompt="Choose an initial reference (optional for full-program scope)", id="programs-target"
+            )
+            yield Checkbox(
+                "Recon and test the entire active program scope (selected asset is the initial reference)",
+                value=True, id="programs-full-scope",
             )
             with Horizontal(id="programs-limits"):
                 yield Static("Steps per turn")
@@ -240,7 +246,7 @@ class BugBountyScreen(AutoHuntScreen):
                 yield Input("600", type="integer", id="bounty-total-steps")
                 yield Input("1000", type="integer", id="bounty-requests")
                 yield Input("14400", type="integer", id="bounty-duration")
-                yield Input("20", type="integer", id="bounty-assets")
+                yield Input("1000", type="integer", id="bounty-assets")
             yield Static(
                 "Requests per second · steps per stage · seconds per stage (also capped by the saved plan)"
             )
@@ -335,6 +341,10 @@ class BugBountyScreen(AutoHuntScreen):
             yield TextArea(
                 "", read_only=True, show_line_numbers=False, id="bounty-followup-text"
             )
+        with Vertical(id="bounty-components", classes="bounty-pane"):
+            yield Input(placeholder="Filter capabilities, tools, skills or blockers…", id="bounty-component-filter")
+            yield Button("Refresh tool coverage", id="bounty-components-refresh")
+            yield TextArea("Open this tab to load registered components and their prerequisites.", read_only=True, show_line_numbers=False, id="bounty-components-text")
         yield Static(
             "Esc back · Tab move · Enter search/select · Saving a plan prepares the session",
             id="programs-hint",
@@ -347,7 +357,7 @@ class BugBountyScreen(AutoHuntScreen):
         table.add_columns("Program", "Platform", "Handle")
         self.query_one("#programs-preview").display = False
         self.query_one("#programs-saved").display = False
-        for name in ("workflow", "resources", "coverage", "report", "followup"):
+        for name in ("workflow", "resources", "coverage", "report", "followup", "components"):
             self.query_one("#bounty-" + name).display = False
         self.set_interval(3, self.poll_workflow)
         if self.show_workflow:
@@ -364,7 +374,7 @@ class BugBountyScreen(AutoHuntScreen):
     @on(Tabs.TabActivated, "#programs-tabs")
     def tab_activated(self, event: Tabs.TabActivated):
         workflow_tab = (event.tab.id or "").startswith("bounty-")
-        for name in ("workflow", "resources", "coverage", "report", "followup"):
+        for name in ("workflow", "resources", "coverage", "report", "followup", "components"):
             self.query_one("#bounty-" + name).display = (
                 event.tab.id == "bounty-" + name + "-tab"
             )
@@ -372,9 +382,7 @@ class BugBountyScreen(AutoHuntScreen):
             for name in ("list", "preview", "saved"):
                 self.query_one("#programs-" + name).display = False
             self.query_one("#programs-error").display = True
-            self.run_worker(
-                self.load_workflow(), group="bounty-refresh", exclusive=True
-            )
+            self.run_worker(self.load_components() if event.tab.id == "bounty-components-tab" else self.load_workflow(), group="bounty-refresh", exclusive=True)
             return
         saved = event.tab.id == "programs-plan-tab"
         self.query_one("#programs-saved").display = saved
@@ -417,6 +425,25 @@ class BugBountyScreen(AutoHuntScreen):
                 viewer.focus()
         except Exception as exc:
             status.update(Text(str(exc)))
+
+    @on(Input.Submitted, "#bounty-component-filter")
+    async def component_filter(self):
+        await self.load_components()
+
+    async def load_components(self):
+        if not self.current_session_id:
+            self.error("Prepare a program session first.")
+            return
+        try:
+            result = await self.client.bugbounty_request(self.current_session_id, "components")
+            query = self.query_one("#bounty-component-filter", Input).value.casefold()
+            rows = [r for r in result["components"] if not query or query in json.dumps(r).casefold()]
+            lines = ["Component availability is not proof of execution.", "Totals: " + json.dumps(result["totals"], sort_keys=True), "MCP exports fully enumerated: " + str(result["enumeration_complete"]), ""]
+            lines += [f"{r['kind']} · {r['id']} · {r['status']} · {r.get('route') or '—'} · {r.get('reason', '')}" for r in rows]
+            lines += ["", f"Recorded native/skill executions: {len(result.get('usage', []))}", f"Scope entries: {len(result.get('scope', []))}", f"Saved discoveries: {len(result.get('deferred_discoveries', []))}"]
+            self.query_one("#bounty-components-text", TextArea).load_text("\n".join(lines))
+        except Exception as exc:
+            self.error(str(exc))
 
     async def load_programs(self):
         try:
@@ -498,6 +525,9 @@ class BugBountyScreen(AutoHuntScreen):
     @on(Button.Pressed)
     async def button_pressed(self, event: Button.Pressed):
         button = event.button.id
+        if button == "bounty-components-refresh":
+            await self.load_components()
+            return
         if button and button.startswith("bounty-"):
             await self.workflow_action(button)
             return
@@ -519,7 +549,10 @@ class BugBountyScreen(AutoHuntScreen):
         try:
             target = self.query_one("#programs-target", Select).value
             if target is Select.BLANK:
-                raise ValueError("Choose an active in-scope asset.")
+                if self.query_one("#programs-full-scope", Checkbox).value:
+                    target = next((str(i) for i, row in enumerate(self.preview["program"].get("scope") or []) if row.get("in_scope") is True and not row.get("removed_at") and row.get("identifier")), Select.BLANK)
+                if target is Select.BLANK:
+                    raise ValueError("Choose an active in-scope asset.")
             self.saving = True
             self.query_one("#programs-save", Button).disabled = True
             program = self.preview["program"]
@@ -540,6 +573,7 @@ class BugBountyScreen(AutoHuntScreen):
                     if self.preview.get("scope_bindings")
                     else None,
                     "scope_index": int(target),
+                    "scope_mode": "program" if self.query_one("#programs-full-scope", Checkbox).value else "asset",
                     "reviewed": self.query_one("#programs-reviewed", Checkbox).value,
                     "limits": {
                         "max_steps": int(

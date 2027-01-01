@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+
+task_root="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PATH="$HOME/.local/bin:$HOME/.pdtm/go/bin:$PATH"
+task_check=false
+if [[ "${1:-}" == --check ]]; then
+    task_check=true
+elif [[ $# != 0 ]]; then
+    echo 'Usage: ./setup-native-recon [--check]' >&2
+    exit 2
+fi
+if [[ "$(uname -s)" != Darwin ]] || ! command -v sandbox-exec >/dev/null; then
+    echo 'Native recon requires the verified macOS process/egress sandbox.' >&2
+    exit 1
+fi
+if ! $task_check; then
+    command -v uv >/dev/null
+    if ! command -v bbot >/dev/null; then
+        uv tool install --python 3.12 --with asyncpg 'bbot==3.1.1'
+    else
+        task_python="$(head -n 1 "$(command -v bbot)")"
+        task_python="${task_python#\#!}"
+        if ! "$task_python" -c 'import asyncpg' 2>/dev/null; then
+            uv tool install --force --python 3.12 --with asyncpg 'bbot==3.1.1'
+        fi
+    fi
+    if ! command -v mitmdump >/dev/null; then
+        uv tool install 'mitmproxy==12.3.2'
+    fi
+    if ! command -v 7z >/dev/null && ! command -v 7zz >/dev/null; then
+        brew install sevenzip
+    fi
+    uv pip install --python "$task_root/.venv/bin/python" 'dnspython>=2.7,<3' 'tldextract>=5.3,<6'
+fi
+command -v bbot >/dev/null
+command -v mitmdump >/dev/null
+command -v 7z >/dev/null || command -v 7zz >/dev/null
+task_python="$(head -n 1 "$(command -v bbot)")"
+task_python="${task_python#\#!}"
+"$task_python" -c 'import asyncpg; from importlib.metadata import version; print("BBOT", version("bbot"), "with asyncpg")'
+"$task_root/.venv/bin/python" -P -c 'import dns, tldextract; print("Runtime DNS and offline public-suffix support available")'
+echo 'Native recon prerequisites available; API-backed source readiness is checked during each scan.'
