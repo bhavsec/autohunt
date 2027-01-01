@@ -202,6 +202,23 @@ class LocalTuiTests(unittest.IsolatedAsyncioTestCase):
             await pilot.press("o", "k")
             self.assertEqual(app.query_one("#composer", ComposerInput).text, "ok")
 
+    async def test_ctrl_q_from_composer_confirms_then_quits_within_three_seconds(self):
+        app = self.local_app()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            self.assertIs(app.focused, app.query_one("#composer", ComposerInput))
+            with patch.object(app, "exit") as exit_app, patch.object(app, "_flash") as flash:
+                await pilot.press("ctrl+q")
+                exit_app.assert_not_called()
+                self.assertIn("again to quit", flash.call_args.args[0])
+                # A late second press starts a new confirmation window.
+                app._last_quit_time -= 4
+                await pilot.press("ctrl+q")
+                exit_app.assert_not_called()
+                await pilot.press("ctrl+q")
+                exit_app.assert_called_once()
+
     async def test_local_capabilities_only_load_installed_and_keep_that_tab(self):
         from autohunt.app.tui.screens.capabilities import CapabilitiesScreen
 

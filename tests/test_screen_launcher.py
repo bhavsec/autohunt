@@ -2,6 +2,7 @@
 
 import io
 import os
+import sys
 import unittest
 from subprocess import CompletedProcess
 from unittest.mock import Mock, patch
@@ -47,6 +48,7 @@ class ScreenLauncherTests(unittest.TestCase):
     def test_interactive_launch_keeps_screen_session_prefix_and_resume(self):
         with (
             patch.object(launcher, "screen_executable", return_value="/modern/screen"),
+            patch.object(launcher, "_terminal_without_flow_control") as flow,
             patch.object(launcher, "_reset_mouse_tracking") as reset,
             patch.object(launcher.subprocess, "call", return_value=0) as start,
         ):
@@ -56,10 +58,47 @@ class ScreenLauncherTests(unittest.TestCase):
         command = start.call_args.args[0]
         self.assertEqual(command[0], "/modern/screen")
         self.assertIn("screen-256color", command)
+        self.assertIn("-fn", command)
         self.assertEqual(command[command.index("-S") + 1], "autohunt")
         self.assertEqual(command[command.index("-e") + 1], "^Gg")
         self.assertEqual(command[-2:], ["--resume", "session-fixture"])
         reset.assert_called_once()
+        flow.assert_called_once_with()
+
+    @unittest.skipIf(sys.platform == "win32", "POSIX terminal settings")
+    def test_terminal_flow_control_is_restored_after_detach(self):
+        import pty
+        import termios
+
+        master, slave = pty.openpty()
+        self.addCleanup(os.close, master)
+        self.addCleanup(os.close, slave)
+        with os.fdopen(os.dup(slave)) as stream, patch.object(launcher.sys, "stdin", stream):
+            original = termios.tcgetattr(slave)
+            original[0] |= termios.IXON | termios.IXOFF
+            termios.tcsetattr(slave, termios.TCSANOW, original)
+            with launcher._terminal_without_flow_control():
+                self.assertFalse(termios.tcgetattr(slave)[0] & (termios.IXON | termios.IXOFF))
+            self.assertEqual(termios.tcgetattr(slave), original)
+
+    @unittest.skipIf(sys.platform == "win32", "POSIX terminal settings")
+    def test_terminal_flow_control_is_restored_if_screen_fails(self):
+        import pty
+        import termios
+
+        master, slave = pty.openpty()
+        self.addCleanup(os.close, master)
+        self.addCleanup(os.close, slave)
+        with os.fdopen(os.dup(slave)) as stream, patch.object(launcher.sys, "stdin", stream):
+            original = termios.tcgetattr(slave)
+            with (
+                patch.object(launcher, "screen_executable", return_value="/modern/screen"),
+                patch.object(launcher, "_reset_mouse_tracking"),
+                patch.object(launcher.subprocess, "call", side_effect=OSError("Screen failed")),
+                self.assertRaisesRegex(OSError, "Screen failed"),
+            ):
+                launcher.run([])
+            self.assertEqual(termios.tcgetattr(slave), original)
 
     def test_one_shot_commands_do_not_require_screen_or_reset_terminal_modes(self):
         with (

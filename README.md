@@ -10,6 +10,10 @@ autohunt
 `run-local`. Running it from another terminal moves the same TUI to that
 terminal. Detach with **Ctrl+G**, then **D**; the TUI keeps running after you
 disconnect. Ctrl+A still opens the TUI's agent picker.
+Press **Ctrl+Q twice within three seconds** to quit; the first press interrupts
+an active turn or asks for the second press. The launcher disables terminal
+software flow control while attached so Ctrl+Q reaches the TUI, then restores
+your previous terminal settings when you detach or quit.
 Screen uses the `screen-256color` terminal profile, and the TUI clears inherited
 `NO_COLOR` settings inside Screen so its colors remain enabled over SSH.
 The launchers require GNU Screen 4.7 or newer for

@@ -7,6 +7,8 @@ import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 
 def screen_executable() -> str:
@@ -49,6 +51,33 @@ def _reset_mouse_tracking() -> None:
         sys.stdout.flush()
 
 
+@contextmanager
+def _terminal_without_flow_control() -> Iterator[None]:
+    """Pass Ctrl+Q to Screen, restoring the caller's terminal on return."""
+    if os.name != "posix" or not sys.stdin.isatty():
+        yield
+        return
+
+    import termios
+
+    try:
+        descriptor = sys.stdin.fileno()
+        original = termios.tcgetattr(descriptor)
+        current = original.copy()
+        current[0] &= ~(termios.IXON | termios.IXOFF)
+        termios.tcsetattr(descriptor, termios.TCSANOW, current)
+    except (OSError, ValueError, termios.error):
+        yield
+        return
+    try:
+        yield
+    finally:
+        try:
+            termios.tcsetattr(descriptor, termios.TCSANOW, original)
+        except (OSError, ValueError, termios.error):
+            pass  # The SSH terminal may already have closed.
+
+
 def is_cli_invocation(arguments: list[str]) -> bool:
     from autohunt.app.command_catalog import BUILTIN_COMMAND_SUMMARIES, LAZY_COMMANDS
 
@@ -74,6 +103,7 @@ def run(argv: list[str] | None = None) -> None:
     command = [
         screen,
         "-U",
+        "-fn",
         "-T",
         "screen-256color",
         "-d",
@@ -90,7 +120,9 @@ def run(argv: list[str] | None = None) -> None:
         "autohunt",
         *args,
     ]
-    raise SystemExit(subprocess.call(command, env=dict(os.environ)))
+    with _terminal_without_flow_control():
+        return_code = subprocess.call(command, env=dict(os.environ))
+    raise SystemExit(return_code)
 
 
 if __name__ == "__main__":
