@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from autohunt.app.server.bugbounty import engine
-from autohunt.app.server.bugbounty.store import Start, active_seconds
+from autohunt.app.server.bugbounty.store import Limits, Start, active_seconds
 from autohunt.app.server.bugbounty.tools import record
 
 router = APIRouter(prefix="/api/bugbounty/sessions", tags=["bugbounty"])
@@ -36,6 +36,12 @@ class Record(BaseModel):
 class Review(BaseModel):
     model_config = ConfigDict(extra="forbid")
     bundle_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    reviewed: bool = False
+
+
+class LimitReview(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    limits: Limits
     reviewed: bool = False
 
 
@@ -109,6 +115,14 @@ async def start(session_id: UUID, request: Start):
 async def control(session_id: UUID, action: Literal["pause", "resume", "stop"]):
     try:
         return await engine.control(str(session_id), action)
+    except (ValueError, OSError) as exc:
+        fail(exc)
+
+
+@router.post("/{session_id}/limits")
+async def update_limits(session_id: UUID, request: LimitReview):
+    try:
+        return engine.update_limits(str(session_id), request.limits, request.reviewed)
     except (ValueError, OSError) as exc:
         fail(exc)
 

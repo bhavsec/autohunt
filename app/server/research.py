@@ -46,6 +46,8 @@ class ProgramSearch(BaseModel):
 class PlanSelection(ProgramSelection):
     session_id: UUID
     snapshot_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    authorization_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    scope_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     scope_index: int = Field(ge=0)
     reviewed: bool = Field(default=False, strict=True)
     limits: ResearchLimits = Field(default_factory=ResearchLimits)
@@ -73,6 +75,33 @@ def snapshot(program: dict[str, Any]) -> dict[str, Any]:
         "disclosed_reports", "accepted_reports", "resolved_reports", "hunt_score",
         "your_stats", "trends",
     }}
+
+
+def _scope_fields(row: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in row.items() if key not in {
+        "first_seen_at", "added_at", "created_at", "updated_at", "targets",
+    }}
+
+
+def scope_digest(row: dict[str, Any]) -> str:
+    return digest(_scope_fields(row))
+
+
+def authorization_digest(program: dict[str, Any]) -> str:
+    """Keep observation metadata out of the permission-change guard, not out of audit snapshots."""
+    observation_fields = {
+        "first_seen_at", "last_seen_at", "last_synced_at", "created_at", "updated_at",
+        "scope_checked_at", "scope_synced_at", "program_stats", "your_stats", "hunt_score",
+        "trends", "disclosed_reports", "accepted_reports", "resolved_reports",
+    }
+    authorization = {key: value for key, value in program.items() if key not in observation_fields}
+    rows = []
+    for row in program.get("scope") or []:
+        if row.get("removed_at"):
+            continue
+        rows.append(_scope_fields(row))
+    authorization["scope"] = sorted(rows, key=canonical)
+    return digest(authorization)
 
 
 def blockers(program: dict[str, Any]) -> list[str]:
@@ -122,6 +151,8 @@ async def program_preview(selection: ProgramSelection) -> dict[str, Any]:
             "source": "huntdeck", "origin": api.url,
             "retrieved_at": datetime.now(UTC).isoformat(),
             "snapshot_sha256": digest(program), "program": program,
+            "authorization_sha256": authorization_digest(program),
+            "scope_bindings": [scope_digest(row) for row in program.get("scope") or []],
             "blockers": blockers(program),
         }
 
@@ -162,6 +193,8 @@ def read_plan(session_dir: Path, session_id: str) -> dict[str, Any] | None:
             raise ValueError("Invalid research manifest")
         if plan.get("snapshot_sha256") != digest(plan["snapshot"]):
             raise ValueError("Invalid research snapshot")
+        if plan.get("authorization_sha256") is not None and plan["authorization_sha256"] != authorization_digest(plan["snapshot"]):
+            raise ValueError("Invalid research authorization snapshot")
         ResearchLimits.model_validate(plan["limits"])
         return plan
     except (KeyError, TypeError, ValueError) as exc:
@@ -188,9 +221,14 @@ def save_plan(session_dir: Path, plan: dict[str, Any]) -> dict[str, Any]:
             existing = read_plan(session_dir, plan["session_id"])
             if existing is None:
                 raise ValueError("Research plan changed during save; try again.")
-            for key in ("program", "snapshot_sha256", "target", "limits"):
-                if existing[key] != plan[key]:
-                    raise ValueError("This session already has a different research plan. Create a new session or open /bugbounty → Session plan.")
+            same_binding = (
+                existing["program"] == plan["program"]
+                and scope_digest(existing["target"]) == scope_digest(plan["target"])
+                and existing["limits"] == plan["limits"]
+                and authorization_digest(existing["snapshot"]) == authorization_digest(plan["snapshot"])
+            )
+            if not same_binding:
+                raise ValueError("This session already has a different research plan. Create a new session or open /bugbounty → Session plan.")
             return existing
     finally:
         Path(name).unlink(missing_ok=True)
@@ -250,15 +288,28 @@ async def prepare_plan(request: PlanSelection) -> dict[str, Any]:
     if session and (session.is_busy or session.turn_coordinator.queue_depth):
         raise HTTPException(409, "Wait for this session's active and queued turns to finish.")
     preview = await program_preview(request)
-    if preview["snapshot_sha256"] != request.snapshot_sha256:
+    changed = (
+        preview["authorization_sha256"] != request.authorization_sha256
+        if request.authorization_sha256 is not None
+        else preview["snapshot_sha256"] != request.snapshot_sha256
+    )
+    if preview["snapshot_sha256"] != request.snapshot_sha256 and not request.scope_sha256:
+        changed = True
+    if changed:
         raise HTTPException(409, "Policy or scope changed since preview. Refresh and review the program again.")
     if preview["blockers"]:
         raise HTTPException(409, " ".join(preview["blockers"]))
     scope = preview["program"]["scope"]
-    if request.scope_index >= len(scope):
-        raise HTTPException(422, "Choose an active in-scope asset from the reviewed snapshot.")
-    target = scope[request.scope_index]
-    excluded = {row.get("identifier", "").casefold() for row in scope if row.get("in_scope") is False}
+    if request.scope_sha256:
+        matches = [row for row in scope if row.get("in_scope") is True and not row.get("removed_at") and scope_digest(row) == request.scope_sha256]
+        if not matches:
+            raise HTTPException(409, "The selected asset changed since review. Refresh and review again.")
+        target = matches[0]
+    else:
+        if request.scope_index >= len(scope):
+            raise HTTPException(422, "Choose an active in-scope asset from the reviewed snapshot.")
+        target = scope[request.scope_index]
+    excluded = {row.get("identifier", "").casefold() for row in scope if row.get("in_scope") is False and not row.get("removed_at")}
     if target.get("in_scope") is not True or target.get("removed_at") or not target.get("identifier") or target["identifier"].casefold() in excluded:
         raise HTTPException(422, "The selected asset is excluded, removed or not in scope.")
     session = runtime.get_session(str(request.session_id))
@@ -277,6 +328,7 @@ async def prepare_plan(request: PlanSelection) -> dict[str, Any]:
         "created_at": preview["retrieved_at"], "prepared_only": True,
         "program": {"source": "huntdeck", "origin": preview["origin"], "platform": request.platform, "handle": request.handle},
         "snapshot_sha256": preview["snapshot_sha256"], "snapshot": preview["program"],
+        "authorization_sha256": preview["authorization_sha256"],
         "target": target, "limits": request.limits.model_dump(),
         "stages": ["Review program constraints", "Map selected surface and operations", "Plan actor access and coverage", "Investigate and validate candidates", "Prepare findings for human review"],
     }

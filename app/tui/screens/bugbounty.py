@@ -148,6 +148,7 @@ class BugBountyScreen(AutoHuntScreen):
         self.show_workflow = show_workflow
         self.workflow = {}
         self.workflow_loading = False
+        self.displayed_config = None
 
     def compose_content(self):
         yield Static(
@@ -230,6 +231,7 @@ class BugBountyScreen(AutoHuntScreen):
                 yield Button("Pause", id="bounty-pause")
                 yield Button("Resume", id="bounty-resume")
                 yield Button("Stop", id="bounty-stop", variant="error")
+                yield Button("Apply limits", id="bounty-limits")
                 yield Button("Refresh", id="bounty-refresh")
             yield Static(
                 "Campaign limits: total model steps · target requests · seconds · maximum assets"
@@ -533,6 +535,10 @@ class BugBountyScreen(AutoHuntScreen):
                     "model": self.model,
                     "agent": self.agent,
                     "snapshot_sha256": self.preview["snapshot_sha256"],
+                    "authorization_sha256": self.preview.get("authorization_sha256"),
+                    "scope_sha256": self.preview["scope_bindings"][int(target)]
+                    if self.preview.get("scope_bindings")
+                    else None,
                     "scope_index": int(target),
                     "reviewed": self.query_one("#programs-reviewed", Checkbox).value,
                     "limits": {
@@ -635,6 +641,32 @@ class BugBountyScreen(AutoHuntScreen):
             )
             self.workflow["displayed_digest"] = displayed_digest
             campaign = view.get("campaign") or {}
+            config = campaign.get("config")
+            config_key = json.dumps(config, sort_keys=True) if config else None
+            if config and config_key != self.displayed_config:
+                for field, name in {
+                    "max_steps": "total-steps",
+                    "max_requests": "requests",
+                    "duration_seconds": "duration",
+                    "max_assets": "assets",
+                    "requests_per_second": "rate",
+                    "stage_steps": "stage-steps",
+                    "stage_seconds": "stage-seconds",
+                }.items():
+                    self.query_one("#bounty-" + name, Input).value = str(
+                        config["limits"][field]
+                    )
+                for name, value in {
+                    "branches": ",".join(config["branches"]),
+                    "tests": ",".join(config["required_tests"]),
+                    "headers": json.dumps(config["required_headers"]),
+                }.items():
+                    widget = self.query_one("#bounty-" + name, Input)
+                    widget.value, widget.disabled = value, True
+                mutations = self.query_one("#bounty-mutations", Checkbox)
+                mutations.value, mutations.disabled = config["allow_mutations"], True
+                self.query_one("#bounty-reviewed", Checkbox).value = False
+                self.displayed_config = config_key
             summary = (
                 "Ready to start"
                 if not campaign
@@ -642,7 +674,13 @@ class BugBountyScreen(AutoHuntScreen):
             )
             self.query_one("#bounty-summary", Static).update(Text(summary))
             lines = [
-                f"{j['stage']} · {j['status']} · {j.get('asset', '')} · child {j.get('child') or '—'}"
+                f"{j['stage']} · {j['status']} · {j.get('asset', '')}"
+                + (
+                    f" · {len(j['operations'])} operations"
+                    if j.get("operations")
+                    else ""
+                )
+                + f" · child {j.get('child') or '—'}"
                 for j in view.get("jobs", [])
             ]
             lines += [
@@ -689,6 +727,9 @@ class BugBountyScreen(AutoHuntScreen):
                 "pause": campaign.get("status") == "running",
                 "resume": campaign.get("status") in {"paused", "blocked", "cancelled"},
                 "stop": campaign.get("status") == "running",
+                "limits": campaign.get("status") in {"paused", "blocked", "cancelled"}
+                and not campaign.get("approval")
+                and not records.get("report_link"),
                 "approve": campaign.get("status") == "review",
             }.items():
                 self.query_one("#bounty-" + action, Button).disabled = not enabled
@@ -696,6 +737,18 @@ class BugBountyScreen(AutoHuntScreen):
             self.error(str(exc))
         finally:
             self.workflow_loading = False
+
+    def requested_limits(self):
+        value = lambda name: self.query_one("#bounty-" + name, Input).value
+        return {
+            "max_steps": int(value("total-steps")),
+            "max_requests": int(value("requests")),
+            "duration_seconds": int(value("duration")),
+            "max_assets": int(value("assets")),
+            "requests_per_second": float(value("rate")),
+            "stage_steps": int(value("stage-steps")),
+            "stage_seconds": int(value("stage-seconds")),
+        }
 
     async def workflow_action(self, button):
         if not self.current_session_id:
@@ -722,15 +775,12 @@ class BugBountyScreen(AutoHuntScreen):
                         v.strip() for v in value("tests").split(",") if v.strip()
                     ],
                     "required_headers": json.loads(value("headers")),
-                    "limits": {
-                        "max_steps": int(value("total-steps")),
-                        "max_requests": int(value("requests")),
-                        "duration_seconds": int(value("duration")),
-                        "max_assets": int(value("assets")),
-                        "requests_per_second": float(value("rate")),
-                        "stage_steps": int(value("stage-steps")),
-                        "stage_seconds": int(value("stage-seconds")),
-                    },
+                    "limits": self.requested_limits(),
+                }
+            elif action == "limits":
+                payload = {
+                    "reviewed": self.query_one("#bounty-reviewed", Checkbox).value,
+                    "limits": self.requested_limits(),
                 }
             elif action in {"pause", "resume", "stop"}:
                 action = "control/" + action

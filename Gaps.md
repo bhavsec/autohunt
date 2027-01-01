@@ -14,8 +14,9 @@ The [end-to-end workflow blueprint](BUG-BOUNTY-WORKFLOW.md) maps all 29 unique
 capability bundles and 143 skill packages into one session-owned lifecycle,
 including conditional specialist branches. Its
 [full inventory](reviews/workflow-audit/CAPABILITY-INVENTORY.md) accounts for
-agents, skills, MCP declarations and workers. The managed /bugbounty controller now executes this lifecycle locally; validation
-uses controlled fixtures, not a claim of completed real-program coverage.
+agents, skills, MCP declarations and workers. The managed /bugbounty controller
+executes this lifecycle locally. Controlled fixtures cover the contracts; live
+coverage must be established from fresh execution evidence.
 
 ## Implemented workflow layer
 
@@ -29,6 +30,38 @@ versioned report bundles/review; and linked HuntDeck metadata monitoring/drafts.
 Source, package, Android, native, .NET and AI branches use existing specialists
 inside the managed tool contract. Tests cover the lifecycle with synthetic model
 turns and HTTP; real Chromium is checked against loopback fixtures.
+
+The controller handles retired scope, HuntDeck observation timestamps,
+saved-evidence handoff between agents, actionable record errors and reviewed
+allowance updates without counter resets.
+Stage step/time stops retain partial records and identify their actual reason;
+Resume continues their remaining work. Testing uses durable batches of at most
+three operations, with independent work continuing after a local blocker.
+Item **3b** remains the next live acceptance task.
+
+New full-program plans now seed all active approved web URLs and run actual BBOT
+passive recon across reviewed roots. Managed routes expose SDK/MCP tools,
+referenced CLIs, packaged scripts and focused existing agents within the shared
+scope/budget contract. **Tools & skills** accounts for availability and usage.
+The [program-scope/tool audit](reviews/workflow-audit/PROGRAM-SCOPE-TOOLS.md)
+describes the implementation, prerequisites and validation limits. Inventory is
+not proof of live execution or exhaustive vulnerability coverage.
+
+Recon supports reference-data and HTTPS transport handling, credential reuse,
+streamed discoveries and per-source setup diagnostics. API-key-dependent sources
+retain explicit prerequisites. Queued URLs are not completed security tests.
+
+Stage instructions separate current-stage
+completion from later work, and `bounty_finish` rejects partial/blocked results
+without an explicit blocker. Failed attempts retain their full typed checkpoint.
+Real blockers still prevent downstream work; this does not mark missing tests
+complete or bypass scope, access, coverage or evidence requirements.
+
+The lab controller provides instance-bound state, evidence verification,
+keepalive/eligible extension and durable resume. Server-issued login-token
+bindings are evidence-backed and actor/origin-bound, retaining inline-header
+stripping and the ordinary bounty resource policy. Fresh live acceptance is
+required; no previous evaluation state supplies current coverage or results.
 
 This implements the lifecycle without silently exposing opaque shells/scanners
 or claiming every optional service works. Native/mobile live impact contracts,
@@ -247,36 +280,28 @@ that a skill describes the intended behavior.
 | **2** | **P1 — managed workflow implemented** | Bind parent/child sessions, test-account references, attacker/victim roles, object-creation requests, isolated HTTP/browser identities and other resources to the same session. Include per-session AI assessment/context storage. | Two synthetic sessions cannot claim each other's profiles, cookie jars, objects or assessment state; role/ownership state and recovery survive browser/runtime failure. Credentials stay in private storage, with references in manifests. |
 | **3** | **P1 — managed workflow implemented** | Durable stage checkpoints, blocker reasons and idempotent resume using existing session persistence; shared limits/cancellation and selected model/account inheritance across children, judges and helpers. | Interrupt a fixture at each stage and restart; completed actions are not repeated, uncertain writes reconcile, and blockers show the smallest necessary human action. Quota exhaustion and timeouts preserve partial evidence without silently changing provider or escaping limits. |
 | **3a** | **P1 — managed workflow implemented** | Wire ASM discovery into a normalized, scope-reviewed asset queue and per-asset web-security sessions through the existing /bugbounty entry point. Correct launcher model, fallback probes, timeout and incomplete-completion behavior. | Synthetic recon creates sessions only for approved assets; exclusions, narrow selected assets and redirects cannot expand scope. Every child inherits the complete reviewed constraints and shared limits. Timed-out work reports partial status, and validation covers every reportable severity. |
+| **3aa** | **P1 — full-scope/native integration implemented; fresh live acceptance pending** | Full active web-scope seeds, per-root BBOT jobs, scoped native SDK/MCP/CLI/script routes and complete registered-component accounting. See the program-scope/tool audit. | Actual BBOT discovery and all permitted web assets retain provenance, exclusions, bounded execution, durable partial work and visible prerequisites; inventory is not proof of 100% execution. |
+| **3b** | **P1 — live acceptance remains open; next** | Improve prompt/tool usability and progress within bounded testing batches, then exercise a full lifecycle against an owned application with two owned accounts and a known reproducible finding. Keep partial coverage and real access blockers explicit. | Actual configured-model execution saves coverage incrementally and reaches independent verification, clean replay and exact-version report review; compare each claimed cell with its real control/trigger evidence. Do not treat a runtime-accepted coverage record or a fixture-only report as live security validation. |
 | **4** | **P1 — managed workflow implemented** | Mandatory operation × actor × test coverage and evidence/readiness rules. | An incomplete or unjustified matrix cannot complete a phase; excluded/not-applicable/blocked states retain reasons and provenance. |
 | **5** | **P1 — managed web verification implemented** | Reuse validators and judges for live validation, independent reproduction and hostile triage; persist receipts before promotion. | A convincing narrative with missing controls, unrealistic prerequisites, missing provenance or failed replay cannot become a confirmed/report-ready finding. Exact finding and evidence versions are reviewed. |
-| **6** | **P2 — partial; next extension** | HuntDeck disclosed-record retrieval with provenance, curated validated finding ingestion and surface-specific retrieval; local Ledger/Wiki adapter. | Relevant synthetic API/mobile examples are retrieved without unrelated records; links and validation provenance persist; local reads require no platform login. Missing full text is explicit. |
+| **6** | **P2 — partial; after live acceptance** | HuntDeck disclosed-record retrieval with provenance, curated validated finding ingestion and surface-specific retrieval; local Ledger/Wiki adapter. | Relevant synthetic API/mobile examples are retrieved without unrelated records; links and validation provenance persist; local reads require no platform login. Missing full text is explicit. |
 | **7** | **P2 — local bundle/review implemented** | Versioned human review, requested revisions, revalidation and a reproducible report/PoC/attachment bundle. | Any material revision invalidates the old approval. Only the exact reviewed version can reach manual submission or an explicitly approved write. |
 | **8** | **P2 — metadata monitoring/drafts implemented; archive/retest extensions open** | Reuse HuntDeck's report synchronization and needs-you/stale signals for follow-up planning, bounded stale-report retests and draft-only replies. | Follow-up is deduplicated; retest evidence is recorded; no message/support ticket is sent without exact-draft approval. Reuse the existing poller; separately implement any needed activity/image archive. |
 | **9** | **P2 — phase/model usage and report links implemented; actual spend open** | Join session/phase/model/token/subscription data to HuntDeck report outcomes. | Synthetic report links produce traceable yield, severity changes and actual-versus-equivalent cost; unknown values are not converted to zero. |
 | **10** | **P3** | Remaining surface flows, target-browser fleet/regions, takeover, mobile device leasing and other infrastructure as needed. | Each claimed supported surface has a repeatable isolated evaluation and recovery test; no claim of full coverage from installing a tool alone. |
+| **11** | **P3 — local housekeeping** | Implement local session archive/unarchive independently of platform login. | An archived local session disappears from the active list, survives restart and can be restored with its workflow/evidence intact. Live preparation-only cleanup currently encounters the existing platform-only archive boundary; deletion of an empty test session works. |
 
 ## Validation scope
 
-The first HuntDeck change tests a mocked OpenAPI service and the actual FastMCP
-protocol, including full policy preservation, filtering, bounds, pagination,
+HuntDeck contract checks use a mocked OpenAPI service and the actual FastMCP
+protocol. They cover policy preservation, filtering, bounds, pagination,
 read-only endpoint restrictions, environment precedence and standard service
-registration. All 150 application tests pass, including 14 HuntDeck checks.
-Thirty-one live MCP reads pass across all 15 tools, and the existing TUI service
-detail shows a connected stdio service with those 15 tools. Live checks read the
-existing HuntDeck and inspect the local TUI's service connection. They do not
-execute target research, accept invitations,
-claim credentials, post messages or submit reports.
+registration.
 
-Research preparation has 19 API/storage/runtime/TUI checks, with 169 application
-tests passing. They cover interrupted-save recovery, offline session hydration,
-policy changes, invalid/excluded selections, private storage, model/conversation
-preservation, damaged manifests, limits and timeout approval cleanup, and
-small-terminal navigation, the unified Programs/Session plan tabs, offline plan
-viewing, and missing/damaged-plan messages. Live catalog/complete-preview reads and `/bugbounty`
-opening/closing are checked without selecting a real research target or starting
-research. Existing conversations and integration settings remain unchanged.
+Research preparation checks cover interrupted-save recovery, offline session
+hydration, policy changes, invalid/excluded selections, private storage,
+model/conversation preservation, damaged manifests, limits, timeout approval
+cleanup, small-terminal navigation and offline plan viewing.
 
-The original audit was read-only; its focused coverage-ledger checks did not
-establish end-to-end research quality or completion. References to a Juice Shop
-lab in older workspace documentation are not current evaluation evidence: the
-lab directory is absent from this checkout.
+Controlled checks do not establish live research completeness. A new run needs
+its own authorization, evidence, coverage and independent verification.

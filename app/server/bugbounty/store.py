@@ -151,17 +151,17 @@ def require_scope(plan: dict, url: str) -> str:
     url = normalize_url(url)
     if not matches(plan["target"]["identifier"], url):
         raise ValueError("Outside the selected asset")
-    rows = plan["snapshot"].get("scope") or []
+    # HuntDeck retains retired rows for its change history. A withdrawn wildcard
+    # is neither current permission nor a current exclusion of a narrower asset.
+    rows = [r for r in plan["snapshot"].get("scope") or [] if not r.get("removed_at")]
     if any(
         matches(r.get("identifier", ""), url)
         for r in rows
-        if r.get("in_scope") is False or r.get("removed_at")
+        if r.get("in_scope") is False
     ):
         raise ValueError("Excluded by the reviewed scope")
     if not any(
-        matches(r.get("identifier", ""), url)
-        for r in rows
-        if r.get("in_scope") is True and not r.get("removed_at")
+        matches(r.get("identifier", ""), url) for r in rows if r.get("in_scope") is True
     ):
         raise ValueError("No active in-scope asset covers this URL")
     return url
@@ -185,9 +185,14 @@ class Store:
             db.executescript("""
             CREATE TABLE IF NOT EXISTS campaign(id INTEGER PRIMARY KEY CHECK(id=1), body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS records(kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(kind,id));
-            CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, stage TEXT NOT NULL, asset TEXT NOT NULL, finding TEXT NOT NULL, status TEXT NOT NULL, child TEXT, attempt INTEGER NOT NULL DEFAULT 0, body TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, stage TEXT NOT NULL, asset TEXT NOT NULL, finding TEXT NOT NULL, status TEXT NOT NULL, child TEXT, attempt INTEGER NOT NULL DEFAULT 0, body TEXT NOT NULL, operations TEXT NOT NULL DEFAULT '[]');
             CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL);
             """)
+            columns = {r["name"] for r in db.execute("PRAGMA table_info(jobs)")}
+            if "operations" not in columns:
+                db.execute(
+                    "ALTER TABLE jobs ADD COLUMN operations TEXT NOT NULL DEFAULT '[]'"
+                )
 
     @contextmanager
     def db(self):
@@ -287,17 +292,37 @@ class Store:
             )
         return body
 
-    def job(self, stage: str, asset: str = "", finding: str = "") -> dict:
-        identity = digest([stage, asset, finding])[:32]
+    def job(
+        self,
+        stage: str,
+        asset: str = "",
+        finding: str = "",
+        operations: list[str] | None = None,
+    ) -> dict:
+        operations = sorted(set(operations or []))
+        identity = digest(
+            [stage, asset, finding, operations]
+            if operations
+            else [stage, asset, finding]
+        )[:32]
         with self.db() as db:
             db.execute(
-                "INSERT OR IGNORE INTO jobs(id,stage,asset,finding,status,body) VALUES(?,?,?,?,?,?)",
-                (identity, stage, asset, finding, "queued", "{}"),
+                "INSERT OR IGNORE INTO jobs(id,stage,asset,finding,status,body,operations) VALUES(?,?,?,?,?,?,?)",
+                (
+                    identity,
+                    stage,
+                    asset,
+                    finding,
+                    "queued",
+                    "{}",
+                    canonical(operations).decode(),
+                ),
             )
             r = dict(
                 db.execute("SELECT * FROM jobs WHERE id=?", (identity,)).fetchone()
             )
         r["body"] = json.loads(r["body"])
+        r["operations"] = json.loads(r["operations"])
         return r
 
     def jobs(self) -> list[dict]:
@@ -305,6 +330,7 @@ class Store:
             rows = [dict(r) for r in db.execute("SELECT * FROM jobs ORDER BY rowid")]
         for r in rows:
             r["body"] = json.loads(r["body"])
+            r["operations"] = json.loads(r["operations"])
         return rows
 
     def set_job(

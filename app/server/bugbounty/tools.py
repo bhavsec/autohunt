@@ -8,6 +8,8 @@ and skill packages guide these tools; configured services remain unchanged.
 from __future__ import annotations
 
 import asyncio
+import base64
+import contextlib
 import inspect
 import json
 import os
@@ -63,7 +65,7 @@ for _name in (
     "source-review",
 ):
     RECORDS[_name] = {"finding"}
-READ_ONLY.update({"asm-review", "asm-report", "source-review"})
+READ_ONLY.update({"clustering", "asm-review", "asm-report", "source-review"})
 
 
 def env_value(name: str) -> str:
@@ -90,7 +92,10 @@ def record(
     store: Store, plan: dict, kind: str, data: dict, *, job: dict | None = None
 ) -> dict:
     if job and kind not in RECORDS.get(job["stage"], set()):
-        raise ValueError("This record is not writable in the current stage")
+        allowed = ", ".join(sorted(RECORDS.get(job["stage"], set()))) or "none"
+        raise ValueError(
+            f"This record is not writable in the current stage; writable types: {allowed}"
+        )
     if len(canonical(data)) > 100000:
         raise ValueError("Research record is too large")
     data = dict(data)
@@ -98,6 +103,10 @@ def record(
     if identity and not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", identity):
         raise ValueError("Invalid record ID")
     if kind == "asset":
+        if not isinstance(data.get("url"), str) or not data["url"].strip():
+            raise ValueError(
+                "Asset records require a nonempty url field, for example {'url': 'https://app.example.com/'}"
+            )
         data["url"] = require_scope(plan, str(data["url"]))
         identity = digest(data["url"])[:24]
         existing = next((a for a in store.records("asset") if a["id"] == identity), {})
@@ -224,6 +233,12 @@ def record(
         if proofs[0].get("method") not in {"POST", "PUT", "PATCH"}:
             raise ValueError("Object creation needs its actual state-changing request")
     elif kind == "coverage":
+        if (
+            job
+            and job.get("operations")
+            and data.get("operation") not in job["operations"]
+        ):
+            raise ValueError("This coverage cell belongs to another operation batch")
         op = store.get("operation", data["operation"])
         require_scope(plan, op["url"])
         if data["actor"] not in op["actors"]:
@@ -231,7 +246,9 @@ def record(
         if data["test"] not in store.campaign()["config"]["required_tests"]:
             raise ValueError("Unknown coverage class")
         if data["status"] not in {"tested", "blocked", "excluded", "not-applicable"}:
-            raise ValueError("Invalid coverage outcome")
+            raise ValueError(
+                "Invalid coverage outcome; use tested, blocked, excluded or not-applicable"
+            )
         if data["status"] == "tested":
             if not data.get("evidence"):
                 raise ValueError("Tested coverage requires execution evidence")
@@ -243,7 +260,7 @@ def record(
                 for e in evidence
             ):
                 raise ValueError(
-                    "Coverage evidence must identify this operation and actor"
+                    "Coverage evidence must identify this operation and actor. Include a matching baseline evidence ID from bounty_state.operation.matching_execution_evidence_ids alongside any modified-query/control evidence."
                 )
         elif not data.get("reason"):
             raise ValueError("An explicit outcome reason is required")
@@ -404,6 +421,7 @@ class CampaignTools:
     def tools(self):
         methods = [
             self.bounty_state,
+            self.bounty_read_evidence,
             self.bounty_skill,
             self.bounty_record,
             self.bounty_finish,
@@ -411,11 +429,28 @@ class CampaignTools:
             self.bounty_read_artifact,
             self.bounty_inspect_artifact,
         ]
-        if self.job["stage"] not in READ_ONLY:
+        if self.job["stage"] not in READ_ONLY and not self.anonymous_access_only():
             methods += [self.bounty_http, self.bounty_browser]
         if self.job["stage"] == "discovery":
             methods.append(self.bounty_passive_recon)
         return [Tool.from_callable(fn, offload=False) for fn in methods]
+
+    def anonymous_access_only(self) -> bool:
+        if (
+            self.job["stage"] != "access"
+            or self.store.campaign()["config"]["allow_mutations"]
+        ):
+            return False
+        operations = [
+            op
+            for op in self.store.records("operation")
+            if matches(self.plan["target"]["identifier"], op["url"])
+        ]
+        return bool(operations) and all(
+            op.get("auth_required") is False
+            and set(op.get("actors", [])) == {"anonymous"}
+            for op in operations
+        )
 
     def require_running(self):
         c = self.store.campaign()
@@ -423,8 +458,6 @@ class CampaignTools:
             raise ValueError("Workflow is not running")
 
     async def close(self):
-        import contextlib
-
         for context in list(self.contexts.values()):
             with contextlib.suppress(Exception):
                 await context.close()
@@ -850,13 +883,31 @@ class CampaignTools:
         self.save_cookies(actor, cookies)
         if actor in self.clients:
             self.restore_http_cookies(actor, cookies)
-        screenshot = await page.screenshot(full_page=False)
+        # Chromium's actual viewport can be captured while restricted web fonts
+        # are still loading. Playwright's screenshot helper waits on fonts.ready
+        # and can otherwise consume an entire stage on an aborted font request.
+        session = await context.new_cdp_session(page)
+        try:
+            async with asyncio.timeout(10):
+                capture = await session.send(
+                    "Page.captureScreenshot",
+                    {
+                        "format": "png",
+                        "fromSurface": True,
+                        "captureBeyondViewport": False,
+                    },
+                )
+            screenshot = base64.b64decode(capture["data"], validate=True)
+        finally:
+            with contextlib.suppress(Exception):
+                await session.detach()
         proof = self.capture(
             screenshot, url=current, actor=actor, kind="browser", suffix=".png"
         )
         return {
             "url": current,
             "evidence": proof["id"],
+            "capture": "current Chromium viewport; pending resources may be incomplete",
             "text": (await page.locator("body").inner_text())[:30000],
         }
 
@@ -944,6 +995,10 @@ class CampaignTools:
                         continue
                     scoped.append(row)
                 records[name] = scoped
+            if self.job.get("operations"):
+                records["operation"] = [
+                    r for r in records["operation"] if r["id"] in self.job["operations"]
+                ]
             operation_ids = {r["id"] for r in records["operation"]}
             finding_ids = {r["id"] for r in records["finding"]}
             records["coverage"] = [
@@ -952,6 +1007,22 @@ class CampaignTools:
             records["receipt"] = [
                 r for r in records["receipt"] if r["finding"] in finding_ids
             ]
+        for operation in records["operation"]:
+            operation["matching_execution_evidence_ids"] = {
+                actor: [
+                    e["id"]
+                    for e in records["evidence"]
+                    if e.get("url") == operation["url"]
+                    and e.get("method") == operation["method"]
+                    and e.get("actor") == actor
+                ]
+                for actor in operation["actors"]
+            }
+        # Paths and checksums are archival metadata, not callable proof IDs.
+        records["evidence"] = [
+            {k: v for k, v in row.items() if k not in {"path", "sha256"}}
+            for row in records["evidence"]
+        ]
 
         def page(rows):
             return {
@@ -966,15 +1037,80 @@ class CampaignTools:
                 "records": {name: page(rows) for name, rows in records.items()},
                 "job": self.job,
                 "limits": self.store.campaign()["config"],
+                "writable_records": sorted(RECORDS.get(self.job["stage"], set())),
+                "record_help": {
+                    "asset": "Use url (a concrete in-scope HTTP(S) URL), not identifier or domain. Keep paths/operations within an already queued asset as operations; do not queue each path as another asset.",
+                    "evidence": "Evidence references are IDs from the evidence records created by actual tool executions. Use bounty_read_evidence to inspect saved response bodies without new target traffic. Asset, operation and job IDs or descriptions are not evidence. Metadata-only stage checkpoints may use an empty evidence list.",
+                    "coverage": "Use operation/actor/test/status/evidence or reason. Allowed status values: tested, blocked, excluded, not-applicable. Use exact required_tests names. For tested cells include this operation's matching_execution_evidence_ids for the actor, plus the actual variant/control evidence.",
+                },
+                **(
+                    {
+                        "access_preparation": {
+                            "anonymous_only": self.anonymous_access_only(),
+                            "instruction": (
+                                "The mapped operations use only the existing anonymous actor and mutations are disabled. No accounts or objects need setup. Finish completed with this limitation; actual authentication and vulnerability checks belong to testing."
+                                if self.anonymous_access_only()
+                                else "Prepare only declared owned actors/objects. If required access is missing, finish blocked with the exact operator resource needed. Do not conduct vulnerability testing in this preparation stage."
+                            ),
+                        }
+                    }
+                    if self.job["stage"] == "access"
+                    else {}
+                ),
             }
         if kind not in records:
             raise ValueError("Unknown record type")
         return page(records[kind])
 
-    async def bounty_record(self, kind: str, data: dict[str, Any]) -> dict:
-        """Record an asset, operation, coverage result, candidate or stage receipt. Runtime validates ownership and evidence."""
+    async def bounty_read_evidence(
+        self, evidence: str, offset: int = 0, limit: int = 40000
+    ) -> dict:
+        """Read hash-verified saved evidence without network requests. Text is explicitly paginated; binary screenshots return metadata for human review, not invented visual analysis. This does not create new verification/replay evidence."""
         self.require_running()
-        return record(self.store, self.plan, kind, data, job=self.job)
+        if offset < 0 or not 1 <= limit <= 80000:
+            raise ValueError("Use a nonnegative offset and a limit between 1 and 80000")
+        records = self.store.records("evidence")
+        exact = next((row for row in records if row["id"] == evidence), None)
+        if exact is None:
+            matches = [
+                row
+                for row in records
+                if evidence in {row.get("sha256"), row.get("path")}
+            ]
+            if not matches:
+                raise ValueError(
+                    "Unknown session-owned evidence. Use an evidence.id from bounty_state; arbitrary file paths are not readable."
+                )
+            exact = max(matches, key=lambda row: row.get("at", row["updated_at"]))
+        proof = self.store.evidence([exact["id"]])[0]
+        if proof.get("url"):
+            require_scope(self.plan, proof["url"])
+        payload = (self.store.root / proof["path"]).read_bytes()
+        try:
+            text = payload.decode("utf-8")
+        except UnicodeDecodeError:
+            return {
+                "evidence": proof,
+                "binary": True,
+                "bytes": len(payload),
+                "note": "Binary evidence is retained for human review. No visual interpretation was performed by this text reader.",
+            }
+        return {
+            "evidence": proof,
+            "text": text[offset : offset + limit],
+            "total_characters": len(text),
+            "offset": offset,
+            "has_more": offset + limit < len(text),
+            "next_offset": offset + limit if offset + limit < len(text) else None,
+        }
+
+    async def bounty_record(self, kind: str, data: dict[str, Any]) -> dict:
+        """Record only a writable_records type from bounty_state. Asset data requires url; operation data requires url/method/description/auth_required/actors. Evidence lists use actual evidence IDs, never resource IDs."""
+        self.require_running()
+        try:
+            return record(self.store, self.plan, kind, data, job=self.job)
+        except KeyError as exc:
+            raise ValueError(f"Missing required {kind} field: {exc.args[0]}") from None
 
     async def bounty_finish(
         self,
@@ -983,7 +1119,7 @@ class CampaignTools:
         blocker: str = "",
         evidence: list[str] | None = None,
     ) -> dict:
-        """Submit this stage's typed result. Missing evidence or coverage cannot be bypassed by a narrative completion."""
+        """Submit this stage's typed result. Evidence must contain actual evidence IDs from bounty_state; an empty list is valid for metadata-only stages. Resource IDs and narrative references are not evidence. Coverage gates still apply."""
         self.require_running()
         result = StageResult(
             status=status, summary=summary, blocker=blocker, evidence=evidence or []

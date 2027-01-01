@@ -20,6 +20,13 @@ of program and report data; ordinary local TUI sessions own execution.
    and **Stop** control owned work. Completed stages are preserved across resume;
    interrupted stages retain their partial evidence and start a fresh child.
    Existing child sessions and traces are accessible through normal /sessions.
+   If an allowance is exhausted, review revised values while paused/blocked,
+   check the review box and choose **Apply limits**, then **Resume**. Used steps,
+   requests, execution time and completed stages are retained. Program rate
+   restrictions still apply. A reviewed increase to the saved per-turn ceiling
+   archives the prior plan privately before updating it; child limits also stay
+   within the global step/time allowance. Scope, credentials, mutation permission
+   and model selection cannot be changed by this control.
 4. Use **Resources** while paused to add owned actors, reviewed concrete assets,
    authorized local source/artifacts, operation information or justified coverage
    exclusions. Credential records use private environment variable references,
@@ -83,6 +90,18 @@ the selected authorized web/API assessment. Mobile package IDs, source-repositor
 scope and other non-web asset types are blocked from being misinterpreted as
 websites; dedicated standalone contracts remain an extension.
 
+Access preparation uses the declared operation/actor matrix. With only anonymous
+operations and mutations disabled, it prepares the existing anonymous actor
+without target requests. Authentication and vulnerability checks remain in
+testing; this preparation shortcut does not satisfy their coverage cells.
+
+Testing is dispatched in durable batches of at most three operations. Each child
+sees its assigned operation matrix and records coverage incrementally. Its
+checkpoint covers that batch; the controller still requires every campaign
+coverage cell to be resolved. Independent batches continue if one is blocked;
+policy/model failures stop the campaign. Existing single-job testing checkpoints
+are migrated without discarding their records or evidence.
+
 The [full inventory](reviews/workflow-audit/CAPABILITY-INVENTORY.md) lists the
 29 bundles and 143 skills found in the baseline audit. Qualified skills are
 loaded on demand through the normal registry. All existing integrations retain
@@ -105,6 +124,12 @@ path. Program-specific required headers are retained. Actor credential headers
 are bound to their declared origin. HTTP/browser cookie handoffs retain the
 actor identity and private ownership. Replay starts with a fresh cookie/profile
 namespace and recreates prerequisites.
+
+HuntDeck's retired scope rows remain in the audit snapshot, but do not grant
+permission or override current active assets/exclusions. Policy freshness uses
+an authorization fingerprint: observation timestamps and program statistics may
+refresh without stopping an unchanged authorization. Actual policy, active
+scope, instructions and testing-rule changes still block execution.
 
 Broad discovery uses a bounded certificate-transparency read and approved seeds,
 with ASM agents interpreting the results. An arbitrary BBOT/scanner preset is
@@ -136,6 +161,17 @@ All state is anchored to the parent TUI session:
 Files containing state/evidence are private. Campaign secrets are references to
 .env/exported variables; actual cookies and response artifacts stay in the
 private session directory. Do not commit them to the project repository.
+
+All stages, including read-only reviewers, can inspect saved text responses with
+**bounty_read_evidence**. It checks ownership, current scope and content hashes,
+and exposes explicit text pagination without new target requests. Reading an
+old capture does not produce a fresh verification/replay receipt. Binary
+screenshots remain available for human review; their metadata is not treated as
+visual analysis by a text-only evidence reader.
+Browser captures use the current Chromium viewport with a bounded wait, so an
+unfinished web-font load cannot stall the screenshot. A viewport capture may
+still show pending or scope-blocked resources; it does not assert a fully loaded
+page.
 
 Typical actor resource:
 

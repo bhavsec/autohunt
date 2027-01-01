@@ -2,6 +2,8 @@
 
 import asyncio
 import contextlib
+import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,12 +15,12 @@ import httpx
 from autohunt.app.server import research
 from autohunt.app.server.bugbounty import engine
 from autohunt.app.server.bugbounty.api import router
-from autohunt.app.server.bugbounty.store import Start, Store, require_scope
+from autohunt.app.server.bugbounty.store import Limits, Start, Store, require_scope
 from autohunt.app.server.bugbounty.tools import CampaignTools, record
 from autohunt.app.tui.screens.bugbounty import BugBountyScreen
 from fastapi import FastAPI
 from textual.app import App
-from textual.widgets import Checkbox, Tabs
+from textual.widgets import Checkbox, Input, Tabs
 
 
 def synthetic(session_id, target="https://app.example.com"):
@@ -53,6 +55,35 @@ def synthetic(session_id, target="https://app.example.com"):
 
 
 class ScopeTests(unittest.TestCase):
+    def test_retired_scope_history_does_not_override_current_authorization(self):
+        plan = synthetic(str(uuid4()), "https://app.example.com/")
+        plan["snapshot"]["scope"] = [
+            {"identifier": "https://app.example.com/", "in_scope": True},
+            {
+                "identifier": "*.example.com",
+                "in_scope": True,
+                "removed_at": "2026-12-01T00:00:00Z",
+            },
+            {
+                "identifier": "https://app.example.com/",
+                "in_scope": False,
+                "removed_at": "2026-12-01T00:00:00Z",
+            },
+        ]
+        self.assertEqual(
+            require_scope(plan, "https://app.example.com/"),
+            "https://app.example.com/",
+        )
+        # Retired permissions cannot authorize siblings, even with a broad selection.
+        plan["target"]["identifier"] = "*.example.com"
+        with self.assertRaisesRegex(ValueError, "No active in-scope"):
+            require_scope(plan, "https://sibling.example.com/")
+        plan["snapshot"]["scope"].append(
+            {"identifier": "app.example.com", "in_scope": False}
+        )
+        with self.assertRaisesRegex(ValueError, "Excluded"):
+            require_scope(plan, "https://app.example.com/")
+
     def test_scope_intersection_exclusions_ports_paths_and_redirects(self):
         plan = synthetic(str(uuid4()))
         self.assertEqual(
@@ -185,8 +216,20 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                 async def turn():
                     try:
                         await case.perform_stage(self)
+                        stage = next(
+                            j["stage"]
+                            for j in case.store.jobs()
+                            if j["child"] == session_id
+                        )
                         await queue.put(
-                            {"type": "agentend", "data": {"stop_reason": "finished"}}
+                            {
+                                "type": "agentend",
+                                "data": {
+                                    "stop_reason": "max_steps_reached"
+                                    if stage == getattr(case, "stop_stage", None)
+                                    else "finished"
+                                },
+                            }
                         )
                     except asyncio.CancelledError:
                         raise
@@ -214,6 +257,17 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             transport=self.mock_transport, follow_redirects=False
         )
         try:
+            if stage == getattr(self, "timeout_stage", None):
+                await asyncio.Future()
+            if stage == "testing" and getattr(self, "fail_operation", None) in job.get(
+                "operations", []
+            ):
+                await tools.bounty_finish(
+                    "blocked",
+                    "One controlled operation is blocked",
+                    blocker="One controlled operation is blocked",
+                )
+                return
             if stage == self.fail_stage and (
                 not getattr(self, "fail_asset", None) or target == self.fail_asset
             ):
@@ -235,36 +289,39 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                     },
                 )
             if stage == "testing":
-                proof = await tools.bounty_http(target)
-                op = next(
-                    op for op in self.store.records("operation") if op["url"] == target
-                )
-                for test in self.store.campaign()["config"]["required_tests"]:
+                operations = [
+                    op
+                    for op in self.store.records("operation")
+                    if op["id"] in job.get("operations", [])
+                ]
+                for op in operations:
+                    proof = await tools.bounty_http(op["url"])
+                    for test in self.store.campaign()["config"]["required_tests"]:
+                        await tools.bounty_record(
+                            "coverage",
+                            {
+                                "operation": op["id"],
+                                "actor": "anonymous",
+                                "test": test,
+                                "status": "tested",
+                                "evidence": [proof["evidence"]],
+                            },
+                        )
                     await tools.bounty_record(
-                        "coverage",
+                        "finding",
                         {
-                            "operation": op["id"],
-                            "actor": "anonymous",
-                            "test": test,
-                            "status": "tested",
+                            "url": op["url"],
+                            "title": "Synthetic candidate",
+                            "description": "Synthetic test behavior",
+                            "impact": "Synthetic fixture impact only",
+                            "prerequisites": "An owned test identity",
+                            "reproduction_steps": [
+                                "Open the controlled fixture",
+                                "Compare control and trigger responses",
+                            ],
                             "evidence": [proof["evidence"]],
                         },
                     )
-                await tools.bounty_record(
-                    "finding",
-                    {
-                        "url": target,
-                        "title": "Synthetic candidate",
-                        "description": "Synthetic test behavior",
-                        "impact": "Synthetic fixture impact only",
-                        "prerequisites": "An owned test identity",
-                        "reproduction_steps": [
-                            "Open the controlled fixture",
-                            "Compare control and trigger responses",
-                        ],
-                        "evidence": [proof["evidence"]],
-                    },
-                )
             if stage in {"critic", "verification", "replay", "triage"}:
                 payload = {"verdict": "pass", "reason": "Synthetic fixture result"}
                 if stage == "triage":
@@ -364,6 +421,153 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(child_view.status_code, 200)
         self.assertEqual(child_view.json()["parent_session_id"], self.identity)
 
+    async def test_testing_batches_keep_legacy_evidence_and_enforce_each_assignment(
+        self,
+    ):
+        with patch.object(engine, "launch"):
+            engine.start(self.identity, Start(reviewed=True))
+        for path in ("a", "b", "c"):
+            record(
+                self.store,
+                self.plan,
+                "operation",
+                {
+                    "url": f"https://app.example.com/{path}",
+                    "method": "GET",
+                    "description": "Fixture operation",
+                    "auth_required": False,
+                    "actors": ["anonymous"],
+                },
+            )
+        legacy = self.store.job("testing", "https://app.example.com/")
+        self.store.set_job(
+            legacy["id"],
+            "partial",
+            child=str(uuid4()),
+            body={"reason": "Prior stage limit"},
+        )
+        self.store.put(
+            "lesson", {"proposed": True, "text": "Retain prior records"}, "prior-record"
+        )
+        engine.launch(self.identity)
+        await engine.TASKS[self.identity]
+        self.assertEqual(
+            self.store.campaign()["status"], "review", self.store.campaign()["reason"]
+        )
+        jobs = [j for j in self.store.jobs() if j["stage"] == "testing"]
+        self.assertEqual(
+            next(j for j in jobs if j["id"] == legacy["id"])["status"], "superseded"
+        )
+        batches = [j for j in jobs if j["operations"]]
+        self.assertEqual(sorted(len(j["operations"]) for j in batches), [1, 3])
+        all_ids = {op["id"] for op in self.store.records("operation")}
+        self.assertEqual(set().union(*(set(j["operations"]) for j in batches)), all_ids)
+        self.assertFalse(engine.coverage_gaps(self.store))
+        self.assertEqual(
+            self.store.get("lesson", "prior-record")["text"], "Retain prior records"
+        )
+        tools = CampaignTools(self.store, self.plan, batches[0])
+        state = await tools.bounty_state()
+        self.assertEqual(
+            {op["id"] for op in state["records"]["operation"]["records"]},
+            set(batches[0]["operations"]),
+        )
+        outside = next(
+            identity for identity in all_ids if identity not in batches[0]["operations"]
+        )
+        with self.assertRaisesRegex(ValueError, "another operation batch"):
+            record(
+                self.store,
+                self.plan,
+                "coverage",
+                {
+                    "operation": outside,
+                    "actor": "anonymous",
+                    "test": "authentication",
+                    "status": "not-applicable",
+                    "reason": "Fixture",
+                },
+                job=batches[0],
+            )
+
+    async def test_blocked_testing_batch_does_not_stop_independent_batches(self):
+        with patch.object(engine, "launch"):
+            engine.start(self.identity, Start(reviewed=True))
+        for path in ("", "a", "b", "c"):
+            record(
+                self.store,
+                self.plan,
+                "operation",
+                {
+                    "url": f"https://app.example.com/{path}",
+                    "method": "GET",
+                    "description": "Fixture operation",
+                    "auth_required": False,
+                    "actors": ["anonymous"],
+                },
+            )
+        batches = engine.testing_batches(self.store, "https://app.example.com/")
+        self.fail_operation = batches[0]["operations"][0]
+        engine.launch(self.identity)
+        await engine.TASKS[self.identity]
+        self.assertEqual(self.store.campaign()["status"], "blocked")
+        independent = next(j for j in self.store.jobs() if j["id"] == batches[1]["id"])
+        self.assertEqual(independent["status"], "completed")
+        previous_child = independent["child"]
+        self.assertTrue(engine.coverage_gaps(self.store))
+        self.fail_operation = None
+        await engine.control(self.identity, "resume")
+        await engine.TASKS[self.identity]
+        self.assertEqual(
+            self.store.campaign()["status"], "review", self.store.campaign()["reason"]
+        )
+        self.assertEqual(
+            next(j for j in self.store.jobs() if j["id"] == independent["id"])["child"],
+            previous_child,
+        )
+        self.assertFalse(engine.coverage_gaps(self.store))
+
+    async def test_existing_job_schema_migrates_without_losing_checkpoints(self):
+        identity = str(uuid4())
+        directory = self.root / identity
+        folder = directory / "research"
+        folder.mkdir(parents=True)
+        db = sqlite3.connect(folder / "bugbounty.sqlite3")
+        try:
+            db.execute(
+                "CREATE TABLE jobs(id TEXT PRIMARY KEY,stage TEXT,asset TEXT,finding TEXT,status TEXT,child TEXT,attempt INTEGER,body TEXT)"
+            )
+            db.execute(
+                "INSERT INTO jobs VALUES(?,?,?,?,?,?,?,?)",
+                (
+                    "legacy",
+                    "testing",
+                    "https://app.example.com/",
+                    "",
+                    "partial",
+                    "prior-child",
+                    0,
+                    '{"reason":"saved checkpoint"}',
+                ),
+            )
+            db.commit()
+        finally:
+            db.close()
+        migrated = Store(directory, identity)
+        row = migrated.jobs()[0]
+        self.assertEqual(
+            (row["id"], row["child"], row["body"]),
+            ("legacy", "prior-child", {"reason": "saved checkpoint"}),
+        )
+        self.assertEqual(row["operations"], [])
+        created = migrated.job(
+            "testing", "https://app.example.com/", operations=["op-b", "op-a"]
+        )
+        self.assertEqual(
+            Store(directory, identity).jobs()[-1]["operations"], ["op-a", "op-b"]
+        )
+        self.assertNotEqual(created["id"], row["id"])
+
     async def test_blocked_stage_resume_does_not_repeat_completed_stage_sessions(self):
         self.fail_stage = "mapping"
         await self.begin()
@@ -386,6 +590,111 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                 for sid in completed
             )
         )
+
+    async def test_step_limited_stage_preserves_records_for_resume(
+        self,
+    ):
+        self.stop_stage = "mapping"
+        await self.begin()
+        mapping = next(j for j in self.store.jobs() if j["stage"] == "mapping")
+        self.assertEqual(mapping["status"], "partial")
+        self.assertIn("max_steps_reached", mapping["body"]["reason"])
+        previous_child = mapping["child"]
+        operations = self.store.records("operation")
+        self.assertTrue(operations)
+        self.stop_stage = None
+        await engine.control(self.identity, "resume")
+        await engine.TASKS[self.identity]
+        self.assertEqual(self.store.campaign()["status"], "review")
+        mapping = next(j for j in self.store.jobs() if j["stage"] == "mapping")
+        self.assertNotEqual(mapping["child"], previous_child)
+        self.assertEqual(
+            {r["id"] for r in self.store.records("operation")},
+            {r["id"] for r in operations},
+        )
+
+    async def test_stage_timeout_is_reported_as_a_limit_not_operator_pause(self):
+        self.timeout_stage = "mapping"
+        with patch.object(engine, "remaining_seconds", return_value=0.1):
+            await self.begin()
+        mapping = next(j for j in self.store.jobs() if j["stage"] == "mapping")
+        self.assertEqual(mapping["status"], "partial")
+        self.assertIn("time allowance exhausted", mapping["body"]["reason"])
+        self.assertNotIn("operator", mapping["body"]["reason"])
+
+    async def test_agent_record_contract_recovers_invalid_inputs_without_evidence_fabrication(
+        self,
+    ):
+        with patch.object(engine, "launch"):
+            engine.start(self.identity, Start(reviewed=True))
+        job = self.store.job("discovery")
+        tools = CampaignTools(self.store, self.plan, job)
+        state = await tools.bounty_state()
+        self.assertEqual(state["writable_records"], ["asset"])
+        self.assertIn("actual tool executions", state["record_help"]["evidence"])
+        with self.assertRaisesRegex(ValueError, "nonempty url"):
+            await tools.bounty_record("asset", {"identifier": "app.example.com"})
+        with self.assertRaisesRegex(ValueError, "writable types: asset"):
+            await tools.bounty_record("operation", {"url": "https://app.example.com/"})
+        resource = self.store.records("asset")[0]
+        with self.assertRaisesRegex(ValueError, "Unknown session-owned evidence"):
+            await tools.bounty_finish(
+                "completed", "Metadata review", evidence=[resource["id"]]
+            )
+        await tools.bounty_finish("completed", "Metadata review", evidence=[])
+        self.assertEqual(self.store.records("evidence"), [])
+        mapping = CampaignTools(self.store, self.plan, {**job, "stage": "mapping"})
+        with self.assertRaisesRegex(
+            ValueError, "Missing required operation field: url"
+        ):
+            await mapping.bounty_record("operation", {"method": "GET"})
+
+    async def test_anonymous_access_setup_finishes_without_exposing_testing_tools(self):
+        with patch.object(engine, "launch"):
+            engine.start(self.identity, Start(reviewed=True))
+        data = {
+            "url": "https://app.example.com/",
+            "method": "GET",
+            "description": "Public page",
+            "auth_required": False,
+            "actors": ["anonymous"],
+        }
+        record(self.store, self.plan, "operation", data)
+        job = self.store.job("access", data["url"])
+        tools = CampaignTools(self.store, self.plan, job)
+        self.assertTrue(
+            (await tools.bounty_state())["access_preparation"]["anonymous_only"]
+        )
+        self.assertNotIn("bounty_http", {t.name for t in tools.tools()})
+        self.assertNotIn("bounty_browser", {t.name for t in tools.tools()})
+        await tools.bounty_finish(
+            "completed", "Only anonymous access is prepared; testing still required."
+        )
+        self.assertEqual(self.store.campaign()["requests"], 0)
+        config = self.store.campaign()["config"]
+        self.store.update(config={**config, "allow_mutations": True})
+        self.assertIn("bounty_http", {t.name for t in tools.tools()})
+        self.store.update(config=config)
+        record(
+            self.store,
+            self.plan,
+            "actor",
+            {
+                "id": "owned",
+                "origin": data["url"],
+                "headers_env": {"Authorization": "SYNTHETIC_TOKEN"},
+            },
+        )
+        record(
+            self.store,
+            self.plan,
+            "operation",
+            {**data, "auth_required": True, "actors": ["owned"]},
+        )
+        self.assertFalse(
+            (await tools.bounty_state())["access_preparation"]["anonymous_only"]
+        )
+        self.assertIn("bounty_browser", {t.name for t in tools.tools()})
 
     async def test_browser_can_only_read_actor_bound_credential_references(self):
         await self.begin()
@@ -419,6 +728,55 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                 "synthetic-password",
             )
             read_secret.assert_called_once_with("TARGET_PASSWORD_A")
+
+    async def test_read_only_reviewer_can_read_verified_evidence_without_new_requests(
+        self,
+    ):
+        with patch.object(engine, "launch"):
+            engine.start(self.identity, Start(reviewed=True))
+        job = {
+            **self.store.job("testing", "https://app.example.com/"),
+            "child": str(uuid4()),
+        }
+        tools = CampaignTools(self.store, self.plan, job)
+        tools.clients["anonymous"] = httpx.AsyncClient(transport=self.mock_transport)
+        self.addAsyncCleanup(tools.close)
+        result = await tools.bounty_http("https://app.example.com/")
+        before = self.store.campaign()["requests"]
+        reviewer = CampaignTools(self.store, self.plan, {**job, "stage": "critic"})
+        names = {tool.name for tool in reviewer.tools()}
+        self.assertIn("bounty_read_evidence", names)
+        self.assertNotIn("bounty_http", names)
+        read = await reviewer.bounty_read_evidence(result["evidence"])
+        self.assertEqual(json.loads(read["text"])["body"], "control")
+        self.assertFalse(read["has_more"])
+        self.assertEqual(self.store.campaign()["requests"], before)
+        proof = self.store.get("evidence", result["evidence"])
+        for reference in (proof["sha256"], proof["path"]):
+            alias = await reviewer.bounty_read_evidence(reference)
+            self.assertEqual(alias["evidence"]["id"], result["evidence"])
+            self.assertEqual(alias["text"], read["text"])
+        with self.assertRaisesRegex(ValueError, "arbitrary file paths"):
+            await reviewer.bounty_read_evidence("../../.env")
+        first = await reviewer.bounty_read_evidence(result["evidence"], limit=8)
+        rest = await reviewer.bounty_read_evidence(
+            result["evidence"], offset=first["next_offset"]
+        )
+        self.assertEqual(first["text"] + rest["text"], read["text"])
+        self.assertEqual(len(self.store.records("evidence")), 1)
+        outside = tools.capture(b"outside", url="https://sibling.example.com/")
+        with self.assertRaisesRegex(ValueError, "Outside the selected asset"):
+            await reviewer.bounty_read_evidence(outside["id"])
+        image = tools.capture(
+            b"\x89PNG\r\n\x1a\n", kind="browser", url="https://app.example.com/"
+        )
+        binary = await reviewer.bounty_read_evidence(image["id"])
+        self.assertTrue(binary["binary"])
+        self.assertNotIn("text", binary)
+        proof = self.store.get("evidence", result["evidence"])
+        (self.store.root / proof["path"]).write_text("tampered")
+        with self.assertRaisesRegex(ValueError, "changed"):
+            await reviewer.bounty_read_evidence(result["evidence"])
 
     async def test_live_receipt_rejects_forged_cross_child_or_static_evidence(self):
         await self.begin()
@@ -516,16 +874,28 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_mobile_identifiers_are_not_implicitly_scanned_as_domains(self):
-        self.plan["target"] = {
-            "identifier": "com.example.mobile",
-            "asset_type": "google_play_app_id",
-            "in_scope": True,
-        }
-        (self.root / self.identity / "research/plan.json").unlink()
-        research.save_plan(self.root / self.identity, self.plan)
-        with self.assertRaises(ValueError):
-            engine.start(self.identity, Start(reviewed=True))
-        self.assertIsNone(self.store.campaign())
+        for kind, identifier in (
+            ("google_play_app_id", "com.example.mobile"),
+            ("windows", "com.example.desktop"),
+            ("other", "ColorOS"),
+            ("hardware", "OPPO device"),
+        ):
+            with self.subTest(kind=kind):
+                self.plan["target"] = {
+                    "identifier": identifier,
+                    "asset_type": kind,
+                    "in_scope": True,
+                }
+                self.plan["snapshot"]["scope"] = [dict(self.plan["target"])]
+                self.plan["snapshot_sha256"] = research.digest(self.plan["snapshot"])
+                (self.root / self.identity / "research/plan.json").unlink()
+                research.save_plan(self.root / self.identity, self.plan)
+                with (
+                    patch.object(engine, "launch"),
+                    self.assertRaisesRegex(ValueError, "dedicated"),
+                ):
+                    engine.start(self.identity, Start(reviewed=True))
+                self.assertIsNone(self.store.campaign())
         self.assertFalse(self.children)
 
     async def test_changed_evidence_and_bundle_digest_reject_approval(self):
@@ -641,6 +1011,115 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         from autohunt.app.server.bugbounty.store import active_seconds
 
         self.assertLess(active_seconds(self.store.campaign()) - previous, 5)
+
+    async def test_freshness_ignores_poll_metadata_but_blocks_real_policy_changes(self):
+        self.patchers[1].stop()
+        current = json.loads(json.dumps(self.plan["snapshot"]))
+        current["last_seen_at"] = "2027-01-01T01:00:00Z"
+        current["last_synced_at"] = "2027-01-01T01:00:00Z"
+        preview = {
+            "program": current,
+            "blockers": [],
+            "snapshot_sha256": research.digest(current),
+        }
+        with patch.object(
+            research, "program_preview", new=AsyncMock(return_value=preview)
+        ):
+            await engine.freshness(self.plan)
+            current["brief"]["policy"] += " New restriction."
+            with self.assertRaises(engine.PolicyBlocked):
+                await engine.freshness(self.plan)
+
+    async def test_reviewed_limit_update_keeps_usage_scope_controls_and_checkpoints(
+        self,
+    ):
+        request = Start(reviewed=True, limits=Limits(max_steps=20, max_requests=2))
+        with patch.object(engine, "launch"):
+            engine.start(self.identity, request)
+        self.store.charge("steps", 11)
+        self.store.charge("requests", 2)
+        with self.assertRaises(ValueError):
+            self.store.charge("requests")
+        checkpoint = self.store.job("scope")
+        self.store.set_job(checkpoint["id"], "completed")
+        limits = Limits(
+            max_steps=40, max_requests=5, stage_steps=300, stage_seconds=500
+        )
+        endpoint = f"/api/bugbounty/sessions/{self.identity}/limits"
+        payload = {"reviewed": True, "limits": limits.model_dump()}
+        self.assertEqual(
+            (await self.client.post(endpoint, json=payload)).status_code, 409
+        )
+        await engine.control(self.identity, "pause")
+        self.assertEqual(
+            (
+                await self.client.post(endpoint, json={**payload, "reviewed": False})
+            ).status_code,
+            409,
+        )
+        self.assertEqual(
+            (
+                await self.client.post(
+                    endpoint, json={**payload, "allow_mutations": True}
+                )
+            ).status_code,
+            422,
+        )
+        lower = {**limits.model_dump(), "max_steps": 10}
+        self.assertEqual(
+            (
+                await self.client.post(endpoint, json={**payload, "limits": lower})
+            ).status_code,
+            409,
+        )
+        response = await self.client.post(endpoint, json=payload)
+        self.assertEqual(response.status_code, 200, response.text)
+        campaign = self.store.campaign()
+        self.assertEqual((campaign["steps"], campaign["requests"]), (11, 2))
+        self.assertEqual(campaign["config"]["limits"]["stage_steps"], 40)
+        self.assertEqual(campaign["config"]["limits"]["stage_seconds"], 500)
+        self.assertFalse(campaign["config"]["allow_mutations"])
+        self.assertEqual(campaign["model"], self.parent.model)
+        self.assertEqual(self.store.jobs()[0]["status"], "completed")
+        with patch.object(engine, "launch"):
+            await engine.control(self.identity, "resume")
+        self.store.charge("requests")
+        self.assertEqual(self.store.campaign()["requests"], 3)
+        self.store.update(status="paused", approval={"digest": "already-reviewed"})
+        self.assertEqual(
+            (await self.client.post(endpoint, json=payload)).status_code, 409
+        )
+
+    async def test_reviewed_stage_ceiling_revision_keeps_policy_and_private_history(
+        self,
+    ):
+        with patch.object(engine, "launch"):
+            engine.start(self.identity, Start(reviewed=True))
+        await engine.control(self.identity, "pause")
+        before = research.read_plan(self.root / self.identity, self.identity)
+        result = engine.update_limits(
+            self.identity,
+            Limits(max_steps=200, stage_steps=80, stage_seconds=120),
+            True,
+        )
+        after = research.read_plan(self.root / self.identity, self.identity)
+        self.assertEqual(
+            after["limits"], {"max_steps": 80, "turn_timeout_seconds": 120}
+        )
+        self.assertEqual(
+            (after["program"], after["target"], after["snapshot_sha256"]),
+            (before["program"], before["target"], before["snapshot_sha256"]),
+        )
+        self.assertEqual(result["campaign"]["config"]["limits"]["stage_steps"], 80)
+        history = (
+            self.root
+            / self.identity
+            / "research/plan-history"
+            / (before["manifest_sha256"] + ".json")
+        )
+        self.assertEqual(json.loads(history.read_text()), before)
+        self.assertEqual(history.stat().st_mode & 0o777, 0o600)
+        self.assertFalse(result["campaign"]["config"]["allow_mutations"])
 
     async def test_step_and_request_budgets_persist_and_stop_work(self):
         await self.begin()
@@ -867,16 +1346,23 @@ class WorkflowUiTests(unittest.IsolatedAsyncioTestCase):
                 "reason": "Test blocker",
                 "steps": 1,
                 "requests": 1,
+                "config": Start(limits=Limits(max_requests=3)).model_dump(),
             },
             "jobs": [],
             "records": {},
             "events": [],
         }
+
+        async def respond(session_id, action="", payload=None):
+            if action == "limits":
+                view["campaign"]["config"]["limits"] = payload["limits"]
+            return view
+
         client = Mock(
             research_request=AsyncMock(
                 return_value={"data": {"programs": [], "total": 0}}
             ),
-            bugbounty_request=AsyncMock(return_value=view),
+            bugbounty_request=AsyncMock(side_effect=respond),
         )
         app = App()
         async with app.run_test(size=(120, 45)) as pilot:
@@ -893,6 +1379,21 @@ class WorkflowUiTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(screen.query_one("#bounty-workflow").display)
             self.assertFalse(screen.query_one("#programs-list").display)
             self.assertFalse(screen.query_one("#bounty-resume").disabled)
+            self.assertEqual(screen.query_one("#bounty-requests", Input).value, "3")
+            screen.query_one("#bounty-requests", Input).value = "8"
+            await screen.load_workflow()
+            self.assertEqual(screen.query_one("#bounty-requests", Input).value, "8")
+            screen.query_one("#bounty-reviewed", Checkbox).value = True
+            await pilot.click("#bounty-limits")
+            await pilot.pause()
+            limit_call = next(
+                call
+                for call in client.bugbounty_request.call_args_list
+                if len(call.args) > 1 and call.args[1] == "limits"
+            )
+            self.assertEqual(limit_call.args[2]["limits"]["max_requests"], 8)
+            self.assertTrue(limit_call.args[2]["reviewed"])
+            self.assertFalse(screen.query_one("#bounty-reviewed", Checkbox).value)
             await pilot.click("#bounty-resume")
             await pilot.pause()
             self.assertTrue(
@@ -935,10 +1436,15 @@ class BrowserSmokeTests(unittest.IsolatedAsyncioTestCase):
         outside_site = web.TCPSite(outside_runner, "127.0.0.1", 0)
         await outside_site.start()
         forbidden_port = outside_site._server.sockets[0].getsockname()[1]
+        font_requested, release_font = asyncio.Event(), asyncio.Event()
 
         async def handler(request):
+            if request.path == "/slow-font.woff2":
+                font_requested.set()
+                await release_font.wait()
+                return web.Response(body=b"not-a-font", content_type="font/woff2")
             response = web.Response(
-                text=f'<html><body>Cookie: {request.cookies.get("identity", "missing")}<input id="secret" type="password"><img src="http://127.0.0.1:{forbidden_port}/blocked"></body></html>',
+                text=f"""<html><head><style>@font-face {{font-family: stalled; src: url('/slow-font.woff2')}} body {{font-family: stalled, monospace}}</style></head><body>Cookie: {request.cookies.get("identity", "missing")}<input id="secret" type="password"><img src="http://127.0.0.1:{forbidden_port}/blocked"></body></html>""",
                 content_type="text/html",
             )
             response.set_cookie("identity", "owned-test-cookie", httponly=True)
@@ -976,7 +1482,22 @@ class BrowserSmokeTests(unittest.IsolatedAsyncioTestCase):
         tools = CampaignTools(store, plan, job)
         replay = None
         try:
-            first = await tools.bounty_browser("open", target, actor="actor-a")
+            async with asyncio.timeout(8):
+                first = await tools.bounty_browser("open", target, actor="actor-a")
+            await asyncio.wait_for(font_requested.wait(), 3)
+            self.assertFalse(release_font.is_set())
+            self.assertEqual(
+                await tools.contexts["actor-a"]
+                .pages[0]
+                .evaluate("document.fonts.status"),
+                "loading",
+            )
+            proof = store.evidence([first["evidence"]])[0]
+            self.assertTrue(
+                (store.root / proof["path"])
+                .read_bytes()
+                .startswith(b"\x89PNG\r\n\x1a\n")
+            )
             self.assertIn("Cookie: missing", first["text"])
             store.put(
                 "actor",
@@ -1023,6 +1544,7 @@ class BrowserSmokeTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("Cookie: missing", clean["text"])
             self.assertEqual(forbidden, [])
         finally:
+            release_font.set()
             if replay:
                 await replay.close()
             else:

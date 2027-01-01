@@ -12,16 +12,15 @@ from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
 
 import httpx
-from fastapi import FastAPI
-from textual.app import App
-from textual.widgets import Checkbox, DataTable, Select, TextArea
-
 from autohunt.app.server import research
 from autohunt.app.server.app import SessionRuntime
 from autohunt.app.server.session_hydrator import SessionHydrator
 from autohunt.app.tui.screens.bugbounty import BugBountyScreen
 from autohunt.capabilities.huntdeck.mcp.huntdeck import HuntDeckClient
 from autohunt.storage import Storage
+from fastapi import FastAPI
+from textual.app import App
+from textual.widgets import Checkbox, DataTable, Select, TextArea
 
 
 def fixture_program():
@@ -168,12 +167,70 @@ class ResearchApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 409)
         self.assertEqual(self.runtime.sessions, {})
 
+    async def test_poll_metadata_changes_preserve_review_and_idempotent_binding(self):
+        payload = await self.payload()
+        payload['authorization_sha256'] = research.authorization_digest(research.snapshot(self.program))
+        payload['scope_sha256'] = research.scope_digest(self.program['scope'][0])
+        self.program['last_seen_at'] = '2027-01-01T01:00:00Z'
+        response = await self.prepare(payload)
+        self.assertEqual(response.status_code, 200, response.text)
+        first = response.json()['plan']
+        self.assertEqual(first['snapshot']['last_seen_at'], self.program['last_seen_at'])
+        self.assertNotEqual(first['snapshot_sha256'], payload['snapshot_sha256'])
+        self.program['last_synced_at'] = '2027-01-01T02:00:00Z'
+        response = await self.prepare(payload)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()['plan'], first)
+        self.assertEqual(len(self.runtime.sessions), 1)
+
+    async def test_scope_reordering_keeps_the_selected_asset_and_legacy_selection_fails_closed(self):
+        self.program['scope'].append({'identifier': 'different.example.com', 'in_scope': True})
+        payload = await self.payload()
+        selected = copy.deepcopy(self.program['scope'][0])
+        payload['authorization_sha256'] = research.authorization_digest(research.snapshot(self.program))
+        self.program['scope'][0], self.program['scope'][2] = self.program['scope'][2], self.program['scope'][0]
+        response = await self.prepare(payload)
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertEqual(self.runtime.sessions, {})
+        payload['scope_sha256'] = research.scope_digest(selected)
+        response = await self.prepare(payload)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()['plan']['target'], selected)
+        self.assertNotEqual(response.json()['plan']['target'], self.program['scope'][0])
+
+    async def test_authorization_review_still_blocks_changed_policy_and_active_scope(self):
+        original = copy.deepcopy(self.program)
+        for field in ('policy', 'scope', 'instruction', 'testing_rules'):
+            self.program = copy.deepcopy(original)
+            payload = await self.payload()
+            payload['authorization_sha256'] = research.authorization_digest(research.snapshot(self.program))
+            self.program['last_seen_at'] = '2027-01-01T01:00:00Z'
+            if field == 'policy': self.program['brief']['policy'] += ' New restriction.'
+            elif field == 'scope': self.program['scope'][0]['in_scope'] = False
+            elif field == 'instruction': self.program['scope'][0]['instruction'] = 'Only approved test accounts.'
+            else: self.program['testing_rules'] = {'no_automation': True}
+            with self.subTest(field=field):
+                response = await self.prepare(payload)
+                self.assertEqual(response.status_code, 409, response.text)
+                self.assertEqual(self.runtime.sessions, {})
+
     async def test_selection_review_scope_and_limit_requirements(self):
         for changes in ({'reviewed': False}, {'scope_index': 1}, {'scope_index': 99}, {'limits': {'max_steps': 0}}, {'limits': {'turn_timeout_seconds': 0}}, {'limits': {'max_steps': True}}):
             with self.subTest(changes=changes):
                 response = await self.prepare(await self.payload(**changes))
                 self.assertEqual(response.status_code, 422, response.text)
                 self.assertEqual(self.runtime.sessions, {})
+
+    async def test_current_exclusion_blocks_selection_but_retired_exclusion_does_not(self):
+        exclusion = {"identifier": self.program['scope'][0]['identifier'], "in_scope": False}
+        self.program['scope'].append(exclusion)
+        response = await self.prepare()
+        self.assertEqual(response.status_code, 422, response.text)
+        self.assertEqual(self.runtime.sessions, {})
+        exclusion['removed_at'] = '2026-12-01T00:00:00Z'
+        response = await self.prepare()
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()['plan']['target']['identifier'], exclusion['identifier'])
 
     async def test_incomplete_or_unavailable_policy_scope_and_freshness_are_blocked(self):
         original = copy.deepcopy(self.program)
@@ -283,7 +340,10 @@ class ResearchUiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(app.screen_stack),1)
 
     def test_local_programs_command_has_no_extra_plan_command(self):
-        from autohunt.app.tui.command_dispatcher import CommandActions, CommandDispatcher
+        from autohunt.app.tui.command_dispatcher import (
+            CommandActions,
+            CommandDispatcher,
+        )
         actions = Mock(spec=CommandActions)
         actions.authenticated.return_value = False
         actions.local_runtime_ready.return_value = True
