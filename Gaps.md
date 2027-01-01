@@ -10,6 +10,13 @@ primitives. That does not establish a complete, recoverable research workflow.
 An instruction in a skill is distinguished below from an enforced runtime
 contract and from an integration exercised against a live service.
 
+The [end-to-end workflow blueprint](BUG-BOUNTY-WORKFLOW.md) maps all 29 unique
+capability bundles and 143 skill packages into one session-owned lifecycle,
+including conditional specialist branches. Its
+[full inventory](reviews/workflow-audit/CAPABILITY-INVENTORY.md) accounts for
+agents, skills, MCP declarations and workers. This is a source audit/design;
+the combined automatic workflow has not been implemented or live-tested.
+
 ## Ownership and reuse decisions
 
 - **HuntDeck owns platform data.** Reuse its existing program dashboard,
@@ -181,6 +188,30 @@ These remain open; this task does not silently fix or mark them complete.
 6. **Template recovery:** the
    [source-analysis coordinator](capabilities/source-code-analysis-worker-template/workers/coordinator.py)
    explicitly omits production run-state and recovery behavior.
+7. **Recon-to-testing handoff and inherited constraints:** the ASM coordinator
+   does not dispatch discovered assets into web-security sessions. Its child
+   sessions do not automatically receive the parent research manifest or a
+   shared campaign budget. Add a typed, scope-reviewed asset queue and durable
+   parent/child links before claiming end-to-end recon and testing.
+8. **ASM model, timeout and completion behavior:** the
+   [launcher](capabilities/attack-surface-management/tools/pipeline.py) defaults
+   to an OpenRouter Kimi model rather than the selected DeepSeek route and
+   always runs an extra lightweight probe after the coordinator result. Worker
+   turns have a 45-second timeout and 5–8-step stage caps; incomplete stages
+   can still flow into synthesis/completion. Correct these together with
+   scoped shared budgets and explicit partial/blocked results. Validator fan-out
+   currently handles only high/critical recorded candidates.
+9. **Helper models and shared AI state:** some agent frontmatter and the
+   self-improvement reflector pin other providers. AI assessment and context
+   tools default to shared files, allowing concurrent assessments to overwrite
+   state. Inherit the selected model/account route and isolate resource/state
+   ownership; distinguish target-model requirements from orchestrator inference.
+10. **Local orchestration boundaries:** CLI workflow launch, including
+    `ah workflow run --local`, and the session-group endpoint retain platform
+    requirements. Plain Python WorkflowHost can execute locally, but durable
+    orchestration needs a local state adapter and normal session IDs. A global
+    tool pool and capability hooks also do not enforce per-stage scope or
+    budgets. See the [source-linked audit](BUG-BOUNTY-WORKFLOW.md#concrete-integration-defects-found-in-this-audit).
 
 ## Prioritized implementation queue
 
@@ -191,8 +222,9 @@ that a skill describes the intended behavior.
 | --- | --- | --- | --- |
 | **0** | **P0 — complete and verified** | HuntDeck MCP and skill in the existing Services & MCP page; full policy/scope access; disclosed and report analytics tools; private environment configuration. | Contract/MCP and regression tests pass; 31 live read checks succeed through a stdio MCP process; the standard Services detail is connected with all 15 tools. Existing conversations, selected agent/model and integration settings are preserved; only HuntDeck was added. |
 | **1** | **P1 — complete and verified** | `/programs` prepares a normal new/current TUI session from a human-selected HuntDeck program/asset; the **Session plan** tab in `/programs` opens the saved complete policy/scope, freshness and limits. | Synthetic API/UI checks cover selection, private atomic storage, unchanged existing conversations/models, idempotence, policy changes, blocked selections, damaged manifests, restart/offline restoration, interrupted metadata persistence, step/time limits and small-terminal navigation. Live catalog/preview reads and the TUI picker are checked without starting target research. No second catalog or parallel run ID is created. |
-| **2** | **P1 — next** | Bind test-account references, attacker/victim roles, object-creation requests, browser profiles and other resources to the same session. | Two synthetic sessions cannot claim each other's profiles or objects; role/ownership state and recovery survive browser/runtime failure. Credentials stay in private storage, with references in manifests. |
-| **3** | **P1** | Durable stage checkpoints, blocker reasons and idempotent resume using existing session persistence. | Interrupt a fixture at each stage and restart; completed actions are not repeated, pending work resumes, and blockers show the smallest necessary human action. |
+| **2** | **P1 — next** | Bind parent/child sessions, test-account references, attacker/victim roles, object-creation requests, isolated HTTP/browser identities and other resources to the same session. Include per-session AI assessment/context storage. | Two synthetic sessions cannot claim each other's profiles, cookie jars, objects or assessment state; role/ownership state and recovery survive browser/runtime failure. Credentials stay in private storage, with references in manifests. |
+| **3** | **P1** | Durable stage checkpoints, blocker reasons and idempotent resume using existing session persistence; shared limits/cancellation and selected model/account inheritance across children, judges and helpers. | Interrupt a fixture at each stage and restart; completed actions are not repeated, uncertain writes reconcile, and blockers show the smallest necessary human action. Quota exhaustion and timeouts preserve partial evidence without silently changing provider or escaping limits. |
+| **3a** | **P1** | Wire ASM discovery into a normalized, scope-reviewed asset queue and per-asset web-security sessions through the existing /programs entry point. Correct launcher model, fallback probes, timeout and incomplete-completion behavior. | Synthetic recon creates sessions only for approved assets; exclusions, narrow selected assets and redirects cannot expand scope. Every child inherits the complete reviewed constraints and shared limits. Timed-out work reports partial status, and validation covers every reportable severity. |
 | **4** | **P1** | Mandatory operation × actor × test coverage and evidence/readiness rules. | An incomplete or unjustified matrix cannot complete a phase; excluded/not-applicable/blocked states retain reasons and provenance. |
 | **5** | **P1** | Reuse validators and judges for live validation, independent reproduction and hostile triage; persist receipts before promotion. | A convincing narrative with missing controls, unrealistic prerequisites, missing provenance or failed replay cannot become a confirmed/report-ready finding. Exact finding and evidence versions are reviewed. |
 | **6** | **P2** | HuntDeck disclosed-record retrieval with provenance, curated validated finding ingestion and surface-specific retrieval; local Ledger/Wiki adapter. | Relevant synthetic API/mobile examples are retrieved without unrelated records; links and validation provenance persist; local reads require no platform login. Missing full text is explicit. |

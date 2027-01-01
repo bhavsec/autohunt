@@ -58,6 +58,13 @@ references, report status and analytics. Set `HUNTDECK_BASE_URL` in the private
 [HuntDeck setup](capabilities/huntdeck/README.md) and the complete prioritized
 [research workflow gap checklist](Gaps.md).
 
+See the [end-to-end bug bounty workflow](BUG-BOUNTY-WORKFLOW.md) for how program
+selection, ASM recon, per-asset web/API testing, specialist branches, validation,
+human report review and HuntDeck follow-up fit together. Its
+[complete capability and skill inventory](reviews/workflow-audit/CAPABILITY-INVENTORY.md)
+distinguishes existing components from the orchestration and evidence gates
+still to implement.
+
 Use `/programs` (or `/programs <search>`) to select a HuntDeck program, review
 its full policy and scope, choose an active in-scope asset and set per-turn
 step/time limits. **Save plan and open session** creates a normal TUI session;
