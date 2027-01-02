@@ -76,6 +76,16 @@ and **Follow-up** keep account references, testing progress, validation receipts
 report review and HuntDeck lifecycle data together. Submission and outgoing
 messages remain human decisions. `/programs` is replaced by `/bugbounty`.
 
+Stage attempt counters increase when execution starts, including continuations;
+checkpoint writes do not increase them. Older zero counters are recovered from
+saved start events when the workflow is opened. Actor metadata updates preserve
+existing origins and credential references. Lab token binding reports actor or
+origin mismatches and whether it replaced a previous binding. Separate login
+contexts require distinct actor IDs and their own authentication responses.
+Changing an actor to another origin clears omitted credential references.
+Checkpoint evidence must use exact managed evidence IDs; invalid references are
+rejected with instructions for finding valid IDs.
+
 Program recon runs BBOT's passive subdomain-enum preset with durable per-root
 checkpoints. Every result still passes the active scope/exclusion guard before
 entering the web testing queue. **Tools & skills** shows the registered native

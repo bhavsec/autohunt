@@ -422,6 +422,60 @@ class LabContracts(unittest.IsolatedAsyncioTestCase):
         )
         self.assertNotIn("Authorization", seen[1].headers)
 
+    async def test_actor_metadata_updates_preserve_origin_and_bound_authentication(self):
+        proof = self.login_proof()
+        with patch.object(engine, "freshness", new=AsyncMock()):
+            first = await self.tools.bounty_bind_auth("lab-user", proof["id"], ["data", "access_token"])
+        self.assertFalse(first["replaced"])
+        updated = await self.tools.bounty_record("actor", {"id": "lab-user", "description": "Owned fixture account"})
+        self.assertEqual(updated["origin"], self.url)
+        self.assertEqual(self.tools.headers("lab-user", self.url)["Authorization"], "Bearer fixture-issued-token")
+        replacement = self.login_proof(body={"data": {"access_token": "fixture-replacement"}})
+        with patch.object(engine, "freshness", new=AsyncMock()):
+            result = await self.tools.bounty_bind_auth("lab-user", replacement["id"], ["data", "access_token"])
+        self.assertTrue(result["replaced"])
+        self.assertNotIn("fixture-replacement", json.dumps(result))
+        self.assertEqual(self.tools.headers("lab-user", self.url)["Authorization"], "Bearer fixture-replacement")
+
+    async def test_binding_diagnostics_identify_wrong_actor_and_origin_without_rebinding(self):
+        proof = self.login_proof()
+        record(self.store, self.plan, "actor", {"origin": self.url, "id": "other-user"})
+        with self.assertRaisesRegex(ValueError, "belongs to actor 'lab-user', not 'other-user'"):
+            await self.tools.bounty_bind_auth("other-user", proof["id"], ["data", "access_token"])
+        with self.assertRaisesRegex(ValueError, "Record a named actor with id"):
+            await self.tools.bounty_bind_auth("missing-user", proof["id"], ["data", "access_token"])
+        other = "https://another-owned.ctfbox.net/"
+        self.plan["snapshot"]["scope"].append({"identifier": other, "in_scope": True, "asset_type": "url"})
+        record(self.store, self.plan, "actor", {"id": "lab-user", "origin": other})
+        with self.assertRaisesRegex(ValueError, "origin does not match"):
+            await self.tools.bounty_bind_auth("lab-user", proof["id"], ["data", "access_token"])
+        self.assertFalse(list(self.store.root.glob("auth-binding-*.json")))
+
+    async def test_actor_metadata_updates_preserve_operator_references_and_edit_policy(self):
+        record(self.store, self.plan, "actor", {
+            "id": "operator-user", "origin": self.url,
+            "headers_env": {"Authorization": "FIXTURE_OPERATOR_TOKEN"},
+            "fields_env": {"password": "FIXTURE_OPERATOR_PASSWORD"},
+        })
+        updated = record(self.store, self.plan, "actor", {"id": "operator-user", "description": "Updated label"})
+        self.assertEqual(updated["origin"], self.url)
+        self.assertEqual(updated["headers_env"], {"Authorization": "FIXTURE_OPERATOR_TOKEN"})
+        with self.assertRaisesRegex(ValueError, "only be edited by the operator"):
+            await self.tools.bounty_record("actor", {"id": "operator-user", "description": "Agent label"})
+        other = "https://another-owned.ctfbox.net/"
+        self.plan["snapshot"]["scope"].append({"identifier": other, "in_scope": True, "asset_type": "url"})
+        moved = record(self.store, self.plan, "actor", {"id": "operator-user", "origin": other})
+        self.assertFalse(moved.get("headers_env"))
+        self.assertFalse(moved.get("fields_env"))
+        self.assertEqual(self.tools.headers("operator-user", other), {})
+        record(self.store, self.plan, "actor", {
+            "id": "operator-user", "origin": self.url,
+            "headers_env": {"Authorization": "FIXTURE_OPERATOR_TOKEN"},
+        })
+        cleared = record(self.store, self.plan, "actor", {"id": "operator-user", "headers_env": {}})
+        self.assertEqual(cleared["headers_env"], {})
+        self.assertEqual(cleared["origin"], self.url)
+
     async def test_lab_token_binding_rejects_foreign_actor_generated_fields_and_failed_login(
         self,
     ):

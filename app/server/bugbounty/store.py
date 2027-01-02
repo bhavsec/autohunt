@@ -8,6 +8,7 @@ import ipaddress
 import json
 import os
 import sqlite3
+from collections import Counter
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -232,6 +233,40 @@ class Store:
                 db.execute(
                     "ALTER TABLE jobs ADD COLUMN operations TEXT NOT NULL DEFAULT '[]'"
                 )
+            self._restore_attempts(db)
+
+    @staticmethod
+    def _restore_attempts(db):
+        """Recover counters left at zero by runtimes that only recorded start events."""
+        jobs = {
+            row["id"]: row
+            for row in db.execute("SELECT * FROM jobs WHERE attempt=0")
+        }
+        if not jobs:
+            return
+        identities = {
+            (
+                row["stage"], row["asset"], row["finding"],
+                tuple(sorted(json.loads(row["operations"]))),
+            ): identity
+            for identity, row in jobs.items()
+        }
+        counts = Counter()
+        for row in db.execute("SELECT body FROM events WHERE kind='stage.started'"):
+            event = json.loads(row["body"])
+            identity = event.get("job") or identities.get(
+                (
+                    event.get("stage", ""), event.get("asset", ""),
+                    event.get("finding", ""),
+                    tuple(sorted(event.get("operations") or [])),
+                )
+            )
+            if identity in jobs:
+                counts[identity] += 1
+        db.executemany(
+            "UPDATE jobs SET attempt=? WHERE id=? AND attempt=0",
+            [(count, identity) for identity, count in counts.items()],
+        )
 
     @contextmanager
     def db(self):
@@ -318,7 +353,19 @@ class Store:
                 "SELECT body FROM records WHERE kind=? AND id=?", (kind, identity)
             ).fetchone()
         if not r:
-            raise ValueError(f"Unknown session-owned {kind}: {identity}")
+            hint = {
+                "actor": (
+                    "Use an actor ID from bounty_state(kind='actor'). Record a named actor "
+                    "with id and its in-scope origin before making its login request."
+                ),
+                "evidence": (
+                    "Use the exact evidence ID returned by a managed tool, or call "
+                    "bounty_state(kind='evidence') and copy records[].id. "
+                    "Resource IDs, execution IDs, digests and paths are not evidence IDs; "
+                    "an execution record's evidence field contains its proof ID."
+                ),
+            }.get(kind, "")
+            raise ValueError(f"Unknown session-owned {kind}: {identity}. {hint}".rstrip())
         return json.loads(r[0])
 
     def put(self, kind: str, data: dict, identity: str | None = None) -> dict:
@@ -385,6 +432,17 @@ class Store:
                 "UPDATE jobs SET status=?,child=COALESCE(?,child),body=? WHERE id=?",
                 (status, child, canonical(body or {}).decode(), identity),
             )
+
+    def start_job(self, identity: str, *, child: str, body: dict | None = None) -> int:
+        """Count a real execution attempt, independently of checkpoint/status writes."""
+        with self.db() as db:
+            changed = db.execute(
+                "UPDATE jobs SET status='running',child=?,body=?,attempt=attempt+1 WHERE id=?",
+                (child, canonical(body or {}).decode(), identity),
+            )
+            if not changed.rowcount:
+                raise ValueError(f"Unknown session-owned job: {identity}")
+            return db.execute("SELECT attempt FROM jobs WHERE id=?", (identity,)).fetchone()[0]
 
     def artifact(self, data: bytes, suffix: str = ".json") -> dict:
         root = self.root / "evidence"

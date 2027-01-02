@@ -678,6 +678,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, "Remaining fixture"):
             await engine.execute(self.parent, self.plan, self.store, "ctf")
         before = self.store.job("ctf")
+        self.assertEqual(before["attempt"], 1)
         child = self.sessions[before["child"]]
         await engine.execute(self.parent, self.plan, self.store, "ctf")
         after = self.store.job("ctf")
@@ -686,6 +687,66 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(child.saved_messages), 2)
         self.assertEqual(self.store.campaign()["steps"], 2)
         self.assertEqual(after["status"], "completed")
+        self.assertEqual(after["attempt"], 2)
+        starts = [e["data"] for e in self.store.events() if e["kind"] == "stage.started"]
+        self.assertEqual([e["attempt"] for e in starts], [1, 2])
+        self.assertEqual({e["job"] for e in starts}, {after["id"]})
+
+    async def test_legacy_attempts_restore_from_matching_starts_without_changing_checkpoints(self):
+        first = self.store.job("testing", "https://app.example.com/", operations=["one"])
+        second = self.store.job("testing", "https://app.example.com/", operations=["two"])
+        untouched = self.store.job("mapping", "https://app.example.com/")
+        checkpoint = {"result": {"status": "partial", "summary": "Saved fixture"}}
+        self.store.set_job(first["id"], "partial", child="original-child", body=checkpoint)
+        for job in (first, first, second):
+            self.store.event("stage.started", {
+                "stage": job["stage"], "asset": job["asset"],
+                "finding": job["finding"], "operations": job["operations"],
+            })
+        self.store.event("stage.completed", {"stage": "testing"})
+        restored = Store(self.root / self.identity, self.identity)
+        jobs = {j["id"]: j for j in restored.jobs()}
+        self.assertEqual(jobs[first["id"]]["attempt"], 2)
+        self.assertEqual(jobs[second["id"]]["attempt"], 1)
+        self.assertEqual(jobs[untouched["id"]]["attempt"], 0)
+        self.assertEqual(jobs[first["id"]]["body"], checkpoint)
+        self.assertEqual(jobs[first["id"]]["child"], "original-child")
+        reopened = Store(self.root / self.identity, self.identity)
+        self.assertEqual(reopened.start_job(first["id"], child="continued-child"), 3)
+        reopened.set_job(first["id"], "partial", body=checkpoint)
+        reopened.set_job(first["id"], "completed", body=checkpoint)
+        self.assertEqual(reopened.job("testing", first["asset"], operations=["one"])["attempt"], 3)
+        with self.assertRaisesRegex(ValueError, "Unknown session-owned job"):
+            reopened.start_job("missing", child="fixture")
+
+    async def test_attempt_starts_increment_atomically(self):
+        job = self.store.job("mapping", "https://app.example.com/")
+        attempts = await asyncio.gather(*(
+            asyncio.to_thread(self.store.start_job, job["id"], child=f"fixture-{n}")
+            for n in range(8)
+        ))
+        self.assertEqual(sorted(attempts), list(range(1, 9)))
+        self.assertEqual(self.store.jobs()[0]["attempt"], 8)
+
+    async def test_checkpoint_rejects_resource_ids_and_recovers_using_exact_evidence_id(self):
+        with patch.object(engine, "launch"):
+            engine.start(self.identity, Start(reviewed=True))
+        job = self.store.job("discovery")
+        self.store.start_job(job["id"], child="fixture-child")
+        tools = CampaignTools(self.store, self.plan, {**job, "child": "fixture-child"})
+        proof = tools.capture(b"fixture response", kind="http", url=self.plan["target"]["identifier"])
+        resource = self.store.records("asset")[0]
+        before = self.store.jobs()
+        for invalid in (resource["id"], proof["sha256"], proof["path"]):
+            with self.subTest(reference=invalid):
+                with self.assertRaisesRegex(ValueError, "bounty_state\\(kind='evidence'\\)"):
+                    await tools.bounty_finish("completed", "Fixture checkpoint", evidence=[invalid])
+                self.assertEqual(self.store.jobs(), before)
+        self.assertEqual(self.store.records("evidence")[0]["id"], proof["id"])
+        await tools.bounty_finish("completed", "Fixture checkpoint", evidence=[proof["id"]])
+        saved = self.store.job("discovery")
+        self.assertEqual(saved["body"]["result"]["evidence"], [proof["id"]])
+        self.assertEqual(saved["attempt"], 1)
 
     async def test_stage_timeout_is_reported_as_a_limit_not_operator_pause(self):
         self.timeout_stage = "mapping"

@@ -143,6 +143,24 @@ def record(
         }
         if set(data) - allowed:
             raise ValueError("Actors store references, never passwords or cookies")
+        previous = next(
+            (a for a in store.records("actor") if a["id"] == identity), {}
+        ) if identity else {}
+        if job and (previous.get("headers_env") or previous.get("fields_env")):
+            raise ValueError("Credential-bound actors can only be edited by the operator")
+        # Metadata updates must not discard an existing origin or credential refs.
+        # Explicit values (including empty credential maps) still replace old values.
+        retained = {k: v for k, v in previous.items() if k in allowed and k != "id"}
+        if "origin" in data:
+            if data["origin"]:
+                data["origin"] = require_scope(plan, str(data["origin"]))
+            before = urlsplit(previous.get("origin") or "")
+            after = urlsplit(data["origin"] or "")
+            if (before.scheme, before.netloc) != (after.scheme, after.netloc):
+                # Moving an account must not implicitly rebind old secrets.
+                retained.pop("headers_env", None)
+                retained.pop("fields_env", None)
+        data = {**retained, **data}
         data.setdefault("role", "user")
         data.setdefault("required", True)
         if identity == "anonymous" and (
@@ -167,14 +185,6 @@ def record(
                 "Browser fields use private environment variable references"
             )
         # Agents can propose access needs; only the operator can bind credential references.
-        if job and identity:
-            previous = next(
-                (a for a in store.records("actor") if a["id"] == identity), {}
-            )
-            if previous.get("headers_env") or previous.get("fields_env"):
-                raise ValueError(
-                    "Credential-bound actors can only be edited by the operator"
-                )
         if job and (data.get("headers_env") or data.get("fields_env")):
             raise ValueError("Bind credentials through /bugbounty Resources")
     elif kind == "artifact":
@@ -448,7 +458,7 @@ class CampaignTools:
         return [Tool.from_callable(fn, offload=False) for fn in methods]
 
     async def bounty_bind_auth(self, actor: str, evidence: str, token_path: list[str], scheme: str = "Bearer", header: str = "Authorization") -> dict:
-        """Bind a JSON token from this named lab actor's successful completed POST login response to its exact origin. Pass token_path as response-body keys, e.g. ['data', 'access_token']. Make login as this actor first; inline Authorization headers are stripped by native tools. The runtime stores the server-issued token privately and injects it in managed HTTP/browser/native requests for this actor. Tokens cannot be supplied or fabricated as arguments. Replay requires its own fresh login proof."""
+        """Bind a JSON token from this named lab actor's successful completed POST authentication response to its exact origin. Record the actor with id/origin, then make its login request with actor set to that exact id. Pass the returned evidence ID and token_path as response-body keys, e.g. ['data', 'access_token']. Rebinding the same actor/header replaces its previous credential; use distinct actor IDs for separate authentication contexts and obtain each response as that actor. Inline Authorization headers are stripped by native tools. The runtime stores the server-issued token privately and injects it in managed HTTP/browser/native requests for this actor. Tokens cannot be supplied or fabricated as arguments. Replay requires its own fresh login proof."""
         from autohunt.app.server.bugbounty.session_auth import bind
 
         async with self.lock:
@@ -1128,6 +1138,7 @@ class CampaignTools:
                 "limits": self.store.campaign()["config"],
                 "writable_records": sorted(RECORDS.get("specialist" if self.job["stage"].startswith("specialist:") else self.job["stage"], set())),
                 "record_help": {
+                    "actor": "Update a named actor with id and metadata; omitted origin/credential references are preserved. For lab authentication, record its in-scope origin first, make the login request as that same actor, then bind the returned evidence ID. A new binding for the same actor/header replaces the old one; separate authentication contexts need distinct actor IDs and their own login responses.",
                     "asset": "Use url (a concrete in-scope HTTP(S) URL), not identifier or domain. Keep paths/operations within an already queued asset as operations; do not queue each path as another asset.",
                     "evidence": "Evidence references are IDs from the evidence records created by actual tool executions. Use bounty_read_evidence to inspect saved response bodies without new target traffic. Asset, operation and job IDs or descriptions are not evidence. Metadata-only stage checkpoints may use an empty evidence list.",
                     "coverage": "Use operation/actor/test/status/evidence or reason. Allowed status values: tested, blocked, excluded, not-applicable. Use exact required_tests names. For tested cells include this operation's matching_execution_evidence_ids for the actor, plus the actual variant/control evidence.",

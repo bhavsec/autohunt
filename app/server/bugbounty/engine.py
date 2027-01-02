@@ -844,10 +844,14 @@ async def execute(
     continuing = stage == "ctf" and bool(job.get("child"))
     child_id = job["child"] if continuing else str(uuid4())
     # Record each attempt before creating or continuing its owned conversation.
-    store.set_job(job["id"], "running", child=child_id, body={"assignment": assignment} if assignment else {})
+    attempt = store.start_job(
+        job["id"], child=child_id, body={"assignment": assignment} if assignment else {}
+    )
     store.event(
         "stage.started",
         {
+            "job": job["id"],
+            "attempt": attempt,
             "stage": stage,
             "asset": asset,
             "child": child_id,

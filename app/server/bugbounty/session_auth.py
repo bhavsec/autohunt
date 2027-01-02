@@ -60,14 +60,21 @@ async def bind(
         [evidence], child=tools.job["child"] if tools.job["stage"] == "replay" else None
     )[0]
     url = require_scope(tools.plan, proof.get("url") or "")
-    if (
-        proof.get("kind") != "http"
-        or proof.get("actor") != actor
-        or origin(account.get("origin", "")) != origin(url)
-        or not proof.get("execution")
-    ):
+    if proof.get("kind") != "http" or not proof.get("execution"):
         raise ValueError(
-            "Use this actor's completed login response at its bound origin"
+            "Use completed HTTP authentication response evidence returned by bounty_http. "
+            "Tool-output, browser and generated artifacts cannot bind authentication."
+        )
+    if proof.get("actor") != actor:
+        raise ValueError(
+            f"Authentication evidence belongs to actor {proof.get('actor')!r}, "
+            f"not {actor!r}. Make the login request with actor={actor!r}, then "
+            "bind that response's evidence ID. Evidence cannot be transferred between actors."
+        )
+    if origin(account["origin"]) != origin(url):
+        raise ValueError(
+            "Authentication evidence origin does not match this actor's bound origin. "
+            "Use a login response from the actor's exact application origin."
         )
     execution = tools.store.get("execution", proof["execution"])
     payload = json.loads((tools.store.root / proof["path"]).read_bytes())
@@ -119,4 +126,9 @@ async def bind(
     tools.store.event(
         "auth.bound", {"actor": actor, "evidence": evidence, "header": header}
     )
-    return {"bound": True, "binding": metadata, "secret_returned": False}
+    return {
+        "bound": True,
+        "binding": metadata,
+        "replaced": header in previous["headers"],
+        "secret_returned": False,
+    }
