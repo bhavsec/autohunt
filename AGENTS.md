@@ -10,6 +10,12 @@ For a capability: follow Quickstart and Manifest, implement components, install 
 
 After successfully completing a task that changes this project, commit the task's changes and push them to `origin` (`bhavsec/autohunt`) automatically. Run the relevant checks before pushing.
 
+Keep session transcripts, scan reports, findings, evidence and run artifacts in
+private runtime storage under `~/.autohunt/`, outside Git. Do not force-add ignored
+runtime files or embed target-specific scan results, session IDs or credentials
+in tracked documentation. Tracked reviews describe implementation and synthetic
+validation only.
+
 Source locations:
 
 - [Launchers](README.md): `autohunt` / `./run-local` opens or reattaches the shared Screen session named `autohunt`; `./run-local-model` runs the local runtime directly. Standard DeepSeek is the default inference route, with Go account quota fallback. Inference settings live in `app/local_model.py`.

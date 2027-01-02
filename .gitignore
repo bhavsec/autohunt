@@ -23,8 +23,50 @@ dist/
 
 # Runtime data and machine files
 *.log
+*.log.*
 *.sqlite
+*.sqlite-*
 *.sqlite3
+*.sqlite3-*
 *.db
+*.db-*
 .DS_Store
-labs/juice-shop/evaluation/runs/
+
+# Private session state, scan reports, evidence, and exported run data
+.autohunt/
+.dreadnode/
+sessions/
+session-data/
+scan-data/
+scan-reports/
+scan-results/
+scans/
+reports/
+runs/
+results/
+artifacts/
+evidence/
+tool-output/
+/monitoring/
+/cas/
+/projects/
+prompt-history.jsonl
+spans*.jsonl
+metrics.jsonl
+*.har
+autohunt-report-*.zip
+/labs/*/private/
+
+# Packaged reference documentation is source, not runtime data.
+!/docs/chat/sessions/
+!/docs/chat/sessions/index.md
+!/docs/ai-red-teaming/platform/reports/
+!/docs/ai-red-teaming/platform/reports/index.md
+
+# Reviews contain implementation documentation only; scan reports stay private.
+/reviews/*
+!/reviews/workflow-audit/
+/reviews/workflow-audit/*
+!/reviews/workflow-audit/CAPABILITY-INVENTORY.md
+!/reviews/workflow-audit/IMPLEMENTATION-VALIDATION.md
+!/reviews/workflow-audit/PROGRAM-SCOPE-TOOLS.md
