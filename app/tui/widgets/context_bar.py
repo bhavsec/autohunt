@@ -115,7 +115,7 @@ class ContextBar(SessionContextBar):
     workspace_label: reactive[str] = reactive("")
     last_input_tokens: reactive[int] = reactive(0)
     model_max_tokens: reactive[int] = reactive(0)
-    output_mode: reactive[str] = reactive("compact")
+    output_mode: reactive[str] = reactive("expanded")
 
     def render(self) -> Text:
         w = self.size.width

@@ -1595,7 +1595,7 @@ class AutoHuntTextualApp(App[None]):
     runtime_health: reactive[tuple[tuple[str, str, str, str], ...]] = reactive(())
     update_available: reactive[str] = reactive("")
     remote_info: reactive[str] = reactive("")
-    output_mode: reactive[str] = reactive("compact")
+    output_mode: reactive[str] = reactive("expanded")
 
     def watch_model_name(self, value: str) -> None:
         """Update model_max_tokens when the active model changes."""

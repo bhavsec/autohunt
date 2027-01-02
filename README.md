@@ -19,6 +19,8 @@ terminal sends a distinct extended key code; legacy SSH terminals may send
 the same code as Ctrl+K instead. `/thinking high` sets the effort directly.
 The TUI defaults to **Max** reasoning when offered, otherwise the highest
 available level. Manual per-model choices are retained when switching models.
+Full transcript mode is enabled by default. Press **Ctrl+O** to toggle compact
+view, or use `/transcript full` and `/transcript compact`.
 Screen uses the `screen-256color` terminal profile, and the TUI clears inherited
 `NO_COLOR` settings inside Screen so its colors remain enabled over SSH.
 The launchers require GNU Screen 4.7 or newer for
