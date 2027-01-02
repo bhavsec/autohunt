@@ -655,6 +655,7 @@ class NativeLease:
             str(Path.home() / ".pdtm/go/bin") + os.pathsep + environment.get("PATH", "")
         )
         environment["NUCLEI_CONFIG_DIR"] = str(self.root / "nuclei-config")
+        environment.pop("BBCTF_API_TOKEN", None)
         environment["CURL_CA_BUNDLE"] = ca
         if not shutil.which("7z") and shutil.which("7zz"):
             folder = self.root / "bin"

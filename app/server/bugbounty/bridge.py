@@ -165,6 +165,13 @@ async def call(tools, identity, arguments, artifact="", actor="anonymous"):
     validate_arguments(tools.plan, args, owned)
     jsonschema.validate(args, entry.get("input_schema") or {})
     tools.store.get("actor", actor)
+    if cap == "web-security" and not entry.get("server"):
+        from autohunt.app.server.bugbounty import credentials
+
+        if entry["name"] in credentials.METHODS:
+            return await credentials.call(
+                tools, identity, entry["name"], {**args, "__owned_actor": actor}
+            )
     services = []
     if entry.get("server"):
         if not re.search(

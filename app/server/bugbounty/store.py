@@ -459,6 +459,8 @@ class Store:
                     "discovery_observation",
                     "recon_module",
                     "tool_usage",
+                    "ctf_flag",
+                    "ctf_submission",
                 )
             },
             "events": self.events(),

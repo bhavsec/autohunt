@@ -1038,7 +1038,11 @@ app.add_middleware(
 app.add_middleware(SandboxAuthMiddleware)
 app.include_router(research.router)
 from autohunt.app.server.bugbounty.api import router as bugbounty_router
+
 app.include_router(bugbounty_router)
+from autohunt.app.server.ctf import router as ctf_router
+
+app.include_router(ctf_router)
 
 
 def _platform_usage_totals(

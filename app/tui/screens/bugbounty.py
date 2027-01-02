@@ -711,6 +711,9 @@ class BugBountyScreen(AutoHuntScreen):
                 if not campaign
                 else f"{campaign['status'].upper()} · {campaign.get('model', self.model)} · {campaign.get('steps', 0)} model steps · {campaign.get('requests', 0)} requests · {campaign.get('reason', '')}"
             )
+            if campaign.get("ctf"):
+                count = len(view.get("records", {}).get("ctf_flag", []))
+                summary += f" · {campaign['ctf']['lab']} · {count}/4 flags verified in this evaluation"
             self.query_one("#bounty-summary", Static).update(Text(summary))
             lines = [
                 f"{j['stage']} · {j['status']} · {j.get('asset', '')}"

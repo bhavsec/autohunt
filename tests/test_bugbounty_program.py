@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 from autohunt.app.server.bugbounty.bridge import validate_arguments
@@ -20,7 +20,7 @@ from autohunt.app.server.bugbounty.store import (
     require_scope,
     scope_inventory,
 )
-from autohunt.app.server.bugbounty.tools import CampaignTools
+from autohunt.app.server.bugbounty.tools import CampaignTools, record
 from test_bugbounty import synthetic
 
 
@@ -503,6 +503,56 @@ asyncio.run(main())
         usage = self.store.records("tool_usage")
         self.assertTrue(usage[-1]["timed_out"])
         self.store.evidence(usage[-1]["evidence"])
+
+    async def test_native_injects_evidence_bound_lab_token_and_discards_inline_auth(
+        self,
+    ):
+        self.plan["source"] = "bbctf"
+        record(self.store, self.plan, "actor", {"id": "lab-user", "origin": self.url})
+        execution = self.store.put("execution", {"state": "running"})
+        proof = self.tools.capture(
+            json.dumps(
+                {"status": 200, "body": json.dumps({"token": "fixture-server-issued"})}
+            ).encode(),
+            url=self.url + "login",
+            actor="lab-user",
+            method="POST",
+            execution=execution["id"],
+        )
+        self.store.put(
+            "execution",
+            {"state": "completed", "evidence": proof["id"]},
+            execution["id"],
+        )
+        with patch("autohunt.app.server.bugbounty.engine.freshness", new=AsyncMock()):
+            await self.tools.bounty_bind_auth("lab-user", proof["id"], ["token"])
+        code = "import httpx,sys; print(httpx.get(sys.argv[1],headers={'Authorization':'Bearer unbound-input'}).status_code)"
+        async with NativeLease(self.tools, actor="lab-user") as lease:
+            result = await lease.run([sys.executable, "-c", code, self.url], timeout=30)
+        self.assertEqual(result["exit_code"], 0, result["stderr"])
+        self.assertIn(
+            "authorization: bearer fixture-server-issued", self.received[-1].lower()
+        )
+        self.assertNotIn("unbound-input", self.received[-1])
+        async with NativeLease(self.tools) as lease:
+            result = await lease.run([sys.executable, "-c", code, self.url], timeout=30)
+        self.assertEqual(result["exit_code"], 0, result["stderr"])
+        self.assertNotIn("authorization:", self.received[-1].lower())
+        await self.tools.close()
+
+    async def test_native_children_do_not_receive_lab_management_token(self):
+        async with NativeLease(self.tools) as lease:
+            result = await lease.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "import os; print('TOKEN_PRESENT',bool(os.environ.get('BBCTF_API_TOKEN')))",
+                ],
+                env={"BBCTF_API_TOKEN": "fixture-management-only-token"},
+                timeout=10,
+            )
+        self.assertEqual(result["exit_code"], 0, result["stderr"])
+        self.assertIn("TOKEN_PRESENT False", result["stdout"])
 
     async def test_native_cleanup_cancels_waiting_broker_requests(self):
         started = asyncio.Event()

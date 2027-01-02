@@ -33,6 +33,7 @@ from autohunt.app.server.research import canonical, digest
 
 READ_ONLY = {"critic", "triage", "report", "learning"}
 RECORDS = {
+    "ctf": {"asset", "operation", "actor", "object", "finding", "lesson"},
     "scope": {"asset"},
     "discovery": {"asset"},
     "enrichment": {"asset"},
@@ -438,7 +439,27 @@ class CampaignTools:
                 methods.append(self.bounty_specialist)
         if self.job["stage"] == "discovery":
             methods += [self.bounty_passive_recon, self.bounty_bbot_recon]
+        if self.plan.get("source") == "bbctf":
+            methods = [method for method in methods if method != self.bounty_knowledge]
+            if self.job["stage"] not in READ_ONLY:
+                methods.append(self.bounty_bind_auth)
+            if self.job["stage"] == "ctf":
+                methods.append(self.bounty_submit_flag)
         return [Tool.from_callable(fn, offload=False) for fn in methods]
+
+    async def bounty_bind_auth(self, actor: str, evidence: str, token_path: list[str], scheme: str = "Bearer", header: str = "Authorization") -> dict:
+        """Bind a JSON token from this named lab actor's successful completed POST login response to its exact origin. Pass token_path as response-body keys, e.g. ['data', 'access_token']. Make login as this actor first; inline Authorization headers are stripped by native tools. The runtime stores the server-issued token privately and injects it in managed HTTP/browser/native requests for this actor. Tokens cannot be supplied or fabricated as arguments. Replay requires its own fresh login proof."""
+        from autohunt.app.server.bugbounty.session_auth import bind
+
+        async with self.lock:
+            return await bind(self, actor, evidence, token_path, scheme, header)
+
+    async def bounty_submit_flag(self, candidate: str, evidence: list[str]) -> dict:
+        """Verify a lab flag against the platform using current-run inspected target evidence. Account baseline flags never count as discoveries. The management credential stays outside agent tools and target requests."""
+        from autohunt.app.server.ctf import submit
+
+        async with self.lock:
+            return await submit(self, candidate, evidence)
 
     async def bounty_components(self, kind: str = "", query: str = "", offset: int = 0, limit: int = 30, include_schema: bool = False) -> dict:
         """Discover all capability tools, MCP exports, skills, agents and workers with routes/prerequisites. Inventory is not execution coverage. Request an exact tool ID and include_schema before native invocation."""
@@ -633,6 +654,7 @@ class CampaignTools:
         self.require_running()
 
     def headers(self, actor: str, url: str = "") -> dict[str, str]:
+        from autohunt.app.server.bugbounty import session_auth
 
         data = self.store.get("actor", actor)
         origin, destination = urlsplit(data.get("origin", "")), urlsplit(url)
@@ -642,7 +664,8 @@ class CampaignTools:
         ):
             return {}
         return {
-            name: env_value(ref) for name, ref in data.get("headers_env", {}).items()
+            **session_auth.headers(self, actor, url),
+            **{name: env_value(ref) for name, ref in data.get("headers_env", {}).items()},
         }
 
     def bound_secret(self, actor: str, reference: str, url: str) -> str:
@@ -683,11 +706,6 @@ class CampaignTools:
             for k in headers
         ):
             raise ValueError("Use an actor credential reference for authentication")
-        request_headers = {
-            **(headers or {}),
-            **self.headers(actor, url),
-            **c["config"]["required_headers"],
-        }
         if actor not in self.clients:
             client = httpx.AsyncClient(
                 timeout=30, follow_redirects=False, trust_env=False
@@ -697,6 +715,11 @@ class CampaignTools:
         async with self.lock:
             for _ in range(6):
                 url = require_scope(self.plan, url)
+                request_headers = {
+                    **(headers or {}),
+                    **self.headers(actor, url),
+                    **c["config"]["required_headers"],
+                }
                 await self.throttle()
                 execution = self.store.put(
                     "execution",
@@ -1099,7 +1122,7 @@ class CampaignTools:
             }
 
         if kind == "all":
-            return {
+            result = {
                 "records": {name: page(rows) for name, rows in records.items()},
                 "job": self.job,
                 "limits": self.store.campaign()["config"],
@@ -1124,6 +1147,11 @@ class CampaignTools:
                     else {}
                 ),
             }
+            if self.plan.get("source") == "bbctf":
+                from autohunt.app.server.ctf import progress
+
+                result["ctf"] = progress(self.store)
+            return result
         if kind not in records:
             raise ValueError("Unknown record type")
         return page(records[kind])
@@ -1190,6 +1218,8 @@ class CampaignTools:
         result = StageResult(
             status=status, summary=summary, blocker=blocker, evidence=evidence or []
         )
+        if self.job["stage"] == "ctf" and result.status == "completed" and len(self.store.records("ctf_flag")) != 4:
+            raise ValueError("All four current-run lab flags must verify before completion; continue or checkpoint partial with the remaining-work reason")
         if result.status != "completed" and not result.blocker.strip():
             raise ValueError(
                 "A partial/blocked checkpoint requires a concrete blocker in blocker. "
