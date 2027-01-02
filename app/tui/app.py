@@ -1678,7 +1678,7 @@ class AutoHuntTextualApp(App[None]):
             context=_AppCapabilitiesContext(self),
         )
         self.active_session_id: str | None = None
-        # Apply sane default thinking effort for the initial model
+        # Start at the model's highest supported thinking effort.
         from autohunt.app.tui.model_variants import default_effort
 
         _initial_effort = default_effort(self.model)

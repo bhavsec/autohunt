@@ -108,33 +108,16 @@ def get_variants(
 
 
 # ---------------------------------------------------------------------------
-# Sane defaults per provider
+# Default to the highest supported reasoning level
 # ---------------------------------------------------------------------------
 
-_PROVIDER_DEFAULT_EFFORT: dict[str, str] = {
-    "anthropic": "medium",
-    "openai": "medium",
-    "google": "high",
-    "zhipuai": "medium",
-    "moonshot": "medium",
-    "qwen": "medium",
-    "nvidia": "medium",
-    "deepseek": "medium",
-    "xai": "medium",
-}
-
-
 def default_effort(model: str) -> str | None:
-    """Return the default thinking effort level for a model, or None if unsupported."""
-    if (
-        model.startswith("opencode-go/")
-        and model.rsplit("/", 1)[-1].removesuffix("-fast") == "deepseek-v4.1-flash"
-    ):
-        return "low"
-    provider = infer_provider(model)
-    if provider is None:
-        return None
-    return _PROVIDER_DEFAULT_EFFORT.get(provider)
+    """Prefer Max, then the highest offered level; leave unsupported models alone."""
+    variants = get_variants(model)
+    return next(
+        (effort for effort in ("max", "high", "medium", "low") if effort in variants),
+        None,
+    )
 
 
 def cycle_variant(

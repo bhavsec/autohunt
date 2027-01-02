@@ -235,10 +235,10 @@ class LocalTuiTests(unittest.IsolatedAsyncioTestCase):
             composer = app.query_one("#composer", ComposerInput)
             composer.load_text("keep this draft")
             for key, effort, enabled in (
-                ("f6", "high", True),
-                ("ctrl+shift+k", "max", True),
-                ("ctrl+shift+K", "", False),
-                ("ctrl+K", "low", True),
+                ("f6", "", False),
+                ("ctrl+shift+k", "low", True),
+                ("ctrl+shift+K", "high", True),
+                ("ctrl+K", "max", True),
             ):
                 await pilot.press(key)
                 self.assertEqual(app.effort_label, effort, key)
@@ -248,7 +248,7 @@ class LocalTuiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(app.screen_stack), 1)
             app.query_one("#conversation").focus()
             await pilot.press("f6")
-            self.assertEqual(app.effort_label, "high")
+            self.assertEqual(app.effort_label, "")
             self.assertEqual(composer.text, "keep this draft")
 
     async def test_reasoning_shortcut_explains_unsupported_models(self):
@@ -275,10 +275,10 @@ class LocalTuiTests(unittest.IsolatedAsyncioTestCase):
             composer = app.query_one("#composer", ComposerInput)
             composer.load_text("keep this draft")
             for sequence, effort in (
-                ("\x1b[107;6u", "high"),
-                ("\x1b[75;6u", "max"),
-                ("\x1b[27;6;75~", ""),
-                ("\x1b[17~", "low"),
+                ("\x1b[107;6u", ""),
+                ("\x1b[75;6u", "low"),
+                ("\x1b[27;6;75~", "high"),
+                ("\x1b[17~", "max"),
             ):
                 for event in parser.feed(sequence):
                     app.post_message(event)
@@ -291,7 +291,7 @@ class LocalTuiTests(unittest.IsolatedAsyncioTestCase):
                     app.post_message(event)
                 await pilot.pause()
                 browser.assert_called_once()
-                self.assertEqual(app.effort_label, "low")
+                self.assertEqual(app.effort_label, "max")
 
     async def test_local_capabilities_only_load_installed_and_keep_that_tab(self):
         from autohunt.app.tui.screens.capabilities import CapabilitiesScreen

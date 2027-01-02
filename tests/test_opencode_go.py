@@ -145,7 +145,7 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
         self.assertEqual(infer_provider(ACCOUNT2_MODEL), "deepseek")
         self.assertEqual(resolve_model_info(ACCOUNT2_MODEL)["max_input_tokens"], 1_000_000)
         self.assertEqual(list(get_variants(ACCOUNT2_MODEL)), ["low", "high", "max"])
-        self.assertEqual(default_effort(ACCOUNT2_MODEL), "low")
+        self.assertEqual(default_effort(ACCOUNT2_MODEL), "max")
 
     def test_invalid_account_qualifiers_are_rejected(self):
         for account in ("account-0", "account-invalid", "other-2"):
@@ -171,6 +171,8 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
         self.assertFalse(app.authenticated)
         self.assertEqual(app.model, MODEL)
         self.assertIsNone(app._current_profile)
+        self.assertEqual(app.effort_label, "max")
+        self.assertEqual(app.generate_params_extra, {"reasoning_effort": "max"})
 
     def test_missing_credentials_have_a_useful_error_and_hide_unconfigured_entries(self):
         os.environ.pop("OPENCODE_GO_API_KEY_1")
@@ -204,7 +206,11 @@ class GoConfigurationTests(GoFixture, unittest.TestCase):
                 self.assertEqual(infer_provider(model), "deepseek")
                 self.assertEqual(resolve_model_info(model)["max_input_tokens"], 1_000_000)
                 self.assertEqual(list(get_variants(model)), ["low", "high", "max"])
-                self.assertEqual(default_effort(model), "low")
+                self.assertEqual(default_effort(model), "max")
+        self.assertEqual(default_effort("anthropic/claude-opus-4-6"), "max")
+        self.assertEqual(default_effort("google/gemini-2.5-pro"), "max")
+        self.assertEqual(default_effort("openai/gpt-4.1"), "high")
+        self.assertIsNone(default_effort("unsupported-provider/fixture"))
         self.assertEqual(resolve_model("DeepSeek V4.1 Flash"), MODEL)
 
     def test_model_browser_lists_and_searches_go_without_platform_authentication(self):
@@ -334,10 +340,20 @@ class GoGenerationTests(GoFixture, unittest.IsolatedAsyncioTestCase):
             await pilot.press(*"account 2", "enter")
             await pilot.pause()
             self.assertEqual(app.model, ACCOUNT2_MODEL)
-            self.assertEqual(app.effort_label, "low")
+            self.assertEqual(app.effort_label, "max")
             self.assertFalse(app.authenticated)
             app._on_model_changed(ACCOUNT2_MODEL + "-fast")
             self.assertEqual(app.model, ACCOUNT2_MODEL)
+            app._command_dispatcher.handle_command("/thinking low")
+            app._on_model_changed(ACCOUNT1_MODEL)
+            self.assertEqual(app.effort_label, "max")
+            app._on_model_changed(ACCOUNT2_MODEL)
+            self.assertEqual(app.generate_params_extra, {"reasoning_effort": "low"})
+            app._command_dispatcher.handle_command("/thinking off")
+            app._on_model_changed(ACCOUNT1_MODEL)
+            app._on_model_changed(ACCOUNT2_MODEL)
+            self.assertFalse(app.thinking_enabled)
+            self.assertEqual(app.generate_params_extra, {})
 
     async def test_requests_have_client_identity_and_a_stable_conversation_id(self):
         generator = go.build_go_generator(MODEL)
