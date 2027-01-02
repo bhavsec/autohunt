@@ -657,6 +657,36 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             {r["id"] for r in operations},
         )
 
+    async def test_lab_attempts_continue_the_same_conversation_and_keep_shared_usage(self):
+        with patch.object(engine, "launch"):
+            engine.start(self.identity, Start(reviewed=True))
+        self.plan["source"] = "bbctf"
+
+        async def attempt(child):
+            child.saved_messages = getattr(child, "saved_messages", []) + ["fixture turn"]
+            self.store.charge("steps")
+            job = next(j for j in self.store.jobs() if j["child"] == child.session_id)
+            tools = CampaignTools(self.store, self.plan, job, self.registry)
+            if len(child.saved_messages) == 1:
+                await tools.bounty_finish("partial", "Fixture checkpoint", blocker="Remaining fixture work")
+            else:
+                for slot in range(1, 5):
+                    self.store.put("ctf_flag", {"slot": slot, "fixture": True}, str(slot))
+                await tools.bounty_finish("completed", "Controlled fixture completed")
+
+        self.perform_stage = attempt
+        with self.assertRaisesRegex(ValueError, "Remaining fixture"):
+            await engine.execute(self.parent, self.plan, self.store, "ctf")
+        before = self.store.job("ctf")
+        child = self.sessions[before["child"]]
+        await engine.execute(self.parent, self.plan, self.store, "ctf")
+        after = self.store.job("ctf")
+        self.assertEqual(after["child"], before["child"])
+        self.assertEqual(len(self.children), 1)
+        self.assertEqual(len(child.saved_messages), 2)
+        self.assertEqual(self.store.campaign()["steps"], 2)
+        self.assertEqual(after["status"], "completed")
+
     async def test_stage_timeout_is_reported_as_a_limit_not_operator_pause(self):
         self.timeout_stage = "mapping"
         with patch.object(engine, "remaining_seconds", return_value=0.1):

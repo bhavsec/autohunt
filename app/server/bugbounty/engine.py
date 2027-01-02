@@ -841,8 +841,9 @@ async def execute(
     registry = getattr(research.state(), "capability_registry", None)
     if registry is None or registry.get(cap) is None:
         raise ValueError(f"Required capability is not loaded: {cap}")
-    child_id = str(uuid4())
-    # Record intent before creating/executing a child; keep every failed attempt's ID in the event log.
+    continuing = stage == "ctf" and bool(job.get("child"))
+    child_id = job["child"] if continuing else str(uuid4())
+    # Record each attempt before creating or continuing its owned conversation.
     store.set_job(job["id"], "running", child=child_id, body={"assignment": assignment} if assignment else {})
     store.event(
         "stage.started",
@@ -853,10 +854,14 @@ async def execute(
             "finding": finding,
             "operations": job["operations"],
             "assignment": assignment,
+            "continued_conversation": continuing,
         },
     )
     runtime = research.state()
-    child = runtime.create_session(
+    child = runtime.get_session(child_id) if continuing else None
+    if continuing and child is None:
+        raise ValueError("The saved lab conversation is unavailable; restore this session before continuing")
+    child = child or runtime.create_session(
         session_id=child_id,
         model=config["model"],
         capability=cap,

@@ -461,6 +461,7 @@ class Store:
                     "tool_usage",
                     "ctf_flag",
                     "ctf_submission",
+                    "auth_binding",
                 )
             },
             "events": self.events(),
