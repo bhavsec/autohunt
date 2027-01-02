@@ -1,4 +1,7 @@
-"""Operator-only workflow control routes. Agents receive no HTTP-client tool."""
+"""Workflow routes shared by the operator UI and its session-bound chat controller.
+
+Managed research children retain their scoped execution tools.
+"""
 
 from __future__ import annotations
 

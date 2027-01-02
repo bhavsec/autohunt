@@ -475,6 +475,13 @@ def create_agent(
     core_prompt = get_core_system_prompt()
     runtime_shell_prompt = get_runtime_shell_prompt()
     agent_prompt = agent_def.system_prompt if agent_def and agent_def.system_prompt else ""
+    from autohunt.app.server.bugbounty.controller import is_controller
+
+    if is_controller(capability, agent_def):
+        web_security = next((candidate for candidate in capability.agents if candidate.name == "web-security"), None)
+        if web_security is None:
+            raise ValueError("The bugbounty agent requires its web-security base agent")
+        agent_prompt = web_security.system_prompt + "\n\n" + agent_prompt
     base_prompt = agent_prompt or core_prompt
     instructions = base_prompt + context
 
@@ -2736,16 +2743,19 @@ class SessionRuntime:
                 raise ValueError("Unsafe bug bounty child binding")
             from autohunt.app.server.bugbounty.engine import make_agent
             return make_agent(self, research_plan, json.loads(binding_path.read_text()))
-        bounty_path = self._session_dir / "research" / "bugbounty.sqlite3"
-        if bounty_path.exists():
-            from autohunt.app.server.bugbounty.store import Store as BountyStore
-            campaign = BountyStore(self._session_dir, self.session_id).campaign()
-            if campaign and campaign["status"] == "running":
-                raise ValueError("This session owns a running bug bounty workflow. Pause it in /bugbounty before starting a manual turn.")
         capability = self._capability
         agent_def = self._agent_def_for_turn(agent_name)
         if agent_name and self._registry is not None:
             _, capability, _ = self._registry.resolve(agent_name=agent_name)
+        from autohunt.app.server.bugbounty.controller import BugBountyController, is_controller
+
+        controller = is_controller(capability, agent_def)
+        bounty_path = self._session_dir / "research" / "bugbounty.sqlite3"
+        if bounty_path.exists():
+            from autohunt.app.server.bugbounty.store import Store as BountyStore
+            campaign = BountyStore(self._session_dir, self.session_id).campaign()
+            if campaign and campaign["status"] == "running" and not controller:
+                raise ValueError("This session owns a running bug bounty workflow. Pause it in /bugbounty before starting a manual turn.")
         extra_tools = self._registry.all_tools() if self._registry else []
         capability_hooks = self._registry.all_hooks() if self._registry else []
         policy_hooks = self._policy.hooks
@@ -2755,6 +2765,8 @@ class SessionRuntime:
         effective_model = model_resolution.build_turn_generator(model_config)
 
         inherent_toolsets: list[t.Any] = []
+        if controller:
+            inherent_toolsets.extend(BugBountyController(self).get_tools())
         project_memory_toolset = self._project_memory_toolset()
         if project_memory_toolset is not None:
             inherent_toolsets.append(project_memory_toolset)

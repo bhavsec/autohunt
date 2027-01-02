@@ -29,7 +29,8 @@ description: >
   verification, IP rotation helpers (Flareprox, fireprox), archive
   extraction vulnerability crafting with archivealchemist, EXIF
   metadata manipulation via exiftool, LSB steganography via stegano, and AgentMail email inboxes for
-  agent-owned signup, recovery, and verification flows.
+  agent-owned signup, recovery, and verification flows. Includes an autonomous
+  bugbounty agent with direct controls for the full local session workflow.
 
 outputs:
   values: [finding, asset]

@@ -340,14 +340,14 @@ def clamp_limits(plan: dict, limits: Limits) -> Limits:
     return limits
 
 
-def update_limits(session_id: str, limits: Limits, reviewed: bool) -> dict:
+def update_limits(session_id: str, limits: Limits, reviewed: bool, *, active_session=None) -> dict:
     parent, plan, store = session_store(session_id)
     campaign = store.campaign()
     if not reviewed:
         raise ValueError("Review the policy and revised limits before applying them")
     if not campaign or campaign["status"] not in {"paused", "blocked", "cancelled"}:
         raise ValueError("Pause the research workflow before editing its limits")
-    if parent.is_busy or parent.turn_coordinator.queue_depth:
+    if research.session_busy(parent, active_session):
         raise ValueError("The selected parent session is busy")
     if campaign.get("approval") or store.records("report_link"):
         raise ValueError(
@@ -406,14 +406,14 @@ def update_limits(session_id: str, limits: Limits, reviewed: bool) -> dict:
     return store.view()
 
 
-def start(session_id: str, request: Start) -> dict:
+def start(session_id: str, request: Start, *, active_session=None) -> dict:
     parent, plan, store = session_store(session_id)
     session_id = parent.session_id
     if not request.reviewed:
         raise ValueError(
             "Review the policy, workflow limits and allowed operations before starting"
         )
-    if parent.is_busy or parent.turn_coordinator.queue_depth:
+    if research.session_busy(parent, active_session):
         raise ValueError("The selected parent session is busy")
     if (
         not request.required_tests

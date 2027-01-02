@@ -58,7 +58,16 @@ references, report status and analytics. Set `HUNTDECK_BASE_URL` in the private
 [HuntDeck setup](capabilities/huntdeck/README.md) and the complete prioritized
 [research workflow gap checklist](Gaps.md).
 
-Use `/bugbounty` (or `/bugbounty <search>`) for the complete local workflow.
+For chat-driven operation, choose **bugbounty** in the agent picker and describe
+the program, scope and task in plain language. It inherits the web-security
+agent's testing guidance, tools, skills, integrations and selected session model.
+Its session-bound tools prepare the plan, start/inspect/pause/resume/stop the
+workflow, manage resources and limits, and read reports directly. No slash
+commands or workflow buttons are needed. Scope review, evidence and budget
+checks remain enforced; final report approval and outgoing actions require the
+user's explicit instruction. Selecting the agent alone starts no research.
+
+The manual `/bugbounty` screen (or `/bugbounty <search>`) also remains available.
 Select and review a HuntDeck program, keep **entire active program scope** selected
 to discover across all permitted web assets, save its plan, then use **Workflow**
 to review limits and press **Start**. **Pause**, **Resume**, and **Stop** control

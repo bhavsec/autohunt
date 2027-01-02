@@ -1,6 +1,6 @@
 """HuntDeck program selection and session-owned research plans.
 
-The operator prepares a plan through the TUI. These routes never start an
+Plans are prepared through the TUI or the session-bound bugbounty agent. These routes never start an
 agent, contact targets, or write to HuntDeck. Snapshots live with the normal
 session, not in a second program catalog or run database.
 """
@@ -286,11 +286,20 @@ async def get_plan(session_id: UUID) -> dict[str, Any]:
 
 @router.post("/sessions/prepare")
 async def prepare_plan(request: PlanSelection) -> dict[str, Any]:
+    return await prepare_session_plan(request)
+
+
+def session_busy(session, active_session=None) -> bool:
+    """Only a bound controller may act within its own current turn."""
+    return bool(session and ((session.is_busy and session is not active_session) or session.turn_coordinator.queue_depth))
+
+
+async def prepare_session_plan(request: PlanSelection, *, active_session=None) -> dict[str, Any]:
     if not request.reviewed:
         raise HTTPException(422, "Review the complete policy, scope, exclusions and freshness first.")
     runtime = state()
     session = runtime.get_session(str(request.session_id))
-    if session and (session.is_busy or session.turn_coordinator.queue_depth):
+    if session_busy(session, active_session):
         raise HTTPException(409, "Wait for this session's active and queued turns to finish.")
     preview = await program_preview(request)
     changed = (
@@ -318,7 +327,7 @@ async def prepare_plan(request: PlanSelection) -> dict[str, Any]:
     if target.get("in_scope") is not True or target.get("removed_at") or not target.get("identifier") or target["identifier"].casefold() in excluded:
         raise HTTPException(422, "The selected asset is excluded, removed or not in scope.")
     session = runtime.get_session(str(request.session_id))
-    if session and (session.is_busy or session.turn_coordinator.queue_depth):
+    if session_busy(session, active_session):
         raise HTTPException(409, "The session became busy while reviewing the snapshot. Try again when idle.")
     if session is None:
         try:
